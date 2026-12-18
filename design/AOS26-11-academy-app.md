@@ -28,6 +28,7 @@ AOS26
 | AD-16 | **Promote tab** (Obsidian note): every student in a list; filters marks, test (several), level (one). Tick students, **Promote** opens a dialog listing them to confirm, each moves up one level with a reason. Plus a **notification log**. The system never promotes on its own (D-6). |
 | AD-17 | **Plan and payments** (profile): package, end date, students used / limit, credits left + history; **Renew** (1, 3, 6 or 12 months, price × months + 18% GST, days left carry over, credits left end, so early renewal warns "Your 340 credits left will end"); **Change package** (new limits now, end date stays; a smaller limit than current students warns that adding is blocked until under it); **Buy add-on**; payments list. |
 | AD-18 | **Competitions:** fee **per competition** set by the owner; at ₹0 the app skips the payment step. Register = tick students (level filter, already registered greyed), one slot for all (9 am to 9 pm, one hour each) with a per-student change, review fee × count, **Pay now** or **Pay later** (until the first slot opens; unpaid are then deleted, D-53, D-56). Move slot / withdraw unpaid until registration closes (D-62, D-66, D-67). Works with an expired plan (D-64). |
+| AD-19 | **Theme:** the app uses the website's colour roles (`front/src/tokens.css` in `TNlucfer01/AOS26`): Markitech blue `#1B4DB1` for main buttons, links and the active tab, navy, a gold accent used sparingly, and the same text, success, warning and danger colours. **Inter** font, **light theme only** (D-45), 8 px corners, 48 px tall buttons. All of it lives in **one Flutter theme file**; screens use the roles and text styles, never raw colours or font sizes, so a brand change is one edit (D-42, D-43). Chosen 2026-12-18. |
 
 ## 2. Screen list
 
@@ -251,7 +252,7 @@ Pay later: unpaid entries are removed when the first slot opens.
 
 ## 6. Still open (fog)
 
-- Push notifications, weak internet, Tamil, theme detail.
+- Push notifications, weak internet, Tamil.
 - Academy details edit: which fields the academy may change itself.
 - Notification log contents on Promote.
 - Level name: the level guides say "Z Level"; the app uses **Pre-level** (Obsidian note, glossary).
