@@ -1,0 +1,20 @@
+AOS26
+
+# Abacus Online: Academy app
+
+The Flutter phone app that academy owners use to run their students, assessments, promotions and competition entries. It talks to the shared Abacus Online backend in `TNlucfer01/AOS26`. Start with the UI plan: `design/AOS26-11-academy-app.md`.
+
+## Company rule: AOS26 on every document
+- Every new doc is named `AOS26-<name>.md`, and line 1 inside it is `AOS26`, before the title. `CLAUDE.md` and `README.md` keep their names.
+- Commit messages start with `AOS26:`. Branches are named `AOS26-<topic>`.
+
+## Agent skills
+
+### Issue tracker
+Specs and tickets live in GitHub Issues (`TNlucfer01/AOS26-academy-app`), managed with the `gh` CLI. See `docs/agents/AOS26-issue-tracker.md`.
+
+### Triage labels
+Default five labels: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/AOS26-triage-labels.md`.
+
+### Domain docs
+Single-context: the AD-n decisions in `design/AOS26-11-academy-app.md`, ADRs in `docs/adr/`, and the shared glossary and D-n decisions in the backend repo. See `docs/agents/AOS26-domain.md`.
