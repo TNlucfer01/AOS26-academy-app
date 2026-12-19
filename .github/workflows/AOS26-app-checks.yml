@@ -39,6 +39,18 @@ jobs:
             echo "::error::Use pickIstDateTime from lib/ui/core/ui/ist_date_time_picker.dart."
             exit 1
           fi
+          if grep -rnE "import '([^']*/)?ui/|import 'package:aos_academy_app/ui/" lib/domain lib/data 2>/dev/null; then
+            echo "::error::lib/domain and lib/data must not import from lib/ui."
+            exit 1
+          fi
+          if grep -rnE "(==|!=)\s*['\"](draft|sent|closed)['\"]" lib/ui 2>/dev/null; then
+            echo "::error::Use AssessmentStatus or model getters instead of raw status literals in lib/ui."
+            exit 1
+          fi
+          if grep -rnE "\b(tokenProvider|onSessionEnded)\b" lib/data/services/api/api_client.dart 2>/dev/null; then
+            echo "::error::Pass ApiSession into ApiClient instead of adding tokenProvider/onSessionEnded fields."
+            exit 1
+          fi
       # Finds code errors, lint warnings, and infos.
       - run: flutter analyze
       # Runs every test under test/.

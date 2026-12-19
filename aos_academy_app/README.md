@@ -1,17 +1,7 @@
 # aos_academy_app
 
-A new Flutter project.
+Flutter project for the AOS26 Academy app.
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Overview and setup: [../README.md](../README.md)
+- Repo rules and layout: [../CLAUDE.md](../CLAUDE.md) and [../docs/adr/AOS26-0001-app-structure.md](../docs/adr/AOS26-0001-app-structure.md)
+- Local checks (matching CI): `.\tool\check.ps1` (pass `-SkipTests` for fast iteration)
