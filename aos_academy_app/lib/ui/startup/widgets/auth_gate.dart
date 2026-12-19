@@ -4,7 +4,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../data/repositories/assessments/assessments_repository.dart';
 import '../../../data/repositories/competitions/competitions_repository.dart';
+import '../../assessments/view_models/assessments_viewmodel.dart';
 import '../../competitions/view_models/competitions_viewmodel.dart';
 import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/repositories/home/home_repository.dart';
@@ -41,6 +43,7 @@ class AuthGate extends StatelessWidget {
             studentsRepository: context.read<StudentsRepository>(),
           ),
           studentsViewModel: StudentsViewModel(studentsRepository: context.read<StudentsRepository>()),
+          assessmentsViewModel: AssessmentsViewModel(assessmentsRepository: context.read<AssessmentsRepository>()),
           competitionsViewModel: CompetitionsViewModel(competitionsRepository: context.read<CompetitionsRepository>()),
         ),
       AuthStatus.offline => OfflineScreen(viewModel: OfflineViewModel(authRepository: auth)),

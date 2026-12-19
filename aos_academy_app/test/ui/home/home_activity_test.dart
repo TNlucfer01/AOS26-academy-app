@@ -60,11 +60,13 @@ void main() {
     expect(find.text('Closed'), findsOneWidget);
   });
 
-  testWidgets('Add student opens Add student; New assessment says it is not available yet', (tester) async {
+  testWidgets('Add student opens Add student; New assessment opens its first step', (tester) async {
     await openHome(tester);
     await tester.tap(find.byKey(const Key('home-new-assessment')));
-    await tester.pump();
-    expect(find.text('New assessment is not available yet.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('new-name')), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('home-add-student')));
     await tester.pumpAndSettle();

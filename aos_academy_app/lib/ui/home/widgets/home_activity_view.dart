@@ -22,10 +22,6 @@ class HomeActivityView extends StatelessWidget {
   final HomeActivity activity;
   final ValueChanged<int> onOpenTab;
 
-  void _notYet(BuildContext context, String what) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$what is not available yet.')));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -45,7 +41,7 @@ class HomeActivityView extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 key: const Key('home-new-assessment'),
-                onPressed: () => _notYet(context, 'New assessment'),
+                onPressed: () => Navigator.of(context).pushNamed(Routes.newAssessment),
                 icon: const Icon(Icons.add_task),
                 label: const Text('New assessment'),
               ),

@@ -1,0 +1,32 @@
+// AOS26: AssessmentsRepository on the backend's academy routes.
+
+import '../../../domain/models/assessment.dart';
+import '../../../utils/result.dart';
+import '../../services/api/api_client.dart';
+import 'assessments_repository.dart';
+
+class AssessmentsRepositoryRemote extends AssessmentsRepository {
+  AssessmentsRepositoryRemote({required ApiClient apiClient}) : _api = apiClient;
+
+  final ApiClient _api;
+
+  @override
+  Future<Result<List<Assessment>>> getAssessments() => _api.getAssessments();
+
+  @override
+  Future<Result<AssessmentForm>> getForm() => _api.getAssessmentForm();
+
+  @override
+  Future<Result<Assessment>> getAssessment(int id) => _api.getAssessment(id);
+
+  @override
+  Future<Result<Assessment>> saveDraft(AssessmentDraft draft, {int? id}) =>
+      _changed(id == null ? _api.createAssessmentDraft(draft) : _api.updateAssessmentDraft(id, draft));
+
+  /// Tells the listening screens to reload after a change that worked.
+  Future<Result<T>> _changed<T>(Future<Result<T>> call) async {
+    final result = await call;
+    if (result is Ok<T>) notifyListeners();
+    return result;
+  }
+}

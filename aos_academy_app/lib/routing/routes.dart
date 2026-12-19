@@ -32,4 +32,7 @@ abstract final class Routes {
 
   /// Waiting for payment / Paid (#15, A-17). Arguments: the payment id (int).
   static const payment = '/payment';
+
+  /// New assessment (#16). Arguments: a draft's id (int) to open it again, or none.
+  static const newAssessment = '/assessments/new';
 }

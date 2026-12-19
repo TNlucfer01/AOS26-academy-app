@@ -7,6 +7,7 @@ import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/data/services/api/model/login_response.dart';
 import 'package:aos_academy_app/domain/models/academy.dart';
 import 'package:aos_academy_app/domain/models/academy_profile.dart';
+import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/domain/models/home_summary.dart';
@@ -17,6 +18,7 @@ import 'package:aos_academy_app/domain/models/student_page.dart';
 import 'package:aos_academy_app/utils/result.dart';
 
 import '../../models/fake_academy.dart';
+import '../../models/fake_assessments.dart';
 import '../../models/fake_competitions.dart';
 import '../../models/fake_students.dart';
 
@@ -26,8 +28,10 @@ class FakeApiClient implements ApiClient {
     List<FakeStudent>? students,
     List<FakeCompetition>? competitions,
     List<FakeRegistration>? registrations,
+    List<FakeAssessment>? assessments,
     this.markitechWhatsapp = '+91 98765 43210',
-  })  : academies = academies ?? defaultFakeAcademies(),
+  })  : assessments = assessments ?? defaultFakeAssessments(),
+        academies = academies ?? defaultFakeAcademies(),
         students = students ?? defaultFakeStudents(),
         competitions = competitions ?? defaultFakeCompetitions(),
         registrations = registrations ?? defaultFakeRegistrations();
@@ -37,6 +41,12 @@ class FakeApiClient implements ApiClient {
   /// Every academy's students; each call only sees the signed-in academy's.
   final List<FakeStudent> students;
   final String? markitechWhatsapp;
+
+  /// Every academy's assessments (#16 onward).
+  final List<FakeAssessment> assessments;
+
+  /// Each level's usual mix and the types its bank has.
+  List<LevelMix> levelMixes = fakeLevelMixes();
 
   /// Every competition, and every academy's entries (#13 onward).
   final List<FakeCompetition> competitions;
@@ -480,6 +490,141 @@ class FakeApiClient implements ApiClient {
       unpaidNote: free ? null : 'Unpaid entries are removed when the first slot opens.',
     ));
   }
+
+  // ---- Assessments (#16) ---------------------------------------------------
+
+  Assessment _assessment(FakeAssessment a, {bool full = false}) {
+    final picked = [
+      for (final s in students)
+        if (a.studentIds.contains(s.student.id))
+          AssessmentStudent(id: s.student.id, name: s.student.name, level: s.student.level, levelName: s.student.levelName),
+    ];
+    final levels = {for (final s in picked) s.level}.toList()..sort();
+    return Assessment(
+      id: a.id,
+      name: a.name,
+      status: a.status,
+      statusWords: a.statusWords,
+      timeLimitMinutes: a.timeLimitMinutes,
+      levelNames: [for (final l in levels) levelNameOf(l)],
+      endsAt: a.endsAt,
+      studentCount: a.studentIds.length,
+      tookCount: a.tookCount,
+      countsByLevel: full ? a.countsByLevel : const {},
+      students: full ? picked : const [],
+    );
+  }
+
+  @override
+  Future<Result<List<Assessment>>> getAssessments() async {
+    switch (signedIn()) {
+      case Ok(:final value):
+        const order = {'sent': 0, 'draft': 1, 'closed': 2};
+        final mine = assessments.where((a) => a.academyId == value.id).toList()
+          ..sort((x, y) => order[x.status]!.compareTo(order[y.status]!));
+        return Result.ok([for (final a in mine) _assessment(a)]);
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  @override
+  Future<Result<AssessmentForm>> getAssessmentForm() async {
+    switch (signedIn()) {
+      case Ok(:final value):
+        return Result.ok(AssessmentForm(
+          creditsLeft: value.creditsLeft,
+          students: [
+            for (final s in students)
+              if (s.academyId == value.id && !s.student.waitingApproval)
+                AssessmentStudent(
+                  id: s.student.id,
+                  name: s.student.name,
+                  level: s.student.level,
+                  levelName: s.student.levelName,
+                ),
+          ],
+          levels: levelMixes,
+          levelChoices: [for (final l in allLevels) LevelChoice(value: l, words: levelNameOf(l))],
+        ));
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  @override
+  Future<Result<Assessment>> getAssessment(int id) async {
+    switch (signedIn()) {
+      case Ok(:final value):
+        final a = assessments.where((a) => a.id == id && a.academyId == value.id).firstOrNull;
+        if (a == null) {
+          return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such assessment.'));
+        }
+        return Result.ok(_assessment(a, full: true));
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  /// Every draft saved (#16), in order.
+  final List<AssessmentDraft> savedDrafts = [];
+
+  Future<Result<Assessment>> _saveDraft(AssessmentDraft d, int? id) async {
+    final FakeAcademy a;
+    switch (signedIn()) {
+      case Ok(:final value):
+        a = value;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+    if (d.name.trim().isEmpty) {
+      return const Result.failure(
+        ApiException(status: 400, code: 'INVALID', message: 'Give the assessment a name.', field: 'name'),
+      );
+    }
+    for (final e in d.countsByLevel.entries) {
+      final mix = levelMixes.firstWhere((m) => m.level == e.key);
+      for (final (type, n) in [
+        (QuestionTypes.multiply, e.value.multiply),
+        (QuestionTypes.divide, e.value.divide),
+      ]) {
+        if (n > 0 && !mix.types.contains(type)) {
+          return Result.failure(ApiException(
+            status: 400,
+            code: 'INVALID',
+            message: '${mix.levelName} has no $type questions.',
+            field: 'countsByLevel.${e.key}.$type',
+          ));
+        }
+      }
+    }
+    if (a.standing == 'expired') return Result.failure(_notActive('make assessments'));
+    savedDrafts.add(d);
+    final FakeAssessment row;
+    if (id == null) {
+      row = FakeAssessment(id: 100 + assessments.length, academyId: a.id, name: d.name);
+      assessments.add(row);
+    } else {
+      final found = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
+      if (found == null) {
+        return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such assessment.'));
+      }
+      row = found;
+    }
+    row
+      ..name = d.name
+      ..timeLimitMinutes = d.timeLimitMinutes
+      ..endsAt = d.endsAt
+      ..studentIds = d.studentIds
+      ..countsByLevel = d.countsByLevel;
+    return Result.ok(_assessment(row, full: true));
+  }
+
+  @override
+  Future<Result<Assessment>> createAssessmentDraft(AssessmentDraft draft) => _saveDraft(draft, null);
+
+  @override
+  Future<Result<Assessment>> updateAssessmentDraft(int id, AssessmentDraft draft) => _saveDraft(draft, id);
 
   // ---- Pay, move slot, withdraw (#15) --------------------------------------
 

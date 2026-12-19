@@ -1,0 +1,72 @@
+// AOS26: pretend assessments and question bank mixes for tests (#16 onward).
+
+import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/domain/models/level.dart';
+
+class FakeAssessment {
+  FakeAssessment({
+    required this.id,
+    required this.academyId,
+    required this.name,
+    this.status = 'draft',
+    this.timeLimitMinutes = 10,
+    this.endsAt,
+    List<int>? studentIds,
+    Map<int, QuestionCounts>? countsByLevel,
+    this.tookCount = 0,
+  })  : studentIds = studentIds ?? [],
+        countsByLevel = countsByLevel ?? {};
+
+  final int id;
+  final int academyId;
+  String name;
+  String status;
+  int timeLimitMinutes;
+  DateTime? endsAt;
+  List<int> studentIds;
+  Map<int, QuestionCounts> countsByLevel;
+  int tookCount;
+
+  String get statusWords => const {'draft': 'Draft', 'sent': 'Running', 'closed': 'Closed'}[status]!;
+}
+
+/// Each level's bank: Pre-level and Level 1 to 4 have add/sub only; Level 5
+/// on also multiply and divide.
+List<LevelMix> fakeLevelMixes() => [
+      for (final l in allLevels)
+        l < 5
+            ? LevelMix(
+                level: l,
+                levelName: levelNameOf(l),
+                types: const [QuestionTypes.addSub],
+                usualMix: const QuestionCounts(addSub: 100),
+              )
+            : LevelMix(
+                level: l,
+                levelName: levelNameOf(l),
+                types: const [QuestionTypes.addSub, QuestionTypes.multiply, QuestionTypes.divide],
+                usualMix: const QuestionCounts(addSub: 60, multiply: 20, divide: 20),
+              ),
+    ];
+
+List<FakeAssessment> defaultFakeAssessments() => [
+      FakeAssessment(
+        id: 9,
+        academyId: 1,
+        name: 'Weekly 12',
+        status: 'closed',
+        studentIds: [11, 13],
+        tookCount: 2,
+        endsAt: DateTime.utc(2026, 12, 10, 14, 30),
+      ),
+      FakeAssessment(
+        id: 10,
+        academyId: 1,
+        name: 'Weekly 13',
+        status: 'sent',
+        studentIds: [11, 13],
+        tookCount: 1,
+        endsAt: DateTime.utc(2027, 1, 18, 14, 30),
+      ),
+      FakeAssessment(id: 30, academyId: 2, name: 'Theirs', studentIds: [21]),
+    ];
