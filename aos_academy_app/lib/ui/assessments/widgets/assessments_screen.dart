@@ -26,6 +26,8 @@ class AssessmentsScreen extends StatelessWidget {
             right: AppSizes.space4,
             bottom: AppSizes.space4,
             child: FloatingActionButton.extended(
+              // Every tab stays built, and Students has its own button: each needs its own tag.
+              heroTag: 'assessments-new',
               key: const Key('assessments-new'),
               onPressed: () => Navigator.of(context).pushNamed(Routes.newAssessment),
               icon: const Icon(Icons.add),
