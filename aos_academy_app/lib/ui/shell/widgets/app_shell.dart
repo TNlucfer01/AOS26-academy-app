@@ -46,7 +46,7 @@ class AppShell extends StatelessWidget {
               child: IndexedStack(
                 index: viewModel.tabIndex,
                 children: [
-                  HomeScreen(viewModel: homeViewModel),
+                  HomeScreen(viewModel: homeViewModel, onOpenTab: viewModel.selectTab),
                   for (final tab in appTabs.skip(1)) TabPlaceholder(label: tab.label),
                 ],
               ),

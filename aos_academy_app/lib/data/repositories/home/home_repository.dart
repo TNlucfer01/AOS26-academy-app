@@ -3,6 +3,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../utils/result.dart';
 
@@ -12,4 +13,7 @@ abstract class HomeRepository extends ChangeNotifier {
 
   /// Asks the server again.
   Future<Result<HomeSummary>> refresh();
+
+  /// Needs you, last test, top students and recent assessments (#7).
+  Future<Result<HomeActivity>> getActivity();
 }

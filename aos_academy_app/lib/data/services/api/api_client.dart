@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../domain/models/academy.dart';
 import '../../../domain/models/academy_profile.dart';
+import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../utils/result.dart';
 import 'api_exception.dart';
@@ -63,6 +64,9 @@ class ApiClient {
 
   /// GET /api/academy/home (#6).
   Future<Result<HomeSummary>> getHome() => _get('/home', HomeSummary.fromJson);
+
+  /// GET /api/academy/home/activity (#7).
+  Future<Result<HomeActivity>> getHomeActivity() => _get('/home/activity', HomeActivity.fromJson);
 
   // ---------------------------------------------------------------------------
 

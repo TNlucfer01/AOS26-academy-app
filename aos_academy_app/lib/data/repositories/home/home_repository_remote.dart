@@ -1,6 +1,7 @@
 // AOS26: Home's summary from the backend, forgotten on Log out so another
 // academy never sees the last one's tiles.
 
+import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
@@ -31,6 +32,9 @@ class HomeRepositoryRemote extends HomeRepository {
     }
     return result;
   }
+
+  @override
+  Future<Result<HomeActivity>> getActivity() => _api.getHomeActivity();
 
   void _onAuthChanged() {
     if (_auth.status != AuthStatus.loggedIn && _summary != null) {
