@@ -116,7 +116,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 ),
                 const SizedBox(height: AppSizes.space6),
                 if (error != null && error.field == null) ...[
-                  RefusalPanel(error: error),
+                  RefusalPanel(message: error.message, offers: error.offers),
                   const SizedBox(height: AppSizes.space4),
                 ],
                 FilledButton(

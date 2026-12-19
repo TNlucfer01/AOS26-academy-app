@@ -59,11 +59,7 @@ class AssessmentResultsViewModel extends ChangeNotifier {
   AssessmentResults? _results;
   AssessmentResults? get results => _results;
 
-  String? errorOf(Command<Object?> command) => switch (command.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? errorOf(Command<Object?> command) => command.errorMessage;
 
   Future<Result<void>> _load() async {
     final result = await _assessments.getResults(assessmentId);

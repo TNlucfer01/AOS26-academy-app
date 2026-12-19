@@ -23,12 +23,9 @@ class EditStudentViewModel {
 
   late final Command1<StudentDetail, NewStudent> save;
 
-  ApiException? get error => switch (save.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get error => save.apiError;
 
-  String? fieldError(String field) => error?.field == field ? error!.message : null;
+  String? fieldError(String field) => save.fieldError(field);
 
   bool get saved => save.result is Ok<StudentDetail>;
 }

@@ -23,11 +23,7 @@ class AssessmentsViewModel extends ChangeNotifier {
   List<Assessment> get assessments => _list ?? const [];
   bool get loaded => _list != null;
 
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get loadError => load.errorMessage;
 
   void _reload() => load.execute();
 

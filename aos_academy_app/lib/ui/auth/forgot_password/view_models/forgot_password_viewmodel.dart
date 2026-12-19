@@ -20,10 +20,7 @@ class ForgotPasswordViewModel {
 
   late final Command1<void, String> send;
 
-  ApiException? get error => switch (send.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get error => send.apiError;
 
   Future<Result<void>> _send(String email) async {
     final trimmed = email.trim();

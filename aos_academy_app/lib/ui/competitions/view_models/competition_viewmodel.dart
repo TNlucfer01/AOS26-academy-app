@@ -48,20 +48,12 @@ class CompetitionViewModel extends ChangeNotifier {
 
   /// Why the last action failed, in the server's words (for example, after
   /// registration closes).
-  String? actionError(Command<Object?> command) => switch (command.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? actionError(Command<Object?> command) => command.errorMessage;
 
   CompetitionEntries? _entries;
   CompetitionEntries? get entries => _entries;
 
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get loadError => load.errorMessage;
 
   void _reload() => load.execute();
 

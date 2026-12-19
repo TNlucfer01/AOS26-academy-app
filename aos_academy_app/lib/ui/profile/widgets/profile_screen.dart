@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
 import '../view_models/profile_viewmodel.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -35,19 +35,12 @@ class ProfileScreen extends StatelessWidget {
             children: [
               if (profile != null)
                 _Details(profile: profile)
-              else if (viewModel.load.running)
-                const Padding(
-                  padding: EdgeInsets.all(AppSizes.space8),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (viewModel.loadError != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSizes.space6),
-                  child: ErrorMessage(
-                    message: viewModel.loadError!,
-                    retryKey: const Key('profile-retry'),
-                    onRetry: viewModel.load.execute,
-                  ),
+              else if (viewModel.load.running || viewModel.loadError != null)
+                AsyncLoadView(
+                  running: viewModel.load.running,
+                  error: viewModel.loadError,
+                  retryKey: const Key('profile-retry'),
+                  onRetry: viewModel.load.execute,
                 ),
               const SizedBox(height: AppSizes.space6),
               Card(

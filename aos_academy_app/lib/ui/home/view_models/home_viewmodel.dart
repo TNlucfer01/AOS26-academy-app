@@ -38,11 +38,7 @@ class HomeViewModel extends ChangeNotifier {
   /// Null until loaded; Home still shows the tiles if only this part fails.
   HomeActivity? get activity => _activity;
 
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get loadError => load.errorMessage;
 
   Future<Result<void>> _load() async {
     final results = await (_home.refresh(), _home.getActivity()).wait;

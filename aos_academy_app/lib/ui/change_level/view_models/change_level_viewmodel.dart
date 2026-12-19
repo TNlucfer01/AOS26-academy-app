@@ -27,12 +27,9 @@ class ChangeLevelViewModel {
 
   late final Command1<int, LevelChangeRequest> save;
 
-  ApiException? get error => switch (save.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get error => save.apiError;
 
-  String? fieldError(String field) => error?.field == field ? error!.message : null;
+  String? fieldError(String field) => save.fieldError(field);
 
   Future<Result<int>> _save(LevelChangeRequest r) async {
     if (r.toLevel < 0) {

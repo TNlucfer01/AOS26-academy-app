@@ -9,7 +9,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../change_level/widgets/change_level_sheet.dart';
 import '../view_models/student_page_viewmodel.dart';
@@ -49,18 +49,12 @@ class StudentPageScreen extends StatelessWidget {
             ],
           ),
           body: page == null
-              ? (viewModel.load.running
-                  ? const Center(child: CircularProgressIndicator())
-                  : Padding(
-                      padding: const EdgeInsets.all(AppSizes.space6),
-                      child: Center(
-                        child: ErrorMessage(
-                          message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-                          retryKey: const Key('student-retry'),
-                          onRetry: viewModel.load.execute,
-                        ),
-                      ),
-                    ))
+              ? AsyncLoadView(
+                  running: viewModel.load.running,
+                  error: viewModel.loadError,
+                  retryKey: const Key('student-retry'),
+                  onRetry: viewModel.load.execute,
+                )
               : RefreshIndicator(
                   onRefresh: viewModel.load.execute,
                   child: ListView(

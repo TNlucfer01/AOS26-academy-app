@@ -1,6 +1,8 @@
 // AOS26: an error in the backend's shared format:
 // { error: { code, message, field, ...extra facts } }.
 
+import '../../../utils/command.dart';
+
 class ApiException implements Exception {
   const ApiException({
     required this.status,
@@ -77,4 +79,27 @@ abstract final class ApiErrorCodes {
 
   // Assessments (#17): details.needed, have, missing; offers remove_students, buy_addon
   static const creditsShort = 'CREDITS_SHORT';
+}
+
+/// Shared helpers for reading backend errors from any [Command].
+extension CommandApiError on Command<Object?> {
+  /// The [ApiException] from the last failed run, or null.
+  ApiException? get apiError => switch (error) {
+        final ApiException e => e,
+        _ => null,
+      };
+
+  /// The server's message for the last failure, a fallback for unexpected
+  /// errors, or null if the command has not failed.
+  String? get errorMessage => switch (error) {
+        final ApiException e => e.message,
+        null => null,
+        _ => defaultErrorMessage,
+      };
+
+  /// The error message targeting [field], or null.
+  String? fieldError(String field) {
+    final e = apiError;
+    return e?.field == field ? e?.message : null;
+  }
 }

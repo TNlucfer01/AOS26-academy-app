@@ -41,20 +41,12 @@ class StudentPageViewModel extends ChangeNotifier {
   bool nameMatches(String typed) => _page != null && typed.trim() == _page!.detail.student.name.trim();
 
   /// Why the last action failed, in the server's words.
-  String? actionError(Command<Object?> command) => switch (command.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? actionError(Command<Object?> command) => command.errorMessage;
 
   StudentPage? _page;
   StudentPage? get page => _page;
 
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get loadError => load.errorMessage;
 
   void _reload() {
     // After a delete the page is gone: don't ask for it again.

@@ -9,7 +9,7 @@ import '../../../utils/dates.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
 import '../view_models/assessment_results_viewmodel.dart';
 
 /// 492 seconds as "08:12".
@@ -180,18 +180,12 @@ class AssessmentResultsScreen extends StatelessWidget {
             ],
           ),
           body: r == null
-              ? (viewModel.load.running
-                  ? const Center(child: CircularProgressIndicator())
-                  : Padding(
-                      padding: const EdgeInsets.all(AppSizes.space6),
-                      child: Center(
-                        child: ErrorMessage(
-                          message: viewModel.errorOf(viewModel.load) ?? 'Something went wrong. Please try again.',
-                          retryKey: const Key('results-retry'),
-                          onRetry: viewModel.load.execute,
-                        ),
-                      ),
-                    ))
+              ? AsyncLoadView(
+                  running: viewModel.load.running,
+                  error: viewModel.errorOf(viewModel.load),
+                  retryKey: const Key('results-retry'),
+                  onRetry: viewModel.load.execute,
+                )
               : RefreshIndicator(
                   onRefresh: viewModel.load.execute,
                   child: ListView(

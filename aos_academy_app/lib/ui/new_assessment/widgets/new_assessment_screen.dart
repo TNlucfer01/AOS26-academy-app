@@ -3,15 +3,15 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
-import '../../core/ui/error_message.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/warning_box.dart';
 import '../view_models/new_assessment_viewmodel.dart';
 
 class NewAssessmentScreen extends StatelessWidget {
@@ -62,18 +62,12 @@ class NewAssessmentScreen extends StatelessWidget {
             ),
           ),
           body: form == null
-              ? (viewModel.load.running
-                  ? const Center(child: CircularProgressIndicator())
-                  : Padding(
-                      padding: const EdgeInsets.all(AppSizes.space6),
-                      child: Center(
-                        child: ErrorMessage(
-                          message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-                          retryKey: const Key('new-retry'),
-                          onRetry: viewModel.load.execute,
-                        ),
-                      ),
-                    ))
+              ? AsyncLoadView(
+                  running: viewModel.load.running,
+                  error: viewModel.loadError,
+                  retryKey: const Key('new-retry'),
+                  onRetry: viewModel.load.execute,
+                )
               : Column(
                   children: [
                     Expanded(
@@ -372,13 +366,8 @@ class _Review extends StatelessWidget {
           ),
         const SizedBox(height: AppSizes.space4),
         if (missing > 0)
-          Container(
+          WarningBox(
             key: const Key('review-short'),
-            padding: const EdgeInsets.all(AppSizes.space4),
-            decoration: BoxDecoration(
-              color: AppColors.bgWarningSubtle,
-              borderRadius: BorderRadius.circular(AppSizes.radius),
-            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -429,9 +418,7 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = viewModel;
-    // Short of credits is shown in the review itself; other refusals here.
-    final sendError = vm.sendError?.code == ApiErrorCodes.creditsShort ? null : vm.sendError;
-    final error = vm.saveError ?? sendError;
+    final error = vm.saveError ?? vm.visibleSendError;
     final lastStep = vm.step == NewAssessmentViewModel.stepCount - 1;
     final busy = vm.saveDraft.running || vm.send.running;
     return SafeArea(
@@ -444,7 +431,7 @@ class _Footer extends StatelessWidget {
           children: [
             // A refusal with no field, like an ended plan: its words and Renew.
             if (error != null && error.field == null) ...[
-              RefusalPanel(error: error),
+              RefusalPanel(message: error.message, offers: error.offers),
               const SizedBox(height: AppSizes.space2),
             ],
             if (lastStep)

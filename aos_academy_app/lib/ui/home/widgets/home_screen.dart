@@ -7,7 +7,8 @@ import '../../../domain/models/home_summary.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
+import '../../core/ui/warning_box.dart';
 import '../view_models/home_viewmodel.dart';
 import 'home_activity_view.dart';
 
@@ -26,16 +27,11 @@ class HomeScreen extends StatelessWidget {
       builder: (context, _) {
         final summary = viewModel.summary;
         if (summary == null) {
-          if (viewModel.load.running) return const Center(child: CircularProgressIndicator());
-          return Padding(
-            padding: const EdgeInsets.all(AppSizes.space6),
-            child: Center(
-              child: ErrorMessage(
-                message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-                retryKey: const Key('home-retry'),
-                onRetry: viewModel.load.execute,
-              ),
-            ),
+          return AsyncLoadView(
+            running: viewModel.load.running,
+            error: viewModel.loadError,
+            retryKey: const Key('home-retry'),
+            onRetry: viewModel.load.execute,
           );
         }
         return RefreshIndicator(
@@ -138,13 +134,8 @@ class _PlanWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return WarningBox(
       key: const Key('home-plan-warning'),
-      padding: const EdgeInsets.all(AppSizes.space4),
-      decoration: BoxDecoration(
-        color: AppColors.bgWarningSubtle,
-        borderRadius: BorderRadius.circular(AppSizes.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

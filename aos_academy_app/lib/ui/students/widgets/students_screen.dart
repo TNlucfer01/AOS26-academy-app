@@ -8,7 +8,7 @@ import '../../../domain/models/student.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../change_level/widgets/change_level_sheet.dart';
@@ -151,16 +151,11 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!viewModel.loaded) {
-      if (viewModel.load.running) return const Center(child: CircularProgressIndicator());
-      return Padding(
-        padding: const EdgeInsets.all(AppSizes.space6),
-        child: Center(
-          child: ErrorMessage(
-            message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-            retryKey: const Key('students-retry'),
-            onRetry: viewModel.load.execute,
-          ),
-        ),
+      return AsyncLoadView(
+        running: viewModel.load.running,
+        error: viewModel.loadError,
+        retryKey: const Key('students-retry'),
+        onRetry: viewModel.load.execute,
       );
     }
     final students = viewModel.students;
@@ -228,7 +223,7 @@ Future<void> _approve(BuildContext context, StudentsViewModel viewModel, Student
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          content: RefusalPanel(error: error),
+          content: RefusalPanel(message: error.message, offers: error.offers),
           actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))],
         ),
       );

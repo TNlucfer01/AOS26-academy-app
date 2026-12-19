@@ -43,11 +43,7 @@ class PaymentViewModel extends ChangeNotifier {
 
   bool get waiting => _payment == null || !_payment!.done;
 
-  String? get checkError => switch (check.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get checkError => check.errorMessage;
 
   Future<Result<void>> _check() async {
     final result = await _payments.getPayment(paymentId);

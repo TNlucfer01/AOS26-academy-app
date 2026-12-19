@@ -12,7 +12,7 @@ import '../../../utils/money.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
 import '../view_models/register_students_viewmodel.dart';
 
 class RegisterStudentsScreen extends StatelessWidget {
@@ -55,18 +55,12 @@ class RegisterStudentsScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: const Text('Register students')),
           body: competition == null
-              ? (viewModel.load.running
-                  ? const Center(child: CircularProgressIndicator())
-                  : Padding(
-                      padding: const EdgeInsets.all(AppSizes.space6),
-                      child: Center(
-                        child: ErrorMessage(
-                          message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-                          retryKey: const Key('register-retry'),
-                          onRetry: viewModel.load.execute,
-                        ),
-                      ),
-                    ))
+              ? AsyncLoadView(
+                  running: viewModel.load.running,
+                  error: viewModel.loadError,
+                  retryKey: const Key('register-retry'),
+                  onRetry: viewModel.load.execute,
+                )
               : Column(
                   children: [
                     _SlotForAll(viewModel: viewModel),

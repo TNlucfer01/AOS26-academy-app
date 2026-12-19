@@ -34,11 +34,7 @@ class RegisterStudentsViewModel extends ChangeNotifier {
   late final Command1<PayLink, List<int>> pay;
 
   /// Why the payment link didn't open, in the server's words.
-  String? get payError => switch (pay.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get payError => pay.errorMessage;
   final int competitionId;
 
   late final Command0<void> load;
@@ -49,17 +45,10 @@ class RegisterStudentsViewModel extends ChangeNotifier {
   List<LevelChoice> get levelChoices => _choices?.levelChoices ?? const [];
   List<CompetitionSlot> get slots => competition?.slots ?? const [];
 
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get loadError => load.errorMessage;
 
   /// The refusal from the last Register, in the server's words.
-  ApiException? get registerError => switch (register.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get registerError => register.apiError;
 
   int? _level;
 

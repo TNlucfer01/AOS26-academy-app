@@ -34,17 +34,10 @@ class ProfileViewModel extends ChangeNotifier {
   AcademyProfile? get profile => _profile;
 
   /// Why the details could not be loaded, in the server's words.
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get loadError => load.errorMessage;
 
   /// Why Help could not open, or null.
-  String? get helpError => switch (openHelp.error) {
-        final ApiException e => e.message,
-        _ => null,
-      };
+  String? get helpError => openHelp.apiError?.message;
 
   Uri? get helpLink => whatsappLink(_profile?.markitechWhatsapp);
 

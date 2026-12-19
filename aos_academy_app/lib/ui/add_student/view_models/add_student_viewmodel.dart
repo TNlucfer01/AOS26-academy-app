@@ -26,12 +26,9 @@ class AddStudentViewModel {
   /// Which button started the last save, to show its spinner.
   bool lastWasApprove = false;
 
-  ApiException? get error => switch (save.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get error => save.apiError;
 
-  String? fieldError(String field) => error?.field == field ? error!.message : null;
+  String? fieldError(String field) => save.fieldError(field);
 
   SavedStudent? get saved => switch (save.result) {
         Ok(:final value) => value,

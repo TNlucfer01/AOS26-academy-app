@@ -96,7 +96,7 @@ class _ChangeLevelSheetState extends State<ChangeLevelSheet> {
               ),
               if (error != null && error.field == null) ...[
                 const SizedBox(height: AppSizes.space2),
-                RefusalPanel(error: error),
+                RefusalPanel(message: error.message, offers: error.offers),
               ],
               const SizedBox(height: AppSizes.space4),
               FilledButton(

@@ -11,7 +11,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
 import '../view_models/competition_viewmodel.dart';
 import 'competition_tile.dart';
 
@@ -29,18 +29,12 @@ class CompetitionScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(entries?.competition.name ?? 'Competition')),
           body: entries == null
-              ? (viewModel.load.running
-                  ? const Center(child: CircularProgressIndicator())
-                  : Padding(
-                      padding: const EdgeInsets.all(AppSizes.space6),
-                      child: Center(
-                        child: ErrorMessage(
-                          message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-                          retryKey: const Key('competition-retry'),
-                          onRetry: viewModel.load.execute,
-                        ),
-                      ),
-                    ))
+              ? AsyncLoadView(
+                  running: viewModel.load.running,
+                  error: viewModel.loadError,
+                  retryKey: const Key('competition-retry'),
+                  onRetry: viewModel.load.execute,
+                )
               : RefreshIndicator(
                   onRefresh: viewModel.load.execute,
                   child: ListView(

@@ -33,10 +33,7 @@ class StudentsViewModel extends ChangeNotifier {
   late final Command1<SavedStudent, int> approve;
 
   /// The refusal from the last Approve, with its ways out.
-  ApiException? get approveError => switch (approve.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get approveError => approve.apiError;
 
   final Set<int> _selected = {};
 
@@ -76,11 +73,7 @@ class StudentsViewModel extends ChangeNotifier {
   List<LevelChoice> get levelChoices => _list?.levelChoices ?? const [];
   bool get loaded => _list != null;
 
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get loadError => load.errorMessage;
 
   Timer? _debounce;
 
