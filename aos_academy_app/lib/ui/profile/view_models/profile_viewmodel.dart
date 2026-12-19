@@ -15,9 +15,8 @@ import '../../../utils/whatsapp.dart';
 class ProfileViewModel extends ChangeNotifier {
   ProfileViewModel({
     required AuthRepository authRepository,
-    required ExternalLinkService links,
-  })  : _auth = authRepository,
-        _links = links {
+    required this._links,
+  }) : _auth = authRepository {
     load = Command0<void>(_load)..execute();
     logout = Command0<void>(_auth.logout);
     openHelp = Command0<void>(_openHelp);
