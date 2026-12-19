@@ -145,7 +145,7 @@ void main() {
     expect(find.text('Waiting for payment'), findsOneWidget);
     final payment = services.api.payments.values.single;
     expect(payment.amountPaise, 15000);
-    expect(payment.registrationIds.length, 1, 'only the new entry, not Anitha');
+    expect(payment.registrationIds.length, 1, reason: 'only the new entry, not Anitha');
 
     services.api.settlePayment(500);
     await tester.pump(const Duration(seconds: 5));
