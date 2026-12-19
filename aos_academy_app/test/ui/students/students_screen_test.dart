@@ -54,6 +54,9 @@ void main() {
     expect(services.api.studentQueries.last.level, 2);
     expect(services.api.studentQueries.last.status, 'active');
 
+    // The chip row scrolls sideways; bring the chip back into view first.
+    await tester.ensureVisible(find.byKey(const Key('students-level-2')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('students-level-2'))); // tap again: all levels
     await tester.pumpAndSettle();
     expect(find.text('Anu'), findsOneWidget);
