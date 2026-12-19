@@ -10,6 +10,7 @@ import 'package:aos_academy_app/domain/models/academy_profile.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/domain/models/home_summary.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
+import 'package:aos_academy_app/domain/models/student_page.dart';
 import 'package:aos_academy_app/utils/result.dart';
 
 import '../../models/fake_academy.dart';
@@ -202,6 +203,33 @@ class FakeApiClient implements ApiClient {
         levelChoices: levelChoices,
       ),
     );
+  }
+
+  @override
+  Future<Result<StudentPage>> getStudent(int id) async {
+    switch (signedIn()) {
+      case Ok(:final value):
+        final row = students.where((s) => s.academyId == value.id && s.student.id == id).firstOrNull;
+        if (row == null) {
+          return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such student.'));
+        }
+        return Result.ok(StudentPage(
+          detail: StudentDetail(
+            student: row.student,
+            fatherName: 'Kumar',
+            motherName: 'Lata',
+            parentPhone: '9876543210',
+            whatsapp: '9876543210',
+            email: 'parent@test.local',
+            username: 'AB${10000 + id}',
+            hasLogin: !row.student.waitingApproval,
+          ),
+          results: row.results,
+          certificates: row.certificates,
+        ));
+      case Failure(:final error):
+        return Result.failure(error);
+    }
   }
 
   /// The passwords handed out by Add and send login and Approve, by student id.

@@ -70,10 +70,10 @@ void main() {
     expect(find.text('No students match.'), findsOneWidget);
   });
 
-  testWidgets('tapping a row says the student page is not available yet', (tester) async {
+  testWidgets('tapping a row opens the student page', (tester) async {
     await openStudents(tester);
     await tester.tap(find.byKey(const Key('student-11')));
-    await tester.pump();
-    expect(find.text('The student page is not available yet.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-details')), findsOneWidget);
   });
 }

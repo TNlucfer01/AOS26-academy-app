@@ -14,6 +14,7 @@ import '../../../domain/models/academy_profile.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../domain/models/student.dart';
+import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
 import 'api_exception.dart';
 import 'model/login_response.dart';
@@ -79,6 +80,9 @@ class ApiClient {
 
   /// POST /api/academy/students/:id/approve (#9).
   Future<Result<SavedStudent>> approveStudent(int id) => _post('/students/$id/approve', const {}, SavedStudent.fromJson);
+
+  /// GET /api/academy/students/:id (#10).
+  Future<Result<StudentPage>> getStudent(int id) => _get('/students/$id', StudentPage.fromJson);
 
   // ---------------------------------------------------------------------------
 
