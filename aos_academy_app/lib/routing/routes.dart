@@ -3,4 +3,5 @@
 abstract final class Routes {
   static const profile = '/profile';
   static const forgotPassword = '/forgot-password';
+  static const changePassword = '/profile/change-password';
 }
