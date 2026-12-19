@@ -23,8 +23,6 @@ class StudentsViewModel extends ChangeNotifier {
   /// How long typing must pause before the search is sent.
   final Duration searchDelay;
 
-  static const levels = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-
   late final Command0<void> load;
 
   StudentFilter _filter = const StudentFilter();
@@ -33,6 +31,9 @@ class StudentsViewModel extends ChangeNotifier {
   StudentList? _list;
   List<Student> get students => _list?.students ?? const [];
   List<StatusChoice> get statusChoices => _list?.statusChoices ?? const [];
+
+  /// Pre-level and Level 1 to 8, worded by the server.
+  List<LevelChoice> get levelChoices => _list?.levelChoices ?? const [];
   bool get loaded => _list != null;
 
   String? get loadError => switch (load.error) {

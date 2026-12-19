@@ -1,5 +1,6 @@
 // AOS26: pretend students for tests (#8 onward), each tied to a fake academy.
 
+import 'package:aos_academy_app/domain/models/level.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 
 class FakeStudent {
@@ -14,10 +15,13 @@ const studentStatusChoices = [
   StatusChoice(value: 'active', words: 'Active'),
 ];
 
+final levelChoices = [for (final l in allLevels) LevelChoice(value: l, words: levelNameOf(l))];
+
 Student fakeStudent(int id, String name, int level, {bool waiting = false}) => Student(
       id: id,
       name: name,
       level: level,
+      levelName: levelNameOf(level),
       status: waiting ? 'waiting_approval' : 'active',
       statusWords: waiting ? 'Waiting approval' : 'Active',
       rollNo: 'R-$id',

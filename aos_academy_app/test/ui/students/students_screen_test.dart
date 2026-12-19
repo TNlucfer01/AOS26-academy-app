@@ -61,7 +61,8 @@ void main() {
 
   testWidgets('no match says so', (tester) async {
     await openStudents(tester);
-    await tester.tap(find.byKey(const Key('students-level-9')));
+    expect(find.widgetWithText(FilterChip, 'Pre-level'), findsOneWidget, reason: 'level chips from the server');
+    await tester.tap(find.byKey(const Key('students-level-0')));
     await tester.pumpAndSettle();
     expect(find.text('No students match.'), findsOneWidget);
   });

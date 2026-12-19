@@ -66,12 +66,12 @@ class _Chips extends StatelessWidget {
             ),
             const SizedBox(width: AppSizes.space2),
           ],
-          for (final level in StudentsViewModel.levels) ...[
+          for (final level in viewModel.levelChoices) ...[
             FilterChip(
-              key: Key('students-level-$level'),
-              label: Text('Level $level'),
-              selected: f.level == level,
-              onSelected: (_) => viewModel.chooseLevel(level),
+              key: Key('students-level-${level.value}'),
+              label: Text(level.words),
+              selected: f.level == level.value,
+              onSelected: (_) => viewModel.chooseLevel(level.value),
             ),
             const SizedBox(width: AppSizes.space2),
           ],
@@ -124,7 +124,7 @@ class _Body extends StatelessWidget {
             key: Key('student-${s.id}'),
             title: Text(s.name, style: AppText.label),
             subtitle: Text(
-              'Level ${s.level} · ${s.statusWords}',
+              '${s.levelName} · ${s.statusWords}',
               style: AppText.secondary.copyWith(color: s.waitingApproval ? AppColors.textWarning : null),
             ),
             trailing: const Icon(Icons.chevron_right),

@@ -194,7 +194,14 @@ class FakeApiClient implements ApiClient {
             (filter.status == null || s.student.status == filter.status))
           s.student,
     ];
-    return Result.ok(StudentList(students: rows, total: rows.length, statusChoices: studentStatusChoices));
+    return Result.ok(
+      StudentList(
+        students: rows,
+        total: rows.length,
+        statusChoices: studentStatusChoices,
+        levelChoices: levelChoices,
+      ),
+    );
   }
 
   @override
