@@ -11,7 +11,16 @@ class FakeAcademy {
     this.standing = 'active',
     this.paidYet = true,
     this.pausedReason,
+    this.ownerName = 'Owner',
+    this.phone = '9876500000',
+    this.whatsapp,
+    this.address,
   });
+
+  final String ownerName;
+  final String phone;
+  final String? whatsapp;
+  final String? address;
 
   final int id;
   final String name;
@@ -35,6 +44,21 @@ class FakeAcademy {
 
 /// Two academies, so tests can check one can't see the other's data.
 List<FakeAcademy> defaultFakeAcademies() => [
-      FakeAcademy(id: 1, name: 'Sri Abacus', email: 'sri@abacus.test', password: 'right password'),
-      FakeAcademy(id: 2, name: 'Star Abacus', email: 'star@abacus.test', password: 'star password'),
+      FakeAcademy(
+        id: 1,
+        name: 'Sri Abacus',
+        email: 'sri@abacus.test',
+        password: 'right password',
+        ownerName: 'Lakshmi R',
+        phone: '9876501234',
+        address: '12 Gandhi Road, Madurai',
+      ),
+      FakeAcademy(
+        id: 2,
+        name: 'Star Abacus',
+        email: 'star@abacus.test',
+        password: 'star password',
+        ownerName: 'Ravi K',
+        phone: '9876505678',
+      ),
     ];

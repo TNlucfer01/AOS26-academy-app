@@ -13,6 +13,9 @@ class AuthRepositoryRemote extends AuthRepository {
       : _api = apiClient,
         _tokens = tokenStorage {
     _api.tokenProvider = () => _token;
+    _api.onSessionEnded = () {
+      if (_status == AuthStatus.loggedIn) sessionEnded();
+    };
   }
 
   final ApiClient _api;
@@ -66,6 +69,18 @@ class AuthRepositoryRemote extends AuthRepository {
   @override
   Future<Result<void>> requestPasswordReset({required String email}) =>
       _api.requestPasswordReset(email: email.trim());
+
+  @override
+  Future<Result<void>> changePassword({required String currentPassword, required String newPassword}) async {
+    switch (await _api.changePassword(currentPassword: currentPassword, newPassword: newPassword)) {
+      case Ok(:final value):
+        await _tokens.write(value);
+        _token = value;
+        return const Result.ok(null);
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
 
   @override
   Future<Result<void>> logout() async {

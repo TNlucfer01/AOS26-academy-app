@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../../domain/models/academy.dart';
+import '../../../domain/models/academy_profile.dart';
 import '../../../utils/result.dart';
 import 'api_exception.dart';
 import 'model/login_response.dart';
@@ -26,6 +27,11 @@ class ApiClient {
   /// Set by the auth repository, so every call carries the current login.
   TokenProvider? tokenProvider;
 
+  /// Set by the auth repository: called when a request with a token is
+  /// answered "your session has ended" (a new password on another phone, or
+  /// a paused login), so the app goes back to the login screen.
+  void Function()? onSessionEnded;
+
   // The free Render server can take a while to wake up.
   static const _timeout = Duration(seconds: 60);
 
@@ -41,6 +47,18 @@ class ApiClient {
   /// GET /api/academy/auth/me: the academy for the current token.
   Future<Result<Academy>> getMe() =>
       _get('/auth/me', (json) => Academy.fromJson(json['academy'] as Map<String, dynamic>));
+
+  /// POST /api/academy/auth/change-password: returns the fresh token for this
+  /// phone; every other phone is logged out (#5).
+  Future<Result<String>> changePassword({required String currentPassword, required String newPassword}) =>
+      _post(
+        '/auth/change-password',
+        {'currentPassword': currentPassword, 'newPassword': newPassword},
+        (json) => json['token'] as String,
+      );
+
+  /// GET /api/academy/profile (#5).
+  Future<Result<AcademyProfile>> getProfile() => _get('/profile', AcademyProfile.fromJson);
 
   // ---------------------------------------------------------------------------
 
@@ -65,6 +83,7 @@ class ApiClient {
     Future<http.Response> Function() request,
     T Function(Map<String, dynamic>) parse,
   ) async {
+    final sentToken = tokenProvider?.call() != null;
     final http.Response res;
     try {
       res = await request().timeout(_timeout);
@@ -98,12 +117,14 @@ class ApiClient {
     final error = (body['error'] as Map<String, dynamic>?) ?? const {};
     final details = Map<String, dynamic>.of(error)
       ..removeWhere((k, _) => const {'code', 'message', 'field'}.contains(k));
-    return Result.failure(ApiException(
+    final exception = ApiException(
       status: res.statusCode,
       code: error['code'] as String? ?? 'SERVER_ERROR',
       message: error['message'] as String? ?? 'Something went wrong. Please try again.',
       field: error['field'] as String?,
       details: details,
-    ));
+    );
+    if (exception.isLoggedOut && sentToken) onSessionEnded?.call();
+    return Result.failure(exception);
   }
 }
