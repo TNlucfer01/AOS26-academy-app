@@ -151,6 +151,7 @@ class Assessment {
     required this.status,
     required this.statusWords,
     required this.timeLimitMinutes,
+    this.levels = const [],
     this.levelNames = const [],
     this.endsAt,
     this.studentCount = 0,
@@ -168,6 +169,9 @@ class Assessment {
   /// The server's words: "Draft", "Running", "Closed".
   final String statusWords;
   final int timeLimitMinutes;
+
+  /// The levels it has a paper for, once sent (#20: only these can be added).
+  final List<int> levels;
   final List<String> levelNames;
   final DateTime? endsAt;
   final int studentCount;
@@ -186,6 +190,7 @@ class Assessment {
         status: json['status'] as String,
         statusWords: json['statusWords'] as String,
         timeLimitMinutes: (json['timeLimitMinutes'] as num).toInt(),
+        levels: [for (final l in (json['levels'] as List?) ?? const []) (l as num).toInt()],
         levelNames: ((json['levelNames'] as List?) ?? const []).cast<String>(),
         endsAt: json['endsAt'] == null ? null : DateTime.parse(json['endsAt'] as String),
         studentCount: (json['studentCount'] as num?)?.toInt() ?? 0,
@@ -278,16 +283,20 @@ class LevelResults {
 }
 
 class NotTaken {
-  const NotTaken({required this.studentId, required this.name, required this.levelName});
+  const NotTaken({required this.studentId, required this.name, required this.levelName, this.started = false});
 
   final int studentId;
   final String name;
   final String levelName;
 
+  /// Taking it now (#20): only those who haven't started can be removed.
+  final bool started;
+
   factory NotTaken.fromJson(Map<String, dynamic> json) => NotTaken(
         studentId: (json['studentId'] as num).toInt(),
         name: json['name'] as String,
         levelName: json['levelName'] as String,
+        started: json['started'] as bool? ?? false,
       );
 }
 

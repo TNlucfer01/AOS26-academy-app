@@ -504,13 +504,15 @@ class FakeApiClient implements ApiClient {
         if (a.studentIds.contains(s.student.id))
           AssessmentStudent(id: s.student.id, name: s.student.name, level: s.student.level, levelName: s.student.levelName),
     ];
-    final levels = {for (final s in picked) s.level}.toList()..sort();
+    // Once sent, the server's levels are those set at Send (#20).
+    final levels = (a.status == 'draft' ? {for (final s in picked) s.level} : _paperLevels(a)).toList()..sort();
     return Assessment(
       id: a.id,
       name: a.name,
       status: a.status,
       statusWords: a.statusWords,
       timeLimitMinutes: a.timeLimitMinutes,
+      levels: levels,
       levelNames: [for (final l in levels) levelNameOf(l)],
       endsAt: a.endsAt,
       studentCount: a.studentIds.length,
@@ -667,6 +669,7 @@ class FakeApiClient implements ApiClient {
     }
     a.creditsLeft -= needed; // held
     t.status = 'sent';
+    _paperLevels(t);
     for (final s in students.where((s) => t.studentIds.contains(s.student.id))) {
       parentMessages.add('${s.student.name}: ${t.name}');
     }
@@ -717,7 +720,12 @@ class FakeApiClient implements ApiClient {
           notTaken: [
             for (final s in picked)
               if (!t.results.containsKey(s.student.id))
-                NotTaken(studentId: s.student.id, name: s.student.name, levelName: s.student.levelName),
+                NotTaken(
+                  studentId: s.student.id,
+                  name: s.student.name,
+                  levelName: s.student.levelName,
+                  started: t.started.containsKey(s.student.id),
+                ),
           ],
         ));
       case Failure(:final error):
@@ -826,6 +834,105 @@ class FakeApiClient implements ApiClient {
       case Failure(:final error):
         return Result.failure(error);
     }
+  }
+
+  // ---- Add or remove students after Send (#20) -----------------------------
+
+  /// The levels [t] has questions for. The server copies them per level at
+  /// Send; here they are the levels of its students then, kept from then on.
+  Set<int> _paperLevels(FakeAssessment t) => t.paperLevels ??= {
+        for (final s in students)
+          if (t.studentIds.contains(s.student.id)) s.student.level,
+      };
+
+  @override
+  Future<Result<int>> addAssessmentStudents(int id, List<int> studentIds) async {
+    _tickAssessments();
+    final FakeAssessment t;
+    switch (_running(id)) {
+      case Ok(:final value):
+        t = value;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+    final a = academies.firstWhere((x) => x.id == t.academyId);
+    if (a.standing == 'expired') return Result.failure(_notActive('send assessments'));
+    final ids = studentIds.toSet().toList();
+    final picked = [
+      for (final s in students)
+        if (ids.contains(s.student.id) && s.academyId == a.id && !s.student.waitingApproval) s,
+    ];
+    if (ids.isEmpty || picked.length != ids.length) {
+      return const Result.failure(ApiException(
+        status: 400,
+        code: 'INVALID',
+        message: 'Pick active students of your academy.',
+        field: 'studentIds',
+      ));
+    }
+    if (ids.any(t.studentIds.contains)) {
+      return const Result.failure(ApiException(
+        status: 400,
+        code: 'INVALID',
+        message: 'A picked student is already in it.',
+        field: 'studentIds',
+      ));
+    }
+    final papers = _paperLevels(t);
+    final outside = picked.where((s) => !papers.contains(s.student.level)).firstOrNull;
+    if (outside != null) {
+      return Result.failure(ApiException(
+        status: 409,
+        code: 'LEVEL_WITHOUT_QUESTIONS',
+        message: '${outside.student.name} is in ${outside.student.levelName}, which has no questions in ${t.name}. '
+            'Only students in ${[for (final l in papers.toList()..sort()) levelNameOf(l)].join(', ')} can be added.',
+        field: 'studentIds',
+      ));
+    }
+    final needed = ids.length;
+    if (needed > a.creditsLeft) {
+      final missing = needed - a.creditsLeft;
+      return Result.failure(ApiException(
+        status: 409,
+        code: ApiErrorCodes.creditsShort,
+        message:
+            'You need $needed credits and have ${a.creditsLeft}. Remove $missing ${missing == 1 ? 'student' : 'students'} or buy an add-on.',
+        details: {'needed': needed, 'have': a.creditsLeft, 'missing': missing},
+      ));
+    }
+    a.creditsLeft -= needed; // held
+    t.studentIds = [...t.studentIds, ...ids];
+    for (final s in picked) {
+      parentMessages.add('${s.student.name}: ${t.name}');
+    }
+    return Result.ok(needed);
+  }
+
+  @override
+  Future<Result<int>> removeAssessmentStudent(int id, int studentId) async {
+    _tickAssessments();
+    final FakeAssessment t;
+    switch (_running(id)) {
+      case Ok(:final value):
+        t = value;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+    if (!t.studentIds.contains(studentId)) {
+      return const Result.failure(
+        ApiException(status: 404, code: 'NOT_FOUND', message: 'This student is not in the assessment.'),
+      );
+    }
+    if (t.results.containsKey(studentId) || t.started.containsKey(studentId)) {
+      return const Result.failure(ApiException(
+        status: 409,
+        code: 'ALREADY_STARTED',
+        message: 'This student has started, so they can no longer be removed.',
+      ));
+    }
+    t.studentIds = [...t.studentIds]..remove(studentId);
+    academies.firstWhere((x) => x.id == t.academyId).creditsLeft += 1;
+    return const Result.ok(1);
   }
 
   @override
