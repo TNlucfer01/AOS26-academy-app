@@ -38,6 +38,10 @@ abstract class AuthRepository extends ChangeNotifier {
   /// Asks the server to email a reset link (#4). Succeeds for any email.
   Future<Result<void>> requestPasswordReset({required String email});
 
+  /// Changes the password (#5). This phone keeps a fresh token; every other
+  /// phone is logged out by the server.
+  Future<Result<void>> changePassword({required String currentPassword, required String newPassword});
+
   /// Forgets the token on this phone.
   Future<Result<void>> logout();
 

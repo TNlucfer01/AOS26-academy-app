@@ -6,6 +6,7 @@ import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/data/services/api/model/login_response.dart';
 import 'package:aos_academy_app/domain/models/academy.dart';
+import 'package:aos_academy_app/domain/models/academy_profile.dart';
 import 'package:aos_academy_app/utils/result.dart';
 
 import '../../models/fake_academy.dart';
@@ -22,6 +23,9 @@ class FakeApiClient implements ApiClient {
 
   @override
   TokenProvider? tokenProvider;
+
+  @override
+  void Function()? onSessionEnded;
 
   /// Set to make every call fail as if the phone had no internet.
   bool offline = false;
@@ -44,6 +48,8 @@ class FakeApiClient implements ApiClient {
     final token = tokenProvider?.call();
     final id = token == null ? null : _tokens[token];
     if (id == null || ended.contains(token)) {
+      // Like the real client: a request with a token that has ended.
+      if (token != null) onSessionEnded?.call();
       return const Result.failure(ApiException(
         status: 401,
         code: ApiErrorCodes.sessionExpired,
@@ -119,6 +125,71 @@ class FakeApiClient implements ApiClient {
       if (id == academyId) ended.add(token);
     });
   }
+
+  @override
+  Future<Result<AcademyProfile>> getProfile() async => switch (signedIn()) {
+        Ok(:final value) => Result.ok(AcademyProfile(
+            id: value.id,
+            name: value.name,
+            ownerName: value.ownerName,
+            phone: value.phone,
+            whatsapp: value.whatsapp,
+            email: value.email,
+            address: value.address,
+            loginEmail: value.email,
+            markitechWhatsapp: markitechWhatsapp,
+          )),
+        Failure(:final error) => Result.failure(error),
+      };
+
+  @override
+  Future<Result<String>> changePassword({required String currentPassword, required String newPassword}) async {
+    final FakeAcademy a;
+    switch (signedIn()) {
+      case Ok(:final value):
+        a = value;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+    if (a.password != currentPassword) {
+      return const Result.failure(ApiException(
+        status: 400,
+        code: 'WRONG_PASSWORD',
+        message: "That isn't your current password.",
+        field: 'currentPassword',
+      ));
+    }
+    if (newPassword.length < 10) {
+      return const Result.failure(ApiException(
+        status: 400,
+        code: 'WEAK_PASSWORD',
+        message: 'Use at least 10 characters.',
+        field: 'newPassword',
+      ));
+    }
+    if (newPassword == currentPassword) {
+      return const Result.failure(ApiException(
+        status: 400,
+        code: 'SAME_PASSWORD',
+        message: 'Choose a password you are not using now.',
+        field: 'newPassword',
+      ));
+    }
+    resetPasswordByLink(a.id, newPassword); // every older token ends
+    final token = 'token-${a.id}-${_tokens.length}';
+    _tokens[token] = a.id;
+    return Result.ok(token);
+  }
+
+  /// A token for [academyId] as if another phone logged in, for tests.
+  String loginOnAnotherPhone(int academyId) {
+    final token = 'token-$academyId-${_tokens.length}';
+    _tokens[token] = academyId;
+    return token;
+  }
+
+  /// True while [token] still opens the academy's data.
+  bool isTokenActive(String token) => _tokens.containsKey(token) && !ended.contains(token);
 
   @override
   Future<Result<Academy>> getMe() async => switch (signedIn()) {
