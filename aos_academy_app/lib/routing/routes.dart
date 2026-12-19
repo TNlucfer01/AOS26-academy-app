@@ -7,8 +7,18 @@ abstract final class Routes {
   static const plan = '/plan';
   static const addStudent = '/students/add';
 
-  /// Arguments: the student's id (int).
-  static const student = '/students/page';
+  /// A student's page, e.g. `/students/42`. The id is in the name, not in
+  /// arguments, so a browser refresh or a bookmark can open the same student.
+  static String student(int id) => '/students/$id';
+
+  static final _studentName = RegExp(r'^/students/([1-9][0-9]{0,9})$');
+
+  /// The student id in [name], or null when [name] is not a student's page
+  /// (for example `/students/add`, or an old or mistyped link).
+  static int? studentIdIn(String? name) {
+    final match = _studentName.firstMatch(name ?? '');
+    return match == null ? null : int.parse(match.group(1)!);
+  }
 
   /// Arguments: the StudentDetail to edit.
   static const editStudent = '/students/edit';
