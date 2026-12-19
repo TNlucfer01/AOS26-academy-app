@@ -62,7 +62,6 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
       (context) => _owned(
         create: (context) => CompetitionViewModel(
           competitionsRepository: context.read<CompetitionsRepository>(),
-          links: context.read<ExternalLinkService>(),
           competitionId: id,
         ),
         builder: (viewModel) => CompetitionScreen(viewModel: viewModel),
@@ -75,7 +74,6 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
       (context) => _owned(
         create: (context) => RegisterStudentsViewModel(
           competitionsRepository: context.read<CompetitionsRepository>(),
-          links: context.read<ExternalLinkService>(),
           competitionId: id,
         ),
         builder: (viewModel) => RegisterStudentsScreen(viewModel: viewModel),
@@ -88,7 +86,6 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
       (context) => _owned(
         create: (context) => PaymentViewModel(
           paymentsRepository: context.read<PaymentsRepository>(),
-          competitionsRepository: context.read<CompetitionsRepository>(),
           paymentId: id,
         ),
         builder: (viewModel) => PaymentScreen(viewModel: viewModel),

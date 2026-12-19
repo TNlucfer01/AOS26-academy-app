@@ -39,22 +39,31 @@ List<SingleChildWidget> repositories() => [
           tokenStorage: context.read<TokenStorageService>(),
         )..start(),
       ),
-      ChangeNotifierProvider<HomeRepository>(
-        create: (context) => HomeRepositoryRemote(
-          apiClient: context.read<ApiClient>(),
-          authRepository: context.read<AuthRepository>(),
-        ),
-      ),
       ChangeNotifierProvider<StudentsRepository>(
         create: (context) => StudentsRepositoryRemote(apiClient: context.read<ApiClient>()),
       ),
       ChangeNotifierProvider<CompetitionsRepository>(
-        create: (context) => CompetitionsRepositoryRemote(apiClient: context.read<ApiClient>()),
+        create: (context) => CompetitionsRepositoryRemote(
+          apiClient: context.read<ApiClient>(),
+          links: context.read<ExternalLinkService>(),
+        ),
       ),
       ChangeNotifierProvider<AssessmentsRepository>(
         create: (context) => AssessmentsRepositoryRemote(apiClient: context.read<ApiClient>()),
       ),
       Provider<PaymentsRepository>(
-        create: (context) => PaymentsRepositoryRemote(apiClient: context.read<ApiClient>()),
+        create: (context) => PaymentsRepositoryRemote(
+          apiClient: context.read<ApiClient>(),
+          competitionsRepository: context.read<CompetitionsRepository>(),
+        ),
+      ),
+      ChangeNotifierProvider<HomeRepository>(
+        create: (context) => HomeRepositoryRemote(
+          apiClient: context.read<ApiClient>(),
+          authRepository: context.read<AuthRepository>(),
+          studentsRepository: context.read<StudentsRepository>(),
+          assessmentsRepository: context.read<AssessmentsRepository>(),
+          competitionsRepository: context.read<CompetitionsRepository>(),
+        ),
       ),
     ];

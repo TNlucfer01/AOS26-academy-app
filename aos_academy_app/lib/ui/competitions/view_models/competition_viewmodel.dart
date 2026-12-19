@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../data/services/api/api_exception.dart';
-import '../../../data/services/external_link_service.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../utils/command.dart';
@@ -16,12 +15,10 @@ import '../../../utils/result.dart';
 class CompetitionViewModel extends ChangeNotifier {
   CompetitionViewModel({
     required CompetitionsRepository competitionsRepository,
-    required ExternalLinkService links,
     required this.competitionId,
-  })  : _competitions = competitionsRepository,
-        _links = links {
+  }) : _competitions = competitionsRepository {
     load = Command0<void>(_load)..execute();
-    pay = Command1<PayLink, List<int>>((ids) => openPayLink(_competitions, _links, competitionId, ids));
+    pay = Command1<PayLink, List<int>>((ids) => _competitions.payAndOpen(competitionId, ids));
     moveSlot = Command1<void, ({int registrationId, int slot})>(
       (m) => _competitions.moveSlot(competitionId, m.registrationId, m.slot),
     );
@@ -30,7 +27,6 @@ class CompetitionViewModel extends ChangeNotifier {
   }
 
   final CompetitionsRepository _competitions;
-  final ExternalLinkService _links;
   final int competitionId;
 
   late final Command0<void> load;
@@ -74,24 +70,4 @@ class CompetitionViewModel extends ChangeNotifier {
     _competitions.removeListener(_reload);
     super.dispose();
   }
-}
-
-/// Opens one payment link for [registrationIds] and shows it over the app
-/// (#15). Shared by the competition and the Register screen.
-Future<Result<PayLink>> openPayLink(
-  CompetitionsRepository competitions,
-  ExternalLinkService links,
-  int competitionId,
-  List<int> registrationIds,
-) async {
-  final result = await competitions.pay(competitionId, registrationIds);
-  if (result case Ok(:final value)) {
-    final opened = await links.openOverApp(value.url);
-    if (!opened) {
-      return const Result.failure(
-        ApiException(status: 0, code: 'LINK_NOT_OPENED', message: "The payment page didn't open. Please try again."),
-      );
-    }
-  }
-  return result;
 }

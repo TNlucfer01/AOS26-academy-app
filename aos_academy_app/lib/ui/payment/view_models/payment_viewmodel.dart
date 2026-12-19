@@ -6,7 +6,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../data/repositories/payments/payments_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/payment.dart';
@@ -16,11 +15,9 @@ import '../../../utils/result.dart';
 class PaymentViewModel extends ChangeNotifier {
   PaymentViewModel({
     required PaymentsRepository paymentsRepository,
-    required CompetitionsRepository competitionsRepository,
     required this.paymentId,
     this.every = const Duration(seconds: 5),
-  })  : _payments = paymentsRepository,
-        _competitions = competitionsRepository {
+  }) : _payments = paymentsRepository {
     check = Command0<void>(_check)..execute();
     _timer = Timer.periodic(every, (_) {
       if (!check.running) check.execute();
@@ -28,7 +25,6 @@ class PaymentViewModel extends ChangeNotifier {
   }
 
   final PaymentsRepository _payments;
-  final CompetitionsRepository _competitions;
   final int paymentId;
 
   /// How often to check while waiting.
@@ -52,8 +48,6 @@ class PaymentViewModel extends ChangeNotifier {
       if (value.done) {
         _timer?.cancel();
         _timer = null;
-        // The competition and its entries now show Paid.
-        if (value.competitionId != null) _competitions.paymentSettled();
       }
       notifyListeners();
     }

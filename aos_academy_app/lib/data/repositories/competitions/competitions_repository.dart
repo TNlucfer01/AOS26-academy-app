@@ -24,6 +24,9 @@ abstract class CompetitionsRepository extends ChangeNotifier {
   /// Opens one payment link for these unpaid entries (#15).
   Future<Result<PayLink>> pay(int competitionId, List<int> registrationIds);
 
+  /// Creates a payment link and opens it over the app (#15).
+  Future<Result<PayLink>> payAndOpen(int competitionId, List<int> registrationIds);
+
   /// Moves an entry to another slot, until registration closes (#15).
   Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot);
 
