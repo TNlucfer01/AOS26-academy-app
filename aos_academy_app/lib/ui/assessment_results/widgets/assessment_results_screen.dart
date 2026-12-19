@@ -84,6 +84,8 @@ class AssessmentResultsScreen extends StatelessWidget {
                             if (r.running)
                               OutlinedButton(
                                 key: const Key('results-remind'),
+                                // Sized to its text: the theme's full-width buttons can't sit in a Row.
+                                style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
                                 onPressed: viewModel.remind.running ? null : () => _remind(context),
                                 child: BusyLabel(busy: viewModel.remind.running, label: 'Remind'),
                               ),
