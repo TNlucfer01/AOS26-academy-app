@@ -1,0 +1,21 @@
+// AOS26: the academy's assessments (ticket #16 onward). The Assessments tab
+// and Home listen, and reload after a draft is saved or an assessment sent.
+
+import 'package:flutter/foundation.dart';
+
+import '../../../domain/models/assessment.dart';
+import '../../../utils/result.dart';
+
+abstract class AssessmentsRepository extends ChangeNotifier {
+  /// Drafts, running and closed.
+  Future<Result<List<Assessment>>> getAssessments();
+
+  /// Credits left, active students and each level's usual mix.
+  Future<Result<AssessmentForm>> getForm();
+
+  /// One assessment, with its students and counts per level.
+  Future<Result<Assessment>> getAssessment(int id);
+
+  /// Save as draft: new when [id] is null.
+  Future<Result<Assessment>> saveDraft(AssessmentDraft draft, {int? id});
+}

@@ -7,6 +7,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/payments/payments_repository.dart';
@@ -21,6 +22,8 @@ import '../ui/change_password/view_models/change_password_viewmodel.dart';
 import '../ui/change_password/widgets/change_password_screen.dart';
 import '../ui/competitions/view_models/competition_viewmodel.dart';
 import '../ui/competitions/widgets/competition_screen.dart';
+import '../ui/new_assessment/view_models/new_assessment_viewmodel.dart';
+import '../ui/new_assessment/widgets/new_assessment_screen.dart';
 import '../ui/payment/view_models/payment_viewmodel.dart';
 import '../ui/payment/widgets/payment_screen.dart';
 import '../ui/plan/widgets/plan_screen.dart';
@@ -115,6 +118,15 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
             paymentsRepository: context.read<PaymentsRepository>(),
             competitionsRepository: context.read<CompetitionsRepository>(),
             paymentId: settings.arguments! as int,
+          ),
+        ),
+      ),
+    Routes.newAssessment => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) => NewAssessmentScreen(
+          viewModel: NewAssessmentViewModel(
+            assessmentsRepository: context.read<AssessmentsRepository>(),
+            assessmentId: settings.arguments as int?,
           ),
         ),
       ),

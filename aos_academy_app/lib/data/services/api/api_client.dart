@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../domain/models/academy.dart';
 import '../../../domain/models/academy_profile.dart';
+import '../../../domain/models/assessment.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../domain/models/payment.dart';
@@ -163,6 +164,34 @@ class ApiClient {
   /// GET /api/academy/payments/:id (#15, A-17).
   Future<Result<AcademyPayment>> getPayment(int id) =>
       _get('/payments/$id', (json) => AcademyPayment.fromJson(json['payment'] as Map<String, dynamic>));
+
+  /// GET /api/academy/assessments (#16).
+  Future<Result<List<Assessment>>> getAssessments() => _get(
+        '/assessments',
+        (json) => [
+          for (final a in json['assessments'] as List<dynamic>) Assessment.fromJson(a as Map<String, dynamic>),
+        ],
+      );
+
+  /// GET /api/academy/assessments/new (#16).
+  Future<Result<AssessmentForm>> getAssessmentForm() => _get('/assessments/new', AssessmentForm.fromJson);
+
+  /// GET /api/academy/assessments/:id (#16).
+  Future<Result<Assessment>> getAssessment(int id) =>
+      _get('/assessments/$id', (json) => Assessment.fromJson(json['assessment'] as Map<String, dynamic>));
+
+  /// POST /api/academy/assessments (#16): save as draft.
+  Future<Result<Assessment>> createAssessmentDraft(AssessmentDraft draft) => _post(
+        '/assessments',
+        draft.toJson(),
+        (json) => Assessment.fromJson(json['assessment'] as Map<String, dynamic>),
+      );
+
+  /// PUT /api/academy/assessments/:id (#16): change a draft.
+  Future<Result<Assessment>> updateAssessmentDraft(int id, AssessmentDraft draft) => _send(
+        () => _client.put(_uri('/assessments/$id'), headers: _headers(), body: jsonEncode(draft.toJson())),
+        (json) => Assessment.fromJson(json['assessment'] as Map<String, dynamic>),
+      );
 
   // ---------------------------------------------------------------------------
 
