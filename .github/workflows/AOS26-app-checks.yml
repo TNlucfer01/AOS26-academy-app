@@ -1,0 +1,28 @@
+# AOS26: checks the Academy app on every push and pull request.
+# GitHub runs these for you, so a broken change shows a red mark on the PR
+# before anyone merges it.
+name: AOS26 app checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aos_academy_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      # Installs the packages that pubspec.yaml asks for.
+      - run: flutter pub get
+      # Finds code errors and lint warnings (infos are shown but don't fail).
+      - run: flutter analyze --no-fatal-infos
+      # Runs every test under test/.
+      - run: flutter test
