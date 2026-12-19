@@ -214,19 +214,103 @@ class FakeApiClient implements ApiClient {
           return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such student.'));
         }
         return Result.ok(StudentPage(
-          detail: StudentDetail(
-            student: row.student,
-            fatherName: 'Kumar',
-            motherName: 'Lata',
-            parentPhone: '9876543210',
-            whatsapp: '9876543210',
-            email: 'parent@test.local',
-            username: 'AB${10000 + id}',
-            hasLogin: !row.student.waitingApproval,
-          ),
+          detail: _detail(row),
           results: row.results,
           certificates: row.certificates,
+          canDelete: DeleteDecision(ok: row.deleteBlockedReason == null, reason: row.deleteBlockedReason),
         ));
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  StudentDetail _detail(FakeStudent row) => StudentDetail(
+        student: row.student,
+        fatherName: row.fatherName,
+        motherName: row.motherName,
+        parentPhone: row.parentPhone,
+        whatsapp: row.whatsapp,
+        email: row.email,
+        username: 'AB${10000 + row.student.id}',
+        hasLogin: !row.student.waitingApproval,
+      );
+
+  /// The signed-in academy's student [id], or the failure the server sends.
+  Result<FakeStudent> _ownStudent(int id) {
+    switch (signedIn()) {
+      case Ok(:final value):
+        final row = students.where((s) => s.academyId == value.id && s.student.id == id).firstOrNull;
+        return row == null
+            ? const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such student.'))
+            : Result.ok(row);
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  @override
+  Future<Result<StudentDetail>> updateStudent(int id, NewStudent details) async {
+    switch (_ownStudent(id)) {
+      case Ok(:final value):
+        if (details.email.trim().isEmpty || !details.email.contains('@')) {
+          return const Result.failure(
+            ApiException(status: 400, code: 'INVALID', message: 'Enter a valid email.', field: 'email'),
+          );
+        }
+        final s = value.student;
+        value
+          ..student = Student(
+            id: s.id,
+            name: details.name.trim(),
+            level: s.level,
+            levelName: s.levelName,
+            status: s.status,
+            statusWords: s.statusWords,
+            rollNo: s.rollNo,
+          )
+          ..fatherName = details.fatherName
+          ..motherName = details.motherName
+          ..parentPhone = details.parentPhone
+          ..whatsapp = details.whatsapp
+          ..email = details.email;
+        return Result.ok(_detail(value));
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  @override
+  Future<Result<StudentLogin>> sendLoginAgain(int id) async {
+    switch (_ownStudent(id)) {
+      case Ok(:final value):
+        final password = 'again${id}pass';
+        studentPasswords[id] = password;
+        return Result.ok(StudentLogin(
+          username: 'AB${10000 + id}',
+          password: password,
+          sentTo: ['Email to ${value.email}'],
+        ));
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  @override
+  Future<Result<void>> deleteStudent(int id, {required String confirmName}) async {
+    switch (_ownStudent(id)) {
+      case Ok(:final value):
+        if (confirmName.trim() != value.student.name) {
+          return const Result.failure(
+            ApiException(status: 400, code: 'NAME_MISMATCH', message: 'Type the name exactly.', field: 'confirmName'),
+          );
+        }
+        if (value.deleteBlockedReason != null) {
+          return Result.failure(
+            ApiException(status: 409, code: 'STUDENT_HAS_HISTORY', message: value.deleteBlockedReason!),
+          );
+        }
+        students.remove(value);
+        return const Result.ok(null);
       case Failure(:final error):
         return Result.failure(error);
     }

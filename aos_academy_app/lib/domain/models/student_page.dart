@@ -118,15 +118,25 @@ class LevelChange {
       );
 }
 
+/// May the academy delete this student, and if not, the server's reason.
+class DeleteDecision {
+  const DeleteDecision({required this.ok, this.reason});
+
+  final bool ok;
+  final String? reason;
+}
+
 class StudentPage {
   const StudentPage({
     required this.detail,
     this.results = const [],
     this.certificates = const [],
     this.levelHistory = const [],
+    this.canDelete = const DeleteDecision(ok: true),
   });
 
   final StudentDetail detail;
+  final DeleteDecision canDelete;
   final List<StudentResult> results;
   final List<StudentCertificate> certificates;
   final List<LevelChange> levelHistory;
@@ -138,6 +148,10 @@ class StudentPage {
       results: [for (final r in list('results')) StudentResult.fromJson(r)],
       certificates: [for (final c in list('certificates')) StudentCertificate.fromJson(c)],
       levelHistory: [for (final h in list('levelHistory')) LevelChange.fromJson(h)],
+      canDelete: switch (json['canDelete']) {
+        final Map<String, dynamic> d => DeleteDecision(ok: d['ok'] as bool? ?? false, reason: d['reason'] as String?),
+        _ => const DeleteDecision(ok: true),
+      },
     );
   }
 }

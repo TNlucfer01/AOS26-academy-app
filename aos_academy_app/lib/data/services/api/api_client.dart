@@ -84,6 +84,25 @@ class ApiClient {
   /// GET /api/academy/students/:id (#10).
   Future<Result<StudentPage>> getStudent(int id) => _get('/students/$id', StudentPage.fromJson);
 
+  /// PUT /api/academy/students/:id (#11). The level is kept by the server.
+  Future<Result<StudentDetail>> updateStudent(int id, NewStudent details) => _send(
+        () => _client.put(_uri('/students/$id'), headers: _headers(), body: jsonEncode(details.toJson())),
+        (json) => StudentDetail.fromJson(json['student'] as Map<String, dynamic>),
+      );
+
+  /// POST /api/academy/students/:id/login (#11): a new password, shown once.
+  Future<Result<StudentLogin>> sendLoginAgain(int id) => _post(
+        '/students/$id/login',
+        const {},
+        (json) => StudentLogin.fromJson(json['login'] as Map<String, dynamic>),
+      );
+
+  /// DELETE /api/academy/students/:id (#11), with the name typed to confirm.
+  Future<Result<void>> deleteStudent(int id, {required String confirmName}) => _send(
+        () => _client.delete(_uri('/students/$id'), headers: _headers(), body: jsonEncode({'confirmName': confirmName})),
+        (_) {},
+      );
+
   // ---------------------------------------------------------------------------
 
   Uri _uri(String path, [Map<String, String>? query]) {

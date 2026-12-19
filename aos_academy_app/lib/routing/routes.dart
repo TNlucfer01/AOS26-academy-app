@@ -9,4 +9,7 @@ abstract final class Routes {
 
   /// Arguments: the student's id (int).
   static const student = '/students/page';
+
+  /// Arguments: the StudentDetail to edit.
+  static const editStudent = '/students/edit';
 }

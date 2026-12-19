@@ -1,13 +1,17 @@
 // AOS26: A-08 Student page (ticket #10): details, the growth graph, the marks
 // table (test, date, level, marks, time), certificates and level changes.
-// Edit, Send login again and Delete come with #11; Change level with #12.
+// The menu has Edit, Send login again and Delete (#11); Change level comes
+// with #12.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student_page.dart';
+import '../../../routing/routes.dart';
+import '../../../utils/result.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/error_message.dart';
+import '../../core/ui/login_once_view.dart';
 import '../view_models/student_page_viewmodel.dart';
 import 'growth_graph.dart';
 
@@ -23,7 +27,25 @@ class StudentPageScreen extends StatelessWidget {
       builder: (context, _) {
         final page = viewModel.page;
         return Scaffold(
-          appBar: AppBar(title: Text(page?.detail.student.name ?? 'Student')),
+          appBar: AppBar(
+            title: Text(page?.detail.student.name ?? 'Student'),
+            actions: [
+              if (page != null)
+                PopupMenuButton<_Action>(
+                  key: const Key('student-menu'),
+                  onSelected: (action) => switch (action) {
+                    _Action.edit => Navigator.of(context).pushNamed(Routes.editStudent, arguments: page.detail),
+                    _Action.login => _sendLoginAgain(context, viewModel),
+                    _Action.delete => _delete(context, viewModel, page),
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: _Action.edit, key: Key('student-edit'), child: Text('Edit')),
+                    PopupMenuItem(value: _Action.login, key: Key('student-login'), child: Text('Send login again')),
+                    PopupMenuItem(value: _Action.delete, key: Key('student-delete'), child: Text('Delete')),
+                  ],
+                ),
+            ],
+          ),
           body: page == null
               ? (viewModel.load.running
                   ? const Center(child: CircularProgressIndicator())
@@ -183,6 +205,102 @@ class _MarksTable extends StatelessWidget {
             ]),
         ],
       ),
+    );
+  }
+}
+
+enum _Action { edit, login, delete }
+
+void _snack(BuildContext context, String text) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewModel) async {
+  await viewModel.sendLoginAgain.execute();
+  if (!context.mounted) return;
+  switch (viewModel.sendLoginAgain.result) {
+    case Ok(:final value):
+      await showLoginOnce(context, studentName: viewModel.page?.detail.student.name ?? 'Student', login: value);
+    default:
+      final error = viewModel.actionError(viewModel.sendLoginAgain);
+      if (error != null) _snack(context, error);
+  }
+}
+
+/// Delete (#11): blocked with the server's reason, or confirmed by typing the
+/// name exactly. After it, back to the list.
+Future<void> _delete(BuildContext context, StudentPageViewModel viewModel, StudentPage page) async {
+  final name = page.detail.student.name;
+  if (!page.canDelete.ok) {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("$name can't be deleted"),
+        content: Text(page.canDelete.reason ?? '', key: const Key('delete-blocked')),
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))],
+      ),
+    );
+    return;
+  }
+  final typed = await showDialog<String>(context: context, builder: (_) => _ConfirmDelete(viewModel: viewModel, name: name));
+  if (typed == null) return;
+  await viewModel.delete.execute(typed);
+  if (!context.mounted) return;
+  if (viewModel.delete.completed) {
+    _snack(context, '$name is deleted.');
+    Navigator.of(context).pop();
+  } else {
+    final error = viewModel.actionError(viewModel.delete);
+    if (error != null) _snack(context, error);
+  }
+}
+
+class _ConfirmDelete extends StatefulWidget {
+  const _ConfirmDelete({required this.viewModel, required this.name});
+
+  final StudentPageViewModel viewModel;
+  final String name;
+
+  @override
+  State<_ConfirmDelete> createState() => _ConfirmDeleteState();
+}
+
+class _ConfirmDeleteState extends State<_ConfirmDelete> {
+  final _typed = TextEditingController();
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ok = widget.viewModel.nameMatches(_typed.text);
+    return AlertDialog(
+      title: Text('Delete ${widget.name}?'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('This cannot be undone. Type the student\'s name to confirm.', style: AppText.body),
+          const SizedBox(height: AppSizes.space3),
+          TextField(
+            key: const Key('delete-name'),
+            controller: _typed,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(labelText: widget.name),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        FilledButton(
+          key: const Key('delete-confirm'),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.bgDanger),
+          onPressed: ok ? () => Navigator.of(context).pop(_typed.text) : null,
+          child: const Text('Delete'),
+        ),
+      ],
     );
   }
 }

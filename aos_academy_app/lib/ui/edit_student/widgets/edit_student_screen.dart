@@ -1,0 +1,107 @@
+// AOS26: Edit student (ticket #11).
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../domain/models/student.dart';
+import '../../core/themes/app_theme.dart';
+import '../../core/ui/busy_label.dart';
+import '../view_models/edit_student_viewmodel.dart';
+
+class EditStudentScreen extends StatefulWidget {
+  const EditStudentScreen({super.key, required this.viewModel});
+
+  final EditStudentViewModel viewModel;
+
+  @override
+  State<EditStudentScreen> createState() => _EditStudentScreenState();
+}
+
+class _EditStudentScreenState extends State<EditStudentScreen> {
+  late final d = widget.viewModel.detail;
+  late final _name = TextEditingController(text: d.student.name);
+  late final _father = TextEditingController(text: d.fatherName ?? '');
+  late final _mother = TextEditingController(text: d.motherName ?? '');
+  late final _phone = TextEditingController(text: d.parentPhone ?? '');
+  late final _whatsapp = TextEditingController(text: d.whatsapp ?? '');
+  late final _email = TextEditingController(text: d.email ?? '');
+
+  @override
+  void initState() {
+    super.initState();
+    widget.viewModel.save.addListener(_closeWhenSaved);
+  }
+
+  @override
+  void dispose() {
+    widget.viewModel.save.removeListener(_closeWhenSaved);
+    for (final c in [_name, _father, _mother, _phone, _whatsapp, _email]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _closeWhenSaved() {
+    if (widget.viewModel.saved && mounted) Navigator.of(context).pop();
+  }
+
+  void _save() => widget.viewModel.save.execute(NewStudent(
+        name: _name.text,
+        fatherName: _father.text,
+        motherName: _mother.text,
+        parentPhone: _phone.text,
+        whatsapp: _whatsapp.text,
+        email: _email.text,
+        level: d.student.level,
+      ));
+
+  Widget _field(String key, String label, TextEditingController c, String field, {TextInputType? type}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSizes.space4),
+      child: TextField(
+        key: Key('edit-$key'),
+        controller: c,
+        keyboardType: type,
+        decoration: InputDecoration(labelText: label, errorText: widget.viewModel.fieldError(field)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = widget.viewModel;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Edit student')),
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: viewModel.save,
+          builder: (context, _) {
+            final error = viewModel.error;
+            return ListView(
+              padding: const EdgeInsets.all(AppSizes.space4),
+              children: [
+                _field('name', "Student's name", _name, 'name'),
+                _field('father', "Father's name", _father, 'fatherName'),
+                _field('mother', "Mother's name", _mother, 'motherName'),
+                _field('phone', 'Parent phone', _phone, 'parentPhone', type: TextInputType.phone),
+                _field('whatsapp', 'WhatsApp', _whatsapp, 'whatsapp', type: TextInputType.phone),
+                _field('email', 'Parent email', _email, 'email', type: TextInputType.emailAddress),
+                Text('${d.student.levelName}. To change the level, use Change level on the student page.',
+                    style: AppText.secondary),
+                if (error != null && error.field == null) ...[
+                  const SizedBox(height: AppSizes.space4),
+                  Text(error.message, key: const Key('edit-error'), style: AppText.error),
+                ],
+                const SizedBox(height: AppSizes.space6),
+                FilledButton(
+                  key: const Key('edit-save'),
+                  onPressed: viewModel.save.running ? null : _save,
+                  child: BusyLabel(busy: viewModel.save.running, label: 'Save'),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
