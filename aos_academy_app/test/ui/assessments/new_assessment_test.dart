@@ -126,6 +126,9 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('new-save-draft')));
     await tester.pumpAndSettle();
+    // Let the "saved" message go, or it covers the Next button at the bottom.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
 
     final id = services.api.assessments.last.id;
     await tester.tap(find.byKey(Key('assessment-$id')));
