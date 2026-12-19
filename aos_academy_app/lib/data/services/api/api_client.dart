@@ -13,6 +13,7 @@ import '../../../domain/models/academy.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
+import '../../../domain/models/competition.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
@@ -109,6 +110,18 @@ class ApiClient {
         {'studentIds': studentIds, 'toLevel': toLevel, 'reason': reason},
         (json) => (json['changed'] as num).toInt(),
       );
+
+  /// GET /api/academy/competitions (#13).
+  Future<Result<List<Competition>>> getCompetitions() => _get(
+        '/competitions',
+        (json) => [
+          for (final c in json['competitions'] as List<dynamic>) Competition.fromJson(c as Map<String, dynamic>),
+        ],
+      );
+
+  /// GET /api/academy/competitions/:id/registrations (#13): this academy's only.
+  Future<Result<CompetitionEntries>> getCompetitionEntries(int competitionId) =>
+      _get('/competitions/$competitionId/registrations', CompetitionEntries.fromJson);
 
   // ---------------------------------------------------------------------------
 

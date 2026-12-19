@@ -77,7 +77,8 @@ class HomeActivityView extends StatelessWidget {
                       '${c.entries} unpaid ${c.entries == 1 ? 'entry' : 'entries'} · ${formatRupees(c.amountPaise)}',
                     ),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => onOpenTab(HomeTargets.competitions),
+                    // Opens that competition's entries (#13).
+                    onTap: () => Navigator.of(context).pushNamed(Routes.competition, arguments: c.competitionId),
                   ),
               ],
             ),

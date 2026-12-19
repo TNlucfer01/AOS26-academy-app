@@ -1,0 +1,19 @@
+// AOS26: one competition's facts in one line: date, fee and seats left.
+
+import '../../../domain/models/competition.dart';
+import '../../../utils/dates.dart';
+import '../../../utils/money.dart';
+
+/// "20 Jan 2027 · ₹150 per student · 7 seats left"
+String competitionFacts(Competition c) => [
+      formatDay(c.examOpensAt),
+      c.free ? 'Free' : '${formatRupees(c.feePerStudentPaise)} per student',
+      c.seatsLeft == 1 ? '1 seat left' : '${c.seatsLeft} seats left',
+    ].join(' · ');
+
+/// "2 of your students, 1 not paid", or null when none are entered.
+String? myEntriesWords(Competition c) {
+  if (c.myCount == 0) return null;
+  final students = c.myCount == 1 ? '1 of your students' : '${c.myCount} of your students';
+  return c.myUnpaidCount == 0 ? students : '$students, ${c.myUnpaidCount} not paid';
+}

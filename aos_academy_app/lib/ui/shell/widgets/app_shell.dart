@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../routing/routes.dart';
 import '../../core/ui/expired_banner.dart';
+import '../../competitions/view_models/competitions_viewmodel.dart';
+import '../../competitions/widgets/competitions_screen.dart';
 import '../../core/ui/tab_placeholder.dart';
 import '../../home/view_models/home_viewmodel.dart';
 import '../../home/widgets/home_screen.dart';
@@ -20,11 +22,13 @@ class AppShell extends StatelessWidget {
     required this.viewModel,
     required this.homeViewModel,
     required this.studentsViewModel,
+    required this.competitionsViewModel,
   });
 
   final ShellViewModel viewModel;
   final HomeViewModel homeViewModel;
   final StudentsViewModel studentsViewModel;
+  final CompetitionsViewModel competitionsViewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +60,9 @@ class AppShell extends StatelessWidget {
                 children: [
                   HomeScreen(viewModel: homeViewModel, onOpenTab: viewModel.selectTab),
                   StudentsScreen(viewModel: studentsViewModel),
-                  for (final tab in appTabs.skip(2)) TabPlaceholder(label: tab.label),
+                  TabPlaceholder(label: appTabs[2].label),
+                  CompetitionsScreen(viewModel: competitionsViewModel),
+                  TabPlaceholder(label: appTabs[4].label),
                 ],
               ),
             ),
