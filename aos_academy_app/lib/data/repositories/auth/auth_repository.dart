@@ -35,6 +35,9 @@ abstract class AuthRepository extends ChangeNotifier {
   /// Fails with an ApiException the login screen shows.
   Future<Result<void>> login({required String email, required String password});
 
+  /// Asks the server to email a reset link (#4). Succeeds for any email.
+  Future<Result<void>> requestPasswordReset({required String email});
+
   /// Forgets the token on this phone.
   Future<Result<void>> logout();
 

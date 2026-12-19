@@ -64,6 +64,10 @@ class AuthRepositoryRemote extends AuthRepository {
   }
 
   @override
+  Future<Result<void>> requestPasswordReset({required String email}) =>
+      _api.requestPasswordReset(email: email.trim());
+
+  @override
   Future<Result<void>> logout() async {
     await _forget();
     return const Result.ok(null);
