@@ -101,9 +101,8 @@ class _Row extends StatelessWidget {
         visualDensity: VisualDensity.compact,
         backgroundColor: a.running ? AppColors.bgBrandSubtle : null,
       ),
-      // A draft opens the New assessment steps again; a sent one opens its
-      // page (#18).
-      onTap: a.draft ? () => Navigator.of(context).pushNamed(Routes.newAssessment, arguments: a.id) : null,
+      // A draft opens the New assessment steps again; a sent one its results (#18).
+      onTap: () => Navigator.of(context).pushNamed(a.draft ? Routes.newAssessment : Routes.assessment, arguments: a.id),
     );
   }
 }

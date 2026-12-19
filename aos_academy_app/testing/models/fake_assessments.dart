@@ -27,6 +27,10 @@ class FakeAssessment {
   Map<int, QuestionCounts> countsByLevel;
   int tookCount;
 
+  /// Results by student id (#18): marks out of the level's paper, and seconds.
+  /// A picked student with none hasn't taken it yet.
+  Map<int, ({int score, int outOf, int seconds})> results = {};
+
   String get statusWords => const {'draft': 'Draft', 'sent': 'Running', 'closed': 'Closed'}[status]!;
 }
 
@@ -67,6 +71,6 @@ List<FakeAssessment> defaultFakeAssessments() => [
         studentIds: [11, 13],
         tookCount: 1,
         endsAt: DateTime.utc(2027, 1, 18, 14, 30),
-      ),
+      )..results = {11: (score: 46, outOf: 50, seconds: 492)},
       FakeAssessment(id: 30, academyId: 2, name: 'Theirs', studentIds: [21]),
     ];

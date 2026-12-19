@@ -21,4 +21,10 @@ abstract class AssessmentsRepository extends ChangeNotifier {
 
   /// Send a saved draft (#17): holds credits, copies questions, messages parents.
   Future<Result<SendResult>> send(int id);
+
+  /// Results by level, and who hasn't taken it (#18).
+  Future<Result<AssessmentResults>> getResults(int id);
+
+  /// Messages the parents of those who haven't taken it. Returns how many.
+  Future<Result<int>> remind(int id);
 }

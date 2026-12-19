@@ -125,7 +125,8 @@ class HomeActivityView extends StatelessWidget {
                       '${t.averageScore == null ? '' : ' · average ${_number(t.averageScore!)}'}',
                     ),
                     trailing: _StatusChip(words: t.statusWords, running: t.running),
-                    onTap: () => onOpenTab(HomeTargets.assessments),
+                    // Opens its results (#18).
+                    onTap: () => Navigator.of(context).pushNamed(Routes.assessment, arguments: t.id),
                   ),
               ],
             ),

@@ -219,3 +219,104 @@ class SendResult {
         messagesSent: ((json['messages'] as Map<String, dynamic>?)?['sent'] as num?)?.toInt() ?? 0,
       );
 }
+
+/// One student's result in a level (#18).
+class ResultRow {
+  const ResultRow({
+    required this.rank,
+    required this.studentId,
+    required this.name,
+    required this.marksWords,
+    this.timeTakenSeconds,
+  });
+
+  /// Rank in the level, shared on a tie.
+  final int? rank;
+  final int studentId;
+  final String name;
+
+  /// "46/50", from the server.
+  final String marksWords;
+  final int? timeTakenSeconds;
+
+  factory ResultRow.fromJson(Map<String, dynamic> json) => ResultRow(
+        rank: (json['rank'] as num?)?.toInt(),
+        studentId: (json['studentId'] as num).toInt(),
+        name: json['name'] as String,
+        marksWords: json['marksWords'] as String,
+        timeTakenSeconds: (json['timeTakenSeconds'] as num?)?.toInt(),
+      );
+}
+
+class LevelResults {
+  const LevelResults({required this.level, required this.levelName, required this.rows});
+
+  final int level;
+  final String levelName;
+  final List<ResultRow> rows;
+
+  factory LevelResults.fromJson(Map<String, dynamic> json) => LevelResults(
+        level: (json['level'] as num).toInt(),
+        levelName: json['levelName'] as String,
+        rows: [for (final r in json['rows'] as List<dynamic>) ResultRow.fromJson(r as Map<String, dynamic>)],
+      );
+}
+
+class NotTaken {
+  const NotTaken({required this.studentId, required this.name, required this.levelName});
+
+  final int studentId;
+  final String name;
+  final String levelName;
+
+  factory NotTaken.fromJson(Map<String, dynamic> json) => NotTaken(
+        studentId: (json['studentId'] as num).toInt(),
+        name: json['name'] as String,
+        levelName: json['levelName'] as String,
+      );
+}
+
+/// A-12 Assessment results (#18): by level, ranked, and Not taken yet.
+class AssessmentResults {
+  const AssessmentResults({
+    required this.id,
+    required this.name,
+    required this.status,
+    required this.statusWords,
+    required this.took,
+    required this.assigned,
+    this.endsAt,
+    this.average,
+    this.levels = const [],
+    this.notTaken = const [],
+  });
+
+  final int id;
+  final String name;
+  final String status;
+  final String statusWords;
+  final DateTime? endsAt;
+  final int took;
+  final int assigned;
+  final double? average;
+  final List<LevelResults> levels;
+  final List<NotTaken> notTaken;
+
+  bool get running => status == 'sent';
+
+  factory AssessmentResults.fromJson(Map<String, dynamic> json) {
+    final a = json['assessment'] as Map<String, dynamic>;
+    return AssessmentResults(
+      id: (a['id'] as num).toInt(),
+      name: a['name'] as String,
+      status: a['status'] as String,
+      statusWords: a['statusWords'] as String,
+      endsAt: a['endsAt'] == null ? null : DateTime.parse(a['endsAt'] as String),
+      took: (json['took'] as num).toInt(),
+      assigned: (json['assigned'] as num).toInt(),
+      average: (json['average'] as num?)?.toDouble(),
+      levels: [for (final l in json['levels'] as List<dynamic>) LevelResults.fromJson(l as Map<String, dynamic>)],
+      notTaken: [for (final n in json['notTaken'] as List<dynamic>) NotTaken.fromJson(n as Map<String, dynamic>)],
+    );
+  }
+}
