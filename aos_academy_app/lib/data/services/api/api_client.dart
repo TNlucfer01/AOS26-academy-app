@@ -33,6 +33,11 @@ class ApiClient {
   Future<Result<LoginResponse>> login({required String email, required String password}) =>
       _post('/auth/login', {'email': email, 'password': password}, LoginResponse.fromJson);
 
+  /// POST /api/academy/auth/forgot-password: emails a reset link. The answer
+  /// is the same whether or not the email belongs to an academy.
+  Future<Result<void>> requestPasswordReset({required String email}) =>
+      _post('/auth/forgot-password', {'email': email}, (_) {});
+
   /// GET /api/academy/auth/me: the academy for the current token.
   Future<Result<Academy>> getMe() =>
       _get('/auth/me', (json) => Academy.fromJson(json['academy'] as Map<String, dynamic>));

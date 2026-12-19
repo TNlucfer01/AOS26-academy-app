@@ -3,11 +3,12 @@
 // Email + password. The screen shows what the server answered: wrong login,
 // a 15-minute pause after 5 wrong passwords (with the time left), a login
 // paused by Markitech (the owner's reason and a WhatsApp Markitech link), and
-// not paid yet.
+// not paid yet. Forgot password opens #4's screen with the email typed so far.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/services/api/api_exception.dart';
+import '../../../../routing/routes.dart';
 import '../../../core/themes/app_theme.dart';
 import '../../../core/ui/busy_label.dart';
 import '../view_models/login_viewmodel.dart';
@@ -93,6 +94,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           key: const Key('login-submit'),
                           onPressed: viewModel.login.running ? null : _logIn,
                           child: BusyLabel(busy: viewModel.login.running, label: 'Log in'),
+                        ),
+                        const SizedBox(height: AppSizes.space2),
+                        TextButton(
+                          key: const Key('login-forgot'),
+                          onPressed: () => Navigator.of(context).pushNamed(
+                            Routes.forgotPassword,
+                            arguments: _email.text.trim(),
+                          ),
+                          child: const Text('Forgot password?'),
                         ),
                       ],
                     ),

@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
+import '../ui/auth/forgot_password/view_models/forgot_password_viewmodel.dart';
+import '../ui/auth/forgot_password/widgets/forgot_password_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/profile/widgets/profile_screen.dart';
 import 'routes.dart';
@@ -18,6 +20,15 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         settings: settings,
         builder: (context) => ProfileScreen(
           viewModel: ProfileViewModel(authRepository: context.read<AuthRepository>()),
+        ),
+      ),
+    Routes.forgotPassword => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) => ForgotPasswordScreen(
+          viewModel: ForgotPasswordViewModel(
+            authRepository: context.read<AuthRepository>(),
+            email: settings.arguments as String? ?? '',
+          ),
         ),
       ),
     _ => null,

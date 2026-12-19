@@ -101,6 +101,25 @@ class FakeApiClient implements ApiClient {
     return Result.ok(LoginResponse(token: token, academy: a.toAcademy()));
   }
 
+  /// Emails a reset link was asked for, whether or not they exist.
+  final List<String> resetRequests = [];
+
+  @override
+  Future<Result<void>> requestPasswordReset({required String email}) async {
+    if (offline) return const Result.failure(ApiException.offline());
+    resetRequests.add(email);
+    return const Result.ok(null);
+  }
+
+  /// Like the academy using the emailed link: a new password, and every
+  /// older token stops working.
+  void resetPasswordByLink(int academyId, String newPassword) {
+    academies.firstWhere((a) => a.id == academyId).password = newPassword;
+    _tokens.forEach((token, id) {
+      if (id == academyId) ended.add(token);
+    });
+  }
+
   @override
   Future<Result<Academy>> getMe() async => switch (signedIn()) {
         Ok(:final value) => Result.ok(value.toAcademy()),
