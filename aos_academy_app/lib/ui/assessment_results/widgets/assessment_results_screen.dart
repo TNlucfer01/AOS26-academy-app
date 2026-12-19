@@ -96,7 +96,7 @@ class AssessmentResultsScreen extends StatelessWidget {
                             key: Key('not-taken-${n.studentId}'),
                             contentPadding: EdgeInsets.zero,
                             title: Text('${n.name} · ${n.levelName}', style: AppText.body),
-                            onTap: () => Navigator.of(context).pushNamed(Routes.student, arguments: n.studentId),
+                            onTap: () => Navigator.of(context).pushNamed(Routes.student(n.studentId)),
                           ),
                       ],
                       const SizedBox(height: AppSizes.space8),
@@ -145,7 +145,7 @@ class _LevelGroup extends StatelessWidget {
               style: AppText.body,
             ),
             // Opens the student page (#10).
-            onTap: () => Navigator.of(context).pushNamed(Routes.student, arguments: row.studentId),
+            onTap: () => Navigator.of(context).pushNamed(Routes.student(row.studentId)),
           ),
       ],
     );
