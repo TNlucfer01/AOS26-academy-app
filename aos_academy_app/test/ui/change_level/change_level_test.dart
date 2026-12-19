@@ -53,7 +53,10 @@ void main() {
     expect(find.byKey(const Key('change-level-sheet')), findsNothing);
     expect(find.text('Level 2 to Level 3'), findsOneWidget, reason: 'the page reloaded with the change');
     expect(find.textContaining('Passed the Level 2 test'), findsOneWidget);
-    expect(services.api.levelChanges.single, (studentIds: [13], toLevel: 3, reason: 'Passed the Level 2 test'));
+    final change = services.api.levelChanges.single;
+    expect(change.studentIds, [13]);
+    expect(change.toLevel, 3);
+    expect(change.reason, 'Passed the Level 2 test');
   });
 
   testWidgets("the student's own level is not offered", (tester) async {

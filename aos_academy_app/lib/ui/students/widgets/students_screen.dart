@@ -87,6 +87,8 @@ class _SelectionBar extends StatelessWidget {
           Expanded(child: Text('$count picked', style: AppText.label)),
           FilledButton(
             key: const Key('students-change-level'),
+            // The theme makes buttons full width; inside a Row it must size to its text.
+            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
             onPressed: () => _changeLevel(context, viewModel),
             child: const Text('Change level'),
           ),
