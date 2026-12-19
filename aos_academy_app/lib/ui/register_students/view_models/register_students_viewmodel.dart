@@ -11,6 +11,7 @@ import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 class RegisterStudentsViewModel extends ChangeNotifier {

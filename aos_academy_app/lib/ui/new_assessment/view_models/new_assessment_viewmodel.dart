@@ -12,6 +12,7 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/result.dart';
 
@@ -83,6 +84,12 @@ class NewAssessmentViewModel extends ChangeNotifier {
 
   /// Send refusals shown in the footer (short-of-credits renders inside Review).
   ApiException? get visibleSendError => sendError?.code == ApiErrorCodes.creditsShort ? null : sendError;
+
+  /// Non-field refusal from Save draft or Send, ready for RefusalPanel.
+  ({String message, List<String> offers})? get refusal {
+    final e = saveError ?? visibleSendError;
+    return e != null && e.field == null ? (message: e.message, offers: e.offers) : null;
+  }
 
   Future<Result<SendResult>> _send() async {
     final saved = await _saveDraft();

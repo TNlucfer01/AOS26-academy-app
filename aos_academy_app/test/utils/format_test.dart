@@ -5,11 +5,11 @@ import 'package:aos_academy_app/utils/format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('formatMinutes pads minutes and seconds and handles null', () {
-    expect(formatMinutes(null), '-');
-    expect(formatMinutes(5), '00:05');
-    expect(formatMinutes(492), '08:12');
-    expect(formatMinutes(600), '10:00');
+  test('formatDuration pads minutes and seconds and handles null', () {
+    expect(formatDuration(null), '-');
+    expect(formatDuration(5), '00:05');
+    expect(formatDuration(492), '08:12');
+    expect(formatDuration(600), '10:00');
   });
 
   test('formatNumber drops trailing .0 and keeps one decimal place otherwise', () {

@@ -5,10 +5,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/home/home_repository.dart';
-import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 class HomeViewModel extends ChangeNotifier {

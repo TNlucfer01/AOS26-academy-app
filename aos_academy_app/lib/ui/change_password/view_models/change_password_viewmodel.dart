@@ -4,6 +4,7 @@
 import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 typedef PasswordChange = ({String current, String next, String repeat});

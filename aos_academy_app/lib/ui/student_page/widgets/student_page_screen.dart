@@ -192,7 +192,7 @@ class _MarksTable extends StatelessWidget {
               DataCell(Text(formatDay(r.takenAt))),
               DataCell(Text(r.levelName)),
               DataCell(Text(r.score == null ? '-' : '${r.score} / ${r.outOf}')),
-              DataCell(Text('${formatMinutes(r.timeTakenSeconds)}${r.autoSubmitted ? ' (time up)' : ''}')),
+              DataCell(Text('${formatDuration(r.timeTakenSeconds)}${r.autoSubmitted ? ' (time up)' : ''}')),
             ]),
         ],
       ),

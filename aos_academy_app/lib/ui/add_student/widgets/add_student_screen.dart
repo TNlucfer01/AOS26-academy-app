@@ -7,6 +7,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/snackbar.dart';
 import '../view_models/add_student_viewmodel.dart';
 
 class AddStudentScreen extends StatefulWidget {
@@ -49,9 +50,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     if (login != null) {
       await showLoginOnce(context, studentName: saved.student.name, login: login);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${saved.student.name} is saved and waiting approval.')),
-      );
+      showMessage(context, '${saved.student.name} is saved and waiting approval.');
     }
     if (mounted) Navigator.of(context).pop();
   }
@@ -94,7 +93,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         child: ListenableBuilder(
           listenable: viewModel.save,
           builder: (context, _) {
-            final error = viewModel.error;
+            final refusal = viewModel.refusal;
             final running = viewModel.save.running;
             return ListView(
               padding: const EdgeInsets.all(AppSizes.space4),
@@ -115,8 +114,8 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   onChanged: (l) => setState(() => _level = l),
                 ),
                 const SizedBox(height: AppSizes.space6),
-                if (error != null && error.field == null) ...[
-                  RefusalPanel(message: error.message, offers: error.offers),
+                if (refusal != null) ...[
+                  RefusalPanel(refusal: refusal),
                   const SizedBox(height: AppSizes.space4),
                 ],
                 FilledButton(

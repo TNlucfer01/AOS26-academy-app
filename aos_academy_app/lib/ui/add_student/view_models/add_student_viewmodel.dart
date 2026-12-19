@@ -7,6 +7,7 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 typedef AddRequest = ({NewStudent student, bool approve});
@@ -27,6 +28,11 @@ class AddStudentViewModel {
   bool lastWasApprove = false;
 
   ApiException? get error => save.apiError;
+
+  ({String message, List<String> offers})? get refusal {
+    final e = error;
+    return e != null && e.field == null ? (message: e.message, offers: e.offers) : null;
+  }
 
   String? fieldError(String field) => save.fieldError(field);
 

@@ -336,7 +336,7 @@ class _LevelGroup extends StatelessWidget {
             title: Text(row.name, style: AppText.label),
             subtitle: Text('Rank ${row.rank ?? '-'} in ${results.levelName}', style: AppText.secondary),
             trailing: Text(
-              '${row.marksWords}  ${formatMinutes(row.timeTakenSeconds)}',
+              '${row.marksWords}  ${formatDuration(row.timeTakenSeconds)}',
               key: Key('result-marks-${row.studentId}'),
               style: AppText.body,
             ),
