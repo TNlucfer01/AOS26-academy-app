@@ -15,4 +15,19 @@ class CompetitionsRepositoryRemote extends CompetitionsRepository {
 
   @override
   Future<Result<CompetitionEntries>> getEntries(int competitionId) => _api.getCompetitionEntries(competitionId);
+
+  @override
+  Future<Result<RegisterChoices>> getStudentsToRegister(int competitionId) =>
+      _api.getStudentsToRegister(competitionId);
+
+  @override
+  Future<Result<RegisterResult>> register(int competitionId, List<EntryRequest> entries) =>
+      _changed(_api.registerStudents(competitionId, entries));
+
+  /// Tells the listening screens to reload after a change that worked.
+  Future<Result<T>> _changed<T>(Future<Result<T>> call) async {
+    final result = await call;
+    if (result is Ok<T>) notifyListeners();
+    return result;
+  }
 }

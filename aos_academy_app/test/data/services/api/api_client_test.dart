@@ -187,4 +187,53 @@ void main() {
     expect(entries.unpaidNote, isNotNull);
     expect(asked, ['/api/academy/competitions', '/api/academy/competitions/1/registrations']);
   });
+
+  test('register posts every student with their slot (#14)', () async {
+    late http.Request sent;
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        sent = req;
+        return http.Response(
+          jsonEncode({
+            'registrations': [
+              {'id': 7, 'paid': false},
+              {'id': 8, 'paid': false},
+            ],
+            'count': 2,
+            'free': false,
+            'totalPaise': 30000,
+            'unpaidNote': 'Unpaid entries are removed when the first slot opens.',
+          }),
+          201,
+        );
+      }),
+    );
+    final result = await api.registerStudents(1, [(studentId: 14, slot: 11), (studentId: 15, slot: 15)]);
+    expect(sent.url.path, '/api/academy/competitions/1/registrations');
+    expect(jsonDecode(sent.body), {
+      'registrations': [
+        {'studentId': 14, 'slot': 11},
+        {'studentId': 15, 'slot': 15},
+      ],
+    });
+    final saved = (result as Ok).value;
+    expect(saved.registrationIds, [7, 8]);
+    expect(saved.totalPaise, 30000);
+  });
+
+  test('seats running out carries how many are left (#14)', () async {
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async => http.Response(
+            jsonEncode({
+              'error': {'code': 'SEATS_FULL', 'message': 'Only 1 seat left.', 'field': null, 'seatsLeft': 1},
+            }),
+            409,
+          )),
+    );
+    final error = failureOf(await api.registerStudents(1, [(studentId: 14, slot: 9)]));
+    expect(error.code, ApiErrorCodes.seatsFull);
+    expect(error.seatsLeft, 1);
+  });
 }

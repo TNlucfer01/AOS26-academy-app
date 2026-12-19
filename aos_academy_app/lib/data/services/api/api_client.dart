@@ -123,6 +123,22 @@ class ApiClient {
   Future<Result<CompetitionEntries>> getCompetitionEntries(int competitionId) =>
       _get('/competitions/$competitionId/registrations', CompetitionEntries.fromJson);
 
+  /// GET /api/academy/competitions/:id/students (#14): active students, the
+  /// registered ones marked.
+  Future<Result<RegisterChoices>> getStudentsToRegister(int competitionId) =>
+      _get('/competitions/$competitionId/students', RegisterChoices.fromJson);
+
+  /// POST /api/academy/competitions/:id/registrations (#14): one transaction.
+  Future<Result<RegisterResult>> registerStudents(int competitionId, List<EntryRequest> entries) => _post(
+        '/competitions/$competitionId/registrations',
+        {
+          'registrations': [
+            for (final e in entries) {'studentId': e.studentId, 'slot': e.slot},
+          ],
+        },
+        RegisterResult.fromJson,
+      );
+
   // ---------------------------------------------------------------------------
 
   Uri _uri(String path, [Map<String, String>? query]) {

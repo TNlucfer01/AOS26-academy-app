@@ -22,9 +22,12 @@ import '../ui/competitions/view_models/competition_viewmodel.dart';
 import '../ui/competitions/widgets/competition_screen.dart';
 import '../ui/plan/widgets/plan_screen.dart';
 import '../domain/models/student_page.dart';
+import '../domain/models/competition.dart';
 import '../ui/edit_student/view_models/edit_student_viewmodel.dart';
 import '../ui/edit_student/widgets/edit_student_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
+import '../ui/register_students/view_models/register_students_viewmodel.dart';
+import '../ui/register_students/widgets/register_students_screen.dart';
 import '../ui/student_page/view_models/student_page_viewmodel.dart';
 import '../ui/student_page/widgets/student_page_screen.dart';
 import '../ui/profile/widgets/profile_screen.dart';
@@ -86,6 +89,15 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         settings: settings,
         builder: (context) => CompetitionScreen(
           viewModel: CompetitionViewModel(
+            competitionsRepository: context.read<CompetitionsRepository>(),
+            competitionId: settings.arguments! as int,
+          ),
+        ),
+      ),
+    Routes.registerStudents => MaterialPageRoute<RegisterResult>(
+        settings: settings,
+        builder: (context) => RegisterStudentsScreen(
+          viewModel: RegisterStudentsViewModel(
             competitionsRepository: context.read<CompetitionsRepository>(),
             competitionId: settings.arguments! as int,
           ),

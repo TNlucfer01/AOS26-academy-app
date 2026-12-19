@@ -13,4 +13,10 @@ abstract class CompetitionsRepository extends ChangeNotifier {
 
   /// One competition with this academy's own registrations.
   Future<Result<CompetitionEntries>> getEntries(int competitionId);
+
+  /// The Register screen's students (#14), already registered ones marked.
+  Future<Result<RegisterChoices>> getStudentsToRegister(int competitionId);
+
+  /// Register students with their slots (#14). Listening screens reload.
+  Future<Result<RegisterResult>> register(int competitionId, List<EntryRequest> entries);
 }

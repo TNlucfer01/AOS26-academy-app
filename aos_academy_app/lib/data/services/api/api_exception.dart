@@ -39,6 +39,9 @@ class ApiException implements Exception {
   /// change_package, renew.
   List<String> get offers => ((details['offers'] as List?) ?? const []).cast<String>();
 
+  /// Seats left when a registration asked for more (#14), or null.
+  int? get seatsLeft => (details['seatsLeft'] as num?)?.toInt();
+
   /// The server could not be reached or failed: keep the login and retry.
   bool get isServerAway => code == ApiErrorCodes.offline || status >= 500;
 
@@ -63,4 +66,7 @@ abstract final class ApiErrorCodes {
   // Refusals that offer a way out (details.offers)
   static const studentLimit = 'STUDENT_LIMIT';
   static const notActive = 'NOT_ACTIVE';
+
+  // Competitions (#14): details.seatsLeft
+  static const seatsFull = 'SEATS_FULL';
 }
