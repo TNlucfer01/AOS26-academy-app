@@ -1,6 +1,7 @@
 // AOS26: pretend academies for tests, with the facts the fake server needs.
 
 import 'package:aos_academy_app/domain/models/academy.dart';
+import 'package:aos_academy_app/domain/models/home_activity.dart';
 
 class FakeAcademy {
   FakeAcademy({
@@ -34,6 +35,9 @@ class FakeAcademy {
   int creditsTotal;
   DateTime planEndsAt = DateTime.utc(2027, 1, 31);
   String? planWarning;
+
+  // Home activity (#7)
+  HomeActivity activity = const HomeActivity();
 
   final int id;
   final String name;
