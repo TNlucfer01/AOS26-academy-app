@@ -9,14 +9,22 @@ import '../../core/ui/expired_banner.dart';
 import '../../core/ui/tab_placeholder.dart';
 import '../../home/view_models/home_viewmodel.dart';
 import '../../home/widgets/home_screen.dart';
+import '../../students/view_models/students_viewmodel.dart';
+import '../../students/widgets/students_screen.dart';
 import '../view_models/shell_viewmodel.dart';
 import 'app_tab.dart';
 
 class AppShell extends StatelessWidget {
-  const AppShell({super.key, required this.viewModel, required this.homeViewModel});
+  const AppShell({
+    super.key,
+    required this.viewModel,
+    required this.homeViewModel,
+    required this.studentsViewModel,
+  });
 
   final ShellViewModel viewModel;
   final HomeViewModel homeViewModel;
+  final StudentsViewModel studentsViewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +55,8 @@ class AppShell extends StatelessWidget {
                 index: viewModel.tabIndex,
                 children: [
                   HomeScreen(viewModel: homeViewModel, onOpenTab: viewModel.selectTab),
-                  for (final tab in appTabs.skip(1)) TabPlaceholder(label: tab.label),
+                  StudentsScreen(viewModel: studentsViewModel),
+                  for (final tab in appTabs.skip(2)) TabPlaceholder(label: tab.label),
                 ],
               ),
             ),
