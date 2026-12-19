@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
+import '../../../testing/models/fake_home_activity.dart';
 import '../../../testing/models/fake_students.dart';
 
 void main() {
@@ -79,6 +80,7 @@ void main() {
   });
 
   testWidgets("Home's recent assessment opens its results", (tester) async {
+    services.api.academies.first.activity = busyHomeActivity; // lists Weekly test 7 (id 10)
     await tester.binding.setSurfaceSize(const Size(400, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpAcademyApp(tester, services);
