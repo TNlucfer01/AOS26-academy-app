@@ -220,6 +220,21 @@ class SendResult {
       );
 }
 
+/// What Close early did (#19).
+class CloseResult {
+  const CloseResult({required this.assessment, required this.creditsReturned});
+
+  final Assessment assessment;
+
+  /// Held credits of students who never started, back in the pool.
+  final int creditsReturned;
+
+  factory CloseResult.fromJson(Map<String, dynamic> json) => CloseResult(
+        assessment: Assessment.fromJson(json['assessment'] as Map<String, dynamic>),
+        creditsReturned: (json['creditsReturned'] as num).toInt(),
+      );
+}
+
 /// One student's result in a level (#18).
 class ResultRow {
   const ResultRow({

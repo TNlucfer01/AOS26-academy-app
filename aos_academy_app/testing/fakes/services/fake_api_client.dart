@@ -45,6 +45,11 @@ class FakeApiClient implements ApiClient {
   /// Every academy's assessments (#16 onward).
   final List<FakeAssessment> assessments;
 
+  /// The server's assessment clock (#19). Off (null) by default, so nothing
+  /// closes by itself and other tests don't depend on today's date; a test
+  /// sets it to a time, then moves it past an end to see it close.
+  DateTime Function()? clock;
+
   /// Each level's usual mix and the types its bank has.
   List<LevelMix> levelMixes = fakeLevelMixes();
 
@@ -517,6 +522,7 @@ class FakeApiClient implements ApiClient {
 
   @override
   Future<Result<List<Assessment>>> getAssessments() async {
+    _tickAssessments();
     switch (signedIn()) {
       case Ok(:final value):
         const order = {'sent': 0, 'draft': 1, 'closed': 2};
@@ -554,6 +560,7 @@ class FakeApiClient implements ApiClient {
 
   @override
   Future<Result<Assessment>> getAssessment(int id) async {
+    _tickAssessments();
     switch (signedIn()) {
       case Ok(:final value):
         final a = assessments.where((a) => a.id == id && a.academyId == value.id).firstOrNull;
@@ -668,6 +675,7 @@ class FakeApiClient implements ApiClient {
 
   @override
   Future<Result<AssessmentResults>> getAssessmentResults(int id) async {
+    _tickAssessments();
     switch (signedIn()) {
       case Ok(:final value):
         final t = assessments.where((x) => x.id == id && x.academyId == value.id).firstOrNull;
@@ -733,6 +741,88 @@ class FakeApiClient implements ApiClient {
         }
         reminded.addAll(value.notTaken.map((n) => n.studentId));
         return Result.ok(value.notTaken.length);
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  // ---- End time, Close early and auto-submit (#19) -------------------------
+
+  /// Like the server's assessment clock: closes every running assessment
+  /// whose end time has come, and hands in each started paper whose minutes
+  /// are up (the end time does not cut them short). Does nothing while the
+  /// clock is off.
+  void _tickAssessments() {
+    final now = clock?.call();
+    if (now == null) return;
+    for (final t in assessments) {
+      if (t.status == 'sent' && t.endsAt != null && !t.endsAt!.isAfter(now)) _close(t);
+      for (final e in t.started.entries.toList()) {
+        if (!e.value.at.add(Duration(minutes: t.timeLimitMinutes)).isAfter(now)) {
+          t.results[e.key] = (score: e.value.score, outOf: e.value.outOf, seconds: t.timeLimitMinutes * 60);
+          t.started.remove(e.key);
+        }
+      }
+    }
+  }
+
+  /// Closes [t]: the credits of students who never started come back.
+  int _close(FakeAssessment t) {
+    final notStarted =
+        t.studentIds.where((id) => !t.results.containsKey(id) && !t.started.containsKey(id)).length;
+    academies.firstWhere((a) => a.id == t.academyId).creditsLeft += notStarted;
+    t.status = 'closed';
+    return notStarted;
+  }
+
+  /// The signed-in academy's running assessment [id], or why not.
+  Result<FakeAssessment> _running(int id) {
+    switch (signedIn()) {
+      case Ok(:final value):
+        final t = assessments.where((x) => x.id == id && x.academyId == value.id).firstOrNull;
+        if (t == null) {
+          return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such assessment.'));
+        }
+        if (t.status != 'sent') {
+          return Result.failure(ApiException(
+            status: 409,
+            code: 'NOT_RUNNING',
+            message: t.status == 'draft' ? 'Send the assessment first.' : 'This assessment has already closed.',
+          ));
+        }
+        return Result.ok(t);
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  @override
+  Future<Result<CloseResult>> closeAssessment(int id) async {
+    _tickAssessments();
+    switch (_running(id)) {
+      case Ok(:final value):
+        final back = _close(value);
+        return Result.ok(CloseResult(assessment: _assessment(value), creditsReturned: back));
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  @override
+  Future<Result<Assessment>> moveEndTime(int id, DateTime endsAt) async {
+    _tickAssessments();
+    switch (_running(id)) {
+      case Ok(:final value):
+        if (!endsAt.isAfter(clock?.call() ?? DateTime.now())) {
+          return const Result.failure(ApiException(
+            status: 400,
+            code: 'INVALID',
+            message: 'The end time has to be in the future.',
+            field: 'endsAt',
+          ));
+        }
+        value.endsAt = endsAt.toUtc();
+        return Result.ok(_assessment(value));
       case Failure(:final error):
         return Result.failure(error);
     }

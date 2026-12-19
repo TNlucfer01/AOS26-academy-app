@@ -1,4 +1,5 @@
-// AOS26: A-12 Assessment results (ticket #18).
+// AOS26: A-12 Assessment results (ticket #18), with Close and Change end
+// time while it is running (#19).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -32,14 +33,81 @@ class AssessmentResultsScreen extends StatelessWidget {
     if (text != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
+  Future<void> _close(BuildContext context, AssessmentResults r) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Close ${r.name} now?'),
+        content: const Text(
+          "Students who haven't started get their credit back. Anyone taking it now keeps their full minutes.",
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Keep open')),
+          FilledButton(
+            key: const Key('close-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !context.mounted) return;
+    await viewModel.close.execute();
+    if (!context.mounted) return;
+    final n = viewModel.close.result;
+    final text = n is Ok<int>
+        ? 'Closed. ${n.value == 1 ? '1 credit' : '${n.value} credits'} came back.'
+        : viewModel.errorOf(viewModel.close);
+    if (text != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _moveEnd(BuildContext context, AssessmentResults r) async {
+    final shown = toIst(r.endsAt ?? DateTime.now());
+    final shownDay = DateTime(shown.year, shown.month, shown.day);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final lastDay = today.add(const Duration(days: 365));
+    // Only today onwards. The picker must open on a day between its first and
+    // last, so a passed end opens on today and a far end stretches the last.
+    final openOn = shownDay.isBefore(today) ? today : shownDay;
+    final day = await showDatePicker(
+      context: context,
+      initialDate: openOn,
+      firstDate: today,
+      lastDate: shownDay.isAfter(lastDay) ? shownDay : lastDay,
+    );
+    if (day == null || !context.mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: shown.hour, minute: shown.minute),
+    );
+    if (time == null || !context.mounted) return;
+    await viewModel.moveEnd.execute(fromIst(day, time.hour, time.minute));
+    if (!context.mounted) return;
+    final moved = viewModel.moveEnd.result;
+    final text =
+        moved is Ok<DateTime> ? 'Now ends ${formatDayTime(moved.value)}.' : viewModel.errorOf(viewModel.moveEnd);
+    if (text != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.remind]),
+      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.remind, viewModel.close, viewModel.moveEnd]),
       builder: (context, _) {
         final r = viewModel.results;
         return Scaffold(
-          appBar: AppBar(title: Text(r?.name ?? 'Assessment')),
+          appBar: AppBar(
+            title: Text(r?.name ?? 'Assessment'),
+            actions: [
+              if (r != null && r.running)
+                TextButton(
+                  key: const Key('results-close'),
+                  onPressed: viewModel.changing ? null : () => _close(context, r),
+                  child: BusyLabel(busy: viewModel.close.running, label: 'Close'),
+                ),
+            ],
+          ),
           body: r == null
               ? (viewModel.load.running
                   ? const Center(child: CircularProgressIndicator())
@@ -58,10 +126,22 @@ class AssessmentResultsScreen extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.all(AppSizes.space4),
                     children: [
-                      Text(
-                        [r.statusWords, if (r.endsAt != null) 'ends ${formatDayTime(r.endsAt!)}'].join(' · '),
-                        key: const Key('results-status'),
-                        style: AppText.secondary,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              [r.statusWords, if (r.endsAt != null) 'ends ${formatDayTime(r.endsAt!)}'].join(' · '),
+                              key: const Key('results-status'),
+                              style: AppText.secondary,
+                            ),
+                          ),
+                          if (r.running)
+                            TextButton(
+                              key: const Key('results-move-end'),
+                              onPressed: viewModel.changing ? null : () => _moveEnd(context, r),
+                              child: BusyLabel(busy: viewModel.moveEnd.running, label: 'Change'),
+                            ),
+                        ],
                       ),
                       Text(
                         'Took ${r.took} of ${r.assigned}${r.average == null ? '' : ' · average ${_number(r.average!)}'}',

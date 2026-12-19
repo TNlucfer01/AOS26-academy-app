@@ -27,4 +27,10 @@ abstract class AssessmentsRepository extends ChangeNotifier {
 
   /// Messages the parents of those who haven't taken it. Returns how many.
   Future<Result<int>> remind(int id);
+
+  /// Close early (#19): students who never started get their credit back.
+  Future<Result<CloseResult>> close(int id);
+
+  /// Moves the end time of a running assessment (#19).
+  Future<Result<Assessment>> moveEnd(int id, DateTime endsAt);
 }

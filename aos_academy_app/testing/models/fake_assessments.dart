@@ -31,6 +31,10 @@ class FakeAssessment {
   /// A picked student with none hasn't taken it yet.
   Map<int, ({int score, int outOf, int seconds})> results = {};
 
+  /// Students taking it now (#19), by id: when they started and the marks
+  /// they will have when their minutes are up and it is handed in for them.
+  Map<int, ({DateTime at, int score, int outOf})> started = {};
+
   String get statusWords => const {'draft': 'Draft', 'sent': 'Running', 'closed': 'Closed'}[status]!;
 }
 

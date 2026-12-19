@@ -204,6 +204,16 @@ class ApiClient {
   Future<Result<int>> remindNotTaken(int id) =>
       _post('/assessments/$id/remind', const {}, (json) => (json['reminded'] as num).toInt());
 
+  /// POST /api/academy/assessments/:id/close (#19): Close early.
+  Future<Result<CloseResult>> closeAssessment(int id) => _post('/assessments/$id/close', const {}, CloseResult.fromJson);
+
+  /// POST /api/academy/assessments/:id/end-time (#19): move the end time while it is running.
+  Future<Result<Assessment>> moveEndTime(int id, DateTime endsAt) => _post(
+        '/assessments/$id/end-time',
+        {'endsAt': endsAt.toUtc().toIso8601String()},
+        (json) => Assessment.fromJson(json['assessment'] as Map<String, dynamic>),
+      );
+
   // ---------------------------------------------------------------------------
 
   Uri _uri(String path, [Map<String, String>? query]) {
