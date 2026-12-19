@@ -1,0 +1,35 @@
+// AOS26: which first screen shows for the login state: checking, login,
+// the 5 tabs, or Try again when the server can't be reached.
+
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../../data/repositories/auth/auth_repository.dart';
+import '../../../data/services/external_link_service.dart';
+import '../../auth/login/view_models/login_viewmodel.dart';
+import '../../auth/login/widgets/login_screen.dart';
+import '../../shell/view_models/shell_viewmodel.dart';
+import '../../shell/widgets/app_shell.dart';
+import '../view_models/offline_viewmodel.dart';
+import 'checking_screen.dart';
+import 'offline_screen.dart';
+
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Rebuild only when the login state changes, so each screen keeps its
+    // view model while it shows.
+    final status = context.select<AuthRepository, AuthStatus>((auth) => auth.status);
+    final auth = context.read<AuthRepository>();
+    return switch (status) {
+      AuthStatus.checking => const CheckingScreen(),
+      AuthStatus.loggedOut => LoginScreen(
+          viewModel: LoginViewModel(authRepository: auth, links: context.read<ExternalLinkService>()),
+        ),
+      AuthStatus.loggedIn => AppShell(viewModel: ShellViewModel(authRepository: auth)),
+      AuthStatus.offline => OfflineScreen(viewModel: OfflineViewModel(authRepository: auth)),
+    };
+  }
+}

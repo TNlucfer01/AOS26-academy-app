@@ -1,0 +1,52 @@
+AOS26
+
+# ADR 0001: The Academy app follows Flutter's Compass sample layout
+
+Date: 19 Dec 2026. Status: accepted.
+
+## Context
+
+The Academy app will grow to about 20 screens (tickets #4 to #24). Akash asked for a professionally structured app, with folders and modules like a well-known Flutter codebase, so new screens land in a predictable place.
+
+## Decision
+
+Follow the layout and patterns of Flutter's own architecture guide and its Compass sample app (https://docs.flutter.dev/app-architecture/case-study, https://github.com/flutter/samples/tree/main/compass_app):
+
+```
+aos_academy_app/
+  lib/
+    config/        dependencies.dart (provider wiring), environment.dart (API address)
+    routing/       routes.dart (names), router.dart (screens opened by name)
+    domain/models/ app data types (Academy, Student, ...)
+    data/
+      services/      talk to the outside world: api/ (HTTP client, error type, api models),
+                     token storage, external links
+      repositories/  the app's data for view models, one folder per area (auth/, students/, ...)
+    ui/
+      core/themes/   the ONE theme file (AD-19)
+      core/ui/       widgets shared by several screens
+      <feature>/view_models/  one view model per screen
+      <feature>/widgets/      <feature>_screen.dart and its parts
+    utils/         result.dart (Result), command.dart (Command), small helpers
+    main.dart              production backend
+    main_development.dart  backend on this PC (port 4000)
+  test/            same folders as lib/
+  testing/         fakes and test data shared by tests (fakes/services, fakes/repositories, models)
+```
+
+Rules:
+
+- Views only talk to their view model. View models only talk to repositories. Repositories only talk to services.
+- Calls that can fail return `Result<T>` (`Ok` or `Failure`), never throw to the screen.
+- A screen action is a `Command0` or `Command1` on its view model, so running and error states come from the command.
+- Dependencies come from `package:provider` (`config/dependencies.dart`). Widget tests build the app on the fakes in `testing/` (`testing/app.dart`), which is seam 2 from the spec.
+- Imports use `package:material_ui` (the app was created after the Material decoupling). Plain logic uses `package:flutter/foundation.dart`.
+
+## What we did not copy
+
+- `go_router`: Compass uses it, but at the time of writing it still built pages with the in-SDK Material library, which mixes badly with `material_ui`. The app uses a small `onGenerateRoute` in `routing/router.dart` instead, and the first screen is chosen by the login state (`ui/startup/widgets/auth_gate.dart`). Revisit once go_router moves to `material_ui`.
+- `freezed` and `json_serializable`: the models are small; `fromJson` is written by hand.
+
+## Consequences
+
+- Every new ticket adds `domain/models/`, a repository (interface + remote) and its fake, then `ui/<feature>/` with a view model and widgets, and tests under the matching `test/` folders.

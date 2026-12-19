@@ -1,0 +1,40 @@
+// AOS26: pretend academies for tests, with the facts the fake server needs.
+
+import 'package:aos_academy_app/domain/models/academy.dart';
+
+class FakeAcademy {
+  FakeAcademy({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.password,
+    this.standing = 'active',
+    this.paidYet = true,
+    this.pausedReason,
+  });
+
+  final int id;
+  final String name;
+  final String email;
+  String password;
+  String standing;
+  bool paidYet;
+  String? pausedReason;
+  int wrongTries = 0;
+  bool locked = false;
+
+  Academy toAcademy() => Academy(
+        id: id,
+        name: name,
+        email: email,
+        standing: standing,
+        standingWords: standing == 'expired' ? 'Expired' : 'Active',
+        planEndsAt: DateTime.utc(2027, 1, 31),
+      );
+}
+
+/// Two academies, so tests can check one can't see the other's data.
+List<FakeAcademy> defaultFakeAcademies() => [
+      FakeAcademy(id: 1, name: 'Sri Abacus', email: 'sri@abacus.test', password: 'right password'),
+      FakeAcademy(id: 2, name: 'Star Abacus', email: 'star@abacus.test', password: 'star password'),
+    ];

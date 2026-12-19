@@ -1,0 +1,75 @@
+// AOS26: widget tests for A-01 Login (ticket #3), run against the fake API
+// client (seam 2).
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../testing/actions.dart';
+import '../../../../testing/app.dart';
+
+void main() {
+  late FakeServices services;
+
+  setUp(() => services = FakeServices());
+
+  testWidgets('wrong password shows the server words and stays on login', (tester) async {
+    await pumpAcademyApp(tester, services);
+    await logIn(tester, 'sri@abacus.test', 'not it');
+    expect(find.text('Wrong email or password.'), findsOneWidget);
+    expect(find.byKey(const Key('profile-icon')), findsNothing);
+    expect(services.tokens.token, isNull);
+  });
+
+  testWidgets('empty fields are checked before asking the server', (tester) async {
+    await pumpAcademyApp(tester, services);
+    await logIn(tester, '', '');
+    expect(find.text('Enter your email.'), findsOneWidget);
+    await logIn(tester, 'sri@abacus.test', '');
+    expect(find.text('Enter your password.'), findsOneWidget);
+    expect(services.api.loginCalls, 0);
+  });
+
+  testWidgets('5 wrong passwords: paused for 15 minutes, with the time left', (tester) async {
+    await pumpAcademyApp(tester, services);
+    for (var i = 0; i < 5; i++) {
+      await logIn(tester, 'sri@abacus.test', 'not it');
+    }
+    expect(find.text('Too many tries. Try again in 15 minutes.'), findsOneWidget);
+
+    await logIn(tester, 'sri@abacus.test', 'right password');
+    expect(find.text('Too many tries. Try again in 14 minutes.'), findsOneWidget);
+  });
+
+  testWidgets('a paused academy sees the reason and a WhatsApp Markitech link', (tester) async {
+    services.api.academies.first.pausedReason = 'Fees not received';
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+
+    expect(find.byKey(const Key('login-paused')), findsOneWidget);
+    expect(find.text('Markitech has paused this login.'), findsOneWidget);
+    expect(find.text('Reason: Fees not received'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('login-whatsapp')));
+    await tester.pump();
+    expect(services.links.opened, [Uri.parse('https://wa.me/919876543210')]);
+    expect(services.tokens.token, isNull);
+  });
+
+  testWidgets('a not-paid academy cannot log in', (tester) async {
+    services.api.academies.first.paidYet = false;
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    expect(
+      find.text("This academy hasn't paid for its first plan yet. Please contact Markitech."),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('profile-icon')), findsNothing);
+  });
+
+  testWidgets('an expired academy can log in', (tester) async {
+    services.api.academies.first.standing = 'expired';
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    expect(find.byKey(const Key('profile-icon')), findsOneWidget);
+  });
+}

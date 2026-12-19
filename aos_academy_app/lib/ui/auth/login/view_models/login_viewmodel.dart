@@ -1,0 +1,59 @@
+// AOS26: A-01 Login (AD-1, AD-4). The server decides every answer; the view
+// model only checks for empty fields first and keeps the last answer.
+
+import '../../../../data/repositories/auth/auth_repository.dart';
+import '../../../../data/services/api/api_exception.dart';
+import '../../../../data/services/external_link_service.dart';
+import '../../../../utils/command.dart';
+import '../../../../utils/result.dart';
+import '../../../../utils/whatsapp.dart';
+
+typedef Credentials = ({String email, String password});
+
+class LoginViewModel {
+  LoginViewModel({required AuthRepository authRepository, required ExternalLinkService links})
+      : _auth = authRepository,
+        _links = links {
+    login = Command1<void, Credentials>(_login);
+  }
+
+  final AuthRepository _auth;
+  final ExternalLinkService _links;
+
+  late final Command1<void, Credentials> login;
+
+  /// The last refusal, in the server's format, or null.
+  ApiException? get error => switch (login.error) {
+        final ApiException e => e,
+        _ => null,
+      };
+
+  Future<Result<void>> _login(Credentials c) async {
+    final email = c.email.trim();
+    if (email.isEmpty) {
+      return const Result.failure(ApiException.invalid(field: 'email', message: 'Enter your email.'));
+    }
+    if (c.password.isEmpty) {
+      return const Result.failure(ApiException.invalid(field: 'password', message: 'Enter your password.'));
+    }
+    return _auth.login(email: email, password: c.password);
+  }
+
+  /// The WhatsApp Markitech link for a paused login, or null.
+  Uri? get pausedWhatsappLink => whatsappLink(error?.details['markitechWhatsapp'] as String?);
+
+  Future<void> openWhatsapp() async {
+    final link = pausedWhatsappLink;
+    if (link != null) await _links.open(link);
+  }
+
+  /// The words for a refusal that isn't about one field.
+  static String problemText(ApiException error) {
+    if (error.code == ApiErrorCodes.locked) {
+      final seconds = (error.details['retryAfterSeconds'] as num?)?.toInt() ?? 15 * 60;
+      final minutes = (seconds / 60).ceil();
+      return 'Too many tries. Try again in $minutes ${minutes == 1 ? 'minute' : 'minutes'}.';
+    }
+    return error.message;
+  }
+}

@@ -8,6 +8,9 @@ The Flutter phone app that academy owners use to run their students, assessments
 - Every new doc is named `AOS26-<name>.md`, and line 1 inside it is `AOS26`, before the title. `CLAUDE.md` and `README.md` keep their names.
 - Commit messages start with `AOS26:`. Branches are named `AOS26-<topic>`.
 
+## App structure
+The Flutter project in `aos_academy_app/` follows Flutter's Compass sample layout (data / domain / ui, MVVM with view models, repositories and services, `Result` and `Command`, provider). Put new code where `docs/adr/AOS26-0001-app-structure.md` says, with tests in the matching `test/` folder and fakes in `testing/`.
+
 ## Agent skills
 
 ### Issue tracker

@@ -1,0 +1,66 @@
+// AOS26: the auth repository keeps the login on the phone until Log out, and
+// keeps it when the server is only away.
+
+import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
+import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
+import 'package:aos_academy_app/utils/result.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../testing/fakes/services/fake_api_client.dart';
+import '../../../../testing/fakes/services/fake_token_storage_service.dart';
+
+void main() {
+  late FakeApiClient api;
+  late FakeTokenStorageService tokens;
+
+  AuthRepositoryRemote newRepository() => AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
+
+  setUp(() {
+    api = FakeApiClient();
+    tokens = FakeTokenStorageService();
+  });
+
+  test('no saved token: logged out', () async {
+    final auth = newRepository();
+    await auth.start();
+    expect(auth.status, AuthStatus.loggedOut);
+  });
+
+  test('login keeps the token; a new start finds it again', () async {
+    final first = newRepository();
+    await first.start();
+    expect(await first.login(email: 'sri@abacus.test', password: 'right password'), isA<Ok<void>>());
+    expect(first.status, AuthStatus.loggedIn);
+    expect(tokens.token, isNotNull);
+
+    final again = newRepository();
+    await again.start();
+    expect(again.status, AuthStatus.loggedIn);
+    expect(again.academy?.name, 'Sri Abacus');
+  });
+
+  test('a refused login is returned, not thrown', () async {
+    final auth = newRepository();
+    await auth.start();
+    expect(await auth.login(email: 'sri@abacus.test', password: 'no'), isA<Failure<void>>());
+    expect(auth.status, AuthStatus.loggedOut);
+  });
+
+  test('server away: offline and the token is kept', () async {
+    final auth = newRepository();
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    api.offline = true;
+    final again = newRepository();
+    await again.start();
+    expect(again.status, AuthStatus.offline);
+    expect(tokens.token, isNotNull);
+  });
+
+  test('an ended session forgets the token', () async {
+    final auth = newRepository();
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    await auth.sessionEnded();
+    expect(auth.status, AuthStatus.loggedOut);
+    expect(tokens.token, isNull);
+  });
+}
