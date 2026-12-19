@@ -10,6 +10,7 @@ import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/new_assessment_viewmodel.dart';
@@ -113,20 +114,9 @@ class _DetailsState extends State<_Details> {
 
   Future<void> _pickEnd() async {
     final vm = widget.viewModel;
-    final shown = toIst(vm.endsAt);
-    final day = await showDatePicker(
-      context: context,
-      initialDate: DateTime(shown.year, shown.month, shown.day),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-    );
-    if (day == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: shown.hour, minute: shown.minute),
-    );
-    if (time == null) return;
-    vm.endsAt = fromIst(day, time.hour, time.minute);
+    final next = await pickIstDateTime(context, vm.endsAt);
+    if (next == null || !mounted) return;
+    vm.endsAt = next;
   }
 
   @override

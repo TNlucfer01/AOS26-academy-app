@@ -8,9 +8,11 @@ import '../../../domain/models/student_page.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../../utils/dates.dart';
+import '../../../utils/format.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/login_once_view.dart';
+import '../../core/ui/snackbar.dart';
 import '../../change_level/widgets/change_level_sheet.dart';
 import '../view_models/student_page_viewmodel.dart';
 import 'growth_graph.dart';
@@ -161,13 +163,6 @@ class _Details extends StatelessWidget {
   }
 }
 
-String _minutes(int? seconds) {
-  if (seconds == null) return '-';
-  final m = seconds ~/ 60;
-  final s = seconds % 60;
-  return '$m:${s.toString().padLeft(2, '0')}';
-}
-
 class _MarksTable extends StatelessWidget {
   const _MarksTable({required this.results});
 
@@ -197,7 +192,7 @@ class _MarksTable extends StatelessWidget {
               DataCell(Text(formatDay(r.takenAt))),
               DataCell(Text(r.levelName)),
               DataCell(Text(r.score == null ? '-' : '${r.score} / ${r.outOf}')),
-              DataCell(Text('${_minutes(r.timeTakenSeconds)}${r.autoSubmitted ? ' (time up)' : ''}')),
+              DataCell(Text('${formatMinutes(r.timeTakenSeconds)}${r.autoSubmitted ? ' (time up)' : ''}')),
             ]),
         ],
       ),
@@ -207,12 +202,9 @@ class _MarksTable extends StatelessWidget {
 
 enum _Action { edit, level, login, delete }
 
-void _snack(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-
 Future<void> _changeLevel(BuildContext context, StudentPageViewModel viewModel) async {
   final changed = await showChangeLevel(context, viewModel.changeLevel());
-  if (changed != null && context.mounted) _snack(context, levelChangedWords(changed));
+  if (changed != null && context.mounted) showMessage(context, levelChangedWords(changed));
 }
 
 Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewModel) async {
@@ -223,7 +215,7 @@ Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewMode
       await showLoginOnce(context, studentName: viewModel.page?.detail.student.name ?? 'Student', login: value);
     default:
       final error = viewModel.actionError(viewModel.sendLoginAgain);
-      if (error != null) _snack(context, error);
+      if (error != null) showMessage(context, error);
   }
 }
 
@@ -247,11 +239,11 @@ Future<void> _delete(BuildContext context, StudentPageViewModel viewModel, Stude
   await viewModel.delete.execute(typed);
   if (!context.mounted) return;
   if (viewModel.delete.completed) {
-    _snack(context, '$name is deleted.');
+    showMessage(context, '$name is deleted.');
     Navigator.of(context).pop();
   } else {
     final error = viewModel.actionError(viewModel.delete);
-    if (error != null) _snack(context, error);
+    if (error != null) showMessage(context, error);
   }
 }
 

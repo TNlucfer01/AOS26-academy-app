@@ -12,6 +12,7 @@ import '../../../utils/money.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/snackbar.dart';
 import '../view_models/competition_viewmodel.dart';
 import 'competition_tile.dart';
 
@@ -179,11 +180,6 @@ class _EntryRow extends StatelessWidget {
   }
 }
 
-/// Shows [text] at once, replacing any message still on screen.
-void _snack(BuildContext context, String text) => ScaffoldMessenger.of(context)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(text)));
-
 Future<void> _moveSlot(
   BuildContext context,
   CompetitionViewModel viewModel,
@@ -210,10 +206,10 @@ Future<void> _moveSlot(
   await viewModel.moveSlot.execute((registrationId: r.id, slot: hour));
   if (!context.mounted) return;
   if (viewModel.moveSlot.completed) {
-    _snack(context, '${r.studentName} moved.');
+    showMessage(context, '${r.studentName} moved.');
   } else {
     final error = viewModel.actionError(viewModel.moveSlot);
-    if (error != null) _snack(context, error);
+    if (error != null) showMessage(context, error);
   }
 }
 
@@ -237,10 +233,10 @@ Future<void> _withdraw(BuildContext context, CompetitionViewModel viewModel, Reg
   await viewModel.withdraw.execute(r.id);
   if (!context.mounted) return;
   if (viewModel.withdraw.completed) {
-    _snack(context, '${r.studentName} withdrawn.');
+    showMessage(context, '${r.studentName} withdrawn.');
   } else {
     final error = viewModel.actionError(viewModel.withdraw);
-    if (error != null) _snack(context, error);
+    if (error != null) showMessage(context, error);
   }
 }
 
@@ -260,7 +256,7 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
       await Navigator.of(context).pushNamed(Routes.payment(value.paymentId));
     default:
       final error = viewModel.actionError(viewModel.pay);
-      if (error != null) _snack(context, error);
+      if (error != null) showMessage(context, error);
   }
 }
 

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/home_activity.dart';
 import '../../../routing/routes.dart';
+import '../../../utils/format.dart';
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
 
@@ -122,7 +123,7 @@ class HomeActivityView extends StatelessWidget {
                     title: Text(t.name),
                     subtitle: Text(
                       '${t.took} of ${t.assigned} took it'
-                      '${t.averageScore == null ? '' : ' · average ${_number(t.averageScore!)}'}',
+                      '${t.averageScore == null ? '' : ' · average ${formatNumber(t.averageScore!)}'}',
                     ),
                     trailing: _StatusChip(words: t.statusWords, running: t.running),
                     // Opens its results (#18).
@@ -136,9 +137,7 @@ class HomeActivityView extends StatelessWidget {
   }
 }
 
-String _percent(double? value) => value == null ? 'no results' : '${_number(value)}%';
-
-String _number(double value) => value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
+String _percent(double? value) => value == null ? 'no results' : '${formatNumber(value)}%';
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text);

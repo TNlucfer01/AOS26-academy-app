@@ -5,7 +5,7 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 
 /// "12 Jan 2027", for a moment shown in India time (UTC+05:30).
 String formatDay(DateTime moment) {
-  final ist = moment.toUtc().add(const Duration(hours: 5, minutes: 30));
+  final ist = toIst(moment);
   return '${ist.day} ${_months[ist.month - 1]} ${ist.year}';
 }
 

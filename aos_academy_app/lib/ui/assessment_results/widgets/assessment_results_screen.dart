@@ -6,33 +6,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
+import '../../../utils/format.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/busy_label.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/busy_label.dart';
+import '../../core/ui/ist_date_time_picker.dart';
+import '../../core/ui/snackbar.dart';
 import '../view_models/assessment_results_viewmodel.dart';
-
-/// 492 seconds as "08:12".
-String formatMinutes(int? seconds) {
-  if (seconds == null) return '-';
-  return '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
-}
 
 class AssessmentResultsScreen extends StatelessWidget {
   const AssessmentResultsScreen({super.key, required this.viewModel});
 
   final AssessmentResultsViewModel viewModel;
 
-  /// Shows [text] in a snackbar; nothing when null.
-  void _say(BuildContext context, String? text) {
-    if (text != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-  }
-
   Future<void> _remind(BuildContext context) async {
     await viewModel.remind.execute();
     if (!context.mounted) return;
     final n = viewModel.remind.result;
-    _say(
+    showMessage(
       context,
       n is Ok<int>
           ? 'Reminder sent to the parents of ${n.value == 1 ? '1 student' : '${n.value} students'}.'
@@ -62,7 +54,7 @@ class AssessmentResultsScreen extends StatelessWidget {
     await viewModel.close.execute();
     if (!context.mounted) return;
     final n = viewModel.close.result;
-    _say(
+    showMessage(
       context,
       n is Ok<int>
           ? 'Closed. ${n.value == 1 ? '1 credit' : '${n.value} credits'} came back.'
@@ -71,30 +63,12 @@ class AssessmentResultsScreen extends StatelessWidget {
   }
 
   Future<void> _moveEnd(BuildContext context, AssessmentResults r) async {
-    final shown = toIst(r.endsAt ?? DateTime.now());
-    final shownDay = DateTime(shown.year, shown.month, shown.day);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final lastDay = today.add(const Duration(days: 365));
-    // Only today onwards. The picker must open on a day between its first and
-    // last, so a passed end opens on today and a far end stretches the last.
-    final openOn = shownDay.isBefore(today) ? today : shownDay;
-    final day = await showDatePicker(
-      context: context,
-      initialDate: openOn,
-      firstDate: today,
-      lastDate: shownDay.isAfter(lastDay) ? shownDay : lastDay,
-    );
-    if (day == null || !context.mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: shown.hour, minute: shown.minute),
-    );
-    if (time == null || !context.mounted) return;
-    await viewModel.moveEnd.execute(fromIst(day, time.hour, time.minute));
+    final next = await pickIstDateTime(context, r.endsAt ?? DateTime.now());
+    if (next == null || !context.mounted) return;
+    await viewModel.moveEnd.execute(next);
     if (!context.mounted) return;
     final moved = viewModel.moveEnd.result;
-    _say(
+    showMessage(
       context,
       moved is Ok<DateTime> ? 'Now ends ${formatDayTime(moved.value)}.' : viewModel.errorOf(viewModel.moveEnd),
     );
@@ -104,9 +78,9 @@ class AssessmentResultsScreen extends StatelessWidget {
     await viewModel.loadChoices.execute();
     if (!context.mounted) return;
     final choices = viewModel.loadChoices.result;
-    if (choices is! Ok<AddChoices>) return _say(context, viewModel.errorOf(viewModel.loadChoices));
+    if (choices is! Ok<AddChoices>) return showMessage(context, viewModel.errorOf(viewModel.loadChoices));
     if (choices.value.students.isEmpty) {
-      return _say(context, 'Everyone in its levels is already in ${r.name}.');
+      return showMessage(context, 'Everyone in its levels is already in ${r.name}.');
     }
     final picked = await showDialog<List<int>>(
       context: context,
@@ -116,7 +90,7 @@ class AssessmentResultsScreen extends StatelessWidget {
     await viewModel.addStudents.execute(picked);
     if (!context.mounted) return;
     final n = viewModel.addStudents.result;
-    _say(
+    showMessage(
       context,
       n is Ok<int>
           ? 'Added ${n.value == 1 ? '1 student' : '${n.value} students'}. Their parents have been sent the test.'
@@ -144,7 +118,7 @@ class AssessmentResultsScreen extends StatelessWidget {
     await viewModel.removeStudent.execute(n.studentId);
     if (!context.mounted) return;
     final back = viewModel.removeStudent.result;
-    _say(
+    showMessage(
       context,
       back is Ok<int>
           ? 'Removed ${n.name}. ${back.value == 1 ? '1 credit' : '${back.value} credits'} came back.'
@@ -209,7 +183,7 @@ class AssessmentResultsScreen extends StatelessWidget {
                         ],
                       ),
                       Text(
-                        'Took ${r.took} of ${r.assigned}${r.average == null ? '' : ' · average ${_number(r.average!)}'}',
+                        'Took ${r.took} of ${r.assigned}${r.average == null ? '' : ' · average ${formatNumber(r.average!)}'}',
                         key: const Key('results-took'),
                         style: AppText.label,
                       ),
@@ -274,8 +248,6 @@ class AssessmentResultsScreen extends StatelessWidget {
     );
   }
 }
-
-String _number(double n) => n == n.roundToDouble() ? n.toStringAsFixed(0) : n.toStringAsFixed(1);
 
 /// Add students (#20): pick from those not in it yet. Returns the picked ids.
 class _AddStudentsDialog extends StatefulWidget {

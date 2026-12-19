@@ -35,7 +35,7 @@ void main() {
     expect(find.text('10 Dec 2026'), findsOneWidget);
     expect(find.text('45 / 50'), findsOneWidget);
     expect(find.text('10:00 (time up)'), findsOneWidget);
-    expect(find.text('9:00'), findsOneWidget);
+    expect(find.text('09:00'), findsOneWidget);
   });
 
   testWidgets('certificates show when there are any', (tester) async {
