@@ -35,6 +35,10 @@ class ApiException implements Exception {
   /// The saved login no longer works: show the login screen again.
   bool get isLoggedOut => code == ApiErrorCodes.sessionExpired || code == ApiErrorCodes.notLoggedIn;
 
+  /// Ways out the server offers with a refusal (#9): buy_addon,
+  /// change_package, renew.
+  List<String> get offers => ((details['offers'] as List?) ?? const []).cast<String>();
+
   /// The server could not be reached or failed: keep the login and retry.
   bool get isServerAway => code == ApiErrorCodes.offline || status >= 500;
 
@@ -55,4 +59,8 @@ abstract final class ApiErrorCodes {
   static const locked = 'ACCOUNT_LOCKED'; // details: retryAfterSeconds, lockedUntil
   static const paused = 'LOGIN_PAUSED'; // details: reason, markitechWhatsapp
   static const notPaid = 'NOT_PAID';
+
+  // Refusals that offer a way out (details.offers)
+  static const studentLimit = 'STUDENT_LIMIT';
+  static const notActive = 'NOT_ACTIVE';
 }

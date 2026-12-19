@@ -9,9 +9,12 @@ import 'package:provider/provider.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/profile/profile_repository.dart';
+import '../data/repositories/students/students_repository.dart';
 import '../data/services/external_link_service.dart';
 import '../ui/auth/forgot_password/view_models/forgot_password_viewmodel.dart';
 import '../ui/auth/forgot_password/widgets/forgot_password_screen.dart';
+import '../ui/add_student/view_models/add_student_viewmodel.dart';
+import '../ui/add_student/widgets/add_student_screen.dart';
 import '../ui/change_password/view_models/change_password_viewmodel.dart';
 import '../ui/change_password/widgets/change_password_screen.dart';
 import '../ui/plan/widgets/plan_screen.dart';
@@ -47,6 +50,12 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         ),
       ),
     Routes.plan => MaterialPageRoute<void>(settings: settings, builder: (_) => const PlanScreen()),
+    Routes.addStudent => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) => AddStudentScreen(
+          viewModel: AddStudentViewModel(studentsRepository: context.read<StudentsRepository>()),
+        ),
+      ),
     _ => null,
   };
 }

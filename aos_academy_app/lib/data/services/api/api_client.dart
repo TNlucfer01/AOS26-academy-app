@@ -73,6 +73,13 @@ class ApiClient {
   Future<Result<StudentList>> getStudents(StudentFilter filter) =>
       _get('/students', StudentList.fromJson, query: filter.toQuery());
 
+  /// POST /api/academy/students (#9). [approve] = Add and send login.
+  Future<Result<SavedStudent>> addStudent(NewStudent student, {required bool approve}) =>
+      _post('/students', {...student.toJson(), 'approve': approve}, SavedStudent.fromJson);
+
+  /// POST /api/academy/students/:id/approve (#9).
+  Future<Result<SavedStudent>> approveStudent(int id) => _post('/students/$id/approve', const {}, SavedStudent.fromJson);
+
   // ---------------------------------------------------------------------------
 
   Uri _uri(String path, [Map<String, String>? query]) {

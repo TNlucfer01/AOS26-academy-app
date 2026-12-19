@@ -204,6 +204,82 @@ class FakeApiClient implements ApiClient {
     );
   }
 
+  /// The passwords handed out by Add and send login and Approve, by student id.
+  final Map<int, String> studentPasswords = {};
+
+  @override
+  Future<Result<SavedStudent>> addStudent(NewStudent student, {required bool approve}) async {
+    final FakeAcademy a;
+    switch (signedIn()) {
+      case Ok(:final value):
+        a = value;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+    final required = {
+      'name': student.name,
+      'fatherName': student.fatherName,
+      'motherName': student.motherName,
+      'parentPhone': student.parentPhone,
+      'whatsapp': student.whatsapp,
+      'email': student.email,
+    };
+    for (final MapEntry(:key, :value) in required.entries) {
+      if (value.trim().isEmpty) {
+        return Result.failure(ApiException(status: 400, code: 'REQUIRED', message: 'Fill this in.', field: key));
+      }
+    }
+    if (student.level < 0 || student.level > 8) {
+      return const Result.failure(ApiException(status: 400, code: 'REQUIRED', message: 'Choose a level.', field: 'level'));
+    }
+    if (a.standing == 'expired') return Result.failure(_notActive('add students'));
+    if (students.where((s) => s.academyId == a.id).length >= a.studentLimit) {
+      return const Result.failure(ApiException(
+        status: 409,
+        code: ApiErrorCodes.studentLimit,
+        message: 'You have used all your student places. Buy an add-on or change your package to add more.',
+        details: {'offers': ['buy_addon', 'change_package']},
+      ));
+    }
+    final id = 100 + students.length;
+    final added = fakeStudent(id, student.name.trim(), student.level, waiting: true);
+    students.add(FakeStudent(a.id, added));
+    if (!approve) return Result.ok(SavedStudent(student: added));
+    return _approve(a, id);
+  }
+
+  @override
+  Future<Result<SavedStudent>> approveStudent(int id) async {
+    switch (signedIn()) {
+      case Ok(:final value):
+        return _approve(value, id);
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  Result<SavedStudent> _approve(FakeAcademy a, int id) {
+    final row = students.where((s) => s.academyId == a.id && s.student.id == id).firstOrNull;
+    if (row == null) return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such student.'));
+    if (a.standing == 'expired') return Result.failure(_notActive('approve students'));
+    final password = 'pass${id}word';
+    studentPasswords[id] = password;
+    row.student = fakeStudent(id, row.student.name, row.student.level);
+    return Result.ok(SavedStudent(
+      student: row.student,
+      login: StudentLogin(username: 'AB${10000 + id}', password: password, sentTo: const ['Email to parent@test.local']),
+    ));
+  }
+
+  ApiException _notActive(String words) => ApiException(
+        status: 409,
+        code: ApiErrorCodes.notActive,
+        message: "Your plan has ended, so you can't $words. Renew your plan to keep going.",
+        details: const {
+          'offers': ['renew'],
+        },
+      );
+
   @override
   Future<Result<AcademyProfile>> getProfile() async => switch (signedIn()) {
         Ok(:final value) => Result.ok(AcademyProfile(

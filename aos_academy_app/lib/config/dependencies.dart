@@ -44,7 +44,7 @@ List<SingleChildWidget> repositories() => [
       Provider<ProfileRepository>(
         create: (context) => ProfileRepositoryRemote(apiClient: context.read<ApiClient>()),
       ),
-      Provider<StudentsRepository>(
+      ChangeNotifierProvider<StudentsRepository>(
         create: (context) => StudentsRepositoryRemote(apiClient: context.read<ApiClient>()),
       ),
     ];

@@ -1,6 +1,6 @@
 // AOS26: A-06 Students (ticket #8): the academy's students as flat rows, with
 // search and level and status chips (AD-3). The server filters; the chips'
-// status words come from the server too.
+// status words come from the server too. Approve on a waiting row (#9).
 
 import 'dart:async';
 
@@ -16,6 +16,8 @@ class StudentsViewModel extends ChangeNotifier {
   StudentsViewModel({required StudentsRepository studentsRepository, this.searchDelay = const Duration(milliseconds: 350)})
       : _students = studentsRepository {
     load = Command0<void>(_load)..execute();
+    approve = Command1<SavedStudent, int>(_students.approveStudent);
+    _students.addListener(_reload);
   }
 
   final StudentsRepository _students;
@@ -24,6 +26,18 @@ class StudentsViewModel extends ChangeNotifier {
   final Duration searchDelay;
 
   late final Command0<void> load;
+
+  /// Approve a waiting student (#9): the login is shown once.
+  late final Command1<SavedStudent, int> approve;
+
+  /// The refusal from the last Approve, with its ways out.
+  ApiException? get approveError => switch (approve.error) {
+        final ApiException e => e,
+        _ => null,
+      };
+
+  /// A student was added or approved somewhere: show the list as it is now.
+  void _reload() => load.execute();
 
   StudentFilter _filter = const StudentFilter();
   StudentFilter get filter => _filter;
@@ -84,6 +98,7 @@ class StudentsViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _debounce?.cancel();
+    _students.removeListener(_reload);
     super.dispose();
   }
 }

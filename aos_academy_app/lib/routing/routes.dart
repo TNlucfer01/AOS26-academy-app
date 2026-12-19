@@ -5,4 +5,5 @@ abstract final class Routes {
   static const forgotPassword = '/forgot-password';
   static const changePassword = '/profile/change-password';
   static const plan = '/plan';
+  static const addStudent = '/students/add';
 }

@@ -1,0 +1,113 @@
+// AOS26: widget tests for A-07 Add student and Approve (ticket #9), run
+// against the fake API client (seam 2).
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/actions.dart';
+import '../../../testing/app.dart';
+
+void main() {
+  late FakeServices services;
+
+  setUp(() => services = FakeServices());
+
+  Future<void> openAdd(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students-add')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> fill(WidgetTester tester, {String name = 'Divya'}) async {
+    await tester.enterText(find.byKey(const Key('add-name')), name);
+    await tester.enterText(find.byKey(const Key('add-father')), 'Kumar');
+    await tester.enterText(find.byKey(const Key('add-mother')), 'Lata');
+    await tester.enterText(find.byKey(const Key('add-phone')), '9876543210');
+    await tester.enterText(find.byKey(const Key('add-whatsapp')), '9876543210');
+    await tester.enterText(find.byKey(const Key('add-email')), 'parent@test.local');
+    await tester.tap(find.byKey(const Key('add-level')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Level 3').last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Add and send login: the password shows once, then the list has the student', (tester) async {
+    await openAdd(tester);
+    await fill(tester);
+    await tester.tap(find.byKey(const Key('add-approve')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('login-once')), findsOneWidget);
+    final id = services.api.students.last.student.id;
+    expect(find.text(services.api.studentPasswords[id]!), findsOneWidget);
+    expect(find.text('Sent: Email to parent@test.local'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('login-once-done')));
+    await tester.pumpAndSettle();
+    expect(find.text('Divya'), findsOneWidget, reason: 'back on Students, reloaded');
+    expect(find.text('Level 3 · Active'), findsOneWidget);
+  });
+
+  testWidgets('Save for later: waiting approval, no login made', (tester) async {
+    await openAdd(tester);
+    await fill(tester);
+    await tester.tap(find.byKey(const Key('add-later')));
+    await tester.pumpAndSettle();
+    expect(find.text('Divya is saved and waiting approval.'), findsOneWidget);
+    expect(find.text('Level 3 · Waiting approval'), findsOneWidget);
+    expect(services.api.studentPasswords, isEmpty);
+  });
+
+  testWidgets('Approve later from the row shows the login once', (tester) async {
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('student-approve-12'))); // Kavin, waiting
+    await tester.pumpAndSettle();
+    expect(find.text("Kavin's login"), findsOneWidget);
+    await tester.tap(find.byKey(const Key('login-once-done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-approve-12')), findsNothing);
+  });
+
+  testWidgets('at the limit: the reason, with Buy add-on and Change package', (tester) async {
+    services.api.academies.first.studentLimit = 3; // Sri already has 3
+    await openAdd(tester);
+    await fill(tester);
+    await tester.tap(find.byKey(const Key('add-approve')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('refusal-panel')), findsOneWidget);
+    expect(find.textContaining('used all your student places'), findsOneWidget);
+    expect(find.byKey(const Key('offer-buy_addon')), findsOneWidget);
+    expect(find.byKey(const Key('offer-change_package')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('offer-buy_addon')));
+    await tester.pumpAndSettle();
+    expect(find.text('Plan and payments'), findsWidgets);
+  });
+
+  testWidgets("an ended plan: the button stays, and tapping shows the server's reason with Renew", (tester) async {
+    services.api.academies.first.standing = 'expired';
+    await openAdd(tester);
+    await fill(tester);
+    expect(find.byKey(const Key('add-approve')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('add-approve')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("Your plan has ended, so you can't add students."), findsOneWidget);
+    expect(find.byKey(const Key('offer-renew')), findsOneWidget);
+  });
+
+  testWidgets('a missing field is shown on that field', (tester) async {
+    await openAdd(tester);
+    await tester.tap(find.byKey(const Key('add-later')));
+    await tester.pumpAndSettle();
+    expect(find.text('Fill this in.'), findsOneWidget);
+  });
+}

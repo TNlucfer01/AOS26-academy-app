@@ -6,11 +6,25 @@ import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import 'students_repository.dart';
 
-class StudentsRepositoryRemote implements StudentsRepository {
+class StudentsRepositoryRemote extends StudentsRepository {
   StudentsRepositoryRemote({required ApiClient apiClient}) : _api = apiClient;
 
   final ApiClient _api;
 
   @override
   Future<Result<StudentList>> getStudents(StudentFilter filter) => _api.getStudents(filter);
+
+  @override
+  Future<Result<SavedStudent>> addStudent(NewStudent student, {required bool approve}) =>
+      _changed(_api.addStudent(student, approve: approve));
+
+  @override
+  Future<Result<SavedStudent>> approveStudent(int id) => _changed(_api.approveStudent(id));
+
+  /// Tells the listening screens to reload after a change that worked.
+  Future<Result<T>> _changed<T>(Future<Result<T>> call) async {
+    final result = await call;
+    if (result is Ok<T>) notifyListeners();
+    return result;
+  }
 }

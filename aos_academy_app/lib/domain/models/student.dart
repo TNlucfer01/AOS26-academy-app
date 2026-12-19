@@ -103,3 +103,69 @@ class StudentFilter {
         if (status != null) 'status': status!,
       };
 }
+
+/// What Add student sends (#9). Every field is required (the owner's rule).
+class NewStudent {
+  const NewStudent({
+    required this.name,
+    required this.fatherName,
+    required this.motherName,
+    required this.parentPhone,
+    required this.whatsapp,
+    required this.email,
+    required this.level,
+  });
+
+  final String name;
+  final String fatherName;
+  final String motherName;
+  final String parentPhone;
+  final String whatsapp;
+  final String email;
+  final int level;
+
+  Map<String, Object> toJson() => {
+        'name': name.trim(),
+        'fatherName': fatherName.trim(),
+        'motherName': motherName.trim(),
+        'parentPhone': parentPhone.trim(),
+        'whatsapp': whatsapp.trim(),
+        'email': email.trim(),
+        'level': level,
+      };
+}
+
+/// A new login, shown once on screen (#9). The server keeps only a hash.
+class StudentLogin {
+  const StudentLogin({required this.username, required this.password, this.sentTo = const []});
+
+  final String username;
+  final String password;
+
+  /// Where it was sent and how it went, e.g. "Email to a@b.com".
+  final List<String> sentTo;
+
+  factory StudentLogin.fromJson(Map<String, dynamic> json) => StudentLogin(
+        username: json['username'] as String,
+        password: json['password'] as String,
+        sentTo: [
+          for (final s in ((json['sent'] as List?) ?? const []).cast<Map<String, dynamic>>())
+            '${s['channel'] == 'whatsapp' ? 'WhatsApp' : 'Email'} to ${s['to']}'
+                '${s['status'] == 'failed' ? ' (not sent: ${s['error'] ?? 'failed'})' : ''}',
+        ],
+      );
+}
+
+/// The answer to Add student and Approve: the student, and the login when
+/// one was made.
+class SavedStudent {
+  const SavedStudent({required this.student, this.login});
+
+  final Student student;
+  final StudentLogin? login;
+
+  factory SavedStudent.fromJson(Map<String, dynamic> json) => SavedStudent(
+        student: Student.fromJson(json['student'] as Map<String, dynamic>),
+        login: json['login'] == null ? null : StudentLogin.fromJson(json['login'] as Map<String, dynamic>),
+      );
+}
