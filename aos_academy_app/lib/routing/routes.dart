@@ -19,4 +19,7 @@ abstract final class Routes {
   /// Register students in a competition (#14). Arguments: its id (int).
   /// Pops with the RegisterResult, or null.
   static const registerStudents = '/competitions/register';
+
+  /// Waiting for payment / Paid (#15, A-17). Arguments: the payment id (int).
+  static const payment = '/payment';
 }

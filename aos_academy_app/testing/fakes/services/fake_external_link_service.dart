@@ -10,4 +10,13 @@ class FakeExternalLinkService implements ExternalLinkService {
     opened.add(url);
     return true;
   }
+
+  /// Links opened over the app (payment links, #15).
+  final List<Uri> openedOverApp = [];
+
+  @override
+  Future<bool> openOverApp(Uri url) async {
+    openedOverApp.add(url);
+    return true;
+  }
 }

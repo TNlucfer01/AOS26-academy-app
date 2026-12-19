@@ -1,11 +1,13 @@
 // AOS26: A-11 Register students (ticket #14): level chips, ticks (already
 // registered students greyed out), one slot for all with a change per
-// student, fee x count, then Pay later (or Register at fee 0). When seats run
-// out the server's words say how many are left, so some can be unticked.
+// student, fee x count, then Register and pay or Pay later (#15), or Register
+// at fee 0. When seats run out the server's words say how many are left, so
+// some can be unticked.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/competition.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
@@ -18,22 +20,36 @@ class RegisterStudentsScreen extends StatelessWidget {
 
   final RegisterStudentsViewModel viewModel;
 
-  Future<void> _register(BuildContext context) async {
+  Future<void> _register(BuildContext context, {required bool payNow}) async {
     await viewModel.register.execute();
     if (!context.mounted) return;
-    if (viewModel.register.result case Ok(:final value)) {
-      final who = value.count == 1 ? '1 student registered.' : '${value.count} students registered.';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(value.unpaidNote == null ? who : '$who ${value.unpaidNote}')),
+    final saved = viewModel.register.result;
+    if (saved is! Ok<RegisterResult>) return;
+    final value = saved.value;
+    final who = value.count == 1 ? '1 student registered.' : '${value.count} students registered.';
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    if (payNow && !value.free) {
+      await viewModel.pay.execute(value.registrationIds);
+      if (viewModel.pay.result case Ok(value: final link)) {
+        await navigator.pushReplacementNamed(Routes.payment, arguments: link.paymentId);
+        return;
+      }
+      // Registered, but the link didn't open: they can pay from the competition.
+      messenger.showSnackBar(
+        SnackBar(content: Text('$who ${viewModel.payError ?? ''} You can pay from the competition.')),
       );
-      Navigator.of(context).pop(value);
+      navigator.pop(value);
+      return;
     }
+    messenger.showSnackBar(SnackBar(content: Text(value.unpaidNote == null ? who : '$who ${value.unpaidNote}')));
+    navigator.pop(value);
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.register]),
+      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.register, viewModel.pay]),
       builder: (context, _) {
         final competition = viewModel.competition;
         return Scaffold(
@@ -57,7 +73,11 @@ class RegisterStudentsScreen extends StatelessWidget {
                     _LevelChips(viewModel: viewModel),
                     const Divider(),
                     Expanded(child: _StudentList(viewModel: viewModel)),
-                    _Footer(viewModel: viewModel, competition: competition, onRegister: () => _register(context)),
+                    _Footer(
+                      viewModel: viewModel,
+                      competition: competition,
+                      onRegister: (payNow) => _register(context, payNow: payNow),
+                    ),
                   ],
                 ),
         );
@@ -173,7 +193,7 @@ class _Footer extends StatelessWidget {
 
   final RegisterStudentsViewModel viewModel;
   final Competition competition;
-  final VoidCallback onRegister;
+  final void Function(bool payNow) onRegister;
 
   @override
   Widget build(BuildContext context) {
@@ -206,11 +226,28 @@ class _Footer extends StatelessWidget {
               style: AppText.secondary,
             ),
             const SizedBox(height: AppSizes.space3),
-            FilledButton(
-              key: const Key('register-save'),
-              onPressed: viewModel.canRegister ? onRegister : null,
-              child: BusyLabel(busy: viewModel.register.running, label: viewModel.free ? 'Register' : 'Pay later'),
-            ),
+            if (viewModel.free)
+              FilledButton(
+                key: const Key('register-save'),
+                onPressed: viewModel.canRegister ? () => onRegister(false) : null,
+                child: BusyLabel(busy: viewModel.register.running, label: 'Register'),
+              )
+            else ...[
+              FilledButton(
+                key: const Key('register-pay'),
+                onPressed: viewModel.canRegister && !viewModel.pay.running ? () => onRegister(true) : null,
+                child: BusyLabel(
+                  busy: viewModel.register.running || viewModel.pay.running,
+                  label: 'Register and pay ${formatRupees(viewModel.totalPaise)}',
+                ),
+              ),
+              const SizedBox(height: AppSizes.space2),
+              OutlinedButton(
+                key: const Key('register-save'),
+                onPressed: viewModel.canRegister && !viewModel.pay.running ? () => onRegister(false) : null,
+                child: const Text('Pay later'),
+              ),
+            ],
             if (!viewModel.free) ...[
               const SizedBox(height: AppSizes.space1),
               const Text(

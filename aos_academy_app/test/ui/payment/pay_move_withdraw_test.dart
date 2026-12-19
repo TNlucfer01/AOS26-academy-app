@@ -1,0 +1,157 @@
+// AOS26: widget tests for paying for entries, Waiting for payment / Paid,
+// move slot and withdraw (ticket #15), against the fake API client (seam 2).
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/actions.dart';
+import '../../../testing/app.dart';
+import '../../../testing/models/fake_students.dart';
+
+void main() {
+  late FakeServices services;
+
+  setUp(() => services = FakeServices());
+
+  Future<void> openCompetition(WidgetTester tester, int id) async {
+    await tester.binding.setSurfaceSize(const Size(500, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Competitions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('competition-$id')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> entryMenu(WidgetTester tester, int regId, String item) async {
+    await tester.tap(find.byKey(Key('entry-menu-$regId')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('$item-$regId')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('pay for chosen unpaid entries: the link opens, then Waiting for payment, then Paid', (tester) async {
+    await openCompetition(tester, 1); // Anitha (entry 2) is unpaid
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pay-entry-1')), findsNothing, reason: "Anu's entry is already paid");
+    expect(find.text('Pay ₹150'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await tester.pumpAndSettle();
+    expect(services.links.openedOverApp.single.toString(), 'https://rzp.io/i/fake500');
+    expect(find.text('Waiting for payment'), findsOneWidget);
+
+    // Razorpay's webhook settles it; the screen sees it on its next check.
+    services.api.settlePayment(500);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('payment-state')), findsOneWidget);
+    expect(find.text('Paid'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('payment-done')));
+    await tester.pumpAndSettle();
+    expect(find.text('Not paid'), findsNothing, reason: 'the competition reloaded with both entries paid');
+    expect(find.byKey(const Key('competition-pay')), findsNothing);
+  });
+
+  testWidgets('Check now asks again without waiting', (tester) async {
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await tester.pumpAndSettle();
+    services.api.settlePayment(500);
+    await tester.tap(find.byKey(const Key('payment-check')));
+    await tester.pumpAndSettle();
+    expect(find.text('Paid'), findsOneWidget);
+  });
+
+  testWidgets('a payment cancelled on the way says nothing was taken', (tester) async {
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await tester.pumpAndSettle();
+    services.api.settlePayment(500, state: 'failed');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('This payment was cancelled. Nothing was taken for it.'), findsOneWidget);
+  });
+
+  testWidgets("when online payment isn't set up, the server's words show", (tester) async {
+    services.api.razorpayReady = false;
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Online payment is not set up.'), findsOneWidget);
+    expect(services.links.openedOverApp, isEmpty);
+  });
+
+  testWidgets('move slot changes the entry', (tester) async {
+    await openCompetition(tester, 1);
+    await entryMenu(tester, 2, 'entry-move');
+    await tester.tap(find.byKey(const Key('move-to-14')));
+    await tester.pumpAndSettle();
+    expect(find.text('Anitha moved.'), findsOneWidget);
+    expect(find.text('Level 2 · 14:00–15:00'), findsOneWidget);
+  });
+
+  testWidgets('withdraw an unpaid entry; a paid one has no Withdraw', (tester) async {
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('entry-menu-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('entry-withdraw-1')), findsNothing, reason: "paid entries can't be withdrawn");
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+
+    await entryMenu(tester, 2, 'entry-withdraw');
+    await tester.tap(find.byKey(const Key('withdraw-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Anitha withdrawn.'), findsOneWidget);
+    expect(find.byKey(const Key('entry-2')), findsNothing);
+  });
+
+  testWidgets('after registration closes, move and withdraw explain why not', (tester) async {
+    services.api.competitions.first.status = 'marked';
+    await openCompetition(tester, 1);
+    expect(find.byKey(const Key('competition-pay')), findsNothing);
+
+    await entryMenu(tester, 2, 'entry-withdraw');
+    await tester.tap(find.byKey(const Key('withdraw-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text("Registration has closed, so entries can't be withdrawn now."), findsOneWidget);
+
+    await entryMenu(tester, 2, 'entry-move');
+    await tester.tap(find.byKey(const Key('move-to-14')));
+    await tester.pumpAndSettle();
+    expect(find.text("Registration has closed, so the slot can't be changed now."), findsOneWidget);
+    expect(find.byKey(const Key('entry-2')), findsOneWidget);
+  });
+
+  testWidgets('Register and pay goes straight to the payment for the new entries', (tester) async {
+    services.api.students.add(FakeStudent(1, fakeStudent(14, 'Bala', 2)));
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-register')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('register-student-14')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('register-pay')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Waiting for payment'), findsOneWidget);
+    final payment = services.api.payments.values.single;
+    expect(payment.amountPaise, 15000);
+    expect(payment.registrationIds.length, 1, 'only the new entry, not Anitha');
+
+    services.api.settlePayment(500);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('payment-done')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bala'), findsOneWidget, reason: 'back on the competition');
+  });
+}

@@ -5,6 +5,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/competition.dart';
+import '../../../domain/models/payment.dart';
 import '../../../utils/result.dart';
 
 abstract class CompetitionsRepository extends ChangeNotifier {
@@ -19,4 +20,16 @@ abstract class CompetitionsRepository extends ChangeNotifier {
 
   /// Register students with their slots (#14). Listening screens reload.
   Future<Result<RegisterResult>> register(int competitionId, List<EntryRequest> entries);
+
+  /// Opens one payment link for these unpaid entries (#15).
+  Future<Result<PayLink>> pay(int competitionId, List<int> registrationIds);
+
+  /// Moves an entry to another slot, until registration closes (#15).
+  Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot);
+
+  /// Withdraws an unpaid entry, until registration closes (#15).
+  Future<Result<void>> withdraw(int competitionId, int registrationId);
+
+  /// A payment settled elsewhere (A-17): screens reload to show Paid.
+  void paymentSettled();
 }

@@ -236,4 +236,46 @@ void main() {
     expect(error.code, ApiErrorCodes.seatsFull);
     expect(error.seatsLeft, 1);
   });
+
+  test('pay, move slot, withdraw and the payment check use the academy routes (#15)', () async {
+    final sent = <String>[];
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        sent.add('${req.method} ${req.url.path}${req.body.isEmpty ? '' : ' ${req.body}'}');
+        if (req.url.path.endsWith('/pay')) {
+          return http.Response(jsonEncode({'paymentId': 9, 'url': 'https://rzp.io/i/x', 'amountPaise': 15000}), 200);
+        }
+        if (req.url.path.startsWith('/api/academy/payments/')) {
+          return http.Response(
+            jsonEncode({
+              'payment': {
+                'id': 9,
+                'amountPaise': 15000,
+                'competitionId': 1,
+                'state': 'waiting',
+                'stateWords': 'Waiting for payment',
+                'done': false,
+              },
+            }),
+            200,
+          );
+        }
+        if (req.method == 'DELETE') return http.Response('', 204);
+        return http.Response(jsonEncode({'ok': true, 'slot': 14}), 200);
+      }),
+    );
+    final link = (await api.payEntries(1, [2, 3]) as Ok).value;
+    expect(link.url.toString(), 'https://rzp.io/i/x');
+    expect(await api.moveSlot(1, 2, 14), isA<Ok<void>>());
+    expect(await api.withdrawEntry(1, 2), isA<Ok<void>>());
+    final payment = (await api.getPayment(9) as Ok).value;
+    expect(payment.done, isFalse);
+    expect(sent, [
+      'POST /api/academy/competitions/1/pay {"registrationIds":[2,3]}',
+      'PUT /api/academy/competitions/1/registrations/2 {"slot":14}',
+      'DELETE /api/academy/competitions/1/registrations/2',
+      'GET /api/academy/payments/9',
+    ]);
+  });
 }

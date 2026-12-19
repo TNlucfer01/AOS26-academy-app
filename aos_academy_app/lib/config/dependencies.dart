@@ -13,6 +13,8 @@ import '../data/repositories/auth/auth_repository_remote.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/competitions/competitions_repository_remote.dart';
 import '../data/repositories/home/home_repository.dart';
+import '../data/repositories/payments/payments_repository.dart';
+import '../data/repositories/payments/payments_repository_remote.dart';
 import '../data/repositories/home/home_repository_remote.dart';
 import '../data/repositories/profile/profile_repository.dart';
 import '../data/repositories/profile/profile_repository_remote.dart';
@@ -51,5 +53,8 @@ List<SingleChildWidget> repositories() => [
       ),
       ChangeNotifierProvider<CompetitionsRepository>(
         create: (context) => CompetitionsRepositoryRemote(apiClient: context.read<ApiClient>()),
+      ),
+      Provider<PaymentsRepository>(
+        create: (context) => PaymentsRepositoryRemote(apiClient: context.read<ApiClient>()),
       ),
     ];

@@ -13,6 +13,7 @@ import '../../../domain/models/academy.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
+import '../../../domain/models/payment.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
@@ -138,6 +139,30 @@ class ApiClient {
         },
         RegisterResult.fromJson,
       );
+
+  /// POST /api/academy/competitions/:id/pay (#15): one link for the chosen unpaid entries.
+  Future<Result<PayLink>> payEntries(int competitionId, List<int> registrationIds) =>
+      _post('/competitions/$competitionId/pay', {'registrationIds': registrationIds}, PayLink.fromJson);
+
+  /// PUT /api/academy/competitions/:id/registrations/:regId (#15).
+  Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot) => _send(
+        () => _client.put(
+          _uri('/competitions/$competitionId/registrations/$registrationId'),
+          headers: _headers(),
+          body: jsonEncode({'slot': slot}),
+        ),
+        (_) {},
+      );
+
+  /// DELETE /api/academy/competitions/:id/registrations/:regId (#15): unpaid only.
+  Future<Result<void>> withdrawEntry(int competitionId, int registrationId) => _send(
+        () => _client.delete(_uri('/competitions/$competitionId/registrations/$registrationId'), headers: _headers()),
+        (_) {},
+      );
+
+  /// GET /api/academy/payments/:id (#15, A-17).
+  Future<Result<AcademyPayment>> getPayment(int id) =>
+      _get('/payments/$id', (json) => AcademyPayment.fromJson(json['payment'] as Map<String, dynamic>));
 
   // ---------------------------------------------------------------------------
 
