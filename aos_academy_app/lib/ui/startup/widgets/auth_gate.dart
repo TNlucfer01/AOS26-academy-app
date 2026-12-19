@@ -36,15 +36,34 @@ class AuthGate extends StatelessWidget {
       AuthStatus.loggedOut => LoginScreen(
           viewModel: LoginViewModel(authRepository: auth, links: context.read<ExternalLinkService>()),
         ),
-      AuthStatus.loggedIn => AppShell(
-          viewModel: ShellViewModel(authRepository: auth, homeRepository: context.read<HomeRepository>()),
-          homeViewModel: HomeViewModel(
-            homeRepository: context.read<HomeRepository>(),
-            studentsRepository: context.read<StudentsRepository>(),
+      AuthStatus.loggedIn => MultiProvider(
+          providers: [
+            ChangeNotifierProvider(
+              create: (context) => ShellViewModel(authRepository: auth, homeRepository: context.read<HomeRepository>()),
+            ),
+            ChangeNotifierProvider(
+              create: (context) => HomeViewModel(
+                homeRepository: context.read<HomeRepository>(),
+                studentsRepository: context.read<StudentsRepository>(),
+              ),
+            ),
+            ChangeNotifierProvider(
+              create: (context) => StudentsViewModel(studentsRepository: context.read<StudentsRepository>()),
+            ),
+            ChangeNotifierProvider(
+              create: (context) => AssessmentsViewModel(assessmentsRepository: context.read<AssessmentsRepository>()),
+            ),
+            ChangeNotifierProvider(
+              create: (context) => CompetitionsViewModel(competitionsRepository: context.read<CompetitionsRepository>()),
+            ),
+          ],
+          builder: (context, _) => AppShell(
+            viewModel: context.read<ShellViewModel>(),
+            homeViewModel: context.read<HomeViewModel>(),
+            studentsViewModel: context.read<StudentsViewModel>(),
+            assessmentsViewModel: context.read<AssessmentsViewModel>(),
+            competitionsViewModel: context.read<CompetitionsViewModel>(),
           ),
-          studentsViewModel: StudentsViewModel(studentsRepository: context.read<StudentsRepository>()),
-          assessmentsViewModel: AssessmentsViewModel(assessmentsRepository: context.read<AssessmentsRepository>()),
-          competitionsViewModel: CompetitionsViewModel(competitionsRepository: context.read<CompetitionsRepository>()),
         ),
       AuthStatus.offline => OfflineScreen(viewModel: OfflineViewModel(authRepository: auth)),
     };

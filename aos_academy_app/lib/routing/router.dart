@@ -51,78 +51,85 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
   if (Routes.studentIdIn(name) case final id?) {
     return _afterLogin<void>(
       settings,
-      (context) => StudentPageScreen(
-        viewModel: StudentPageViewModel(studentsRepository: context.read<StudentsRepository>(), studentId: id),
+      (context) => _owned(
+        create: (context) => StudentPageViewModel(studentsRepository: context.read<StudentsRepository>(), studentId: id),
+        builder: (viewModel) => StudentPageScreen(viewModel: viewModel),
       ),
     );
   }
   if (Routes.competitionIdIn(name) case final id?) {
     return _afterLogin<void>(
       settings,
-      (context) => CompetitionScreen(
-        viewModel: CompetitionViewModel(
+      (context) => _owned(
+        create: (context) => CompetitionViewModel(
           competitionsRepository: context.read<CompetitionsRepository>(),
           links: context.read<ExternalLinkService>(),
           competitionId: id,
         ),
+        builder: (viewModel) => CompetitionScreen(viewModel: viewModel),
       ),
     );
   }
   if (Routes.registerStudentsIdIn(name) case final id?) {
     return _afterLogin<RegisterResult>(
       settings,
-      (context) => RegisterStudentsScreen(
-        viewModel: RegisterStudentsViewModel(
+      (context) => _owned(
+        create: (context) => RegisterStudentsViewModel(
           competitionsRepository: context.read<CompetitionsRepository>(),
           links: context.read<ExternalLinkService>(),
           competitionId: id,
         ),
+        builder: (viewModel) => RegisterStudentsScreen(viewModel: viewModel),
       ),
     );
   }
   if (Routes.paymentIdIn(name) case final id?) {
     return _afterLogin<void>(
       settings,
-      (context) => PaymentScreen(
-        viewModel: PaymentViewModel(
+      (context) => _owned(
+        create: (context) => PaymentViewModel(
           paymentsRepository: context.read<PaymentsRepository>(),
           competitionsRepository: context.read<CompetitionsRepository>(),
           paymentId: id,
         ),
+        builder: (viewModel) => PaymentScreen(viewModel: viewModel),
       ),
     );
   }
   if (Routes.draftAssessmentIdIn(name) case final id?) {
     return _afterLogin<void>(
       settings,
-      (context) => NewAssessmentScreen(
-        viewModel: NewAssessmentViewModel(
+      (context) => _owned(
+        create: (context) => NewAssessmentViewModel(
           assessmentsRepository: context.read<AssessmentsRepository>(),
           assessmentId: id,
         ),
+        builder: (viewModel) => NewAssessmentScreen(viewModel: viewModel),
       ),
     );
   }
   if (Routes.assessmentIdIn(name) case final id?) {
     return _afterLogin<void>(
       settings,
-      (context) => AssessmentResultsScreen(
-        viewModel: AssessmentResultsViewModel(
+      (context) => _owned(
+        create: (context) => AssessmentResultsViewModel(
           assessmentsRepository: context.read<AssessmentsRepository>(),
           assessmentId: id,
         ),
+        builder: (viewModel) => AssessmentResultsScreen(viewModel: viewModel),
       ),
     );
   }
   return switch (settings.name) {
     Routes.profile => MaterialPageRoute<void>(
         settings: settings,
-        builder: (context) => ProfileScreen(
-          viewModel: ProfileViewModel(
+        builder: (context) => _owned(
+          create: (context) => ProfileViewModel(
             authRepository: context.read<AuthRepository>(),
             profileRepository: context.read<ProfileRepository>(),
             links: context.read<ExternalLinkService>(),
           ),
+          builder: (viewModel) => ProfileScreen(viewModel: viewModel),
         ),
       ),
     Routes.changePassword => MaterialPageRoute<bool>(
@@ -160,13 +167,25 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
       ),
     Routes.newAssessment => _afterLogin<void>(
         settings,
-        (context) => NewAssessmentScreen(
-          viewModel: NewAssessmentViewModel(assessmentsRepository: context.read<AssessmentsRepository>()),
+        (context) => _owned(
+          create: (context) => NewAssessmentViewModel(assessmentsRepository: context.read<AssessmentsRepository>()),
+          builder: (viewModel) => NewAssessmentScreen(viewModel: viewModel),
         ),
       ),
     _ => null,
   };
 }
+
+/// Creates a [ChangeNotifier] view model once for a route and disposes it when
+/// the route leaves the tree, while keeping screens free of `provider`.
+Widget _owned<T extends ChangeNotifier>({
+  required T Function(BuildContext context) create,
+  required Widget Function(T viewModel) builder,
+}) =>
+    ChangeNotifierProvider<T>(
+      create: create,
+      builder: (context, _) => builder(context.read<T>()),
+    );
 
 MaterialPageRoute<T> _afterLogin<T>(RouteSettings settings, WidgetBuilder builder) =>
     MaterialPageRoute<T>(settings: settings, builder: (_) => AfterLoginCheck(builder: builder));

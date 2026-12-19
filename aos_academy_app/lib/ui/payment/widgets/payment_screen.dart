@@ -6,26 +6,13 @@ import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
 import '../view_models/payment_viewmodel.dart';
 
-class PaymentScreen extends StatefulWidget {
+class PaymentScreen extends StatelessWidget {
   const PaymentScreen({super.key, required this.viewModel});
 
   final PaymentViewModel viewModel;
 
   @override
-  State<PaymentScreen> createState() => _PaymentScreenState();
-}
-
-class _PaymentScreenState extends State<PaymentScreen> {
-  @override
-  void dispose() {
-    // Stops checking once the screen is closed.
-    widget.viewModel.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final viewModel = widget.viewModel;
     return ListenableBuilder(
       listenable: Listenable.merge([viewModel, viewModel.check]),
       builder: (context, _) {
