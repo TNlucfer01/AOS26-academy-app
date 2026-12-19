@@ -33,7 +33,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
     await tester.pumpAndSettle();
-    expect(find.text('Students will show here.'), findsOneWidget);
+    expect(find.byKey(const Key('students-search')), findsOneWidget);
     expect(find.byKey(const Key('profile-icon')), findsNothing);
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Promote'));

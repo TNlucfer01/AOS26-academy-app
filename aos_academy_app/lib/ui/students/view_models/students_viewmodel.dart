@@ -1,0 +1,89 @@
+// AOS26: A-06 Students (ticket #8): the academy's students as flat rows, with
+// search and level and status chips (AD-3). The server filters; the chips'
+// status words come from the server too.
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../../data/repositories/students/students_repository.dart';
+import '../../../data/services/api/api_exception.dart';
+import '../../../domain/models/student.dart';
+import '../../../utils/command.dart';
+import '../../../utils/result.dart';
+
+class StudentsViewModel extends ChangeNotifier {
+  StudentsViewModel({required StudentsRepository studentsRepository, this.searchDelay = const Duration(milliseconds: 350)})
+      : _students = studentsRepository {
+    load = Command0<void>(_load)..execute();
+  }
+
+  final StudentsRepository _students;
+
+  /// How long typing must pause before the search is sent.
+  final Duration searchDelay;
+
+  late final Command0<void> load;
+
+  StudentFilter _filter = const StudentFilter();
+  StudentFilter get filter => _filter;
+
+  StudentList? _list;
+  List<Student> get students => _list?.students ?? const [];
+  List<StatusChoice> get statusChoices => _list?.statusChoices ?? const [];
+
+  /// Pre-level and Level 1 to 8, worded by the server.
+  List<LevelChoice> get levelChoices => _list?.levelChoices ?? const [];
+  bool get loaded => _list != null;
+
+  String? get loadError => switch (load.error) {
+        final ApiException e => e.message,
+        null => null,
+        _ => 'Something went wrong. Please try again.',
+      };
+
+  Timer? _debounce;
+
+  void search(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(searchDelay, () => _apply(StudentFilter(search: text, level: _filter.level, status: _filter.status)));
+  }
+
+  /// Tapping the chosen level again clears it.
+  void chooseLevel(int? level) =>
+      _apply(StudentFilter(search: _filter.search, level: level == _filter.level ? null : level, status: _filter.status));
+
+  void chooseStatus(String? status) => _apply(
+        StudentFilter(search: _filter.search, level: _filter.level, status: status == _filter.status ? null : status),
+      );
+
+  void _apply(StudentFilter next) {
+    _filter = next;
+    notifyListeners();
+    load.execute();
+  }
+
+  Future<Result<void>> _load() async {
+    while (true) {
+      final asked = _filter;
+      final result = await _students.getStudents(asked);
+      // The chips or search changed while this answer was on its way: ask
+      // again, so the list always matches what the screen shows chosen.
+      if (!identical(asked, _filter)) continue;
+      if (result case Ok(:final value)) {
+        _list = value;
+        notifyListeners();
+      }
+      return switch (result) {
+        Ok() => const Result.ok(null),
+        Failure(:final error) => Result.failure(error),
+      };
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+}

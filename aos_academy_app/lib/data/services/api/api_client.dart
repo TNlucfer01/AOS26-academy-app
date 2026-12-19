@@ -13,6 +13,7 @@ import '../../../domain/models/academy.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
+import '../../../domain/models/student.dart';
 import '../../../utils/result.dart';
 import 'api_exception.dart';
 import 'model/login_response.dart';
@@ -68,9 +69,16 @@ class ApiClient {
   /// GET /api/academy/home/activity (#7).
   Future<Result<HomeActivity>> getHomeActivity() => _get('/home/activity', HomeActivity.fromJson);
 
+  /// GET /api/academy/students with search, level and status (#8).
+  Future<Result<StudentList>> getStudents(StudentFilter filter) =>
+      _get('/students', StudentList.fromJson, query: filter.toQuery());
+
   // ---------------------------------------------------------------------------
 
-  Uri _uri(String path) => Uri.parse('$baseUrl/api/academy$path');
+  Uri _uri(String path, [Map<String, String>? query]) {
+    final uri = Uri.parse('$baseUrl/api/academy$path');
+    return query == null || query.isEmpty ? uri : uri.replace(queryParameters: query);
+  }
 
   Map<String, String> _headers() {
     final token = tokenProvider?.call();
@@ -81,8 +89,8 @@ class ApiClient {
     };
   }
 
-  Future<Result<T>> _get<T>(String path, T Function(Map<String, dynamic>) parse) =>
-      _send(() => _client.get(_uri(path), headers: _headers()), parse);
+  Future<Result<T>> _get<T>(String path, T Function(Map<String, dynamic>) parse, {Map<String, String>? query}) =>
+      _send(() => _client.get(_uri(path, query), headers: _headers()), parse);
 
   Future<Result<T>> _post<T>(String path, Object body, T Function(Map<String, dynamic>) parse) =>
       _send(() => _client.post(_uri(path), headers: _headers(), body: jsonEncode(body)), parse);
