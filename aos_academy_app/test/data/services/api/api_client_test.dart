@@ -319,4 +319,43 @@ void main() {
     expect(error.code, ApiErrorCodes.creditsShort);
     expect([error.creditsNeeded, error.creditsHave, error.creditsMissing], [4, 3, 1]);
   });
+
+  test('results by level and Remind (#18)', () async {
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        if (req.method == 'POST') {
+          expect(req.url.path, '/api/academy/assessments/4/remind');
+          return http.Response(jsonEncode({'reminded': 2}), 200);
+        }
+        expect(req.url.path, '/api/academy/assessments/4/results');
+        return http.Response(
+          jsonEncode({
+            'assessment': {'id': 4, 'name': 'Weekly 14', 'status': 'sent', 'statusWords': 'Running', 'endsAt': null},
+            'took': 1,
+            'assigned': 3,
+            'average': 46,
+            'levels': [
+              {
+                'level': 2,
+                'levelName': 'Level 2',
+                'outOf': 50,
+                'rows': [
+                  {'rank': 1, 'studentId': 101, 'name': 'Asha K.', 'marksWords': '46/50', 'timeTakenSeconds': 492},
+                ],
+              },
+            ],
+            'notTaken': [
+              {'studentId': 105, 'name': 'Ravi M.', 'levelName': 'Level 2'},
+            ],
+          }),
+          200,
+        );
+      }),
+    );
+    final results = (await api.getAssessmentResults(4) as Ok).value;
+    expect(results.levels.single.rows.single.marksWords, '46/50');
+    expect(results.notTaken.single.name, 'Ravi M.');
+    expect((await api.remindNotTaken(4) as Ok).value, 2);
+  });
 }

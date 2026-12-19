@@ -667,6 +667,78 @@ class FakeApiClient implements ApiClient {
   }
 
   @override
+  Future<Result<AssessmentResults>> getAssessmentResults(int id) async {
+    switch (signedIn()) {
+      case Ok(:final value):
+        final t = assessments.where((x) => x.id == id && x.academyId == value.id).firstOrNull;
+        if (t == null) {
+          return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such assessment.'));
+        }
+        final picked = students.where((s) => t.studentIds.contains(s.student.id)).toList();
+        final took = picked.where((s) => t.results.containsKey(s.student.id)).toList();
+        final levels = {for (final s in took) s.student.level}.toList()..sort();
+        final groups = <LevelResults>[];
+        for (final l in levels) {
+          final rows = took.where((s) => s.student.level == l).toList()
+            ..sort((a, b) {
+              final x = t.results[a.student.id]!, y = t.results[b.student.id]!;
+              return y.score != x.score ? y.score - x.score : x.seconds - y.seconds;
+            });
+          groups.add(LevelResults(level: l, levelName: levelNameOf(l), rows: [
+            for (final (i, s) in rows.indexed)
+              ResultRow(
+                rank: i + 1,
+                studentId: s.student.id,
+                name: s.student.name,
+                marksWords: '${t.results[s.student.id]!.score}/${t.results[s.student.id]!.outOf}',
+                timeTakenSeconds: t.results[s.student.id]!.seconds,
+              ),
+          ]));
+        }
+        final scores = [for (final s in took) t.results[s.student.id]!.score];
+        return Result.ok(AssessmentResults(
+          id: t.id,
+          name: t.name,
+          status: t.status,
+          statusWords: t.statusWords,
+          endsAt: t.endsAt,
+          took: took.length,
+          assigned: picked.length,
+          average: scores.isEmpty ? null : scores.reduce((a, b) => a + b) / scores.length,
+          levels: groups,
+          notTaken: [
+            for (final s in picked)
+              if (!t.results.containsKey(s.student.id))
+                NotTaken(studentId: s.student.id, name: s.student.name, levelName: s.student.levelName),
+          ],
+        ));
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  /// Parents reminded (#18), by student id.
+  final List<int> reminded = [];
+
+  @override
+  Future<Result<int>> remindNotTaken(int id) async {
+    switch (await getAssessmentResults(id)) {
+      case Ok(:final value):
+        if (!value.running) {
+          return const Result.failure(ApiException(
+            status: 409,
+            code: 'NOT_RUNNING',
+            message: 'This assessment has closed, so there is nothing to remind.',
+          ));
+        }
+        reminded.addAll(value.notTaken.map((n) => n.studentId));
+        return Result.ok(value.notTaken.length);
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  @override
   Future<Result<Assessment>> createAssessmentDraft(AssessmentDraft draft) => _saveDraft(draft, null);
 
   @override

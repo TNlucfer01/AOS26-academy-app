@@ -196,6 +196,14 @@ class ApiClient {
   /// POST /api/academy/assessments/:id/send (#17).
   Future<Result<SendResult>> sendAssessment(int id) => _post('/assessments/$id/send', const {}, SendResult.fromJson);
 
+  /// GET /api/academy/assessments/:id/results (#18).
+  Future<Result<AssessmentResults>> getAssessmentResults(int id) =>
+      _get('/assessments/$id/results', AssessmentResults.fromJson);
+
+  /// POST /api/academy/assessments/:id/remind (#18): returns how many were reminded.
+  Future<Result<int>> remindNotTaken(int id) =>
+      _post('/assessments/$id/remind', const {}, (json) => (json['reminded'] as num).toInt());
+
   // ---------------------------------------------------------------------------
 
   Uri _uri(String path, [Map<String, String>? query]) {

@@ -14,6 +14,8 @@ import '../data/repositories/payments/payments_repository.dart';
 import '../data/repositories/profile/profile_repository.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../data/services/external_link_service.dart';
+import '../ui/assessment_results/view_models/assessment_results_viewmodel.dart';
+import '../ui/assessment_results/widgets/assessment_results_screen.dart';
 import '../ui/auth/forgot_password/view_models/forgot_password_viewmodel.dart';
 import '../ui/auth/forgot_password/widgets/forgot_password_screen.dart';
 import '../ui/add_student/view_models/add_student_viewmodel.dart';
@@ -127,6 +129,15 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           viewModel: NewAssessmentViewModel(
             assessmentsRepository: context.read<AssessmentsRepository>(),
             assessmentId: settings.arguments as int?,
+          ),
+        ),
+      ),
+    Routes.assessment => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) => AssessmentResultsScreen(
+          viewModel: AssessmentResultsViewModel(
+            assessmentsRepository: context.read<AssessmentsRepository>(),
+            assessmentId: settings.arguments! as int,
           ),
         ),
       ),

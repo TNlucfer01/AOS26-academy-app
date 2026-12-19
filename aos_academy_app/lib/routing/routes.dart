@@ -25,4 +25,7 @@ abstract final class Routes {
 
   /// New assessment (#16). Arguments: a draft's id (int) to open it again, or none.
   static const newAssessment = '/assessments/new';
+
+  /// A-12 Assessment results (#18). Arguments: its id (int).
+  static const assessment = '/assessments/page';
 }
