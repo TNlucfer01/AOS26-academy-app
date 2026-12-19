@@ -5,10 +5,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/students/students_repository.dart';
-import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 import '../../change_level/view_models/change_level_viewmodel.dart';
 

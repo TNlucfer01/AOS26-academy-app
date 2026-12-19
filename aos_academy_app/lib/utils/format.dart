@@ -1,7 +1,7 @@
 // AOS26: shared number and duration formatters.
 
 /// 492 seconds as "08:12", or "-" when missing.
-String formatMinutes(int? seconds) {
+String formatDuration(int? seconds) {
   if (seconds == null) return '-';
   return '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
 }

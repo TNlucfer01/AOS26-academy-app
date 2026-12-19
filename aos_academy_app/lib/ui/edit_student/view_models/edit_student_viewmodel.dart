@@ -6,6 +6,7 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 class EditStudentViewModel {

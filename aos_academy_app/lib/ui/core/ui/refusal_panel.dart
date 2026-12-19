@@ -9,16 +9,17 @@ import '../../../routing/routes.dart';
 import '../themes/app_theme.dart';
 import 'warning_box.dart';
 
+/// Plain UI display data for a server refusal with optional offered actions.
+typedef Refusal = ({String message, List<String> offers});
+
 class RefusalPanel extends StatelessWidget {
   const RefusalPanel({
     super.key,
-    required this.message,
-    required this.offers,
+    required this.refusal,
     this.handled = const {},
   });
 
-  final String message;
-  final List<String> offers;
+  final Refusal refusal;
 
   /// Offers this screen handles itself: offer -> (label, what pressing it does).
   final Map<String, ({String label, VoidCallback onPressed})> handled;
@@ -32,7 +33,7 @@ class RefusalPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visibleOffers = [
-      for (final o in offers)
+      for (final o in refusal.offers)
         if (_labels.containsKey(o) || handled.containsKey(o)) o,
     ];
     return WarningBox(
@@ -40,7 +41,7 @@ class RefusalPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(message, style: AppText.body.copyWith(color: AppColors.textWarningStrong)),
+          Text(refusal.message, style: AppText.body.copyWith(color: AppColors.textWarningStrong)),
           if (visibleOffers.isNotEmpty) ...[
             const SizedBox(height: AppSizes.space3),
             Wrap(

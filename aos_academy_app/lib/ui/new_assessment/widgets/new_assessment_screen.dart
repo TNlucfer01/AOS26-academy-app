@@ -11,7 +11,9 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/ist_date_time_picker.dart';
+import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/snackbar.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/new_assessment_viewmodel.dart';
 
@@ -24,7 +26,7 @@ class NewAssessmentScreen extends StatelessWidget {
     await viewModel.saveDraft.execute();
     if (!context.mounted) return;
     if (viewModel.saveDraft.result case Ok(:final value)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${value.name} is saved as a draft.')));
+      showMessage(context, '${value.name} is saved as a draft.');
       Navigator.of(context).pop();
     }
   }
@@ -33,9 +35,7 @@ class NewAssessmentScreen extends StatelessWidget {
     await viewModel.send.execute();
     if (!context.mounted) return;
     if (viewModel.send.result case Ok(:final value)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${value.assessment.name} is sent. Parents get a message with the link.')),
-      );
+      showMessage(context, '${value.assessment.name} is sent. Parents get a message with the link.');
       Navigator.of(context).pop();
     }
   }
@@ -201,23 +201,11 @@ class _Students extends StatelessWidget {
             vm.fieldError('studentIds')!,
             style: AppText.secondary.copyWith(color: AppColors.textDanger),
           ),
-        SizedBox(
-          height: AppSizes.buttonHeight,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space1),
-            children: [
-              for (final level in vm.levelChoices) ...[
-                FilterChip(
-                  key: Key('new-level-${level.value}'),
-                  label: Text(level.words),
-                  selected: vm.levelFilter == level.value,
-                  onSelected: (_) => vm.chooseLevel(level.value),
-                ),
-                const SizedBox(width: AppSizes.space2),
-              ],
-            ],
-          ),
+        LevelChipBar(
+          choices: vm.levelChoices,
+          selected: vm.levelFilter,
+          keyPrefix: 'new-level',
+          onSelected: vm.chooseLevel,
         ),
         const Divider(),
         Expanded(
@@ -408,7 +396,7 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = viewModel;
-    final error = vm.saveError ?? vm.visibleSendError;
+    final refusal = vm.refusal;
     final lastStep = vm.step == NewAssessmentViewModel.stepCount - 1;
     final busy = vm.saveDraft.running || vm.send.running;
     return SafeArea(
@@ -420,8 +408,8 @@ class _Footer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // A refusal with no field, like an ended plan: its words and Renew.
-            if (error != null && error.field == null) ...[
-              RefusalPanel(message: error.message, offers: error.offers),
+            if (refusal != null) ...[
+              RefusalPanel(refusal: refusal),
               const SizedBox(height: AppSizes.space2),
             ],
             if (lastStep)

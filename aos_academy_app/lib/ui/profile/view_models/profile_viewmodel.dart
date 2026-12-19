@@ -9,6 +9,7 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../data/services/external_link_service.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 import '../../../utils/whatsapp.dart';
 

@@ -49,7 +49,6 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ListenableBuilder(
                 listenable: viewModel.login,
                 builder: (context, _) {
-                  final error = viewModel.error;
                   final fieldError = viewModel.fieldError;
                   return AutofillGroup(
                     child: Column(
@@ -86,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: AppSizes.space6),
-                        if (error != null && error.field == null) ...[
+                        if (viewModel.hasGeneralError) ...[
                           _LoginProblem(viewModel: viewModel),
                           const SizedBox(height: AppSizes.space4),
                         ],

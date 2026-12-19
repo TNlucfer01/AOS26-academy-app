@@ -6,6 +6,7 @@ import '../../../domain/models/academy_profile.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/snackbar.dart';
 import '../view_models/profile_viewmodel.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -16,9 +17,7 @@ class ProfileScreen extends StatelessWidget {
   Future<void> _changePassword(BuildContext context) async {
     final changed = await Navigator.of(context).pushNamed<bool>(Routes.changePassword);
     if (changed == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password changed. Your other phones are logged out.')),
-      );
+      showMessage(context, 'Password changed. Your other phones are logged out.');
     }
   }
 

@@ -6,10 +6,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/competitions/competitions_repository.dart';
-import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 class CompetitionViewModel extends ChangeNotifier {

@@ -5,6 +5,7 @@ import '../../../../data/repositories/auth/auth_repository.dart';
 import '../../../../data/services/api/api_exception.dart';
 import '../../../../data/services/external_link_service.dart';
 import '../../../../utils/command.dart';
+import '../../../core/command_api_error.dart';
 import '../../../../utils/result.dart';
 import '../../../../utils/whatsapp.dart';
 
@@ -25,6 +26,8 @@ class LoginViewModel {
   ApiException? get error => login.apiError;
 
   String? fieldError(String field) => login.fieldError(field);
+
+  bool get hasGeneralError => error != null && error!.field == null;
 
   bool get isPaused => error?.code == ApiErrorCodes.paused;
 

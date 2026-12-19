@@ -6,6 +6,7 @@ import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/level.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 typedef LevelChangeRequest = ({int toLevel, String reason});
@@ -28,6 +29,11 @@ class ChangeLevelViewModel {
   late final Command1<int, LevelChangeRequest> save;
 
   ApiException? get error => save.apiError;
+
+  ({String message, List<String> offers})? get refusal {
+    final e = error;
+    return e != null && e.field == null ? (message: e.message, offers: e.offers) : null;
+  }
 
   String? fieldError(String field) => save.fieldError(field);
 
