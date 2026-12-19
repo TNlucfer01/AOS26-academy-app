@@ -10,8 +10,8 @@ import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/data/services/api/api_session.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
-import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/domain/models/level.dart';
+import 'package:aos_academy_app/domain/models/payment.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
 import 'package:http/http.dart' as http;
@@ -20,6 +20,7 @@ import '../../models/fake_academy.dart';
 import '../../models/fake_assessments.dart';
 import '../../models/fake_competitions.dart';
 import '../../models/fake_students.dart';
+import 'wire_fixtures.dart';
 
 part 'fake_api_students.dart';
 part 'fake_api_auth.dart';
@@ -178,6 +179,6 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCom
         _routeStudents(method, path, query, body, academy) ??
         _routeCompetitions(method, path, body, academy) ??
         _routeAssessments(method, path, body, academy) ??
-        _jsonError(404, 'NOT_FOUND', 'No route for $method $path.');
+        _jsonError(404, ApiErrorCodes.notFound, 'No route for $method $path.');
   }
 }

@@ -8,7 +8,7 @@ class FakeAssessment {
     required this.id,
     required this.academyId,
     required this.name,
-    this.status = 'draft',
+    this.status = AssessmentStatus.draft,
     this.timeLimitMinutes = 10,
     this.endsAt,
     List<int>? studentIds,
@@ -20,7 +20,7 @@ class FakeAssessment {
   final int id;
   final int academyId;
   String name;
-  String status;
+  AssessmentStatus status;
   int timeLimitMinutes;
   DateTime? endsAt;
   List<int> studentIds;
@@ -39,7 +39,11 @@ class FakeAssessment {
   /// copied papers, so removing a level's last student doesn't drop it.
   Set<int>? paperLevels;
 
-  String get statusWords => const {'draft': 'Draft', 'sent': 'Running', 'closed': 'Closed'}[status]!;
+  String get statusWords => switch (status) {
+        AssessmentStatus.draft => 'Draft',
+        AssessmentStatus.sent => 'Running',
+        AssessmentStatus.closed => 'Closed',
+      };
 }
 
 /// Each level's bank: Pre-level and Level 1 to 4 have add/sub only; Level 5
@@ -66,7 +70,7 @@ List<FakeAssessment> defaultFakeAssessments() => [
         id: 9,
         academyId: 1,
         name: 'Weekly 12',
-        status: 'closed',
+        status: AssessmentStatus.closed,
         studentIds: [11, 13],
         tookCount: 2,
         endsAt: DateTime.utc(2026, 12, 10, 14, 30),
@@ -75,7 +79,7 @@ List<FakeAssessment> defaultFakeAssessments() => [
         id: 10,
         academyId: 1,
         name: 'Weekly 13',
-        status: 'sent',
+        status: AssessmentStatus.sent,
         studentIds: [11, 13],
         tookCount: 1,
         endsAt: DateTime.utc(2027, 1, 18, 14, 30),

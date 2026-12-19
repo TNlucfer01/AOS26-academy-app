@@ -3,12 +3,13 @@
 import '../../../domain/models/competition.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
+import '../../../utils/text.dart';
 
 /// "20 Jan 2027 · ₹150 per student · 7 seats left"
 String competitionFacts(Competition c) => [
       formatDay(c.examOpensAt),
       c.free ? 'Free' : '${formatRupees(c.feePerStudentPaise)} per student',
-      c.seatsLeft == 1 ? '1 seat left' : '${c.seatsLeft} seats left',
+      '${plural(c.seatsLeft, 'seat')} left',
     ].join(' · ');
 
 /// "2 of your students, 1 not paid", or null when none are entered.

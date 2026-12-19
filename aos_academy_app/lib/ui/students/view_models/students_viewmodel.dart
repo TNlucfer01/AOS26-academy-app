@@ -12,7 +12,6 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/screen_loader.dart';
-import '../../change_level/view_models/change_level_viewmodel.dart';
 import '../../core/command_api_error.dart';
 
 class StudentsViewModel extends ChangeNotifier {
@@ -38,10 +37,7 @@ class StudentsViewModel extends ChangeNotifier {
   /// The refusal from the last Approve, with its ways out.
   ApiException? get approveError => approve.apiError;
 
-  ({String message, List<String> offers})? get approveRefusal {
-    final e = approveError;
-    return e == null ? null : (message: e.message, offers: e.offers);
-  }
+  Refusal? get approveRefusal => approve.refusal;
 
   final Set<int> _selected = {};
 
@@ -62,10 +58,6 @@ class StudentsViewModel extends ChangeNotifier {
     _selected.clear();
     notifyListeners();
   }
-
-  /// The Change level sheet for the picked rows.
-  ChangeLevelViewModel changeLevelForSelected() =>
-      ChangeLevelViewModel(studentsRepository: _students, studentIds: _selected.toList()..sort());
 
   StudentFilter _filter = const StudentFilter();
   StudentFilter get filter => _filter;

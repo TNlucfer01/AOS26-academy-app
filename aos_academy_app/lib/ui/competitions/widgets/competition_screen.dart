@@ -9,10 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/competition.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
-import '../../../utils/result.dart';
+import '../../core/action_outcome.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
-import '../../core/ui/snackbar.dart';
 import '../view_models/competition_viewmodel.dart';
 import 'competition_tile.dart';
 
@@ -157,23 +156,25 @@ class _EntryRow extends StatelessWidget {
             key: Key('entry-paid-${r.id}'),
             style: AppText.label.copyWith(color: r.paid ? AppColors.textSuccess : AppColors.textWarning),
           ),
-          PopupMenuButton<_EntryAction>(
-            key: Key('entry-menu-${r.id}'),
-            onSelected: (action) => switch (action) {
-              _EntryAction.move => _moveSlot(context, viewModel, competition, r),
-              _EntryAction.withdraw => _withdraw(context, viewModel, r),
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: _EntryAction.move, key: Key('entry-move-${r.id}'), child: const Text('Move slot')),
-              // Paid entries can't be withdrawn.
-              if (r.withdrawable)
-                PopupMenuItem(
-                  value: _EntryAction.withdraw,
-                  key: Key('entry-withdraw-${r.id}'),
-                  child: const Text('Withdraw'),
-                ),
-            ],
-          ),
+          if (r.canMove(competition) || r.canWithdraw(competition))
+            PopupMenuButton<_EntryAction>(
+              key: Key('entry-menu-${r.id}'),
+              onSelected: (action) => switch (action) {
+                _EntryAction.move => _moveSlot(context, viewModel, competition, r),
+                _EntryAction.withdraw => _withdraw(context, viewModel, r),
+              },
+              itemBuilder: (_) => [
+                if (r.canMove(competition))
+                  PopupMenuItem(value: _EntryAction.move, key: Key('entry-move-${r.id}'), child: const Text('Move slot')),
+                // Paid entries can't be withdrawn.
+                if (r.canWithdraw(competition))
+                  PopupMenuItem(
+                    value: _EntryAction.withdraw,
+                    key: Key('entry-withdraw-${r.id}'),
+                    child: const Text('Withdraw'),
+                  ),
+              ],
+            ),
         ],
       ),
     );
@@ -202,15 +203,13 @@ Future<void> _moveSlot(
       ],
     ),
   );
-  if (hour == null) return;
-  await viewModel.moveSlot.execute((registrationId: r.id, slot: hour));
-  if (!context.mounted) return;
-  if (viewModel.moveSlot.completed) {
-    showMessage(context, '${r.studentName} moved.');
-  } else {
-    final error = viewModel.actionError(viewModel.moveSlot);
-    if (error != null) showMessage(context, error);
-  }
+  if (hour == null || !context.mounted) return;
+  await runAndReport1(
+    context,
+    viewModel.moveSlot,
+    (registrationId: r.id, slot: hour),
+    success: (_) => '${r.studentName} moved.',
+  );
 }
 
 Future<void> _withdraw(BuildContext context, CompetitionViewModel viewModel, Registration r) async {
@@ -229,15 +228,13 @@ Future<void> _withdraw(BuildContext context, CompetitionViewModel viewModel, Reg
       ],
     ),
   );
-  if (sure != true) return;
-  await viewModel.withdraw.execute(r.id);
-  if (!context.mounted) return;
-  if (viewModel.withdraw.completed) {
-    showMessage(context, '${r.studentName} withdrawn.');
-  } else {
-    final error = viewModel.actionError(viewModel.withdraw);
-    if (error != null) showMessage(context, error);
-  }
+  if (sure != true || !context.mounted) return;
+  await runAndReport1(
+    context,
+    viewModel.withdraw,
+    r.id,
+    success: (_) => '${r.studentName} withdrawn.',
+  );
 }
 
 /// Pay (#15): choose which unpaid entries, see the total, then the Razorpay
@@ -249,14 +246,9 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
     builder: (_) => _PaySheet(unpaid: viewModel.unpaid, competition: competition),
   );
   if (chosen == null || chosen.isEmpty || !context.mounted) return;
-  await viewModel.pay.execute(chosen);
-  if (!context.mounted) return;
-  switch (viewModel.pay.result) {
-    case Ok(:final value):
-      await Navigator.of(context).pushNamed(Routes.payment(value.paymentId));
-    default:
-      final error = viewModel.actionError(viewModel.pay);
-      if (error != null) showMessage(context, error);
+  final link = await runAndReport1(context, viewModel.pay, chosen);
+  if (link != null && context.mounted) {
+    await Navigator.of(context).pushNamed(Routes.payment(link.paymentId));
   }
 }
 

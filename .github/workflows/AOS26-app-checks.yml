@@ -31,6 +31,10 @@ jobs:
             echo "::error::Widget files must not import api_exception.dart."
             exit 1
           fi
+          if grep -rn --exclude=auth_gate.dart --exclude=after_login_check.dart "data/repositories/" lib/ui/core/ui lib/ui/*/widgets lib/ui/*/*/widgets 2>/dev/null; then
+            echo "::error::Widget files must not import data/repositories/."
+            exit 1
+          fi
           if grep -rn "Something went wrong\. Please try again\." lib/ui 2>/dev/null; then
             echo "::error::Use defaultErrorMessage from lib/utils/command.dart or cmd.errorMessage."
             exit 1

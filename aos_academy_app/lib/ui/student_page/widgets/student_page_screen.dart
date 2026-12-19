@@ -6,14 +6,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student_page.dart';
 import '../../../routing/routes.dart';
-import '../../../utils/result.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/action_outcome.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/snackbar.dart';
-import '../../change_level/widgets/change_level_sheet.dart';
+import '../../change_level/show_change_level.dart';
 import '../view_models/student_page_viewmodel.dart';
 import 'growth_graph.dart';
 
@@ -203,19 +203,18 @@ class _MarksTable extends StatelessWidget {
 enum _Action { edit, level, login, delete }
 
 Future<void> _changeLevel(BuildContext context, StudentPageViewModel viewModel) async {
-  final changed = await showChangeLevel(context, viewModel.changeLevel());
+  final changed = await showChangeLevel(
+    context,
+    studentIds: [viewModel.studentId],
+    currentLevel: viewModel.page?.detail.student.level,
+  );
   if (changed != null && context.mounted) showMessage(context, levelChangedWords(changed));
 }
 
 Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewModel) async {
-  await viewModel.sendLoginAgain.execute();
-  if (!context.mounted) return;
-  switch (viewModel.sendLoginAgain.result) {
-    case Ok(:final value):
-      await showLoginOnce(context, studentName: viewModel.page?.detail.student.name ?? 'Student', login: value);
-    default:
-      final error = viewModel.actionError(viewModel.sendLoginAgain);
-      if (error != null) showMessage(context, error);
+  final login = await runAndReport(context, viewModel.sendLoginAgain);
+  if (login != null && context.mounted) {
+    await showLoginOnce(context, studentName: viewModel.page?.detail.student.name ?? 'Student', login: login);
   }
 }
 
@@ -235,15 +234,10 @@ Future<void> _delete(BuildContext context, StudentPageViewModel viewModel, Stude
     return;
   }
   final typed = await showDialog<String>(context: context, builder: (_) => _ConfirmDelete(viewModel: viewModel, name: name));
-  if (typed == null) return;
-  await viewModel.delete.execute(typed);
-  if (!context.mounted) return;
-  if (viewModel.delete.completed) {
-    showMessage(context, '$name is deleted.');
+  if (typed == null || !context.mounted) return;
+  await runAndReport1(context, viewModel.delete, typed, success: (_) => '$name is deleted.');
+  if (viewModel.delete.completed && context.mounted) {
     Navigator.of(context).pop();
-  } else {
-    final error = viewModel.actionError(viewModel.delete);
-    if (error != null) showMessage(context, error);
   }
 }
 

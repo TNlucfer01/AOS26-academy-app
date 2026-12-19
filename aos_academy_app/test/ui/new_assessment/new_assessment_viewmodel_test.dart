@@ -2,6 +2,8 @@
 
 import 'package:aos_academy_app/data/repositories/assessments/assessments_repository_remote.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
+import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/ui/new_assessment/view_models/assessment_draft_form.dart';
 import 'package:aos_academy_app/ui/new_assessment/view_models/new_assessment_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,5 +56,62 @@ void main() {
     vm.toggle(13);
     expect(vm.creditsNeeded, 1);
     expect(vm.missingCredits, 0);
+  });
+
+  test('AssessmentDraftForm plain unit tests for step rules, credits, and error-to-step mapping', () {
+    final form = AssessmentDraftForm(clock: () => DateTime.utc(2027, 1, 10, 5));
+    form.applyLoaded(
+      AssessmentForm(
+        creditsLeft: 2,
+        students: const [
+          AssessmentStudent(id: 1, name: 'Anu', level: 1, levelName: 'Level 1'),
+          AssessmentStudent(id: 2, name: 'Bala', level: 5, levelName: 'Level 5'),
+        ],
+        levels: [
+          const LevelMix(level: 1, levelName: 'Level 1', types: [QuestionTypes.addSub], usualMix: QuestionCounts(addSub: 50)),
+          const LevelMix(
+            level: 5,
+            levelName: 'Level 5',
+            types: [QuestionTypes.addSub, QuestionTypes.multiply],
+            usualMix: QuestionCounts(addSub: 40, multiply: 10),
+          ),
+        ],
+      ),
+      null,
+    );
+
+    expect(form.canGoOn(), isFalse);
+    form.name = 'Quiz';
+    expect(form.canGoOn(), isTrue);
+    form.next();
+    expect(form.step, 1);
+
+    form.toggle(1);
+    form.toggle(2);
+    expect(form.levels.map((l) => l.level), [1, 5]);
+    form.next();
+    expect(form.step, 2);
+    expect(form.canGoOn(), isTrue);
+
+    form.setCount(1, QuestionTypes.addSub, 0);
+    expect(form.canGoOn(), isFalse, reason: 'each picked level needs at least 1 question');
+    form.setCount(1, QuestionTypes.addSub, 25);
+    expect(form.canGoOn(), isTrue);
+
+    form.next();
+    expect(form.step, 3);
+    expect(form.creditsLeft, 2);
+    expect(form.missingCredits, 0);
+    form.serverCreditsLeft = 1;
+    expect(form.creditsLeft, 1);
+    expect(form.missingCredits, 1);
+    expect(form.canGoOn(), isFalse);
+
+    form.jumpToErrorField('countsByLevel.5.multiply');
+    expect(form.step, 2);
+    form.jumpToErrorField('studentIds');
+    expect(form.step, 1);
+    form.jumpToErrorField('name');
+    expect(form.step, 0);
   });
 }

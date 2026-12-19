@@ -11,9 +11,9 @@ import '../../competitions/view_models/competitions_viewmodel.dart';
 import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/repositories/home/home_repository.dart';
 import '../../../data/repositories/students/students_repository.dart';
-import '../../../data/services/external_link_service.dart';
 import '../../auth/login/view_models/login_viewmodel.dart';
 import '../../auth/login/widgets/login_screen.dart';
+import '../../core/ui/owned_viewmodel.dart';
 import '../../home/view_models/home_viewmodel.dart';
 import '../../shell/view_models/shell_viewmodel.dart';
 import '../../students/view_models/students_viewmodel.dart';
@@ -33,8 +33,9 @@ class AuthGate extends StatelessWidget {
     final auth = context.read<AuthRepository>();
     return switch (status) {
       AuthStatus.checking => const CheckingScreen(),
-      AuthStatus.loggedOut => LoginScreen(
-          viewModel: LoginViewModel(authRepository: auth, links: context.read<ExternalLinkService>()),
+      AuthStatus.loggedOut => OwnedViewModel<LoginViewModel>(
+          create: (c) => LoginViewModel(authRepository: c.read<AuthRepository>()),
+          builder: (vm) => LoginScreen(viewModel: vm),
         ),
       AuthStatus.loggedIn => MultiProvider(
           providers: [
@@ -62,7 +63,10 @@ class AuthGate extends StatelessWidget {
             competitionsViewModel: context.read<CompetitionsViewModel>(),
           ),
         ),
-      AuthStatus.offline => OfflineScreen(viewModel: OfflineViewModel(authRepository: auth)),
+      AuthStatus.offline => OwnedViewModel<OfflineViewModel>(
+          create: (c) => OfflineViewModel(authRepository: c.read<AuthRepository>()),
+          builder: (vm) => OfflineScreen(viewModel: vm),
+        ),
     };
   }
 }

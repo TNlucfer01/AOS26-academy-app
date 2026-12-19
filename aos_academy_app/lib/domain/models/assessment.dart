@@ -110,10 +110,7 @@ class AssessmentForm {
       levels: [for (final l in json['levels'] as List<dynamic>) LevelMix.fromJson(l as Map<String, dynamic>)],
       defaultTimeLimitMinutes: (defaults['timeLimitMinutes'] as num?)?.toInt() ?? 10,
       maxTimeLimitMinutes: (defaults['maxTimeLimitMinutes'] as num?)?.toInt() ?? 120,
-      levelChoices: [
-        for (final c in ((json['levelChoices'] as List?) ?? const []).cast<Map<String, dynamic>>())
-          LevelChoice(value: (c['value'] as num).toInt(), words: c['words'] as String),
-      ],
+      levelChoices: LevelChoice.listFromJson(json['levelChoices']),
     );
   }
 }
@@ -210,13 +207,10 @@ class Assessment {
       levels.contains(student.level) && !students.any((s) => s.id == student.id);
 
   /// Filters [candidates] to students eligible to be added to this assessment.
-  List<AssessmentStudent> addableStudents(Iterable<AssessmentStudent> candidates) {
-    final existing = {for (final s in students) s.id};
-    return [
-      for (final s in candidates)
-        if (!existing.contains(s.id) && levels.contains(s.level)) s,
-    ];
-  }
+  List<AssessmentStudent> addableStudents(Iterable<AssessmentStudent> candidates) => [
+        for (final s in candidates)
+          if (canAddStudent(s)) s,
+      ];
 
   factory Assessment.fromJson(Map<String, dynamic> json) => Assessment(
         id: (json['id'] as num).toInt(),

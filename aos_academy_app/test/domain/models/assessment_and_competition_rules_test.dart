@@ -2,6 +2,8 @@
 
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
+import 'package:aos_academy_app/domain/models/payment.dart';
+import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -152,6 +154,45 @@ void main() {
 
       final closedEntries = CompetitionEntries(competition: closed, registrations: const [unpaid]);
       expect(closedEntries.canPay, isFalse);
+    });
+  });
+
+  group('Student and Payment rules', () {
+    test('StudentStatus parses valid wire values and rejects unknown ones', () {
+      expect(StudentStatus.fromWire('waiting_approval'), StudentStatus.waitingApproval);
+      expect(StudentStatus.fromWire('active'), StudentStatus.active);
+      expect(() => StudentStatus.fromWire('suspended'), throwsFormatException);
+    });
+
+    test('PaymentState parses valid wire values and AcademyPayment.paid reflects settled states', () {
+      expect(PaymentState.fromWire('waiting'), PaymentState.waiting);
+      expect(PaymentState.fromWire('paid'), PaymentState.paid);
+      expect(PaymentState.fromWire('needs_look'), PaymentState.needsLook);
+      expect(PaymentState.fromWire('failed'), PaymentState.failed);
+      expect(() => PaymentState.fromWire('other'), throwsFormatException);
+
+      const waiting = AcademyPayment(id: 1, amountPaise: 100, state: PaymentState.waiting, stateWords: 'Waiting', done: false);
+      const paid = AcademyPayment(id: 2, amountPaise: 100, state: PaymentState.paid, stateWords: 'Paid', done: true);
+      const needsLook = AcademyPayment(id: 3, amountPaise: 100, state: PaymentState.needsLook, stateWords: 'Paid', done: true);
+      const failed = AcademyPayment(id: 4, amountPaise: 100, state: PaymentState.failed, stateWords: 'Failed', done: true);
+
+      expect(waiting.paid, isFalse);
+      expect(paid.paid, isTrue);
+      expect(needsLook.paid, isTrue);
+      expect(failed.paid, isFalse);
+    });
+
+    test('LevelChoice.listFromJson parses level choices and handles null', () {
+      expect(LevelChoice.listFromJson(null), isEmpty);
+      final choices = LevelChoice.listFromJson([
+        {'value': 0, 'words': 'Pre-level'},
+        {'value': 1, 'words': 'Level 1'},
+      ]);
+      expect(choices.length, 2);
+      expect(choices[0].value, 0);
+      expect(choices[0].words, 'Pre-level');
+      expect(choices[1].value, 1);
+      expect(choices[1].words, 'Level 1');
     });
   });
 }

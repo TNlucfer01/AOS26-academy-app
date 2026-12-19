@@ -2,6 +2,8 @@
 // Save for later leaves the student Waiting approval (it still holds a seat).
 // The server checks every field, the student limit and the plan.
 
+import 'package:flutter/foundation.dart';
+
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/level.dart';
@@ -12,7 +14,7 @@ import '../../../utils/result.dart';
 
 typedef AddRequest = ({NewStudent student, bool approve});
 
-class AddStudentViewModel {
+class AddStudentViewModel extends ChangeNotifier {
   AddStudentViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
     save = Command1<SavedStudent, AddRequest>(_save);
   }
@@ -29,10 +31,7 @@ class AddStudentViewModel {
 
   ApiException? get error => save.apiError;
 
-  ({String message, List<String> offers})? get refusal {
-    final e = error;
-    return e != null && e.field == null ? (message: e.message, offers: e.offers) : null;
-  }
+  Refusal? get refusal => save.refusal;
 
   String? fieldError(String field) => save.fieldError(field);
 
@@ -44,5 +43,11 @@ class AddStudentViewModel {
   Future<Result<SavedStudent>> _save(AddRequest request) {
     lastWasApprove = request.approve;
     return _students.addStudent(request.student, approve: request.approve);
+  }
+
+  @override
+  void dispose() {
+    save.dispose();
+    super.dispose();
   }
 }

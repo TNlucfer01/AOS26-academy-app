@@ -7,6 +7,7 @@ import '../../../domain/models/assessment.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/result.dart';
+import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
@@ -246,7 +247,7 @@ class _Counts extends StatelessWidget {
         const SizedBox(height: AppSizes.space2),
         for (final l in vm.levels) ...[
           Text(
-            '${l.levelName} · ${l.students == 1 ? '1 student' : '${l.students} students'}',
+            '${l.levelName} · ${plural(l.students, 'student')}',
             key: Key('new-counts-level-${l.level}'),
             style: AppText.label,
           ),
@@ -330,7 +331,7 @@ class _Review extends StatelessWidget {
         const SizedBox(height: AppSizes.space1),
         Text('Ends ${formatDayTime(vm.endsAt)}', style: AppText.secondary),
         Text(
-          '${vm.creditsNeeded == 1 ? '1 student' : '${vm.creditsNeeded} students'} · '
+          '${plural(vm.creditsNeeded, 'student')} · '
           '${levels.map((l) => l.levelName).join(', ')}',
           key: const Key('review-students'),
           style: AppText.secondary,
@@ -351,7 +352,7 @@ class _Review extends StatelessWidget {
               children: [
                 Text(
                   'You need ${vm.creditsNeeded} credits and have ${vm.creditsLeft}. '
-                  '${missing == 1 ? '1 credit is' : '$missing credits are'} missing.',
+                  '${plural(missing, 'credit')} ${missing == 1 ? 'is' : 'are'} missing.',
                   style: AppText.body.copyWith(color: AppColors.textWarningStrong),
                 ),
                 const SizedBox(height: AppSizes.space3),

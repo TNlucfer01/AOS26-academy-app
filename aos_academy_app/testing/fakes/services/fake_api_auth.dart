@@ -10,76 +10,6 @@ mixin _FakeAuth on _FakeApiBase {
   /// Set to make only the Home activity call fail (the tiles still load).
   bool activityFails = false;
 
-  Map<String, dynamic> _academyJson(FakeAcademy a) => {
-        'id': a.id,
-        'name': a.name,
-        'email': a.email,
-        'standing': a.standing,
-        'standingWords': a.standing == 'expired' ? 'Expired' : 'Active',
-        'planEndsAt': a.planEndsAt.toUtc().toIso8601String(),
-      };
-
-  Map<String, dynamic> _activityJson(HomeActivity activity) => {
-        'needsYou': {
-          'waitingApproval': [
-            for (final s in activity.waitingApproval)
-              {
-                'id': s.id,
-                'name': s.name,
-                'level': s.level,
-                'levelName': s.levelName,
-              },
-          ],
-          'unpaidEntries': [
-            for (final c in activity.unpaidEntries)
-              {
-                'competitionId': c.competitionId,
-                'competitionName': c.competitionName,
-                'entries': c.entries,
-                'amountPaise': c.amountPaise,
-              },
-          ],
-        },
-        if (activity.lastTest case final last?)
-          'lastTest': {
-            'id': last.id,
-            'name': last.name,
-            'sentAt': last.sentAt?.toUtc().toIso8601String(),
-            'levels': [
-              for (final l in last.levels)
-                {
-                  'level': l.level,
-                  'levelName': l.levelName,
-                  'took': l.took,
-                  'averageAccuracy': l.averageAccuracy,
-                },
-            ],
-          },
-        'topStudents': [
-          for (final s in activity.topStudents)
-            {
-              'level': s.level,
-              'levelName': s.levelName,
-              'studentId': s.studentId,
-              'name': s.name,
-              'averageAccuracy': s.averageAccuracy,
-              'tests': s.tests,
-            },
-        ],
-        'recentAssessments': [
-          for (final t in activity.recentAssessments)
-            {
-              'id': t.id,
-              'name': t.name,
-              'statusWords': t.statusWords,
-              'running': t.running,
-              'assigned': t.assigned,
-              'took': t.took,
-              'averageScore': t.averageScore,
-            },
-        ],
-      };
-
   http.Response? _routePublicAuth(String method, String path, Map<String, dynamic> body) {
     if (method == 'POST' && path == '/auth/login') {
       loginCalls += 1;
@@ -124,7 +54,7 @@ mixin _FakeAuth on _FakeApiBase {
       a.wrongTries = 0;
       final token = 'token-${a.id}-${_tokens.length}';
       _tokens[token] = a.id;
-      return _jsonOk({'token': token, 'academy': _academyJson(a)});
+      return _jsonOk(WireFixtures.login(token, a));
     }
 
     if (method == 'POST' && path == '/auth/forgot-password') {
@@ -137,63 +67,46 @@ mixin _FakeAuth on _FakeApiBase {
 
   http.Response? _routeAuth(String method, String path, Map<String, dynamic> body, FakeAcademy a) {
     if (method == 'GET' && path == '/auth/me') {
-      return _jsonOk({'academy': _academyJson(a)});
+      return _jsonOk({'academy': WireFixtures.academy(a)});
     }
 
     if (method == 'GET' && path == '/home') {
       homeCalls += 1;
-      return _jsonOk({
-        'home': {
-          'academyName': a.name,
-          'standing': a.standing,
-          'studentsUsed': a.studentsUsed,
-          'studentLimit': a.studentLimit,
-          'creditsLeft': a.creditsLeft,
-          'creditsTotal': a.creditsTotal,
-          'daysLeft': a.standing == 'expired' ? 0 : 30,
-          'planEndsAt': a.planEndsAt.toUtc().toIso8601String(),
-          'planWarning': a.standing == 'expired' ? null : a.planWarning,
-          'expiredMessage': a.standing == 'expired'
-              ? 'Your plan ended on 31 Jan 2027. Renew to add students and send assessments again.'
-              : null,
-        },
-      });
+      return _jsonOk({'home': WireFixtures.homeSummary(a)});
     }
 
     if (method == 'GET' && path == '/home/activity') {
       if (activityFails) {
-        return _jsonError(500, 'SERVER_ERROR', 'Something went wrong.');
+        return _jsonError(500, ApiErrorCodes.serverError, 'Something went wrong.');
       }
-      return _jsonOk({'activity': _activityJson(a.activity)});
+      return _jsonOk({'activity': WireFixtures.homeActivity(a.activity)});
     }
 
     if (method == 'GET' && path == '/profile') {
-      return _jsonOk({
-        'profile': {
-          'id': a.id,
-          'name': a.name,
-          'ownerName': a.ownerName,
-          'phone': a.phone,
-          'whatsapp': a.whatsapp,
-          'email': a.email,
-          'address': a.address,
-          'loginEmail': a.email,
-        },
-        'markitechWhatsapp': markitechWhatsapp,
-      });
+      return _jsonOk(WireFixtures.profile(a, markitechWhatsapp: markitechWhatsapp));
     }
 
     if (method == 'POST' && path == '/auth/change-password') {
       final currentPassword = body['currentPassword'] as String? ?? '';
       final newPassword = body['newPassword'] as String? ?? '';
       if (a.password != currentPassword) {
-        return _jsonError(400, 'WRONG_PASSWORD', "That isn't your current password.", field: 'currentPassword');
+        return _jsonError(
+          400,
+          ApiErrorCodes.wrongPassword,
+          "That isn't your current password.",
+          field: 'currentPassword',
+        );
       }
       if (newPassword.length < 10) {
-        return _jsonError(400, 'WEAK_PASSWORD', 'Use at least 10 characters.', field: 'newPassword');
+        return _jsonError(400, ApiErrorCodes.weakPassword, 'Use at least 10 characters.', field: 'newPassword');
       }
       if (newPassword == currentPassword) {
-        return _jsonError(400, 'SAME_PASSWORD', 'Choose a password you are not using now.', field: 'newPassword');
+        return _jsonError(
+          400,
+          ApiErrorCodes.samePassword,
+          'Choose a password you are not using now.',
+          field: 'newPassword',
+        );
       }
       resetPasswordByLink(a.id, newPassword);
       final token = 'token-${a.id}-${_tokens.length}';

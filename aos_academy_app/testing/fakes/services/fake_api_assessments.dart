@@ -24,32 +24,11 @@ mixin _FakeAssessments on _FakeApiBase {
   Map<String, dynamic> _assessmentJson(FakeAssessment a, {bool full = false}) {
     final picked = [
       for (final s in students)
-        if (a.studentIds.contains(s.student.id))
-          {
-            'id': s.student.id,
-            'name': s.student.name,
-            'level': s.student.level,
-            'levelName': s.student.levelName,
-          },
+        if (a.studentIds.contains(s.student.id)) s.student,
     ];
-    final levels = (a.status == 'draft' ? {for (final s in picked) s['level'] as int} : _paperLevels(a)).toList()
+    final levels = (a.status == AssessmentStatus.draft ? {for (final s in picked) s.level} : _paperLevels(a)).toList()
       ..sort();
-    return {
-      'id': a.id,
-      'name': a.name,
-      'status': a.status,
-      'statusWords': a.statusWords,
-      'timeLimitMinutes': a.timeLimitMinutes,
-      'levels': levels,
-      'levelNames': [for (final l in levels) levelNameOf(l)],
-      'endsAt': a.endsAt?.toUtc().toIso8601String(),
-      'studentCount': a.studentIds.length,
-      'tookCount': a.tookCount,
-      if (full) ...{
-        'countsByLevel': {for (final e in a.countsByLevel.entries) '${e.key}': e.value.toJson()},
-        'students': picked,
-      },
-    };
+    return WireFixtures.assessment(a, pickedStudents: picked, levels: levels, full: full);
   }
 
   /// Like the server's assessment clock: closes every running assessment
@@ -59,7 +38,7 @@ mixin _FakeAssessments on _FakeApiBase {
     final now = clock?.call();
     if (now == null) return;
     for (final t in assessments) {
-      if (t.status == 'sent' && t.endsAt != null && !t.endsAt!.isAfter(now)) _close(t);
+      if (t.status == AssessmentStatus.sent && t.endsAt != null && !t.endsAt!.isAfter(now)) _close(t);
       for (final e in t.started.entries.toList()) {
         if (!e.value.at.add(Duration(minutes: t.timeLimitMinutes)).isAfter(now)) {
           t.results[e.key] = (score: e.value.score, outOf: e.value.outOf, seconds: t.timeLimitMinutes * 60);
@@ -73,7 +52,7 @@ mixin _FakeAssessments on _FakeApiBase {
   int _close(FakeAssessment t) {
     final notStarted = t.studentIds.where((id) => !t.results.containsKey(id) && !t.started.containsKey(id)).length;
     academies.firstWhere((a) => a.id == t.academyId).creditsLeft += notStarted;
-    t.status = 'closed';
+    t.status = AssessmentStatus.closed;
     return notStarted;
   }
 
@@ -85,18 +64,33 @@ mixin _FakeAssessments on _FakeApiBase {
 
   (FakeAssessment?, http.Response?) _running(FakeAcademy a, int id) {
     final t = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
-    if (t == null) return (null, _jsonError(404, 'NOT_FOUND', 'No such assessment.'));
-    if (t.status != 'sent') {
+    if (t == null) return (null, _jsonError(404, ApiErrorCodes.notFound, 'No such assessment.'));
+    if (t.status != AssessmentStatus.sent) {
       return (
         null,
         _jsonError(
           409,
-          'NOT_RUNNING',
-          t.status == 'draft' ? 'Send the assessment first.' : 'This assessment has already closed.',
+          ApiErrorCodes.notRunning,
+          t.status == AssessmentStatus.draft ? 'Send the assessment first.' : 'This assessment has already closed.',
         ),
       );
     }
     return (t, null);
+  }
+
+  http.Response _creditsShortError(int needed, int have, {List<String>? offers}) {
+    final missing = needed - have;
+    return _jsonError(
+      409,
+      ApiErrorCodes.creditsShort,
+      'You need $needed credits and have $have. Remove $missing ${missing == 1 ? 'student' : 'students'} or buy an add-on.',
+      details: {
+        'needed': needed,
+        'have': have,
+        'missing': missing,
+        'offers': ?offers,
+      },
+    );
   }
 
   http.Response _saveDraft(FakeAcademy a, Map<String, dynamic> body, int? id) {
@@ -112,7 +106,7 @@ mixin _FakeAssessments on _FakeApiBase {
       },
     );
     if (draft.name.trim().isEmpty) {
-      return _jsonError(400, 'INVALID', 'Give the assessment a name.', field: 'name');
+      return _jsonError(400, ApiErrorCodes.invalid, 'Give the assessment a name.', field: 'name');
     }
     for (final e in draft.countsByLevel.entries) {
       final mix = levelMixes.firstWhere((m) => m.level == e.key);
@@ -123,7 +117,7 @@ mixin _FakeAssessments on _FakeApiBase {
         if (n > 0 && !mix.types.contains(type)) {
           return _jsonError(
             400,
-            'INVALID',
+            ApiErrorCodes.invalid,
             '${mix.levelName} has no $type questions.',
             field: 'countsByLevel.${e.key}.$type',
           );
@@ -138,7 +132,7 @@ mixin _FakeAssessments on _FakeApiBase {
       assessments.add(row);
     } else {
       final found = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
-      if (found == null) return _jsonError(404, 'NOT_FOUND', 'No such assessment.');
+      if (found == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such assessment.');
       row = found;
     }
     row
@@ -150,93 +144,31 @@ mixin _FakeAssessments on _FakeApiBase {
     return _jsonOk({'assessment': _assessmentJson(row, full: true)});
   }
 
-  Map<String, dynamic> _resultsJson(FakeAssessment t) {
-    final picked = students.where((s) => t.studentIds.contains(s.student.id)).toList();
-    final took = picked.where((s) => t.results.containsKey(s.student.id)).toList();
-    final levels = {for (final s in took) s.student.level}.toList()..sort();
-    final groups = <Map<String, dynamic>>[];
-    for (final l in levels) {
-      final rows = took.where((s) => s.student.level == l).toList()
-        ..sort((a, b) {
-          final x = t.results[a.student.id]!, y = t.results[b.student.id]!;
-          return y.score != x.score ? y.score - x.score : x.seconds - y.seconds;
-        });
-      groups.add({
-        'level': l,
-        'levelName': levelNameOf(l),
-        'rows': [
-          for (final (i, s) in rows.indexed)
-            {
-              'rank': i + 1,
-              'studentId': s.student.id,
-              'name': s.student.name,
-              'marksWords': '${t.results[s.student.id]!.score}/${t.results[s.student.id]!.outOf}',
-              'timeTakenSeconds': t.results[s.student.id]!.seconds,
-            },
-        ],
-      });
-    }
-    final scores = [for (final s in took) t.results[s.student.id]!.score];
-    return {
-      'assessment': {
-        'id': t.id,
-        'name': t.name,
-        'status': t.status,
-        'statusWords': t.statusWords,
-        'endsAt': t.endsAt?.toUtc().toIso8601String(),
-      },
-      'took': took.length,
-      'assigned': picked.length,
-      'average': scores.isEmpty ? null : scores.reduce((a, b) => a + b) / scores.length,
-      'levels': groups,
-      'notTaken': [
-        for (final s in picked)
-          if (!t.results.containsKey(s.student.id))
-            {
-              'studentId': s.student.id,
-              'name': s.student.name,
-              'levelName': s.student.levelName,
-              'started': t.started.containsKey(s.student.id),
-            },
-      ],
-    };
-  }
+  Map<String, dynamic> _resultsJson(FakeAssessment t) => WireFixtures.assessmentResults(
+        t,
+        [for (final s in students) if (t.studentIds.contains(s.student.id)) s.student],
+      );
 
   http.Response? _routeAssessments(String method, String path, Map<String, dynamic> body, FakeAcademy a) {
     if (method == 'GET' && path == '/assessments') {
       _tickAssessments();
-      const order = {'sent': 0, 'draft': 1, 'closed': 2};
+      const order = {AssessmentStatus.sent: 0, AssessmentStatus.draft: 1, AssessmentStatus.closed: 2};
       final mine = assessments.where((x) => x.academyId == a.id).toList()
         ..sort((x, y) => order[x.status]!.compareTo(order[y.status]!));
       return _jsonOk({'assessments': [for (final x in mine) _assessmentJson(x)]});
     }
 
     if (method == 'GET' && path == '/assessments/new') {
-      return _jsonOk({
-        'creditsLeft': a.creditsLeft,
-        'students': [
-          for (final s in students)
-            if (s.academyId == a.id && !s.student.waitingApproval)
-              {
-                'id': s.student.id,
-                'name': s.student.name,
-                'level': s.student.level,
-                'levelName': s.student.levelName,
-              },
-        ],
-        'levels': [
-          for (final l in levelMixes)
-            {
-              'level': l.level,
-              'levelName': l.levelName,
-              'types': l.types,
-              'usualMix': l.usualMix.toJson(),
-            },
-        ],
-        'levelChoices': [
-          for (final l in allLevels) {'value': l, 'words': levelNameOf(l)},
-        ],
-      });
+      return _jsonOk(
+        WireFixtures.assessmentForm(
+          creditsLeft: a.creditsLeft,
+          students: [
+            for (final s in students)
+              if (s.academyId == a.id && !s.student.waitingApproval) s.student,
+          ],
+          levels: levelMixes,
+        ),
+      );
     }
 
     if (method == 'POST' && path == '/assessments') {
@@ -248,7 +180,7 @@ mixin _FakeAssessments on _FakeApiBase {
       if (method == 'GET') {
         _tickAssessments();
         final t = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
-        if (t == null) return _jsonError(404, 'NOT_FOUND', 'No such assessment.');
+        if (t == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such assessment.');
         return _jsonOk({'assessment': _assessmentJson(t, full: true)});
       }
       if (method == 'PUT') return _saveDraft(a, body, id);
@@ -257,42 +189,29 @@ mixin _FakeAssessments on _FakeApiBase {
     if (_sendPath.firstMatch(path) case final m? when method == 'POST') {
       final id = int.parse(m.group(1)!);
       final t = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
-      if (t == null) return _jsonError(404, 'NOT_FOUND', 'No such assessment.');
+      if (t == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such assessment.');
       if (a.standing == 'expired') return _notActive('send assessments');
-      if (t.status != 'draft') return _jsonError(409, 'NOT_DRAFT', 'This assessment has already been sent.');
+      if (t.status != AssessmentStatus.draft) {
+        return _jsonError(409, ApiErrorCodes.notDraft, 'This assessment has already been sent.');
+      }
       final needed = t.studentIds.length;
       if (needed > a.creditsLeft) {
-        final missing = needed - a.creditsLeft;
-        return _jsonError(
-          409,
-          ApiErrorCodes.creditsShort,
-          'You need $needed credits and have ${a.creditsLeft}. Remove $missing ${missing == 1 ? 'student' : 'students'} or buy an add-on.',
-          details: {
-            'needed': needed,
-            'have': a.creditsLeft,
-            'missing': missing,
-            'offers': ['remove_students', 'buy_addon'],
-          },
-        );
+        return _creditsShortError(needed, a.creditsLeft, offers: const ['remove_students', 'buy_addon']);
       }
       a.creditsLeft -= needed;
-      t.status = 'sent';
+      t.status = AssessmentStatus.sent;
       _paperLevels(t);
       for (final s in students.where((s) => t.studentIds.contains(s.student.id))) {
         parentMessages.add('${s.student.name}: ${t.name}');
       }
-      return _jsonOk({
-        'assessment': _assessmentJson(t),
-        'creditsHeld': needed,
-        'messages': {'sent': needed},
-      });
+      return _jsonOk(WireFixtures.sendResult(_assessmentJson(t), needed));
     }
 
     if (_resultsPath.firstMatch(path) case final m? when method == 'GET') {
       _tickAssessments();
       final id = int.parse(m.group(1)!);
       final t = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
-      if (t == null) return _jsonError(404, 'NOT_FOUND', 'No such assessment.');
+      if (t == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such assessment.');
       return _jsonOk(_resultsJson(t));
     }
 
@@ -300,9 +219,9 @@ mixin _FakeAssessments on _FakeApiBase {
       _tickAssessments();
       final id = int.parse(m.group(1)!);
       final t = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
-      if (t == null) return _jsonError(404, 'NOT_FOUND', 'No such assessment.');
-      if (t.status != 'sent') {
-        return _jsonError(409, 'NOT_RUNNING', 'This assessment has closed, so there is nothing to remind.');
+      if (t == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such assessment.');
+      if (t.status != AssessmentStatus.sent) {
+        return _jsonError(409, ApiErrorCodes.notRunning, 'This assessment has closed, so there is nothing to remind.');
       }
       final waitingIds = [
         for (final s in students)
@@ -326,7 +245,7 @@ mixin _FakeAssessments on _FakeApiBase {
       if (err != null) return err;
       final endsAt = DateTime.parse(body['endsAt'] as String);
       if (!endsAt.isAfter(clock?.call() ?? DateTime.now())) {
-        return _jsonError(400, 'INVALID', 'The end time has to be in the future.', field: 'endsAt');
+        return _jsonError(400, ApiErrorCodes.invalid, 'The end time has to be in the future.', field: 'endsAt');
       }
       t!.endsAt = endsAt.toUtc();
       return _jsonOk({'assessment': _assessmentJson(t)});
@@ -344,17 +263,17 @@ mixin _FakeAssessments on _FakeApiBase {
           if (ids.contains(s.student.id) && s.academyId == a.id && !s.student.waitingApproval) s,
       ];
       if (ids.isEmpty || picked.length != ids.length) {
-        return _jsonError(400, 'INVALID', 'Pick active students of your academy.', field: 'studentIds');
+        return _jsonError(400, ApiErrorCodes.invalid, 'Pick active students of your academy.', field: 'studentIds');
       }
       if (ids.any(t!.studentIds.contains)) {
-        return _jsonError(400, 'INVALID', 'A picked student is already in it.', field: 'studentIds');
+        return _jsonError(400, ApiErrorCodes.invalid, 'A picked student is already in it.', field: 'studentIds');
       }
       final papers = _paperLevels(t);
       final outside = picked.where((s) => !papers.contains(s.student.level)).firstOrNull;
       if (outside != null) {
         return _jsonError(
           409,
-          'LEVEL_WITHOUT_QUESTIONS',
+          ApiErrorCodes.levelWithoutQuestions,
           '${outside.student.name} is in ${outside.student.levelName}, which has no questions in ${t.name}. '
           'Only students in ${[for (final l in papers.toList()..sort()) levelNameOf(l)].join(', ')} can be added.',
           field: 'studentIds',
@@ -362,13 +281,7 @@ mixin _FakeAssessments on _FakeApiBase {
       }
       final needed = ids.length;
       if (needed > a.creditsLeft) {
-        final missing = needed - a.creditsLeft;
-        return _jsonError(
-          409,
-          ApiErrorCodes.creditsShort,
-          'You need $needed credits and have ${a.creditsLeft}. Remove $missing ${missing == 1 ? 'student' : 'students'} or buy an add-on.',
-          details: {'needed': needed, 'have': a.creditsLeft, 'missing': missing},
-        );
+        return _creditsShortError(needed, a.creditsLeft);
       }
       a.creditsLeft -= needed;
       t.studentIds = [...t.studentIds, ...ids];
@@ -384,10 +297,14 @@ mixin _FakeAssessments on _FakeApiBase {
       if (err != null) return err;
       final studentId = int.parse(m.group(2)!);
       if (!t!.studentIds.contains(studentId)) {
-        return _jsonError(404, 'NOT_FOUND', 'This student is not in the assessment.');
+        return _jsonError(404, ApiErrorCodes.notFound, 'This student is not in the assessment.');
       }
       if (t.results.containsKey(studentId) || t.started.containsKey(studentId)) {
-        return _jsonError(409, 'ALREADY_STARTED', 'This student has started, so they can no longer be removed.');
+        return _jsonError(
+          409,
+          ApiErrorCodes.alreadyStarted,
+          'This student has started, so they can no longer be removed.',
+        );
       }
       t.studentIds = [...t.studentIds]..remove(studentId);
       a.creditsLeft += 1;

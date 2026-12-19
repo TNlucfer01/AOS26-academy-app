@@ -1,0 +1,149 @@
+// AOS26: plain form model for New assessment (#16, #17): owns step rules,
+// credit math, question counts, and server field-to-step routing.
+
+import '../../../domain/models/assessment.dart';
+import '../../../domain/models/level.dart';
+import '../../../domain/models/student.dart';
+import '../../../utils/dates.dart';
+
+class AssessmentDraftForm {
+  AssessmentDraftForm({DateTime Function()? clock}) {
+    // Tomorrow at 8 pm, India time, until the academy picks another.
+    final tomorrow = toIst((clock ?? DateTime.now)()).add(const Duration(days: 1));
+    endsAt = fromIst(tomorrow, 20, 0);
+  }
+
+  static const stepCount = 4;
+
+  AssessmentForm? form;
+  int? serverCreditsLeft;
+
+  int _step = 0;
+  int get step => _step;
+
+  String name = '';
+  int? _timeLimit;
+  int get timeLimitMinutes => _timeLimit ?? form?.defaultTimeLimitMinutes ?? 10;
+  set timeLimitMinutes(int value) => _timeLimit = value;
+
+  late DateTime endsAt;
+
+  final Set<int> _picked = {};
+  Set<int> get picked => Set.unmodifiable(_picked);
+
+  int? _levelFilter;
+  int? get levelFilter => _levelFilter;
+
+  final Map<int, QuestionCounts> _counts = {};
+
+  List<LevelChoice> get levelChoices => form?.levelChoices ?? const [];
+
+  int get creditsLeft => serverCreditsLeft ?? form?.creditsLeft ?? 0;
+
+  /// Credits needed for Send: one per student.
+  int get creditsNeeded => _picked.length;
+
+  /// How many credits are missing, 0 when there are enough.
+  int get missingCredits => (creditsNeeded - creditsLeft).clamp(0, creditsNeeded);
+
+  bool canGoOn({bool sending = false}) => switch (_step) {
+        0 => name.trim().isNotEmpty,
+        1 => _picked.isNotEmpty,
+        2 => levels.every((l) => countsFor(l.level).total > 0),
+        _ => missingCredits == 0 && !sending,
+      };
+
+  static int stepOf(String field) =>
+      field.startsWith('countsByLevel') ? 2 : (field == 'studentIds' ? 1 : 0);
+
+  void jumpToErrorField(String field) {
+    _step = stepOf(field);
+  }
+
+  void back() {
+    if (_step > 0) _step--;
+  }
+
+  void next({bool sending = false}) {
+    if (!canGoOn(sending: sending) || _step >= stepCount - 1) return;
+    _step++;
+  }
+
+  void goTo(int step) {
+    _step = step.clamp(0, stepCount - 1);
+  }
+
+  void chooseLevel(int level) {
+    _levelFilter = _levelFilter == level ? null : level;
+  }
+
+  List<AssessmentStudent> get students => [
+        for (final s in form?.students ?? const <AssessmentStudent>[])
+          if (_levelFilter == null || s.level == _levelFilter) s,
+      ];
+
+  void toggle(int studentId) {
+    if (!_picked.remove(studentId)) _picked.add(studentId);
+  }
+
+  /// Picks (or drops, when all are picked) every student under the chip.
+  void toggleAllShown() {
+    final shown = students.map((s) => s.id).toSet();
+    if (shown.every(_picked.contains)) {
+      _picked.removeAll(shown);
+    } else {
+      _picked.addAll(shown);
+    }
+  }
+
+  /// The levels of the picked students, with how many students each.
+  List<({int level, String levelName, int students})> get levels {
+    final byLevel = <int, int>{};
+    for (final s in form?.students ?? const <AssessmentStudent>[]) {
+      if (_picked.contains(s.id)) byLevel[s.level] = (byLevel[s.level] ?? 0) + 1;
+    }
+    final keys = byLevel.keys.toList()..sort();
+    return [
+      for (final l in keys)
+        (level: l, levelName: form?.mixOf(l)?.levelName ?? levelNameOf(l), students: byLevel[l]!),
+    ];
+  }
+
+  /// The types a level offers; the others have no box.
+  List<String> typesOf(int level) => form?.mixOf(level)?.types ?? const [QuestionTypes.addSub];
+
+  /// The counts for a level: what the academy typed, or the usual mix.
+  QuestionCounts countsFor(int level) => _counts[level] ?? form?.mixOf(level)?.usualMix ?? const QuestionCounts();
+
+  void setCount(int level, String type, int value) {
+    final c = countsFor(level);
+    _counts[level] = switch (type) {
+      QuestionTypes.multiply => c.copyWith(multiply: value),
+      QuestionTypes.divide => c.copyWith(divide: value),
+      _ => c.copyWith(addSub: value),
+    };
+  }
+
+  AssessmentDraft toDraft() => AssessmentDraft(
+        name: name.trim(),
+        timeLimitMinutes: timeLimitMinutes,
+        endsAt: endsAt,
+        studentIds: _picked.toList()..sort(),
+        countsByLevel: {for (final l in levels) l.level: countsFor(l.level)},
+      );
+
+  void applyLoaded(AssessmentForm loadedForm, Assessment? saved) {
+    form = loadedForm;
+    if (saved != null) {
+      name = saved.name;
+      _timeLimit = saved.timeLimitMinutes;
+      if (saved.endsAt != null) endsAt = saved.endsAt!;
+      _picked
+        ..clear()
+        ..addAll(saved.students.map((s) => s.id));
+      _counts
+        ..clear()
+        ..addAll(saved.countsByLevel);
+    }
+  }
+}

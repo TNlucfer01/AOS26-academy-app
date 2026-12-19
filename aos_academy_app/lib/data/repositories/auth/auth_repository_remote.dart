@@ -7,6 +7,7 @@ import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/api_exception.dart';
 import '../../services/api/api_session.dart';
+import '../../services/external_link_service.dart';
 import '../../services/token_storage_service.dart';
 import 'auth_repository.dart';
 
@@ -14,16 +15,18 @@ class AuthRepositoryRemote extends AuthRepository {
   AuthRepositoryRemote({
     required ApiClient apiClient,
     required TokenStorageService tokenStorage,
-    ApiSession? session,
+    ExternalLinkService? links,
   })  : _api = apiClient,
         _tokens = tokenStorage,
-        _session = session ?? apiClient.session {
+        _session = apiClient.session,
+        _links = links ?? UrlLauncherLinkService() {
     _session.addEndedListener(_handleSessionEnded);
   }
 
   final ApiClient _api;
   final TokenStorageService _tokens;
   final ApiSession _session;
+  final ExternalLinkService _links;
 
   AuthStatus _status = AuthStatus.checking;
   Academy? _academy;
@@ -100,6 +103,9 @@ class AuthRepositoryRemote extends AuthRepository {
 
   @override
   Future<Result<AcademyProfile>> getProfile() => _api.getProfile();
+
+  @override
+  Future<void> openLink(Uri url) => _links.open(url);
 
   Future<void> _forget() async {
     await _tokens.clear();

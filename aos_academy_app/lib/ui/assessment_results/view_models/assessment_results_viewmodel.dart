@@ -59,7 +59,7 @@ class AssessmentResultsViewModel extends ChangeNotifier {
 
   AssessmentResults? get results => load.value;
 
-  String? errorOf(Command<Object?> command) => command.errorMessage;
+  String? get loadError => load.errorMessage;
 
   Future<Result<int>> _close() async => switch (await _assessments.close(assessmentId)) {
         Ok(:final value) => Result.ok(value.creditsReturned),

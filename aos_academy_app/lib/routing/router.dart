@@ -12,7 +12,6 @@ import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/students/students_repository.dart';
-import '../data/services/external_link_service.dart';
 import '../domain/models/competition.dart';
 import '../domain/models/student_page.dart';
 import '../ui/add_student/view_models/add_student_viewmodel.dart';
@@ -25,6 +24,7 @@ import '../ui/change_password/view_models/change_password_viewmodel.dart';
 import '../ui/change_password/widgets/change_password_screen.dart';
 import '../ui/competitions/view_models/competition_viewmodel.dart';
 import '../ui/competitions/widgets/competition_screen.dart';
+import '../ui/core/ui/owned_viewmodel.dart';
 import '../ui/edit_student/view_models/edit_student_viewmodel.dart';
 import '../ui/edit_student/widgets/edit_student_screen.dart';
 import '../ui/new_assessment/view_models/new_assessment_viewmodel.dart';
@@ -48,21 +48,21 @@ typedef _RouteEntry = Route<dynamic>? Function(RouteSettings settings);
 final List<_RouteEntry> _routes = [
   _idRoute<void>(
     Routes.studentIdIn,
-    (context, id) => _owned(
+    (context, id) => OwnedViewModel(
       create: (c) => StudentPageViewModel(studentsRepository: c.read<StudentsRepository>(), studentId: id),
       builder: (vm) => StudentPageScreen(viewModel: vm),
     ),
   ),
   _idRoute<void>(
     Routes.competitionIdIn,
-    (context, id) => _owned(
+    (context, id) => OwnedViewModel(
       create: (c) => CompetitionViewModel(competitionsRepository: c.read<CompetitionsRepository>(), competitionId: id),
       builder: (vm) => CompetitionScreen(viewModel: vm),
     ),
   ),
   _idRoute<RegisterResult>(
     Routes.registerStudentsIdIn,
-    (context, id) => _owned(
+    (context, id) => OwnedViewModel(
       create: (c) => RegisterStudentsViewModel(
         competitionsRepository: c.read<CompetitionsRepository>(),
         competitionId: id,
@@ -72,21 +72,21 @@ final List<_RouteEntry> _routes = [
   ),
   _idRoute<void>(
     Routes.paymentIdIn,
-    (context, id) => _owned(
+    (context, id) => OwnedViewModel(
       create: (c) => PaymentViewModel(competitionsRepository: c.read<CompetitionsRepository>(), paymentId: id),
       builder: (vm) => PaymentScreen(viewModel: vm),
     ),
   ),
   _idRoute<void>(
     Routes.draftAssessmentIdIn,
-    (context, id) => _owned(
+    (context, id) => OwnedViewModel(
       create: (c) => NewAssessmentViewModel(assessmentsRepository: c.read<AssessmentsRepository>(), assessmentId: id),
       builder: (vm) => NewAssessmentScreen(viewModel: vm),
     ),
   ),
   _idRoute<void>(
     Routes.assessmentIdIn,
-    (context, id) => _owned(
+    (context, id) => OwnedViewModel(
       create: (c) => AssessmentResultsViewModel(
         assessmentsRepository: c.read<AssessmentsRepository>(),
         assessmentId: id,
@@ -96,32 +96,35 @@ final List<_RouteEntry> _routes = [
   ),
   _exactRoute<void>(
     Routes.profile,
-    (context, _) => _owned(
-      create: (c) => ProfileViewModel(authRepository: c.read<AuthRepository>(), links: c.read<ExternalLinkService>()),
+    (context, _) => OwnedViewModel(
+      create: (c) => ProfileViewModel(authRepository: c.read<AuthRepository>()),
       builder: (vm) => ProfileScreen(viewModel: vm),
     ),
   ),
   _exactRoute<bool>(
     Routes.changePassword,
-    (context, _) => ChangePasswordScreen(
-      viewModel: ChangePasswordViewModel(authRepository: context.read<AuthRepository>()),
+    (context, _) => OwnedViewModel(
+      create: (c) => ChangePasswordViewModel(authRepository: c.read<AuthRepository>()),
+      builder: (vm) => ChangePasswordScreen(viewModel: vm),
     ),
   ),
   _exactRoute<void>(
     Routes.forgotPassword,
-    (context, settings) => ForgotPasswordScreen(
-      viewModel: ForgotPasswordViewModel(
-        authRepository: context.read<AuthRepository>(),
+    (context, settings) => OwnedViewModel(
+      create: (c) => ForgotPasswordViewModel(
+        authRepository: c.read<AuthRepository>(),
         email: settings.arguments as String? ?? '',
       ),
+      builder: (vm) => ForgotPasswordScreen(viewModel: vm),
     ),
     requiresLogin: false,
   ),
   _exactRoute<void>(Routes.plan, (_, _) => const PlanScreen()),
   _exactRoute<void>(
     Routes.addStudent,
-    (context, _) => AddStudentScreen(
-      viewModel: AddStudentViewModel(studentsRepository: context.read<StudentsRepository>()),
+    (context, _) => OwnedViewModel(
+      create: (c) => AddStudentViewModel(studentsRepository: c.read<StudentsRepository>()),
+      builder: (vm) => AddStudentScreen(viewModel: vm),
     ),
   ),
   // After a refresh the StudentDetail is gone, so this matches nothing and
@@ -129,17 +132,18 @@ final List<_RouteEntry> _routes = [
   (settings) => settings.name == Routes.editStudent && settings.arguments is StudentDetail
       ? _buildRoute<void>(
           settings,
-          (context) => EditStudentScreen(
-            viewModel: EditStudentViewModel(
-              studentsRepository: context.read<StudentsRepository>(),
+          (_) => OwnedViewModel(
+            create: (c) => EditStudentViewModel(
+              studentsRepository: c.read<StudentsRepository>(),
               detail: settings.arguments! as StudentDetail,
             ),
+            builder: (vm) => EditStudentScreen(viewModel: vm),
           ),
         )
       : null,
   _exactRoute<void>(
     Routes.newAssessment,
-    (context, _) => _owned(
+    (context, _) => OwnedViewModel(
       create: (c) => NewAssessmentViewModel(assessmentsRepository: c.read<AssessmentsRepository>()),
       builder: (vm) => NewAssessmentScreen(viewModel: vm),
     ),
@@ -182,15 +186,4 @@ MaterialPageRoute<T> _buildRoute<T>(
     MaterialPageRoute<T>(
       settings: settings,
       builder: requiresLogin ? (_) => AfterLoginCheck(builder: builder) : builder,
-    );
-
-/// Creates a [ChangeNotifier] view model once for a route and disposes it when
-/// the route leaves the tree, while keeping screens free of `provider`.
-Widget _owned<T extends ChangeNotifier>({
-  required T Function(BuildContext context) create,
-  required Widget Function(T viewModel) builder,
-}) =>
-    ChangeNotifierProvider<T>(
-      create: create,
-      builder: (context, _) => builder(context.read<T>()),
     );

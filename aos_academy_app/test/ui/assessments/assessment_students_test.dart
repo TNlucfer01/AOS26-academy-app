@@ -3,6 +3,7 @@
 // the server's rules: a credit held per added student, refused when short,
 // and only students who haven't started can be removed (credit back).
 
+import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -137,7 +138,7 @@ void main() {
   });
 
   testWidgets('a closed assessment has no Add students or Remove', (tester) async {
-    services.api.assessments.firstWhere((a) => a.id == 10).status = 'closed';
+    services.api.assessments.firstWhere((a) => a.id == 10).status = AssessmentStatus.closed;
     await openResults(tester);
     expect(find.byKey(const Key('results-add')), findsNothing);
     expect(find.byKey(const Key('remove-13')), findsNothing);
