@@ -79,7 +79,7 @@ void main() {
   });
 
   testWidgets("Home's recent assessment opens its results", (tester) async {
-    await tester.binding.setSurfaceSize(const Size(500, 1600));
+    await tester.binding.setSurfaceSize(const Size(400, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
