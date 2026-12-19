@@ -200,3 +200,22 @@ class Assessment {
         ],
       );
 }
+
+/// What Send did (#17).
+class SendResult {
+  const SendResult({required this.assessment, required this.creditsHeld, this.messagesSent = 0});
+
+  final Assessment assessment;
+
+  /// One credit per student, held until each takes it or it closes.
+  final int creditsHeld;
+
+  /// Messages to parents that went (WhatsApp and email).
+  final int messagesSent;
+
+  factory SendResult.fromJson(Map<String, dynamic> json) => SendResult(
+        assessment: Assessment.fromJson(json['assessment'] as Map<String, dynamic>),
+        creditsHeld: (json['creditsHeld'] as num).toInt(),
+        messagesSent: ((json['messages'] as Map<String, dynamic>?)?['sent'] as num?)?.toInt() ?? 0,
+      );
+}

@@ -23,6 +23,9 @@ class AssessmentsRepositoryRemote extends AssessmentsRepository {
   Future<Result<Assessment>> saveDraft(AssessmentDraft draft, {int? id}) =>
       _changed(id == null ? _api.createAssessmentDraft(draft) : _api.updateAssessmentDraft(id, draft));
 
+  @override
+  Future<Result<SendResult>> send(int id) => _changed(_api.sendAssessment(id));
+
   /// Tells the listening screens to reload after a change that worked.
   Future<Result<T>> _changed<T>(Future<Result<T>> call) async {
     final result = await call;

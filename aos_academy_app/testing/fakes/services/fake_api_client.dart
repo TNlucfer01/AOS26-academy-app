@@ -620,6 +620,52 @@ class FakeApiClient implements ApiClient {
     return Result.ok(_assessment(row, full: true));
   }
 
+  /// Parents messaged at Send (#17): one line per student.
+  final List<String> parentMessages = [];
+
+  @override
+  Future<Result<SendResult>> sendAssessment(int id) async {
+    final FakeAcademy a;
+    switch (signedIn()) {
+      case Ok(:final value):
+        a = value;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+    final t = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
+    if (t == null) {
+      return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such assessment.'));
+    }
+    if (a.standing == 'expired') return Result.failure(_notActive('send assessments'));
+    if (t.status != 'draft') {
+      return const Result.failure(
+        ApiException(status: 409, code: 'NOT_DRAFT', message: 'This assessment has already been sent.'),
+      );
+    }
+    final needed = t.studentIds.length;
+    if (needed > a.creditsLeft) {
+      final missing = needed - a.creditsLeft;
+      return Result.failure(ApiException(
+        status: 409,
+        code: ApiErrorCodes.creditsShort,
+        message:
+            'You need $needed credits and have ${a.creditsLeft}. Remove $missing ${missing == 1 ? 'student' : 'students'} or buy an add-on.',
+        details: {
+          'needed': needed,
+          'have': a.creditsLeft,
+          'missing': missing,
+          'offers': ['remove_students', 'buy_addon'],
+        },
+      ));
+    }
+    a.creditsLeft -= needed; // held
+    t.status = 'sent';
+    for (final s in students.where((s) => t.studentIds.contains(s.student.id))) {
+      parentMessages.add('${s.student.name}: ${t.name}');
+    }
+    return Result.ok(SendResult(assessment: _assessment(t), creditsHeld: needed, messagesSent: needed));
+  }
+
   @override
   Future<Result<Assessment>> createAssessmentDraft(AssessmentDraft draft) => _saveDraft(draft, null);
 

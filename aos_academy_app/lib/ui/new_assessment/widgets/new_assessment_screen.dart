@@ -1,8 +1,11 @@
-// AOS26: A-11 New assessment (ticket #16), steps 1 to 3 and Save as draft.
+// AOS26: A-11 New assessment (ticket #16), steps 1 to 3 and Save as draft,
+// and step 4, review and Send (#17).
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/assessment.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
@@ -25,10 +28,21 @@ class NewAssessmentScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _send(BuildContext context) async {
+    await viewModel.send.execute();
+    if (!context.mounted) return;
+    if (viewModel.send.result case Ok(:final value)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${value.assessment.name} is sent. Parents get a message with the link.')),
+      );
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.saveDraft]),
+      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.saveDraft, viewModel.send]),
       builder: (context, _) {
         final form = viewModel.form;
         final step = viewModel.step;
@@ -66,10 +80,15 @@ class NewAssessmentScreen extends StatelessWidget {
                       child: switch (step) {
                         0 => _Details(viewModel: viewModel),
                         1 => _Students(viewModel: viewModel),
-                        _ => _Counts(viewModel: viewModel),
+                        2 => _Counts(viewModel: viewModel),
+                        _ => _Review(viewModel: viewModel),
                       },
                     ),
-                    _Footer(viewModel: viewModel, onSaveDraft: () => _saveDraft(context)),
+                    _Footer(
+                      viewModel: viewModel,
+                      onSaveDraft: () => _saveDraft(context),
+                      onSend: () => _send(context),
+                    ),
                   ],
                 ),
         );
@@ -322,17 +341,99 @@ class _CountBoxState extends State<_CountBox> {
   }
 }
 
-class _Footer extends StatelessWidget {
-  const _Footer({required this.viewModel, required this.onSaveDraft});
+class _Review extends StatelessWidget {
+  const _Review({required this.viewModel});
 
   final NewAssessmentViewModel viewModel;
-  final VoidCallback onSaveDraft;
 
   @override
   Widget build(BuildContext context) {
     final vm = viewModel;
-    final error = vm.saveError;
+    final levels = vm.levels;
+    final missing = vm.missingCredits;
+    return ListView(
+      padding: const EdgeInsets.all(AppSizes.space4),
+      children: [
+        Text('${vm.name.trim()} · ${vm.timeLimitMinutes} min', key: const Key('review-title'), style: AppText.heading),
+        const SizedBox(height: AppSizes.space1),
+        Text('Ends ${formatDayTime(vm.endsAt)}', style: AppText.secondary),
+        Text(
+          '${vm.creditsNeeded == 1 ? '1 student' : '${vm.creditsNeeded} students'} · '
+          '${levels.map((l) => l.levelName).join(', ')}',
+          key: const Key('review-students'),
+          style: AppText.secondary,
+        ),
+        const SizedBox(height: AppSizes.space3),
+        for (final l in levels)
+          Text(
+            '${l.levelName}: ${vm.countsFor(l.level).total} questions',
+            key: Key('review-level-${l.level}'),
+            style: AppText.body,
+          ),
+        const SizedBox(height: AppSizes.space4),
+        if (missing > 0)
+          Container(
+            key: const Key('review-short'),
+            padding: const EdgeInsets.all(AppSizes.space4),
+            decoration: BoxDecoration(
+              color: AppColors.bgWarningSubtle,
+              borderRadius: BorderRadius.circular(AppSizes.radius),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'You need ${vm.creditsNeeded} credits and have ${vm.creditsLeft}. '
+                  '${missing == 1 ? '1 credit is' : '$missing credits are'} missing.',
+                  style: AppText.body.copyWith(color: AppColors.textWarningStrong),
+                ),
+                const SizedBox(height: AppSizes.space3),
+                Wrap(
+                  spacing: AppSizes.space2,
+                  runSpacing: AppSizes.space2,
+                  children: [
+                    OutlinedButton(
+                      key: const Key('review-remove-students'),
+                      onPressed: vm.removeStudents,
+                      child: const Text('Remove students'),
+                    ),
+                    OutlinedButton(
+                      key: const Key('review-buy-addon'),
+                      onPressed: () => Navigator.of(context).pushNamed(Routes.plan),
+                      child: const Text('Buy add-on'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          )
+        else
+          Text(
+            'Sending holds ${vm.creditsNeeded} of your ${vm.creditsLeft} credits, and each parent gets a message '
+            'with the test name, end time and a link to the Student app.',
+            key: const Key('review-credits'),
+            style: AppText.secondary,
+          ),
+      ],
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  const _Footer({required this.viewModel, required this.onSaveDraft, required this.onSend});
+
+  final NewAssessmentViewModel viewModel;
+  final VoidCallback onSaveDraft;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = viewModel;
+    // Short of credits is shown in the review itself; other refusals here.
+    final sendError = vm.sendError?.code == ApiErrorCodes.creditsShort ? null : vm.sendError;
+    final error = vm.saveError ?? sendError;
     final lastStep = vm.step == NewAssessmentViewModel.stepCount - 1;
+    final busy = vm.saveDraft.running || vm.send.running;
     return SafeArea(
       top: false,
       child: Padding(
@@ -348,16 +449,25 @@ class _Footer extends StatelessWidget {
             ],
             if (lastStep)
               FilledButton(
-                key: const Key('new-save-draft'),
-                onPressed: vm.canGoOn && !vm.saveDraft.running ? onSaveDraft : null,
-                child: BusyLabel(busy: vm.saveDraft.running, label: 'Save as draft'),
+                key: const Key('new-send'),
+                // Off while credits are short (the review says how many).
+                onPressed: vm.canGoOn && !busy ? onSend : null,
+                child: BusyLabel(busy: vm.send.running, label: 'Send'),
               )
             else
               FilledButton(
                 key: const Key('new-next'),
                 onPressed: vm.canGoOn ? vm.next : null,
-                child: const Text('Next'),
+                child: Text(vm.step == 2 ? 'Next: review' : 'Next'),
               ),
+            if (vm.step >= 2) ...[
+              const SizedBox(height: AppSizes.space2),
+              OutlinedButton(
+                key: const Key('new-save-draft'),
+                onPressed: (vm.step == 3 || vm.canGoOn) && !busy ? onSaveDraft : null,
+                child: BusyLabel(busy: vm.saveDraft.running, label: 'Save as draft'),
+              ),
+            ],
           ],
         ),
       ),
