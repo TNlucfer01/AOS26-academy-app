@@ -11,15 +11,16 @@ import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
-import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
+import '../../../utils/screen_loader.dart';
+import '../../core/command_api_error.dart';
 
 class RegisterStudentsViewModel extends ChangeNotifier {
   RegisterStudentsViewModel({
     required CompetitionsRepository competitionsRepository,
     required this.competitionId,
   }) : _competitions = competitionsRepository {
-    load = Command0<void>(_load)..execute();
+    load = ScreenLoader<RegisterChoices>(() => _competitions.getStudentsToRegister(competitionId));
     register = Command0<RegisterResult>(_register);
     pay = Command1<PayLink, List<int>>((ids) => _competitions.payAndOpen(competitionId, ids));
   }
@@ -33,10 +34,10 @@ class RegisterStudentsViewModel extends ChangeNotifier {
   String? get payError => pay.errorMessage;
   final int competitionId;
 
-  late final Command0<void> load;
+  late final ScreenLoader<RegisterChoices> load;
   late final Command0<RegisterResult> register;
 
-  RegisterChoices? _choices;
+  RegisterChoices? get _choices => load.value;
   Competition? get competition => _choices?.competition;
   List<LevelChoice> get levelChoices => _choices?.levelChoices ?? const [];
   List<CompetitionSlot> get slots => competition?.slots ?? const [];
@@ -102,28 +103,22 @@ class RegisterStudentsViewModel extends ChangeNotifier {
   int get count => _ticked.length;
 
   /// Fee x count, in paise.
-  int get totalPaise => count * (competition?.feePerStudentPaise ?? 0);
+  int get totalPaise => competition?.feeTotal(count) ?? 0;
 
   bool get free => competition?.free ?? false;
 
   bool get canRegister => count > 0 && (competition?.canRegister ?? false) && !register.running;
-
-  Future<Result<void>> _load() async {
-    final result = await _competitions.getStudentsToRegister(competitionId);
-    if (result case Ok(:final value)) {
-      _choices = value;
-      notifyListeners();
-    }
-    return switch (result) {
-      Ok() => const Result.ok(null),
-      Failure(:final error) => Result.failure(error),
-    };
-  }
 
   Future<Result<RegisterResult>> _register() {
     final entries = [
       for (final id in _ticked.keys) (studentId: id, slot: slotOf(id)!),
     ];
     return _competitions.register(competitionId, entries);
+  }
+
+  @override
+  void dispose() {
+    load.dispose();
+    super.dispose();
   }
 }

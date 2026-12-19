@@ -40,6 +40,19 @@ class AssessmentsRepositoryRemote extends AssessmentsRepository with NotifyOnOk 
   Future<Result<Assessment>> moveEnd(int id, DateTime endsAt) => notifyOnOk(_api.moveEndTime(id, endsAt));
 
   @override
+  Future<Result<AddChoices>> getAddChoices(int id) async {
+    final (assessment, form) = await (_api.getAssessment(id), _api.getAssessmentForm()).wait;
+    if (assessment case Failure(:final error)) return Result.failure(error);
+    if (form case Failure(:final error)) return Result.failure(error);
+    final a = (assessment as Ok<Assessment>).value;
+    final f = (form as Ok<AssessmentForm>).value;
+    return Result.ok((
+      creditsLeft: f.creditsLeft,
+      students: a.addableStudents(f.students),
+    ));
+  }
+
+  @override
   Future<Result<int>> addStudents(int id, List<int> studentIds) =>
       notifyOnOk(_api.addAssessmentStudents(id, studentIds));
 

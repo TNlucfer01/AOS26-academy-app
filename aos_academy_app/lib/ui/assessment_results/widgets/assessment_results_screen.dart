@@ -145,7 +145,7 @@ class AssessmentResultsScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(r?.name ?? 'Assessment'),
             actions: [
-              if (r != null && r.running)
+              if (r != null && r.canClose)
                 TextButton(
                   key: const Key('results-close'),
                   onPressed: viewModel.changing ? null : () => _close(context, r),
@@ -174,7 +174,7 @@ class AssessmentResultsScreen extends StatelessWidget {
                               style: AppText.secondary,
                             ),
                           ),
-                          if (r.running)
+                          if (r.canMoveEnd)
                             TextButton(
                               key: const Key('results-move-end'),
                               onPressed: viewModel.changing ? null : () => _moveEnd(context, r),
@@ -187,7 +187,7 @@ class AssessmentResultsScreen extends StatelessWidget {
                         key: const Key('results-took'),
                         style: AppText.label,
                       ),
-                      if (r.running) ...[
+                      if (r.canAddStudents) ...[
                         const SizedBox(height: AppSizes.space3),
                         OutlinedButton(
                           key: const Key('results-add'),
@@ -211,7 +211,7 @@ class AssessmentResultsScreen extends StatelessWidget {
                             Expanded(
                               child: Text('Not taken yet (${r.notTaken.length})', style: AppText.heading),
                             ),
-                            if (r.running)
+                            if (r.canRemind)
                               OutlinedButton(
                                 key: const Key('results-remind'),
                                 // Sized to its text: the theme's full-width buttons can't sit in a Row.
@@ -228,7 +228,7 @@ class AssessmentResultsScreen extends StatelessWidget {
                             title: Text('${n.name} · ${n.levelName}', style: AppText.body),
                             subtitle: n.started ? const Text('Taking it now', style: AppText.secondary) : null,
                             // Only those who haven't started can be removed (#20).
-                            trailing: r.running && !n.started
+                            trailing: r.canRemove(n)
                                 ? IconButton(
                                     key: Key('remove-${n.studentId}'),
                                     tooltip: 'Remove',

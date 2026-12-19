@@ -6,25 +6,32 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/payments/payments_repository.dart';
+import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../domain/models/payment.dart';
-import '../../../utils/command.dart';
+import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
-import '../../../utils/result.dart';
 
 class PaymentViewModel extends ChangeNotifier {
   PaymentViewModel({
-    required PaymentsRepository paymentsRepository,
+    required CompetitionsRepository competitionsRepository,
     required this.paymentId,
     this.every = const Duration(seconds: 5),
-  }) : _payments = paymentsRepository {
-    check = Command0<void>(_check)..execute();
+  }) : _competitions = competitionsRepository {
+    check = ScreenLoader<AcademyPayment>(
+      () => _competitions.getPayment(paymentId),
+      onValue: (payment) {
+        if (payment.done) {
+          _timer?.cancel();
+          _timer = null;
+        }
+      },
+    );
     _timer = Timer.periodic(every, (_) {
       if (!check.running) check.execute();
     });
   }
 
-  final PaymentsRepository _payments;
+  final CompetitionsRepository _competitions;
   final int paymentId;
 
   /// How often to check while waiting.
@@ -32,34 +39,18 @@ class PaymentViewModel extends ChangeNotifier {
 
   Timer? _timer;
 
-  late final Command0<void> check;
+  late final ScreenLoader<AcademyPayment> check;
 
-  AcademyPayment? _payment;
-  AcademyPayment? get payment => _payment;
+  AcademyPayment? get payment => check.value;
 
-  bool get waiting => _payment == null || !_payment!.done;
+  bool get waiting => payment == null || !payment!.done;
 
   String? get checkError => check.errorMessage;
-
-  Future<Result<void>> _check() async {
-    final result = await _payments.getPayment(paymentId);
-    if (result case Ok(:final value)) {
-      _payment = value;
-      if (value.done) {
-        _timer?.cancel();
-        _timer = null;
-      }
-      notifyListeners();
-    }
-    return switch (result) {
-      Ok() => const Result.ok(null),
-      Failure(:final error) => Result.failure(error),
-    };
-  }
 
   @override
   void dispose() {
     _timer?.cancel();
+    check.dispose();
     super.dispose();
   }
 }

@@ -2,6 +2,7 @@
 
 import 'package:aos_academy_app/config/dependencies.dart';
 import 'package:aos_academy_app/data/services/api/api_client.dart';
+import 'package:aos_academy_app/data/services/api/api_session.dart';
 import 'package:aos_academy_app/data/services/external_link_service.dart';
 import 'package:aos_academy_app/data/services/token_storage_service.dart';
 import 'package:aos_academy_app/main.dart';
@@ -31,6 +32,7 @@ Future<void> pumpAcademyApp(WidgetTester tester, FakeServices services) async {
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        Provider<ApiSession>.value(value: services.api.session),
         Provider<ApiClient>.value(value: services.api),
         Provider<TokenStorageService>.value(value: services.tokens),
         Provider<ExternalLinkService>.value(value: services.links),

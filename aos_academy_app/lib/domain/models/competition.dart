@@ -3,6 +3,25 @@
 
 import 'student.dart';
 
+/// Lifecycle state of a competition as reported by the backend.
+enum CompetitionStatus {
+  registrationOpen('registration_open'),
+  examLive('exam_live'),
+  marked('marked'),
+  resultsReleased('results_released');
+
+  const CompetitionStatus(this.wire);
+  final String wire;
+
+  static CompetitionStatus fromWire(String value) => switch (value) {
+        'registration_open' => CompetitionStatus.registrationOpen,
+        'exam_live' => CompetitionStatus.examLive,
+        'marked' => CompetitionStatus.marked,
+        'results_released' => CompetitionStatus.resultsReleased,
+        _ => throw FormatException('Unknown competition status: $value'),
+      };
+}
+
 class CompetitionSlot {
   const CompetitionSlot({required this.hour, required this.label});
 
@@ -48,8 +67,7 @@ class Competition {
   /// Seats left across every academy.
   final int seatsLeft;
 
-  /// registration_open | exam_live | marked | results_released
-  final String status;
+  final CompetitionStatus status;
 
   /// The server's words for the status (D-74): "Registration", "Results out".
   final String statusWords;
@@ -64,6 +82,9 @@ class Competition {
 
   bool get free => feePerStudentPaise == 0;
 
+  /// Fee for [count] students, in paise.
+  int feeTotal(int count) => count * feePerStudentPaise;
+
   factory Competition.fromJson(Map<String, dynamic> json) => Competition(
         id: (json['id'] as num).toInt(),
         name: json['name'] as String,
@@ -77,7 +98,7 @@ class Competition {
         feePerStudentPaise: (json['feePerStudentPaise'] as num).toInt(),
         seats: (json['seats'] as num).toInt(),
         seatsLeft: (json['seatsLeft'] as num).toInt(),
-        status: json['status'] as String,
+        status: CompetitionStatus.fromWire(json['status'] as String),
         statusWords: json['statusWords'] as String,
         canRegister: json['canRegister'] as bool? ?? false,
         myCount: (json['myCount'] as num?)?.toInt() ?? 0,
@@ -111,6 +132,15 @@ class Registration {
   /// "Paid" or "Not paid", from the server.
   final String paidWords;
 
+  /// Paid entries can never be withdrawn.
+  bool get withdrawable => !paid;
+
+  /// Whether this entry can be withdrawn right now in [competition].
+  bool canWithdraw(Competition competition) => withdrawable && competition.canRegister;
+
+  /// Whether this entry's slot can be moved right now in [competition].
+  bool canMove(Competition competition) => competition.canRegister && competition.slots.length > 1;
+
   factory Registration.fromJson(Map<String, dynamic> json) => Registration(
         id: (json['id'] as num).toInt(),
         studentId: (json['studentId'] as num).toInt(),
@@ -133,6 +163,15 @@ class CompetitionEntries {
 
   /// "Unpaid entries are removed when the first slot opens.", while any are unpaid.
   final String? unpaidNote;
+
+  /// This academy's unpaid entries, the ones Pay can choose from.
+  List<Registration> get unpaid => [
+        for (final r in registrations)
+          if (!r.paid) r,
+      ];
+
+  /// Whether the academy can start a payment for unpaid entries.
+  bool get canPay => competition.canRegister && unpaid.isNotEmpty;
 
   factory CompetitionEntries.fromJson(Map<String, dynamic> json) => CompetitionEntries(
         competition: Competition.fromJson(json['competition'] as Map<String, dynamic>),

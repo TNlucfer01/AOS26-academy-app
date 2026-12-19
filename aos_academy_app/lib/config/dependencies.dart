@@ -15,18 +15,20 @@ import '../data/repositories/auth/auth_repository_remote.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/competitions/competitions_repository_remote.dart';
 import '../data/repositories/home/home_repository.dart';
-import '../data/repositories/payments/payments_repository.dart';
-import '../data/repositories/payments/payments_repository_remote.dart';
 import '../data/repositories/home/home_repository_remote.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../data/repositories/students/students_repository_remote.dart';
 import '../data/services/api/api_client.dart';
+import '../data/services/api/api_session.dart';
 import '../data/services/external_link_service.dart';
 import '../data/services/token_storage_service.dart';
 
 /// Services for a real phone, talking to the backend at [apiBaseUrl].
 List<SingleChildWidget> remoteServices({required String apiBaseUrl}) => [
-      Provider<ApiClient>(create: (_) => ApiClient(baseUrl: apiBaseUrl)),
+      Provider<ApiSession>(create: (_) => ApiSession()),
+      Provider<ApiClient>(
+        create: (context) => ApiClient(baseUrl: apiBaseUrl, session: context.read<ApiSession>()),
+      ),
       Provider<TokenStorageService>(create: (_) => SecureTokenStorageService()),
       Provider<ExternalLinkService>(create: (_) => UrlLauncherLinkService()),
     ];
@@ -37,6 +39,7 @@ List<SingleChildWidget> repositories() => [
         create: (context) => AuthRepositoryRemote(
           apiClient: context.read<ApiClient>(),
           tokenStorage: context.read<TokenStorageService>(),
+          session: context.read<ApiSession>(),
         )..start(),
       ),
       ChangeNotifierProvider<StudentsRepository>(
@@ -50,12 +53,6 @@ List<SingleChildWidget> repositories() => [
       ),
       ChangeNotifierProvider<AssessmentsRepository>(
         create: (context) => AssessmentsRepositoryRemote(apiClient: context.read<ApiClient>()),
-      ),
-      Provider<PaymentsRepository>(
-        create: (context) => PaymentsRepositoryRemote(
-          apiClient: context.read<ApiClient>(),
-          competitionsRepository: context.read<CompetitionsRepository>(),
-        ),
       ),
       ChangeNotifierProvider<HomeRepository>(
         create: (context) => HomeRepositoryRemote(

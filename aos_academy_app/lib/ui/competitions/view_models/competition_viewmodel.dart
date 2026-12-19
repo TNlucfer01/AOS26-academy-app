@@ -9,27 +9,29 @@ import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../utils/command.dart';
+import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
-import '../../../utils/result.dart';
 
 class CompetitionViewModel extends ChangeNotifier {
   CompetitionViewModel({
     required CompetitionsRepository competitionsRepository,
     required this.competitionId,
   }) : _competitions = competitionsRepository {
-    load = Command0<void>(_load)..execute();
+    load = ScreenLoader<CompetitionEntries>(
+      () => _competitions.getEntries(competitionId),
+      reloadOn: _competitions,
+    );
     pay = Command1<PayLink, List<int>>((ids) => _competitions.payAndOpen(competitionId, ids));
     moveSlot = Command1<void, ({int registrationId, int slot})>(
       (m) => _competitions.moveSlot(competitionId, m.registrationId, m.slot),
     );
     withdraw = Command1<void, int>((id) => _competitions.withdraw(competitionId, id));
-    _competitions.addListener(_reload);
   }
 
   final CompetitionsRepository _competitions;
   final int competitionId;
 
-  late final Command0<void> load;
+  late final ScreenLoader<CompetitionEntries> load;
 
   /// Pay for the chosen unpaid entries: opens the Razorpay link over the app.
   late final Command1<PayLink, List<int>> pay;
@@ -37,37 +39,19 @@ class CompetitionViewModel extends ChangeNotifier {
   late final Command1<void, int> withdraw;
 
   /// This academy's unpaid entries, the ones Pay can choose from.
-  List<Registration> get unpaid => [
-        for (final r in _entries?.registrations ?? const <Registration>[])
-          if (!r.paid) r,
-      ];
+  List<Registration> get unpaid => entries?.unpaid ?? const [];
 
   /// Why the last action failed, in the server's words (for example, after
   /// registration closes).
   String? actionError(Command<Object?> command) => command.errorMessage;
 
-  CompetitionEntries? _entries;
-  CompetitionEntries? get entries => _entries;
+  CompetitionEntries? get entries => load.value;
 
   String? get loadError => load.errorMessage;
 
-  void _reload() => load.execute();
-
-  Future<Result<void>> _load() async {
-    final result = await _competitions.getEntries(competitionId);
-    if (result case Ok(:final value)) {
-      _entries = value;
-      notifyListeners();
-    }
-    return switch (result) {
-      Ok() => const Result.ok(null),
-      Failure(:final error) => Result.failure(error),
-    };
-  }
-
   @override
   void dispose() {
-    _competitions.removeListener(_reload);
+    load.dispose();
     super.dispose();
   }
 }

@@ -43,6 +43,9 @@ abstract class Command<T> extends ChangeNotifier {
     notifyListeners();
   }
 
+  @protected
+  Future<void> runAction(CommandAction0<T> action) => _run(action);
+
   Future<void> _run(CommandAction0<T> action) async {
     if (_running) return;
     _running = true;

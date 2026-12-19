@@ -9,16 +9,17 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../data/services/external_link_service.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../utils/command.dart';
-import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
+import '../../../utils/screen_loader.dart';
 import '../../../utils/whatsapp.dart';
+import '../../core/command_api_error.dart';
 
 class ProfileViewModel extends ChangeNotifier {
   ProfileViewModel({
     required AuthRepository authRepository,
     required this._links,
   }) : _auth = authRepository {
-    load = Command0<void>(_load)..execute();
+    load = ScreenLoader<AcademyProfile>(_auth.getProfile);
     logout = Command0<void>(_auth.logout);
     openHelp = Command0<void>(_openHelp);
   }
@@ -26,12 +27,11 @@ class ProfileViewModel extends ChangeNotifier {
   final AuthRepository _auth;
   final ExternalLinkService _links;
 
-  late final Command0<void> load;
+  late final ScreenLoader<AcademyProfile> load;
   late final Command0<void> logout;
   late final Command0<void> openHelp;
 
-  AcademyProfile? _profile;
-  AcademyProfile? get profile => _profile;
+  AcademyProfile? get profile => load.value;
 
   /// Why the details could not be loaded, in the server's words.
   String? get loadError => load.errorMessage;
@@ -39,19 +39,7 @@ class ProfileViewModel extends ChangeNotifier {
   /// Why Help could not open, or null.
   String? get helpError => openHelp.apiError?.message;
 
-  Uri? get helpLink => whatsappLink(_profile?.markitechWhatsapp);
-
-  Future<Result<void>> _load() async {
-    final result = await _auth.getProfile();
-    if (result case Ok(:final value)) {
-      _profile = value;
-      notifyListeners();
-    }
-    return switch (result) {
-      Ok() => const Result.ok(null),
-      Failure(:final error) => Result.failure(error),
-    };
-  }
+  Uri? get helpLink => whatsappLink(profile?.markitechWhatsapp);
 
   Future<Result<void>> _openHelp() async {
     final link = helpLink;
@@ -64,5 +52,11 @@ class ProfileViewModel extends ChangeNotifier {
     }
     await _links.open(link);
     return const Result.ok(null);
+  }
+
+  @override
+  void dispose() {
+    load.dispose();
+    super.dispose();
   }
 }

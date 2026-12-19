@@ -59,7 +59,9 @@ void main() {
     await _pumpMicrotasks();
     expect(api.homeCalls, before + 2);
 
-    competitions.paymentSettled();
+    await competitions.pay(1, [2]); // creates payment 500
+    api.settlePayment(500);
+    await competitions.getPayment(500);
     await _pumpMicrotasks();
     expect(api.homeCalls, before + 3);
   });
