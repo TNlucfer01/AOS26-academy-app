@@ -9,15 +9,21 @@ import 'package:aos_academy_app/domain/models/academy.dart';
 import 'package:aos_academy_app/domain/models/academy_profile.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/domain/models/home_summary.dart';
+import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/utils/result.dart';
 
 import '../../models/fake_academy.dart';
+import '../../models/fake_students.dart';
 
 class FakeApiClient implements ApiClient {
-  FakeApiClient({List<FakeAcademy>? academies, this.markitechWhatsapp = '+91 98765 43210'})
-      : academies = academies ?? defaultFakeAcademies();
+  FakeApiClient({List<FakeAcademy>? academies, List<FakeStudent>? students, this.markitechWhatsapp = '+91 98765 43210'})
+      : academies = academies ?? defaultFakeAcademies(),
+        students = students ?? defaultFakeStudents();
 
   final List<FakeAcademy> academies;
+
+  /// Every academy's students; each call only sees the signed-in academy's.
+  final List<FakeStudent> students;
   final String? markitechWhatsapp;
 
   @override
@@ -164,6 +170,31 @@ class FakeApiClient implements ApiClient {
       Ok(:final value) => Result.ok(value.activity),
       Failure(:final error) => Result.failure(error),
     };
+  }
+
+  /// The filters the Students list asked with, in order.
+  final List<StudentFilter> studentQueries = [];
+
+  @override
+  Future<Result<StudentList>> getStudents(StudentFilter filter) async {
+    studentQueries.add(filter);
+    final FakeAcademy a;
+    switch (signedIn()) {
+      case Ok(:final value):
+        a = value;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+    final search = filter.search.trim().toLowerCase();
+    final rows = [
+      for (final s in students)
+        if (s.academyId == a.id &&
+            (search.isEmpty || s.student.name.toLowerCase().contains(search)) &&
+            (filter.level == null || s.student.level == filter.level) &&
+            (filter.status == null || s.student.status == filter.status))
+          s.student,
+    ];
+    return Result.ok(StudentList(students: rows, total: rows.length, statusChoices: studentStatusChoices));
   }
 
   @override

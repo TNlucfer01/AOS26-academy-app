@@ -32,7 +32,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('needs-student-31')));
     await tester.pumpAndSettle();
-    expect(find.text('Students will show here.'), findsOneWidget, reason: 'opens the Students tab');
+    expect(find.byKey(const Key('students-search')), findsOneWidget, reason: 'opens the Students tab');
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
     await tester.pumpAndSettle();
