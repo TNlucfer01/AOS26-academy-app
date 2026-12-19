@@ -21,6 +21,9 @@ const academyJson = {
 
 ApiException failureOf(Result<Object?> result) => (result as Failure).error as ApiException;
 
+// The slot labels hold an en dash, which needs UTF-8, as the server sends.
+const _utf8Json = {'content-type': 'application/json; charset=utf-8'};
+
 void main() {
   test('login posts JSON and returns the token and academy', () async {
     late http.Request sent;
@@ -170,9 +173,10 @@ void main() {
               'unpaidNote': 'Unpaid entries are removed when the first slot opens.',
             }),
             200,
+            headers: _utf8Json,
           );
         }
-        return http.Response(jsonEncode({'competitions': [competition]}), 200);
+        return http.Response(jsonEncode({'competitions': [competition]}), 200, headers: _utf8Json);
       }),
     );
     final list = (await api.getCompetitions() as Ok).value;
