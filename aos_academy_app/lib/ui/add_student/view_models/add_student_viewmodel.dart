@@ -7,6 +7,7 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 typedef AddRequest = ({NewStudent student, bool approve});
@@ -26,12 +27,14 @@ class AddStudentViewModel {
   /// Which button started the last save, to show its spinner.
   bool lastWasApprove = false;
 
-  ApiException? get error => switch (save.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get error => save.apiError;
 
-  String? fieldError(String field) => error?.field == field ? error!.message : null;
+  ({String message, List<String> offers})? get refusal {
+    final e = error;
+    return e != null && e.field == null ? (message: e.message, offers: e.offers) : null;
+  }
+
+  String? fieldError(String field) => save.fieldError(field);
 
   SavedStudent? get saved => switch (save.result) {
         Ok(:final value) => value,

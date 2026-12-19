@@ -65,7 +65,7 @@ class _ChangeLevelSheetState extends State<ChangeLevelSheet> {
       child: ListenableBuilder(
         listenable: viewModel.save,
         builder: (context, _) {
-          final error = viewModel.error;
+          final refusal = viewModel.refusal;
           return Column(
             key: const Key('change-level-sheet'),
             mainAxisSize: MainAxisSize.min,
@@ -94,9 +94,9 @@ class _ChangeLevelSheetState extends State<ChangeLevelSheet> {
                   errorText: viewModel.fieldError('reason'),
                 ),
               ),
-              if (error != null && error.field == null) ...[
+              if (refusal != null) ...[
                 const SizedBox(height: AppSizes.space2),
-                RefusalPanel(error: error),
+                RefusalPanel(refusal: refusal),
               ],
               const SizedBox(height: AppSizes.space4),
               FilledButton(

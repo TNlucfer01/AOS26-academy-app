@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
+import 'package:aos_academy_app/data/services/api/api_session.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,15 +45,17 @@ void main() {
     expect(login.academy.planEndsAt, DateTime.utc(2027, 1, 31));
   });
 
-  test('every call sends the token the auth repository gives', () async {
+  test('every call sends the token from ApiSession', () async {
     late http.Request sent;
+    final session = ApiSession(token: 't1');
     final api = ApiClient(
       baseUrl: 'https://api.test',
+      session: session,
       client: MockClient((req) async {
         sent = req;
         return http.Response(jsonEncode({'academy': academyJson}), 200);
       }),
-    )..tokenProvider = () => 't1';
+    );
     await api.getMe();
     expect(sent.headers['Authorization'], 'Bearer t1');
   });
@@ -81,9 +84,12 @@ void main() {
     expect(error.details, {'reason': 'Fees not received', 'markitechWhatsapp': '+919876543210'});
   });
 
-  test('a session the server has ended is reported as logged out', () async {
+  test('a session the server has ended is reported as logged out and notifies ApiSession', () async {
+    var endedCount = 0;
+    final session = ApiSession(token: 't1')..addEndedListener(() => endedCount += 1);
     final api = ApiClient(
       baseUrl: 'https://api.test',
+      session: session,
       client: MockClient(
         (_) async => http.Response(
           jsonEncode({
@@ -94,6 +100,7 @@ void main() {
       ),
     );
     expect(failureOf(await api.getMe()).isLoggedOut, isTrue);
+    expect(endedCount, 1);
   });
 
   test('no connection becomes the offline error', () async {
@@ -386,7 +393,7 @@ void main() {
       }),
     );
     final closed = (await api.closeAssessment(4) as Ok<CloseResult>).value;
-    expect([closed.assessment.status, closed.creditsReturned], ['closed', 2]);
+    expect([closed.assessment.status, closed.creditsReturned], [AssessmentStatus.closed, 2]);
     // An end picked in India time goes as UTC.
     final moved = (await api.moveEndTime(4, DateTime.utc(2027, 1, 25, 14, 30)) as Ok<Assessment>).value;
     expect(moved.endsAt, DateTime.utc(2027, 1, 25, 14, 30));

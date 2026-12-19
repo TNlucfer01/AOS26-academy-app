@@ -11,7 +11,10 @@ abstract class HomeRepository extends ChangeNotifier {
   /// The last summary from the server, or null before the first load.
   HomeSummary? get summary;
 
-  /// Asks the server again.
+  /// The last activity from the server, or null before the first load.
+  HomeActivity? get activity;
+
+  /// Asks the server again for both summary and activity.
   Future<Result<HomeSummary>> refresh();
 
   /// Needs you, last test, top students and recent assessments (#7).

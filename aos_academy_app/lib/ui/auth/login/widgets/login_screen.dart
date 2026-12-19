@@ -7,10 +7,10 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/services/api/api_exception.dart';
 import '../../../../routing/routes.dart';
 import '../../../core/themes/app_theme.dart';
 import '../../../core/ui/busy_label.dart';
+import '../../../core/ui/warning_box.dart';
 import '../view_models/login_viewmodel.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -49,8 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ListenableBuilder(
                 listenable: viewModel.login,
                 builder: (context, _) {
-                  final error = viewModel.error;
-                  String? fieldError(String field) => error?.field == field ? error!.message : null;
+                  final fieldError = viewModel.fieldError;
                   return AutofillGroup(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,8 +85,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: AppSizes.space6),
-                        if (error != null && error.field == null) ...[
-                          _LoginProblem(viewModel: viewModel, error: error),
+                        if (viewModel.hasGeneralError) ...[
+                          _LoginProblem(viewModel: viewModel),
                           const SizedBox(height: AppSizes.space4),
                         ],
                         FilledButton(
@@ -119,28 +118,24 @@ class _LoginScreenState extends State<LoginScreen> {
 
 /// What went wrong, in the server's words, plus the WhatsApp link when paused.
 class _LoginProblem extends StatelessWidget {
-  const _LoginProblem({required this.viewModel, required this.error});
+  const _LoginProblem({required this.viewModel});
 
   final LoginViewModel viewModel;
-  final ApiException error;
 
   @override
   Widget build(BuildContext context) {
-    if (error.code != ApiErrorCodes.paused) {
-      return Text(LoginViewModel.problemText(error), key: const Key('login-error'), style: AppText.error);
+    final problem = viewModel.problemText;
+    if (problem == null) return const SizedBox.shrink();
+    if (!viewModel.isPaused) {
+      return Text(problem, key: const Key('login-error'), style: AppText.error);
     }
-    final reason = error.details['reason'] as String?;
-    return Container(
+    final reason = viewModel.pausedReason;
+    return WarningBox(
       key: const Key('login-paused'),
-      padding: const EdgeInsets.all(AppSizes.space4),
-      decoration: BoxDecoration(
-        color: AppColors.bgWarningSubtle,
-        borderRadius: BorderRadius.circular(AppSizes.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(error.message, style: AppText.label.copyWith(color: AppColors.textWarningStrong)),
+          Text(problem, style: AppText.label.copyWith(color: AppColors.textWarningStrong)),
           if (reason != null && reason.isNotEmpty) ...[
             const SizedBox(height: AppSizes.space2),
             Text('Reason: $reason', style: AppText.body),

@@ -93,7 +93,9 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    competitions.paymentSettled();
+    await competitions.pay(1, [2]); // creates payment 500
+    api.settlePayment(500);
+    await competitions.getPayment(500);
     await tester.pumpAndSettle();
     expect(api.getCompetitionEntriesCalls, 1, reason: 'the popped CompetitionViewModel must be disposed');
   });

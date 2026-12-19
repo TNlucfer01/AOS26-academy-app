@@ -12,7 +12,9 @@ import '../../../utils/money.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
+import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/snackbar.dart';
 import '../view_models/register_students_viewmodel.dart';
 
 class RegisterStudentsScreen extends StatelessWidget {
@@ -27,7 +29,6 @@ class RegisterStudentsScreen extends StatelessWidget {
     if (saved is! Ok<RegisterResult>) return;
     final value = saved.value;
     final who = value.count == 1 ? '1 student registered.' : '${value.count} students registered.';
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     if (payNow && !value.free) {
       await viewModel.pay.execute(value.registrationIds);
@@ -36,13 +37,13 @@ class RegisterStudentsScreen extends StatelessWidget {
         return;
       }
       // Registered, but the link didn't open: they can pay from the competition.
-      messenger.showSnackBar(
-        SnackBar(content: Text('$who ${viewModel.payError ?? ''} You can pay from the competition.')),
-      );
+      if (context.mounted) {
+        showMessage(context, '$who ${viewModel.payError ?? ''} You can pay from the competition.');
+      }
       navigator.pop(value);
       return;
     }
-    messenger.showSnackBar(SnackBar(content: Text(value.unpaidNote == null ? who : '$who ${value.unpaidNote}')));
+    showMessage(context, value.unpaidNote == null ? who : '$who ${value.unpaidNote}');
     navigator.pop(value);
   }
 
@@ -55,18 +56,12 @@ class RegisterStudentsScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: const Text('Register students')),
           body: competition == null
-              ? (viewModel.load.running
-                  ? const Center(child: CircularProgressIndicator())
-                  : Padding(
-                      padding: const EdgeInsets.all(AppSizes.space6),
-                      child: Center(
-                        child: ErrorMessage(
-                          message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-                          retryKey: const Key('register-retry'),
-                          onRetry: viewModel.load.execute,
-                        ),
-                      ),
-                    ))
+              ? AsyncLoadView(
+                  running: viewModel.load.running,
+                  error: viewModel.loadError,
+                  retryKey: const Key('register-retry'),
+                  onRetry: viewModel.load.execute,
+                )
               : Column(
                   children: [
                     _SlotForAll(viewModel: viewModel),
@@ -117,23 +112,11 @@ class _LevelChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppSizes.buttonHeight,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space1),
-        children: [
-          for (final level in viewModel.levelChoices) ...[
-            FilterChip(
-              key: Key('register-level-${level.value}'),
-              label: Text(level.words),
-              selected: viewModel.level == level.value,
-              onSelected: (_) => viewModel.chooseLevel(level.value),
-            ),
-            const SizedBox(width: AppSizes.space2),
-          ],
-        ],
-      ),
+    return LevelChipBar(
+      choices: viewModel.levelChoices,
+      selected: viewModel.level,
+      keyPrefix: 'register-level',
+      onSelected: viewModel.chooseLevel,
     );
   }
 }

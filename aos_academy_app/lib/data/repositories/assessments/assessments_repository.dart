@@ -34,6 +34,9 @@ abstract class AssessmentsRepository extends ChangeNotifier {
   /// Moves the end time of a running assessment (#19).
   Future<Result<Assessment>> moveEnd(int id, DateTime endsAt);
 
+  /// Active students eligible to be added after Send (#20), with credits left.
+  Future<Result<AddChoices>> getAddChoices(int id);
+
   /// Adds students after Send (#20): a credit held each. Returns how many.
   Future<Result<int>> addStudents(int id, List<int> studentIds);
 

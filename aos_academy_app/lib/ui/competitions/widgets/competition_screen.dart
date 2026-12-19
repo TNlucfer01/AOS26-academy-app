@@ -11,7 +11,8 @@ import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
+import '../../core/ui/snackbar.dart';
 import '../view_models/competition_viewmodel.dart';
 import 'competition_tile.dart';
 
@@ -29,18 +30,12 @@ class CompetitionScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(entries?.competition.name ?? 'Competition')),
           body: entries == null
-              ? (viewModel.load.running
-                  ? const Center(child: CircularProgressIndicator())
-                  : Padding(
-                      padding: const EdgeInsets.all(AppSizes.space6),
-                      child: Center(
-                        child: ErrorMessage(
-                          message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-                          retryKey: const Key('competition-retry'),
-                          onRetry: viewModel.load.execute,
-                        ),
-                      ),
-                    ))
+              ? AsyncLoadView(
+                  running: viewModel.load.running,
+                  error: viewModel.loadError,
+                  retryKey: const Key('competition-retry'),
+                  onRetry: viewModel.load.execute,
+                )
               : RefreshIndicator(
                   onRefresh: viewModel.load.execute,
                   child: ListView(
@@ -57,7 +52,7 @@ class CompetitionScreen extends StatelessWidget {
                           label: const Text('Register students'),
                         ),
                       ],
-                      if (entries.competition.canRegister && viewModel.unpaid.isNotEmpty) ...[
+                      if (entries.canPay) ...[
                         const SizedBox(height: AppSizes.space2),
                         OutlinedButton.icon(
                           key: const Key('competition-pay'),
@@ -171,7 +166,7 @@ class _EntryRow extends StatelessWidget {
             itemBuilder: (_) => [
               PopupMenuItem(value: _EntryAction.move, key: Key('entry-move-${r.id}'), child: const Text('Move slot')),
               // Paid entries can't be withdrawn.
-              if (!r.paid)
+              if (r.withdrawable)
                 PopupMenuItem(
                   value: _EntryAction.withdraw,
                   key: Key('entry-withdraw-${r.id}'),
@@ -184,11 +179,6 @@ class _EntryRow extends StatelessWidget {
     );
   }
 }
-
-/// Shows [text] at once, replacing any message still on screen.
-void _snack(BuildContext context, String text) => ScaffoldMessenger.of(context)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(text)));
 
 Future<void> _moveSlot(
   BuildContext context,
@@ -216,10 +206,10 @@ Future<void> _moveSlot(
   await viewModel.moveSlot.execute((registrationId: r.id, slot: hour));
   if (!context.mounted) return;
   if (viewModel.moveSlot.completed) {
-    _snack(context, '${r.studentName} moved.');
+    showMessage(context, '${r.studentName} moved.');
   } else {
     final error = viewModel.actionError(viewModel.moveSlot);
-    if (error != null) _snack(context, error);
+    if (error != null) showMessage(context, error);
   }
 }
 
@@ -243,10 +233,10 @@ Future<void> _withdraw(BuildContext context, CompetitionViewModel viewModel, Reg
   await viewModel.withdraw.execute(r.id);
   if (!context.mounted) return;
   if (viewModel.withdraw.completed) {
-    _snack(context, '${r.studentName} withdrawn.');
+    showMessage(context, '${r.studentName} withdrawn.');
   } else {
     final error = viewModel.actionError(viewModel.withdraw);
-    if (error != null) _snack(context, error);
+    if (error != null) showMessage(context, error);
   }
 }
 
@@ -256,7 +246,7 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
   final chosen = await showModalBottomSheet<List<int>>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => _PaySheet(unpaid: viewModel.unpaid, feePerStudentPaise: competition.feePerStudentPaise),
+    builder: (_) => _PaySheet(unpaid: viewModel.unpaid, competition: competition),
   );
   if (chosen == null || chosen.isEmpty || !context.mounted) return;
   await viewModel.pay.execute(chosen);
@@ -266,15 +256,15 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
       await Navigator.of(context).pushNamed(Routes.payment(value.paymentId));
     default:
       final error = viewModel.actionError(viewModel.pay);
-      if (error != null) _snack(context, error);
+      if (error != null) showMessage(context, error);
   }
 }
 
 class _PaySheet extends StatefulWidget {
-  const _PaySheet({required this.unpaid, required this.feePerStudentPaise});
+  const _PaySheet({required this.unpaid, required this.competition});
 
   final List<Registration> unpaid;
-  final int feePerStudentPaise;
+  final Competition competition;
 
   @override
   State<_PaySheet> createState() => _PaySheetState();
@@ -285,7 +275,7 @@ class _PaySheetState extends State<_PaySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final total = _chosen.length * widget.feePerStudentPaise;
+    final total = widget.competition.feeTotal(_chosen.length);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(AppSizes.space4),

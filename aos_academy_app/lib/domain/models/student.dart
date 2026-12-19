@@ -11,8 +11,8 @@ class Student {
     required this.status,
     required this.statusWords,
     this.rollNo,
-    String? levelName,
-  }) : _levelName = levelName;
+    this._levelName,
+  });
 
   final int id;
   final String name;
@@ -100,7 +100,7 @@ class StudentFilter {
   Map<String, String> toQuery() => {
         if (search.trim().isNotEmpty) 'search': search.trim(),
         if (level != null) 'level': '$level',
-        if (status != null) 'status': status!,
+        'status': ?status,
       };
 }
 

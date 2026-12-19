@@ -5,14 +5,21 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/services/api/api_exception.dart';
 import '../../../routing/routes.dart';
 import '../themes/app_theme.dart';
+import 'warning_box.dart';
+
+/// Plain UI display data for a server refusal with optional offered actions.
+typedef Refusal = ({String message, List<String> offers});
 
 class RefusalPanel extends StatelessWidget {
-  const RefusalPanel({super.key, required this.error, this.handled = const {}});
+  const RefusalPanel({
+    super.key,
+    required this.refusal,
+    this.handled = const {},
+  });
 
-  final ApiException error;
+  final Refusal refusal;
 
   /// Offers this screen handles itself: offer -> (label, what pressing it does).
   final Map<String, ({String label, VoidCallback onPressed})> handled;
@@ -25,28 +32,23 @@ class RefusalPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final offers = [
-      for (final o in error.offers)
+    final visibleOffers = [
+      for (final o in refusal.offers)
         if (_labels.containsKey(o) || handled.containsKey(o)) o,
     ];
-    return Container(
+    return WarningBox(
       key: const Key('refusal-panel'),
-      padding: const EdgeInsets.all(AppSizes.space4),
-      decoration: BoxDecoration(
-        color: AppColors.bgWarningSubtle,
-        borderRadius: BorderRadius.circular(AppSizes.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(error.message, style: AppText.body.copyWith(color: AppColors.textWarningStrong)),
-          if (offers.isNotEmpty) ...[
+          Text(refusal.message, style: AppText.body.copyWith(color: AppColors.textWarningStrong)),
+          if (visibleOffers.isNotEmpty) ...[
             const SizedBox(height: AppSizes.space3),
             Wrap(
               spacing: AppSizes.space2,
               runSpacing: AppSizes.space2,
               children: [
-                for (final offer in offers)
+                for (final offer in visibleOffers)
                   OutlinedButton(
                     key: Key('offer-$offer'),
                     onPressed: handled[offer]?.onPressed ?? () => Navigator.of(context).pushNamed(Routes.plan),

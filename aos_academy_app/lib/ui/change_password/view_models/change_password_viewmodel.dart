@@ -4,6 +4,7 @@
 import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 typedef PasswordChange = ({String current, String next, String repeat});
@@ -17,13 +18,10 @@ class ChangePasswordViewModel {
 
   late final Command1<void, PasswordChange> save;
 
-  ApiException? get error => switch (save.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get error => save.apiError;
 
   /// The message for one field ('currentPassword', 'newPassword', 'repeat').
-  String? fieldError(String field) => error?.field == field ? error!.message : null;
+  String? fieldError(String field) => save.fieldError(field);
 
   Future<Result<void>> _save(PasswordChange c) async {
     if (c.current.isEmpty) {

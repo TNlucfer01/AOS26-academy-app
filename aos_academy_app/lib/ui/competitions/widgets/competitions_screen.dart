@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
 import '../view_models/competitions_viewmodel.dart';
 import 'competition_tile.dart';
 
@@ -21,16 +21,11 @@ class CompetitionsScreen extends StatelessWidget {
       listenable: Listenable.merge([viewModel, viewModel.load]),
       builder: (context, _) {
         if (!viewModel.loaded) {
-          if (viewModel.load.running) return const Center(child: CircularProgressIndicator());
-          return Padding(
-            padding: const EdgeInsets.all(AppSizes.space6),
-            child: Center(
-              child: ErrorMessage(
-                message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-                retryKey: const Key('competitions-retry'),
-                onRetry: viewModel.load.execute,
-              ),
-            ),
+          return AsyncLoadView(
+            running: viewModel.load.running,
+            error: viewModel.loadError,
+            retryKey: const Key('competitions-retry'),
+            onRetry: viewModel.load.execute,
           );
         }
         final list = viewModel.competitions;

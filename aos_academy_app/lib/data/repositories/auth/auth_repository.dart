@@ -6,6 +6,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/academy.dart';
+import '../../../domain/models/academy_profile.dart';
 import '../../../utils/result.dart';
 
 enum AuthStatus {
@@ -47,4 +48,7 @@ abstract class AuthRepository extends ChangeNotifier {
 
   /// Call when any request answers that the login has ended.
   Future<void> sessionEnded();
+
+  /// Fetches the academy's full profile details (#5).
+  Future<Result<AcademyProfile>> getProfile();
 }

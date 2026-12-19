@@ -143,6 +143,26 @@ class AssessmentDraft {
       };
 }
 
+/// Lifecycle state of an assessment as reported by the backend.
+enum AssessmentStatus {
+  draft('draft'),
+  sent('sent'),
+  closed('closed');
+
+  const AssessmentStatus(this.wire);
+  final String wire;
+
+  static AssessmentStatus fromWire(String value) => switch (value) {
+        'draft' => AssessmentStatus.draft,
+        'sent' => AssessmentStatus.sent,
+        'closed' => AssessmentStatus.closed,
+        _ => throw FormatException('Unknown assessment status: $value'),
+      };
+}
+
+/// Who Add students can offer (#20), and the credits left to hold.
+typedef AddChoices = ({int creditsLeft, List<AssessmentStudent> students});
+
 /// One assessment in the list, or opened.
 class Assessment {
   const Assessment({
@@ -163,8 +183,7 @@ class Assessment {
   final int id;
   final String name;
 
-  /// draft | sent | closed
-  final String status;
+  final AssessmentStatus status;
 
   /// The server's words: "Draft", "Running", "Closed".
   final String statusWords;
@@ -181,13 +200,28 @@ class Assessment {
   final Map<int, QuestionCounts> countsByLevel;
   final List<AssessmentStudent> students;
 
-  bool get draft => status == 'draft';
-  bool get running => status == 'sent';
+  bool get draft => status == AssessmentStatus.draft;
+  bool get running => status == AssessmentStatus.sent;
+  bool get closed => status == AssessmentStatus.closed;
+
+  /// Whether [student] can be added to this sent assessment: it has a paper
+  /// for their level and they are not already in it.
+  bool canAddStudent(AssessmentStudent student) =>
+      levels.contains(student.level) && !students.any((s) => s.id == student.id);
+
+  /// Filters [candidates] to students eligible to be added to this assessment.
+  List<AssessmentStudent> addableStudents(Iterable<AssessmentStudent> candidates) {
+    final existing = {for (final s in students) s.id};
+    return [
+      for (final s in candidates)
+        if (!existing.contains(s.id) && levels.contains(s.level)) s,
+    ];
+  }
 
   factory Assessment.fromJson(Map<String, dynamic> json) => Assessment(
         id: (json['id'] as num).toInt(),
         name: json['name'] as String,
-        status: json['status'] as String,
+        status: AssessmentStatus.fromWire(json['status'] as String),
         statusWords: json['statusWords'] as String,
         timeLimitMinutes: (json['timeLimitMinutes'] as num).toInt(),
         levels: [for (final l in (json['levels'] as List?) ?? const []) (l as num).toInt()],
@@ -317,7 +351,7 @@ class AssessmentResults {
 
   final int id;
   final String name;
-  final String status;
+  final AssessmentStatus status;
   final String statusWords;
   final DateTime? endsAt;
   final int took;
@@ -326,14 +360,20 @@ class AssessmentResults {
   final List<LevelResults> levels;
   final List<NotTaken> notTaken;
 
-  bool get running => status == 'sent';
+  bool get running => status == AssessmentStatus.sent;
+  bool get closed => status == AssessmentStatus.closed;
+  bool get canClose => running;
+  bool get canMoveEnd => running;
+  bool get canAddStudents => running;
+  bool get canRemind => running && notTaken.isNotEmpty;
+  bool canRemove(NotTaken entry) => running && !entry.started;
 
   factory AssessmentResults.fromJson(Map<String, dynamic> json) {
     final a = json['assessment'] as Map<String, dynamic>;
     return AssessmentResults(
       id: (a['id'] as num).toInt(),
       name: a['name'] as String,
-      status: a['status'] as String,
+      status: AssessmentStatus.fromWire(a['status'] as String),
       statusWords: a['statusWords'] as String,
       endsAt: a['endsAt'] == null ? null : DateTime.parse(a['endsAt'] as String),
       took: (json['took'] as num).toInt(),

@@ -4,8 +4,7 @@
 import 'level.dart';
 
 class WaitingStudent {
-  const WaitingStudent({required this.id, required this.name, required this.level, String? levelName})
-      : _levelName = levelName;
+  const WaitingStudent({required this.id, required this.name, required this.level, this._levelName});
 
   final int id;
   final String name;
@@ -31,8 +30,7 @@ class UnpaidEntries {
 }
 
 class LevelResult {
-  const LevelResult({required this.level, required this.took, this.averageAccuracy, String? levelName})
-      : _levelName = levelName;
+  const LevelResult({required this.level, required this.took, this.averageAccuracy, this._levelName});
 
   final int level;
   final String? _levelName;
@@ -59,8 +57,8 @@ class TopStudent {
     required this.name,
     required this.tests,
     this.averageAccuracy,
-    String? levelName,
-  }) : _levelName = levelName;
+    this._levelName,
+  });
 
   final int level;
   final String? _levelName;

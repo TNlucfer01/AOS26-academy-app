@@ -8,9 +8,11 @@ import '../../../domain/models/student.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/error_message.dart';
+import '../../core/ui/async_load_view.dart';
+import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/snackbar.dart';
 import '../../change_level/widgets/change_level_sheet.dart';
 import '../view_models/students_viewmodel.dart';
 
@@ -102,7 +104,7 @@ Future<void> _changeLevel(BuildContext context, StudentsViewModel viewModel) asy
   final changed = await showChangeLevel(context, viewModel.changeLevelForSelected());
   if (changed == null || !context.mounted) return;
   viewModel.clearSelection();
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(levelChangedWords(changed))));
+  showMessage(context, levelChangedWords(changed));
 }
 
 class _Chips extends StatelessWidget {
@@ -113,32 +115,23 @@ class _Chips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = viewModel.filter;
-    return SizedBox(
-      height: AppSizes.buttonHeight,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
-        children: [
-          for (final choice in viewModel.statusChoices) ...[
-            FilterChip(
-              key: Key('students-status-${choice.value}'),
-              label: Text(choice.words),
-              selected: f.status == choice.value,
-              onSelected: (_) => viewModel.chooseStatus(choice.value),
-            ),
-            const SizedBox(width: AppSizes.space2),
-          ],
-          for (final level in viewModel.levelChoices) ...[
-            FilterChip(
-              key: Key('students-level-${level.value}'),
-              label: Text(level.words),
-              selected: f.level == level.value,
-              onSelected: (_) => viewModel.chooseLevel(level.value),
-            ),
-            const SizedBox(width: AppSizes.space2),
-          ],
+    return LevelChipBar(
+      choices: viewModel.levelChoices,
+      selected: f.level,
+      keyPrefix: 'students-level',
+      onSelected: viewModel.chooseLevel,
+      padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
+      leading: [
+        for (final choice in viewModel.statusChoices) ...[
+          FilterChip(
+            key: Key('students-status-${choice.value}'),
+            label: Text(choice.words),
+            selected: f.status == choice.value,
+            onSelected: (_) => viewModel.chooseStatus(choice.value),
+          ),
+          const SizedBox(width: AppSizes.space2),
         ],
-      ),
+      ],
     );
   }
 }
@@ -151,16 +144,11 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!viewModel.loaded) {
-      if (viewModel.load.running) return const Center(child: CircularProgressIndicator());
-      return Padding(
-        padding: const EdgeInsets.all(AppSizes.space6),
-        child: Center(
-          child: ErrorMessage(
-            message: viewModel.loadError ?? 'Something went wrong. Please try again.',
-            retryKey: const Key('students-retry'),
-            onRetry: viewModel.load.execute,
-          ),
-        ),
+      return AsyncLoadView(
+        running: viewModel.load.running,
+        error: viewModel.loadError,
+        retryKey: const Key('students-retry'),
+        onRetry: viewModel.load.execute,
       );
     }
     final students = viewModel.students;
@@ -223,12 +211,12 @@ Future<void> _approve(BuildContext context, StudentsViewModel viewModel, Student
     case Ok(:final value) when value.login != null:
       await showLoginOnce(context, studentName: value.student.name, login: value.login!);
     case Failure():
-      final error = viewModel.approveError;
-      if (error == null) return;
+      final refusal = viewModel.approveRefusal;
+      if (refusal == null) return;
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          content: RefusalPanel(error: error),
+          content: RefusalPanel(refusal: refusal),
           actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))],
         ),
       );

@@ -1,10 +1,11 @@
-# AOS26: checks the Academy app on every push and pull request.
+# AOS26: checks the Academy app on every pull request and push to main.
 # GitHub runs these for you, so a broken change shows a red mark on the PR
 # before anyone merges it.
 name: AOS26 app checks
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -22,7 +23,35 @@ jobs:
       - run: flutter --version
       # Installs the packages that pubspec.yaml asks for.
       - run: flutter pub get
-      # Finds code errors and lint warnings (infos are shown but don't fail).
-      - run: flutter analyze --no-fatal-infos
+      # Checks architectural seams (ADR-0001) and shared-helper rules.
+      - name: Architecture guardrails
+        run: |
+          set -e
+          if grep -rn "api_exception\.dart" lib/ui/core/ui lib/ui/*/widgets lib/ui/*/*/widgets 2>/dev/null; then
+            echo "::error::Widget files must not import api_exception.dart."
+            exit 1
+          fi
+          if grep -rn "Something went wrong\. Please try again\." lib/ui 2>/dev/null; then
+            echo "::error::Use defaultErrorMessage from lib/utils/command.dart or cmd.errorMessage."
+            exit 1
+          fi
+          if grep -rn "showDatePicker(" lib/ui --exclude=ist_date_time_picker.dart 2>/dev/null; then
+            echo "::error::Use pickIstDateTime from lib/ui/core/ui/ist_date_time_picker.dart."
+            exit 1
+          fi
+          if grep -rnE "import '([^']*/)?ui/|import 'package:aos_academy_app/ui/" lib/domain lib/data 2>/dev/null; then
+            echo "::error::lib/domain and lib/data must not import from lib/ui."
+            exit 1
+          fi
+          if grep -rnE "(==|!=)\s*['\"](draft|sent|closed)['\"]" lib/ui 2>/dev/null; then
+            echo "::error::Use AssessmentStatus or model getters instead of raw status literals in lib/ui."
+            exit 1
+          fi
+          if grep -rnE "\b(tokenProvider|onSessionEnded)\b" lib/data/services/api/api_client.dart 2>/dev/null; then
+            echo "::error::Pass ApiSession into ApiClient instead of adding tokenProvider/onSessionEnded fields."
+            exit 1
+          fi
+      # Finds code errors, lint warnings, and infos.
+      - run: flutter analyze
       # Runs every test under test/.
       - run: flutter test

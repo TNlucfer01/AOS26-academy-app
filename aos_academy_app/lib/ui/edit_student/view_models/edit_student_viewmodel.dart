@@ -6,6 +6,7 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
 
 class EditStudentViewModel {
@@ -23,12 +24,9 @@ class EditStudentViewModel {
 
   late final Command1<StudentDetail, NewStudent> save;
 
-  ApiException? get error => switch (save.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get error => save.apiError;
 
-  String? fieldError(String field) => error?.field == field ? error!.message : null;
+  String? fieldError(String field) => save.fieldError(field);
 
   bool get saved => save.result is Ok<StudentDetail>;
 }

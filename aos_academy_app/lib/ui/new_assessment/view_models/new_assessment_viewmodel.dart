@@ -12,6 +12,7 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
+import '../../core/command_api_error.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/result.dart';
 
@@ -45,11 +46,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
   AssessmentForm? _form;
   AssessmentForm? get form => _form;
 
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get loadError => load.errorMessage;
 
   // ---- Steps ---------------------------------------------------------------
 
@@ -83,10 +80,16 @@ class NewAssessmentViewModel extends ChangeNotifier {
   /// Remove students: back to step 2.
   void removeStudents() => goTo(1);
 
-  ApiException? get sendError => switch (send.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get sendError => send.apiError;
+
+  /// Send refusals shown in the footer (short-of-credits renders inside Review).
+  ApiException? get visibleSendError => sendError?.code == ApiErrorCodes.creditsShort ? null : sendError;
+
+  /// Non-field refusal from Save draft or Send, ready for RefusalPanel.
+  ({String message, List<String> offers})? get refusal {
+    final e = saveError ?? visibleSendError;
+    return e != null && e.field == null ? (message: e.message, offers: e.offers) : null;
+  }
 
   Future<Result<SendResult>> _send() async {
     final saved = await _saveDraft();
@@ -222,16 +225,10 @@ class NewAssessmentViewModel extends ChangeNotifier {
 
   // ---- Saving --------------------------------------------------------------
 
-  ApiException? get saveError => switch (saveDraft.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get saveError => saveDraft.apiError;
 
   /// The server's words for one field (for example "countsByLevel.2.divide").
-  String? fieldError(String field) {
-    final e = saveError ?? sendError;
-    return e?.field == field ? e!.message : null;
-  }
+  String? fieldError(String field) => saveDraft.fieldError(field) ?? send.fieldError(field);
 
   AssessmentDraft get draft => AssessmentDraft(
         name: _name.trim(),

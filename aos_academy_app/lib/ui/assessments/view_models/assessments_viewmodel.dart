@@ -3,49 +3,31 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/assessments/assessments_repository.dart';
-import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/assessment.dart';
-import '../../../utils/command.dart';
-import '../../../utils/result.dart';
+import '../../../utils/screen_loader.dart';
+import '../../core/command_api_error.dart';
 
 class AssessmentsViewModel extends ChangeNotifier {
   AssessmentsViewModel({required AssessmentsRepository assessmentsRepository})
       : _assessments = assessmentsRepository {
-    load = Command0<void>(_load)..execute();
-    _assessments.addListener(_reload);
+    load = ScreenLoader<List<Assessment>>(
+      _assessments.getAssessments,
+      reloadOn: _assessments,
+    );
   }
 
   final AssessmentsRepository _assessments;
 
-  late final Command0<void> load;
+  late final ScreenLoader<List<Assessment>> load;
 
-  List<Assessment>? _list;
-  List<Assessment> get assessments => _list ?? const [];
-  bool get loaded => _list != null;
+  List<Assessment> get assessments => load.value ?? const [];
+  bool get loaded => load.loaded;
 
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
-
-  void _reload() => load.execute();
-
-  Future<Result<void>> _load() async {
-    final result = await _assessments.getAssessments();
-    if (result case Ok(:final value)) {
-      _list = value;
-      notifyListeners();
-    }
-    return switch (result) {
-      Ok() => const Result.ok(null),
-      Failure(:final error) => Result.failure(error),
-    };
-  }
+  String? get loadError => load.errorMessage;
 
   @override
   void dispose() {
-    _assessments.removeListener(_reload);
+    load.dispose();
     super.dispose();
   }
 }

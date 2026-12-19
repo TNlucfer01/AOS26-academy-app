@@ -11,15 +11,18 @@ import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
-import '../../../utils/result.dart';
+import '../../../utils/screen_loader.dart';
 import '../../change_level/view_models/change_level_viewmodel.dart';
+import '../../core/command_api_error.dart';
 
 class StudentsViewModel extends ChangeNotifier {
   StudentsViewModel({required StudentsRepository studentsRepository, this.searchDelay = const Duration(milliseconds: 350)})
       : _students = studentsRepository {
-    load = Command0<void>(_load)..execute();
+    load = ScreenLoader<StudentList>(
+      () => _students.getStudents(_filter),
+      reloadOn: _students,
+    );
     approve = Command1<SavedStudent, int>(_students.approveStudent);
-    _students.addListener(_reload);
   }
 
   final StudentsRepository _students;
@@ -27,16 +30,18 @@ class StudentsViewModel extends ChangeNotifier {
   /// How long typing must pause before the search is sent.
   final Duration searchDelay;
 
-  late final Command0<void> load;
+  late final ScreenLoader<StudentList> load;
 
   /// Approve a waiting student (#9): the login is shown once.
   late final Command1<SavedStudent, int> approve;
 
   /// The refusal from the last Approve, with its ways out.
-  ApiException? get approveError => switch (approve.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get approveError => approve.apiError;
+
+  ({String message, List<String> offers})? get approveRefusal {
+    final e = approveError;
+    return e == null ? null : (message: e.message, offers: e.offers);
+  }
 
   final Set<int> _selected = {};
 
@@ -62,25 +67,18 @@ class StudentsViewModel extends ChangeNotifier {
   ChangeLevelViewModel changeLevelForSelected() =>
       ChangeLevelViewModel(studentsRepository: _students, studentIds: _selected.toList()..sort());
 
-  /// A student was added or approved somewhere: show the list as it is now.
-  void _reload() => load.execute();
-
   StudentFilter _filter = const StudentFilter();
   StudentFilter get filter => _filter;
 
-  StudentList? _list;
+  StudentList? get _list => load.value;
   List<Student> get students => _list?.students ?? const [];
   List<StatusChoice> get statusChoices => _list?.statusChoices ?? const [];
 
   /// Pre-level and Level 1 to 8, worded by the server.
   List<LevelChoice> get levelChoices => _list?.levelChoices ?? const [];
-  bool get loaded => _list != null;
+  bool get loaded => load.loaded;
 
-  String? get loadError => switch (load.error) {
-        final ApiException e => e.message,
-        null => null,
-        _ => 'Something went wrong. Please try again.',
-      };
+  String? get loadError => load.errorMessage;
 
   Timer? _debounce;
 
@@ -103,28 +101,10 @@ class StudentsViewModel extends ChangeNotifier {
     load.execute();
   }
 
-  Future<Result<void>> _load() async {
-    while (true) {
-      final asked = _filter;
-      final result = await _students.getStudents(asked);
-      // The chips or search changed while this answer was on its way: ask
-      // again, so the list always matches what the screen shows chosen.
-      if (!identical(asked, _filter)) continue;
-      if (result case Ok(:final value)) {
-        _list = value;
-        notifyListeners();
-      }
-      return switch (result) {
-        Ok() => const Result.ok(null),
-        Failure(:final error) => Result.failure(error),
-      };
-    }
-  }
-
   @override
   void dispose() {
     _debounce?.cancel();
-    _students.removeListener(_reload);
+    load.dispose();
     super.dispose();
   }
 }

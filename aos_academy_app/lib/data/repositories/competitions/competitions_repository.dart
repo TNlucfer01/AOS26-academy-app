@@ -24,12 +24,16 @@ abstract class CompetitionsRepository extends ChangeNotifier {
   /// Opens one payment link for these unpaid entries (#15).
   Future<Result<PayLink>> pay(int competitionId, List<int> registrationIds);
 
+  /// Creates a payment link and opens it over the app (#15).
+  Future<Result<PayLink>> payAndOpen(int competitionId, List<int> registrationIds);
+
   /// Moves an entry to another slot, until registration closes (#15).
   Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot);
 
   /// Withdraws an unpaid entry, until registration closes (#15).
   Future<Result<void>> withdraw(int competitionId, int registrationId);
 
-  /// A payment settled elsewhere (A-17): screens reload to show Paid.
-  void paymentSettled();
+  /// Reads one payment until the server settles it (#15). Listening screens
+  /// reload when a competition payment finishes.
+  Future<Result<AcademyPayment>> getPayment(int id);
 }

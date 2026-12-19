@@ -5,6 +5,7 @@
 import '../../../../data/repositories/auth/auth_repository.dart';
 import '../../../../data/services/api/api_exception.dart';
 import '../../../../utils/command.dart';
+import '../../../core/command_api_error.dart';
 import '../../../../utils/result.dart';
 
 class ForgotPasswordViewModel {
@@ -20,10 +21,7 @@ class ForgotPasswordViewModel {
 
   late final Command1<void, String> send;
 
-  ApiException? get error => switch (send.error) {
-        final ApiException e => e,
-        _ => null,
-      };
+  ApiException? get error => send.apiError;
 
   Future<Result<void>> _send(String email) async {
     final trimmed = email.trim();
