@@ -1,5 +1,5 @@
-// AOS26: A-05 Home (ticket #6): the tiles and the plan warning. The activity
-// below them (needs you, last test, top students) comes with ticket #7.
+// AOS26: A-05 Home: the tiles and the plan warning (#6), then the activity
+// (#7). If only the activity fails to load, the tiles still show.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -9,11 +9,15 @@ import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/error_message.dart';
 import '../view_models/home_viewmodel.dart';
+import 'home_activity_view.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.viewModel});
+  const HomeScreen({super.key, required this.viewModel, required this.onOpenTab});
 
   final HomeViewModel viewModel;
+
+  /// Opens another tab (Needs you and recent assessments lead there).
+  final ValueChanged<int> onOpenTab;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +48,9 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: AppSizes.space4),
               ],
               _Tiles(summary: summary),
+              if (viewModel.activity != null)
+                HomeActivityView(activity: viewModel.activity!, onOpenTab: onOpenTab),
+              const SizedBox(height: AppSizes.space6),
             ],
           ),
         );

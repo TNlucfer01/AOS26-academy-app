@@ -7,6 +7,7 @@ import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/data/services/api/model/login_response.dart';
 import 'package:aos_academy_app/domain/models/academy.dart';
 import 'package:aos_academy_app/domain/models/academy_profile.dart';
+import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/domain/models/home_summary.dart';
 import 'package:aos_academy_app/utils/result.dart';
 
@@ -147,6 +148,20 @@ class FakeApiClient implements ApiClient {
               ? 'Your plan ended on 31 Jan 2027. Renew to add students and send assessments again.'
               : null,
         )),
+      Failure(:final error) => Result.failure(error),
+    };
+  }
+
+  /// Set to make only the Home activity call fail (the tiles still load).
+  bool activityFails = false;
+
+  @override
+  Future<Result<HomeActivity>> getHomeActivity() async {
+    if (activityFails) {
+      return const Result.failure(ApiException(status: 500, code: 'SERVER_ERROR', message: 'Something went wrong.'));
+    }
+    return switch (signedIn()) {
+      Ok(:final value) => Result.ok(value.activity),
       Failure(:final error) => Result.failure(error),
     };
   }
