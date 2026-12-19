@@ -25,6 +25,17 @@ class StudentsRepositoryRemote extends StudentsRepository {
   @override
   Future<Result<SavedStudent>> approveStudent(int id) => _changed(_api.approveStudent(id));
 
+  @override
+  Future<Result<StudentDetail>> updateStudent(int id, NewStudent details) =>
+      _changed(_api.updateStudent(id, details));
+
+  @override
+  Future<Result<StudentLogin>> sendLoginAgain(int id) => _changed(_api.sendLoginAgain(id));
+
+  @override
+  Future<Result<void>> deleteStudent(int id, {required String confirmName}) =>
+      _changed(_api.deleteStudent(id, confirmName: confirmName));
+
   /// Tells the listening screens to reload after a change that worked.
   Future<Result<T>> _changed<T>(Future<Result<T>> call) async {
     final result = await call;

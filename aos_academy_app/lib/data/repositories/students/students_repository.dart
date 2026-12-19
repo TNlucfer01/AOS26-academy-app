@@ -18,4 +18,13 @@ abstract class StudentsRepository extends ChangeNotifier {
 
   /// Approve a waiting student (#9): makes and sends the login.
   Future<Result<SavedStudent>> approveStudent(int id);
+
+  /// Edit the details (#11). The level is changed only with a reason (#12).
+  Future<Result<StudentDetail>> updateStudent(int id, NewStudent details);
+
+  /// Send login again (#11): a new password, sent and shown once.
+  Future<Result<StudentLogin>> sendLoginAgain(int id);
+
+  /// Delete (#11), after the academy typed the name.
+  Future<Result<void>> deleteStudent(int id, {required String confirmName});
 }

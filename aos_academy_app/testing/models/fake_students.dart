@@ -5,12 +5,28 @@ import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
 
 class FakeStudent {
-  FakeStudent(this.academyId, this.student, {this.results = const [], this.certificates = const []});
+  FakeStudent(
+    this.academyId,
+    this.student, {
+    this.results = const [],
+    this.certificates = const [],
+    this.deleteBlockedReason,
+  });
 
   final int academyId;
   Student student;
   List<StudentResult> results;
   List<StudentCertificate> certificates;
+
+  /// The server's reason when this student can't be deleted (D-72), or null.
+  String? deleteBlockedReason;
+
+  // Edited details (#11)
+  String fatherName = 'Kumar';
+  String motherName = 'Lata';
+  String parentPhone = '9876543210';
+  String whatsapp = '9876543210';
+  String email = 'parent@test.local';
 }
 
 const studentStatusChoices = [
@@ -57,6 +73,7 @@ List<FakeStudent> defaultFakeStudents() => [
             autoSubmitted: true,
           ),
         ],
+        deleteBlockedReason: 'Cannot delete this student because they have assessment attempts.',
         certificates: [
           StudentCertificate(
             id: 1,

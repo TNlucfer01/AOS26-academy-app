@@ -18,6 +18,9 @@ import '../ui/add_student/widgets/add_student_screen.dart';
 import '../ui/change_password/view_models/change_password_viewmodel.dart';
 import '../ui/change_password/widgets/change_password_screen.dart';
 import '../ui/plan/widgets/plan_screen.dart';
+import '../domain/models/student_page.dart';
+import '../ui/edit_student/view_models/edit_student_viewmodel.dart';
+import '../ui/edit_student/widgets/edit_student_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/student_page/view_models/student_page_viewmodel.dart';
 import '../ui/student_page/widgets/student_page_screen.dart';
@@ -73,6 +76,15 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         settings: settings,
         builder: (context) => AddStudentScreen(
           viewModel: AddStudentViewModel(studentsRepository: context.read<StudentsRepository>()),
+        ),
+      ),
+    Routes.editStudent => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) => EditStudentScreen(
+          viewModel: EditStudentViewModel(
+            studentsRepository: context.read<StudentsRepository>(),
+            detail: settings.arguments! as StudentDetail,
+          ),
         ),
       ),
     _ => null,

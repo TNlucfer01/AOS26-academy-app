@@ -19,4 +19,7 @@ abstract final class Routes {
     final match = _studentName.firstMatch(name ?? '');
     return match == null ? null : int.parse(match.group(1)!);
   }
+
+  /// Arguments: the StudentDetail to edit.
+  static const editStudent = '/students/edit';
 }
