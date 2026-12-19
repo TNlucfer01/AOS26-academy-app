@@ -21,6 +21,9 @@ class FakeStudent {
   /// The server's reason when this student can't be deleted (D-72), or null.
   String? deleteBlockedReason;
 
+  /// Level changes with their reasons (#12), newest first.
+  List<LevelChange> levelHistory = [];
+
   // Edited details (#11)
   String fatherName = 'Kumar';
   String motherName = 'Lata';
