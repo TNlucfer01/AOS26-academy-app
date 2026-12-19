@@ -13,12 +13,9 @@ import '../../core/ui/refusal_panel.dart';
 import '../view_models/students_viewmodel.dart';
 
 class StudentsScreen extends StatelessWidget {
-  const StudentsScreen({super.key, required this.viewModel, this.onOpenStudent});
+  const StudentsScreen({super.key, required this.viewModel});
 
   final StudentsViewModel viewModel;
-
-  /// Opens the student page (#10). Until then, tapping a row says so.
-  final ValueChanged<Student>? onOpenStudent;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +39,7 @@ class StudentsScreen extends StatelessWidget {
           ),
           _Chips(viewModel: viewModel),
           const Divider(),
-          Expanded(child: _Body(viewModel: viewModel, onOpenStudent: onOpenStudent)),
+          Expanded(child: _Body(viewModel: viewModel)),
             ],
           ),
           Positioned(
@@ -100,10 +97,9 @@ class _Chips extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.viewModel, required this.onOpenStudent});
+  const _Body({required this.viewModel});
 
   final StudentsViewModel viewModel;
-  final ValueChanged<Student>? onOpenStudent;
 
   @override
   Widget build(BuildContext context) {
@@ -153,16 +149,7 @@ class _Body extends StatelessWidget {
                     child: const Text('Approve'),
                   )
                 : const Icon(Icons.chevron_right),
-            onTap: () {
-              final open = onOpenStudent;
-              if (open != null) {
-                open(s);
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('The student page is not available yet.')),
-                );
-              }
-            },
+            onTap: () => Navigator.of(context).pushNamed(Routes.student, arguments: s.id),
           );
         },
       ),

@@ -2,12 +2,15 @@
 
 import 'package:aos_academy_app/domain/models/level.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
+import 'package:aos_academy_app/domain/models/student_page.dart';
 
 class FakeStudent {
-  FakeStudent(this.academyId, this.student);
+  FakeStudent(this.academyId, this.student, {this.results = const [], this.certificates = const []});
 
   final int academyId;
   Student student;
+  List<StudentResult> results;
+  List<StudentCertificate> certificates;
 }
 
 const studentStatusChoices = [
@@ -28,7 +31,42 @@ Student fakeStudent(int id, String name, int level, {bool waiting = false}) => S
     );
 
 List<FakeStudent> defaultFakeStudents() => [
-      FakeStudent(1, fakeStudent(11, 'Anu', 1)),
+      FakeStudent(
+        1,
+        fakeStudent(11, 'Anu', 1),
+        results: [
+          StudentResult(
+            assessmentId: 3,
+            name: 'Weekly test 1',
+            takenAt: DateTime.utc(2026, 11, 10, 5),
+            levelName: 'Pre-level',
+            score: 40,
+            outOf: 50,
+            accuracyPercent: 80,
+            timeTakenSeconds: 540,
+          ),
+          StudentResult(
+            assessmentId: 4,
+            name: 'Weekly test 2',
+            takenAt: DateTime.utc(2026, 12, 10, 5),
+            levelName: 'Level 1',
+            score: 45,
+            outOf: 50,
+            accuracyPercent: 90,
+            timeTakenSeconds: 600,
+            autoSubmitted: true,
+          ),
+        ],
+        certificates: [
+          StudentCertificate(
+            id: 1,
+            title: 'State Abacus 2026',
+            levelName: 'Pre-level',
+            rankInLevel: 2,
+            createdAt: DateTime.utc(2026, 12, 12),
+          ),
+        ],
+      ),
       FakeStudent(1, fakeStudent(12, 'Kavin', 2, waiting: true)),
       FakeStudent(1, fakeStudent(13, 'Anitha', 2)),
       FakeStudent(2, fakeStudent(21, 'Arun', 1)),

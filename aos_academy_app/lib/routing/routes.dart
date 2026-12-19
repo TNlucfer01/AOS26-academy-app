@@ -6,4 +6,7 @@ abstract final class Routes {
   static const changePassword = '/profile/change-password';
   static const plan = '/plan';
   static const addStudent = '/students/add';
+
+  /// Arguments: the student's id (int).
+  static const student = '/students/page';
 }

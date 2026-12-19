@@ -2,6 +2,7 @@
 // list to the logged-in academy (#2).
 
 import '../../../domain/models/student.dart';
+import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import 'students_repository.dart';
@@ -13,6 +14,9 @@ class StudentsRepositoryRemote extends StudentsRepository {
 
   @override
   Future<Result<StudentList>> getStudents(StudentFilter filter) => _api.getStudents(filter);
+
+  @override
+  Future<Result<StudentPage>> getStudent(int id) => _api.getStudent(id);
 
   @override
   Future<Result<SavedStudent>> addStudent(NewStudent student, {required bool approve}) =>

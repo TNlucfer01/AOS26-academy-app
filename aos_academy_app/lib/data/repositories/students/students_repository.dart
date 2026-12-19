@@ -4,6 +4,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/student.dart';
+import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
 
 abstract class StudentsRepository extends ChangeNotifier {
@@ -11,6 +12,9 @@ abstract class StudentsRepository extends ChangeNotifier {
 
   /// Add student (#9). [approve] = Add and send login; otherwise Save for later.
   Future<Result<SavedStudent>> addStudent(NewStudent student, {required bool approve});
+
+  /// The student page (#10): details, marks, certificates and level changes.
+  Future<Result<StudentPage>> getStudent(int id);
 
   /// Approve a waiting student (#9): makes and sends the login.
   Future<Result<SavedStudent>> approveStudent(int id);
