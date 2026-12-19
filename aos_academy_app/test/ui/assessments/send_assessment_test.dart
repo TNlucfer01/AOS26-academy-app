@@ -1,0 +1,110 @@
+// AOS26: widget tests for step 4, review and Send (ticket #17), against the
+// fake API client (seam 2).
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/actions.dart';
+import '../../../testing/app.dart';
+import '../../../testing/models/fake_students.dart';
+
+void main() {
+  late FakeServices services;
+
+  setUp(() {
+    services = FakeServices();
+    services.api.students.add(FakeStudent(1, fakeStudent(16, 'Karthik', 5)));
+  });
+
+  Future<void> toReview(WidgetTester tester, List<int> studentIds) async {
+    await tester.binding.setSurfaceSize(const Size(500, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Assessments'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('assessments-new')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('new-name')), 'Weekly 14');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('new-next')));
+    await tester.pumpAndSettle();
+    for (final id in studentIds) {
+      await tester.tap(find.byKey(Key('new-student-$id')));
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(const Key('new-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('new-next')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the review shows the test, the students and what Send holds', (tester) async {
+    await toReview(tester, [13, 16]);
+    expect(find.text('New assessment  step 4/4'), findsOneWidget);
+    expect(find.text('Weekly 14 · 10 min'), findsOneWidget);
+    expect(find.text('2 students · Level 2, Level 5'), findsOneWidget);
+    expect(find.text('Level 5: 100 questions'), findsOneWidget);
+    expect(find.byKey(const Key('review-credits')), findsOneWidget);
+    expect(find.byKey(const Key('review-short')), findsNothing);
+  });
+
+  testWidgets('Send holds the credits, messages the parents and shows it running', (tester) async {
+    await toReview(tester, [13, 16]);
+    await tester.tap(find.byKey(const Key('new-send')));
+    await tester.pumpAndSettle();
+
+    expect(services.api.parentMessages, ['Anitha: Weekly 14', 'Karthik: Weekly 14']);
+    expect(services.api.academies.first.creditsLeft, 163);
+    expect(find.text('Weekly 14 is sent. Parents get a message with the link.'), findsOneWidget);
+    expect(find.text('Running'), findsNWidgets(2), reason: 'Weekly 13 and the new one');
+  });
+
+  testWidgets('short of credits: Send is off, the review says how many are missing', (tester) async {
+    services.api.academies.first.creditsLeft = 1;
+    await toReview(tester, [13, 16]);
+    expect(find.text('You need 2 credits and have 1. 1 credit is missing.'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('new-send'))).onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('review-remove-students')));
+    await tester.pumpAndSettle();
+    expect(find.text('New assessment  step 2/4'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('new-student-16')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('new-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('new-next')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('review-short')), findsNothing);
+    await tester.tap(find.byKey(const Key('new-send')));
+    await tester.pumpAndSettle();
+    expect(services.api.parentMessages, ['Anitha: Weekly 14']);
+  });
+
+  testWidgets('Buy add-on opens Plan and payments', (tester) async {
+    services.api.academies.first.creditsLeft = 0;
+    await toReview(tester, [13]);
+    await tester.tap(find.byKey(const Key('review-buy-addon')));
+    await tester.pumpAndSettle();
+    expect(find.text('Plan and payments'), findsWidgets);
+  });
+
+  testWidgets("credits spent elsewhere meanwhile: the server's numbers show", (tester) async {
+    await toReview(tester, [13, 16]);
+    services.api.academies.first.creditsLeft = 1; // another phone sent a test
+    await tester.tap(find.byKey(const Key('new-send')));
+    await tester.pumpAndSettle();
+    expect(find.text('You need 2 credits and have 1. 1 credit is missing.'), findsOneWidget);
+    expect(services.api.parentMessages, isEmpty);
+  });
+
+  testWidgets("with an expired plan, Send shows the server's reason and Renew", (tester) async {
+    await toReview(tester, [13]);
+    services.api.academies.first.standing = 'expired';
+    await tester.tap(find.byKey(const Key('new-send')));
+    await tester.pumpAndSettle();
+    // Saving the draft first is refused the same way.
+    expect(find.textContaining("you can't"), findsOneWidget);
+    expect(find.text('Renew'), findsOneWidget);
+  });
+}

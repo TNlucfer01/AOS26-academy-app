@@ -193,6 +193,9 @@ class ApiClient {
         (json) => Assessment.fromJson(json['assessment'] as Map<String, dynamic>),
       );
 
+  /// POST /api/academy/assessments/:id/send (#17).
+  Future<Result<SendResult>> sendAssessment(int id) => _post('/assessments/$id/send', const {}, SendResult.fromJson);
+
   // ---------------------------------------------------------------------------
 
   Uri _uri(String path, [Map<String, String>? query]) {

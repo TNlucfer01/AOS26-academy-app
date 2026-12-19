@@ -39,6 +39,11 @@ class ApiException implements Exception {
   /// change_package, renew.
   List<String> get offers => ((details['offers'] as List?) ?? const []).cast<String>();
 
+  /// When Send is short of credits (#17): needed, have and missing.
+  int? get creditsNeeded => (details['needed'] as num?)?.toInt();
+  int? get creditsHave => (details['have'] as num?)?.toInt();
+  int? get creditsMissing => (details['missing'] as num?)?.toInt();
+
   /// Seats left when a registration asked for more (#14), or null.
   int? get seatsLeft => (details['seatsLeft'] as num?)?.toInt();
 
@@ -69,4 +74,7 @@ abstract final class ApiErrorCodes {
 
   // Competitions (#14): details.seatsLeft
   static const seatsFull = 'SEATS_FULL';
+
+  // Assessments (#17): details.needed, have, missing; offers remove_students, buy_addon
+  static const creditsShort = 'CREDITS_SHORT';
 }

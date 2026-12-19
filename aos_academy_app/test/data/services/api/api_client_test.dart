@@ -278,4 +278,45 @@ void main() {
       'GET /api/academy/payments/9',
     ]);
   });
+
+  test('send reads the hold, and short credits carry the numbers (#17)', () async {
+    var short = false;
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        expect(req.url.path, '/api/academy/assessments/4/send');
+        if (short) {
+          return http.Response(
+            jsonEncode({
+              'error': {
+                'code': 'CREDITS_SHORT',
+                'message': 'You need 4 credits and have 3.',
+                'field': null,
+                'needed': 4,
+                'have': 3,
+                'missing': 1,
+                'offers': ['remove_students', 'buy_addon'],
+              },
+            }),
+            409,
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'assessment': {'id': 4, 'name': 'Weekly 14', 'status': 'sent', 'statusWords': 'Running', 'timeLimitMinutes': 10},
+            'creditsHeld': 2,
+            'messages': {'sent': 3, 'failed': 0},
+          }),
+          200,
+        );
+      }),
+    );
+    final sent = (await api.sendAssessment(4) as Ok).value;
+    expect(sent.creditsHeld, 2);
+    expect(sent.assessment.running, isTrue);
+    short = true;
+    final error = failureOf(await api.sendAssessment(4));
+    expect(error.code, ApiErrorCodes.creditsShort);
+    expect([error.creditsNeeded, error.creditsHave, error.creditsMissing], [4, 3, 1]);
+  });
 }

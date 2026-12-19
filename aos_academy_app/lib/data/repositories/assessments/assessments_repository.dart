@@ -18,4 +18,7 @@ abstract class AssessmentsRepository extends ChangeNotifier {
 
   /// Save as draft: new when [id] is null.
   Future<Result<Assessment>> saveDraft(AssessmentDraft draft, {int? id});
+
+  /// Send a saved draft (#17): holds credits, copies questions, messages parents.
+  Future<Result<SendResult>> send(int id);
 }

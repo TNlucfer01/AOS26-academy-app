@@ -2,7 +2,8 @@
 // time limit for everyone, default 10 minutes, end date and time), students
 // (level chips, credits left shown) and question counts per level,
 // prefilled from the level's usual mix, with types a level doesn't have
-// hidden (AD-10, AD-11). Save as draft. Step 4, review and Send, is #17.
+// hidden (AD-10, AD-11). Save as draft. Step 4 reviews and sends (#17):
+// Send is off while credits left are fewer than the students picked.
 
 import 'package:flutter/foundation.dart';
 
@@ -23,6 +24,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
         _clock = clock ?? DateTime.now {
     load = Command0<void>(_load)..execute();
     saveDraft = Command0<Assessment>(_saveDraft);
+    send = Command0<SendResult>(_send);
     // Tomorrow at 8 pm, India time, until the academy picks another.
     final tomorrow = toIst(_clock()).add(const Duration(days: 1));
     _endsAt = fromIst(tomorrow, 20, 0);
@@ -37,6 +39,9 @@ class NewAssessmentViewModel extends ChangeNotifier {
   late final Command0<void> load;
   late final Command0<Assessment> saveDraft;
 
+  /// Saves the draft as it stands, then sends it (#17).
+  late final Command0<SendResult> send;
+
   AssessmentForm? _form;
   AssessmentForm? get form => _form;
 
@@ -48,10 +53,10 @@ class NewAssessmentViewModel extends ChangeNotifier {
 
   // ---- Steps ---------------------------------------------------------------
 
-  /// 0 details, 1 students, 2 questions.
+  /// 0 details, 1 students, 2 questions, 3 review and Send.
   int _step = 0;
   int get step => _step;
-  static const stepCount = 3;
+  static const stepCount = 4;
 
   void back() {
     if (_step > 0) {
@@ -63,8 +68,51 @@ class NewAssessmentViewModel extends ChangeNotifier {
   bool get canGoOn => switch (_step) {
         0 => _name.trim().isNotEmpty,
         1 => _picked.isNotEmpty,
-        _ => levels.every((l) => countsFor(l.level).total > 0),
+        2 => levels.every((l) => countsFor(l.level).total > 0),
+        _ => missingCredits == 0 && !send.running,
       };
+
+  // ---- Step 4: review ------------------------------------------------------
+
+  /// Credits needed for Send: one per student.
+  int get creditsNeeded => _picked.length;
+
+  /// How many credits are missing, 0 when there are enough.
+  int get missingCredits => (creditsNeeded - creditsLeft).clamp(0, creditsNeeded);
+
+  /// Remove students: back to step 2.
+  void removeStudents() => goTo(1);
+
+  ApiException? get sendError => switch (send.error) {
+        final ApiException e => e,
+        _ => null,
+      };
+
+  Future<Result<SendResult>> _send() async {
+    final saved = await _saveDraft();
+    switch (saved) {
+      case Ok(:final value):
+        final result = await _assessments.send(value.id);
+        // The server counted differently (credits spent elsewhere meanwhile):
+        // go by its numbers.
+        if (result case Failure(error: final ApiException e) when e.code == ApiErrorCodes.creditsShort) {
+          _serverCreditsLeft = e.creditsHave;
+          notifyListeners();
+        } else if (result case Failure(error: final ApiException e) when e.field != null) {
+          // For example a level's bank ran short: show the step with the field.
+          _step = _stepOf(e.field!);
+          notifyListeners();
+        }
+        return result;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  int? _serverCreditsLeft;
+
+  static int _stepOf(String field) =>
+      field.startsWith('countsByLevel') ? 2 : (field == 'studentIds' ? 1 : 0);
 
   void next() {
     if (!canGoOn || _step >= stepCount - 1) return;
@@ -120,7 +168,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
           if (_levelFilter == null || s.level == _levelFilter) s,
       ];
 
-  int get creditsLeft => _form?.creditsLeft ?? 0;
+  int get creditsLeft => _serverCreditsLeft ?? _form?.creditsLeft ?? 0;
 
   void toggle(int studentId) {
     if (!_picked.remove(studentId)) _picked.add(studentId);
@@ -180,7 +228,10 @@ class NewAssessmentViewModel extends ChangeNotifier {
       };
 
   /// The server's words for one field (for example "countsByLevel.2.divide").
-  String? fieldError(String field) => saveError?.field == field ? saveError!.message : null;
+  String? fieldError(String field) {
+    final e = saveError ?? sendError;
+    return e?.field == field ? e!.message : null;
+  }
 
   AssessmentDraft get draft => AssessmentDraft(
         name: _name.trim(),
@@ -197,7 +248,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
     } else if (result case Failure(error: final ApiException e) when e.field != null) {
       // Show the step the field is on.
       final field = e.field!;
-      _step = field.startsWith('countsByLevel') ? 2 : (field == 'studentIds' ? 1 : 0);
+      _step = _stepOf(field);
     }
     return result;
   }
