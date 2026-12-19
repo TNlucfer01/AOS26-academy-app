@@ -38,6 +38,13 @@ class AssessmentsRepositoryRemote extends AssessmentsRepository {
   @override
   Future<Result<Assessment>> moveEnd(int id, DateTime endsAt) => _changed(_api.moveEndTime(id, endsAt));
 
+  @override
+  Future<Result<int>> addStudents(int id, List<int> studentIds) =>
+      _changed(_api.addAssessmentStudents(id, studentIds));
+
+  @override
+  Future<Result<int>> removeStudent(int id, int studentId) => _changed(_api.removeAssessmentStudent(id, studentId));
+
   /// Tells the listening screens to reload after a change that worked.
   Future<Result<T>> _changed<T>(Future<Result<T>> call) async {
     final result = await call;

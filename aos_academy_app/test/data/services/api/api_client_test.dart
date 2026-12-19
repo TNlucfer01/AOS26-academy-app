@@ -391,4 +391,39 @@ void main() {
     final moved = (await api.moveEndTime(4, DateTime.utc(2027, 1, 25, 14, 30)) as Ok<Assessment>).value;
     expect(moved.endsAt, DateTime.utc(2027, 1, 25, 14, 30));
   });
+
+  test('Add and remove students after Send call the academy routes (#20)', () async {
+    final row = {'id': 4, 'name': 'Weekly 14', 'status': 'sent', 'statusWords': 'Running', 'timeLimitMinutes': 10};
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        if (req.method == 'POST') {
+          expect(req.url.path, '/api/academy/assessments/4/students');
+          expect(jsonDecode(req.body), {
+            'studentIds': [7, 8],
+          });
+          return http.Response(jsonEncode({'assessment': row, 'added': 2}), 200);
+        }
+        expect(req.method, 'DELETE');
+        expect(req.url.path, '/api/academy/assessments/4/students/7');
+        return http.Response(jsonEncode({'assessment': row, 'creditsReturned': 1}), 200);
+      }),
+    );
+    expect((await api.addAssessmentStudents(4, [7, 8]) as Ok<int>).value, 2);
+    expect((await api.removeAssessmentStudent(4, 7) as Ok<int>).value, 1);
+  });
+
+  test('a student taking it now is marked started in Not taken yet (#20)', () {
+    final results = AssessmentResults.fromJson({
+      'assessment': {'id': 4, 'name': 'Weekly 14', 'status': 'sent', 'statusWords': 'Running'},
+      'took': 0,
+      'assigned': 2,
+      'levels': [],
+      'notTaken': [
+        {'studentId': 7, 'name': 'Ravi M.', 'levelName': 'Level 2', 'started': true},
+        {'studentId': 8, 'name': 'Meena R.', 'levelName': 'Level 2'},
+      ],
+    });
+    expect([for (final n in results.notTaken) n.started], [true, false]);
+  });
 }

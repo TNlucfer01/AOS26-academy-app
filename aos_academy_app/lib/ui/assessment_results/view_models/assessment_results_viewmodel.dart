@@ -2,7 +2,8 @@
 // marks, with Rank in Level N; tapping a row opens the student page. Not
 // taken yet at the bottom, with one Remind. Students see their marks on
 // submit, so there is no release step. While it is running the academy can
-// Close early or move the end time (#19, AD-12).
+// Close early or move the end time (#19, AD-12), and add students or remove
+// those who haven't started (#20, AD-14).
 
 import 'package:flutter/foundation.dart';
 
@@ -12,6 +13,9 @@ import '../../../domain/models/assessment.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
+/// Who Add students can offer (#20), and the credits left to hold.
+typedef AddChoices = ({int creditsLeft, List<AssessmentStudent> students});
+
 class AssessmentResultsViewModel extends ChangeNotifier {
   AssessmentResultsViewModel({required AssessmentsRepository assessmentsRepository, required this.assessmentId})
       : _assessments = assessmentsRepository {
@@ -19,6 +23,9 @@ class AssessmentResultsViewModel extends ChangeNotifier {
     remind = Command0<int>(() => _assessments.remind(assessmentId));
     close = Command0<int>(_close);
     moveEnd = Command1<DateTime, DateTime>(_moveEnd);
+    loadChoices = Command0<AddChoices>(_loadChoices);
+    addStudents = Command1<int, List<int>>(_addStudents);
+    removeStudent = Command1<int, int>(_removeStudent);
   }
 
   final AssessmentsRepository _assessments;
@@ -35,8 +42,19 @@ class AssessmentResultsViewModel extends ChangeNotifier {
   /// Moves the end time (#19). Returns the new end.
   late final Command1<DateTime, DateTime> moveEnd;
 
-  /// Close or Change is under way: both buttons wait, so they can't race.
-  bool get changing => close.running || moveEnd.running;
+  /// Who can be added (#20): active students not in it yet, in a level it
+  /// has a paper for (the server copied one per level at Send).
+  late final Command0<AddChoices> loadChoices;
+
+  /// Adds students (#20). Returns how many.
+  late final Command1<int, List<int>> addStudents;
+
+  /// Removes a student who hasn't started (#20). Returns the credits back.
+  late final Command1<int, int> removeStudent;
+
+  /// A change is under way: the change buttons wait, so they can't race.
+  bool get changing =>
+      close.running || moveEnd.running || loadChoices.running || addStudents.running || removeStudent.running;
 
   AssessmentResults? _results;
   AssessmentResults? get results => _results;
@@ -76,5 +94,34 @@ class AssessmentResultsViewModel extends ChangeNotifier {
       Ok(:final value) => Result.ok(value.endsAt ?? endsAt),
       Failure(:final error) => Result.failure(error),
     };
+  }
+
+  Future<Result<AddChoices>> _loadChoices() async {
+    final assessment = await _assessments.getAssessment(assessmentId);
+    if (assessment is Failure<Assessment>) return Result.failure(assessment.error);
+    final form = await _assessments.getForm();
+    if (form is Failure<AssessmentForm>) return Result.failure(form.error);
+    final a = (assessment as Ok<Assessment>).value;
+    final f = (form as Ok<AssessmentForm>).value;
+    final inIt = {for (final s in a.students) s.id};
+    return Result.ok((
+      creditsLeft: f.creditsLeft,
+      students: [
+        for (final s in f.students)
+          if (!inIt.contains(s.id) && a.levels.contains(s.level)) s,
+      ],
+    ));
+  }
+
+  Future<Result<int>> _addStudents(List<int> studentIds) async {
+    final result = await _assessments.addStudents(assessmentId, studentIds);
+    if (result is Ok<int>) await load.execute();
+    return result;
+  }
+
+  Future<Result<int>> _removeStudent(int studentId) async {
+    final result = await _assessments.removeStudent(assessmentId, studentId);
+    if (result is Ok<int>) await load.execute();
+    return result;
   }
 }

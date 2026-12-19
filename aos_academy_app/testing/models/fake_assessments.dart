@@ -35,6 +35,10 @@ class FakeAssessment {
   /// they will have when their minutes are up and it is handed in for them.
   Map<int, ({DateTime at, int score, int outOf})> started = {};
 
+  /// The levels it has questions for (#20). Fixed at Send, like the server's
+  /// copied papers, so removing a level's last student doesn't drop it.
+  Set<int>? paperLevels;
+
   String get statusWords => const {'draft': 'Draft', 'sent': 'Running', 'closed': 'Closed'}[status]!;
 }
 

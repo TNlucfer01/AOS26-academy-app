@@ -214,6 +214,20 @@ class ApiClient {
         (json) => Assessment.fromJson(json['assessment'] as Map<String, dynamic>),
       );
 
+  /// POST /api/academy/assessments/:id/students (#20): add students after Send. Returns how many.
+  Future<Result<int>> addAssessmentStudents(int id, List<int> studentIds) => _post(
+        '/assessments/$id/students',
+        {'studentIds': studentIds},
+        (json) => (json['added'] as num).toInt(),
+      );
+
+  /// DELETE /api/academy/assessments/:id/students/:studentId (#20): one who hasn't
+  /// started. Returns the credits that came back.
+  Future<Result<int>> removeAssessmentStudent(int id, int studentId) => _send(
+        () => _client.delete(_uri('/assessments/$id/students/$studentId'), headers: _headers()),
+        (json) => (json['creditsReturned'] as num).toInt(),
+      );
+
   // ---------------------------------------------------------------------------
 
   Uri _uri(String path, [Map<String, String>? query]) {
