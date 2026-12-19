@@ -63,7 +63,7 @@ class HomeActivityView extends StatelessWidget {
                     key: Key('needs-student-${s.id}'),
                     leading: const Icon(Icons.how_to_reg_outlined),
                     title: Text(s.name),
-                    subtitle: Text('Level ${s.level} · Waiting approval'),
+                    subtitle: Text('${s.levelName} · Waiting approval'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => onOpenTab(HomeTargets.students),
                   ),
@@ -98,10 +98,10 @@ class HomeActivityView extends StatelessWidget {
                     leading: CircleAvatar(
                       backgroundColor: AppColors.bgAccentSubtle,
                       foregroundColor: AppColors.textAccent,
-                      child: Text('${s.level}'),
+                      child: Text(s.level == 0 ? 'P' : '${s.level}'),
                     ),
                     title: Text(s.name),
-                    subtitle: Text('Level ${s.level} · ${_percent(s.averageAccuracy)} over ${s.tests} '
+                    subtitle: Text('${s.levelName} · ${_percent(s.averageAccuracy)} over ${s.tests} '
                         '${s.tests == 1 ? 'test' : 'tests'}'),
                   ),
               ],
@@ -197,7 +197,7 @@ class _LastTestGraph extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: AppSizes.space2),
                 child: Row(
                   children: [
-                    SizedBox(width: 64, child: Text('Level ${l.level}', style: AppText.secondary)),
+                    SizedBox(width: 72, child: Text(l.levelName, style: AppText.secondary)),
                     Expanded(
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(AppSizes.radius),

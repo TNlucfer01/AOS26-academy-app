@@ -1,12 +1,19 @@
 // AOS26: the lower part of Home (A-05, ticket #7): Needs you, the last
 // test's results, the top student per level and recent assessments.
 
+import 'level.dart';
+
 class WaitingStudent {
-  const WaitingStudent({required this.id, required this.name, required this.level});
+  const WaitingStudent({required this.id, required this.name, required this.level, String? levelName})
+      : _levelName = levelName;
 
   final int id;
   final String name;
   final int level;
+  final String? _levelName;
+
+  /// The server's name for the level ("Pre-level", "Level 2").
+  String get levelName => _levelName ?? levelNameOf(level);
 }
 
 class UnpaidEntries {
@@ -24,9 +31,12 @@ class UnpaidEntries {
 }
 
 class LevelResult {
-  const LevelResult({required this.level, required this.took, this.averageAccuracy});
+  const LevelResult({required this.level, required this.took, this.averageAccuracy, String? levelName})
+      : _levelName = levelName;
 
   final int level;
+  final String? _levelName;
+  String get levelName => _levelName ?? levelNameOf(level);
   final int took;
 
   /// 0 to 100, or null when nobody finished.
@@ -49,9 +59,12 @@ class TopStudent {
     required this.name,
     required this.tests,
     this.averageAccuracy,
-  });
+    String? levelName,
+  }) : _levelName = levelName;
 
   final int level;
+  final String? _levelName;
+  String get levelName => _levelName ?? levelNameOf(level);
   final int studentId;
   final String name;
   final double? averageAccuracy;
@@ -107,7 +120,12 @@ class HomeActivity {
     return HomeActivity(
       waitingApproval: [
         for (final s in list(needs['waitingApproval']))
-          WaitingStudent(id: n(s['id']), name: s['name'] as String, level: n(s['level'])),
+          WaitingStudent(
+            id: n(s['id']),
+            name: s['name'] as String,
+            level: n(s['level']),
+            levelName: s['levelName'] as String?,
+          ),
       ],
       unpaidEntries: [
         for (final c in list(needs['unpaidEntries']))
@@ -126,13 +144,19 @@ class HomeActivity {
               sentAt: last['sentAt'] == null ? null : DateTime.parse(last['sentAt'] as String),
               levels: [
                 for (final l in list(last['levels']))
-                  LevelResult(level: n(l['level']), took: n(l['took']), averageAccuracy: d(l['averageAccuracy'])),
+                  LevelResult(
+                    level: n(l['level']),
+                    levelName: l['levelName'] as String?,
+                    took: n(l['took']),
+                    averageAccuracy: d(l['averageAccuracy']),
+                  ),
               ],
             ),
       topStudents: [
         for (final s in list(a['topStudents']))
           TopStudent(
             level: n(s['level']),
+            levelName: s['levelName'] as String?,
             studentId: n(s['studentId']),
             name: s['name'] as String,
             averageAccuracy: d(s['averageAccuracy']),
