@@ -149,7 +149,7 @@ class _Body extends StatelessWidget {
                     child: const Text('Approve'),
                   )
                 : const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).pushNamed(Routes.student, arguments: s.id),
+            onTap: () => Navigator.of(context).pushNamed(Routes.student(s.id)),
           );
         },
       ),

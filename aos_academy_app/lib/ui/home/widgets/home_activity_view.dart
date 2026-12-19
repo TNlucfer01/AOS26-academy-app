@@ -105,7 +105,7 @@ class HomeActivityView extends StatelessWidget {
                     subtitle: Text('${s.levelName} · ${_percent(s.averageAccuracy)} over ${s.tests} '
                         '${s.tests == 1 ? 'test' : 'tests'}'),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).pushNamed(Routes.student, arguments: s.studentId),
+                    onTap: () => Navigator.of(context).pushNamed(Routes.student(s.studentId)),
                   ),
               ],
             ),

@@ -22,9 +22,26 @@ import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/student_page/view_models/student_page_viewmodel.dart';
 import '../ui/student_page/widgets/student_page_screen.dart';
 import '../ui/profile/widgets/profile_screen.dart';
+import '../ui/startup/widgets/after_login_check.dart';
 import 'routes.dart';
 
+// A name that matches nothing returns null. When the browser opens such a URL
+// (a refresh on an old link), Flutter falls back to the first screen.
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+  final studentId = Routes.studentIdIn(settings.name);
+  if (studentId != null) {
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => AfterLoginCheck(
+        builder: (context) => StudentPageScreen(
+          viewModel: StudentPageViewModel(
+            studentsRepository: context.read<StudentsRepository>(),
+            studentId: studentId,
+          ),
+        ),
+      ),
+    );
+  }
   return switch (settings.name) {
     Routes.profile => MaterialPageRoute<void>(
         settings: settings,
@@ -56,15 +73,6 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         settings: settings,
         builder: (context) => AddStudentScreen(
           viewModel: AddStudentViewModel(studentsRepository: context.read<StudentsRepository>()),
-        ),
-      ),
-    Routes.student => MaterialPageRoute<void>(
-        settings: settings,
-        builder: (context) => StudentPageScreen(
-          viewModel: StudentPageViewModel(
-            studentsRepository: context.read<StudentsRepository>(),
-            studentId: settings.arguments! as int,
-          ),
         ),
       ),
     _ => null,
