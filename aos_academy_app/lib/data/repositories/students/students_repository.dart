@@ -1,8 +1,17 @@
-// AOS26: the academy's students (A-06 onward, ticket #8).
+// AOS26: the academy's students (A-06 onward). Screens that show students
+// (Students, Home) listen and reload when a student is added or changed.
+
+import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/student.dart';
 import '../../../utils/result.dart';
 
-abstract class StudentsRepository {
+abstract class StudentsRepository extends ChangeNotifier {
   Future<Result<StudentList>> getStudents(StudentFilter filter);
+
+  /// Add student (#9). [approve] = Add and send login; otherwise Save for later.
+  Future<Result<SavedStudent>> addStudent(NewStudent student, {required bool approve});
+
+  /// Approve a waiting student (#9): makes and sends the login.
+  Future<Result<SavedStudent>> approveStudent(int id);
 }

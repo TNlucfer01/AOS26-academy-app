@@ -34,7 +34,10 @@ class AuthGate extends StatelessWidget {
         ),
       AuthStatus.loggedIn => AppShell(
           viewModel: ShellViewModel(authRepository: auth, homeRepository: context.read<HomeRepository>()),
-          homeViewModel: HomeViewModel(homeRepository: context.read<HomeRepository>()),
+          homeViewModel: HomeViewModel(
+            homeRepository: context.read<HomeRepository>(),
+            studentsRepository: context.read<StudentsRepository>(),
+          ),
           studentsViewModel: StudentsViewModel(studentsRepository: context.read<StudentsRepository>()),
         ),
       AuthStatus.offline => OfflineScreen(viewModel: OfflineViewModel(authRepository: auth)),

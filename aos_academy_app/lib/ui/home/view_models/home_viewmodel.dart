@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/home/home_repository.dart';
+import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
@@ -14,12 +15,19 @@ import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel({required HomeRepository homeRepository}) : _home = homeRepository {
+  HomeViewModel({required HomeRepository homeRepository, StudentsRepository? studentsRepository})
+      : _home = homeRepository,
+        _students = studentsRepository {
     _home.addListener(notifyListeners);
+    _students?.addListener(_reload);
     load = Command0<void>(_load)..execute();
   }
 
   final HomeRepository _home;
+  final StudentsRepository? _students;
+
+  /// A student was added or approved: the tiles and Needs you changed.
+  void _reload() => load.execute();
 
   late final Command0<void> load;
 
@@ -51,6 +59,7 @@ class HomeViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _home.removeListener(notifyListeners);
+    _students?.removeListener(_reload);
     super.dispose();
   }
 }

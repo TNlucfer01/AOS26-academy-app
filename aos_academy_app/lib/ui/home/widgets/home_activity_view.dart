@@ -1,10 +1,11 @@
 // AOS26: the lower part of Home (ticket #7): Needs you, the last test's
 // results by level, the top student per level, recent assessments, and the
-// quick buttons Add student and New assessment.
+// quick buttons Add student (#9) and New assessment (#16).
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/home_activity.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
 
@@ -35,7 +36,7 @@ class HomeActivityView extends StatelessWidget {
             Expanded(
               child: FilledButton.icon(
                 key: const Key('home-add-student'),
-                onPressed: () => _notYet(context, 'Add student'),
+                onPressed: () => Navigator.of(context).pushNamed(Routes.addStudent),
                 icon: const Icon(Icons.person_add_alt_1_outlined),
                 label: const Text('Add student'),
               ),

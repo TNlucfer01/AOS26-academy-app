@@ -4,8 +4,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student.dart';
+import '../../../routing/routes.dart';
+import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/error_message.dart';
+import '../../core/ui/login_once_view.dart';
+import '../../core/ui/refusal_panel.dart';
 import '../view_models/students_viewmodel.dart';
 
 class StudentsScreen extends StatelessWidget {
@@ -20,8 +24,10 @@ class StudentsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([viewModel, viewModel.load]),
-      builder: (context, _) => Column(
+      builder: (context, _) => Stack(
         children: [
+          Column(
+            children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space2),
             child: TextField(
@@ -37,6 +43,18 @@ class StudentsScreen extends StatelessWidget {
           _Chips(viewModel: viewModel),
           const Divider(),
           Expanded(child: _Body(viewModel: viewModel, onOpenStudent: onOpenStudent)),
+            ],
+          ),
+          Positioned(
+            right: AppSizes.space4,
+            bottom: AppSizes.space4,
+            child: FloatingActionButton.extended(
+              key: const Key('students-add'),
+              onPressed: () => Navigator.of(context).pushNamed(Routes.addStudent),
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: const Text('Add student'),
+            ),
+          ),
         ],
       ),
     );
@@ -116,6 +134,7 @@ class _Body extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: viewModel.load.execute,
       child: ListView.separated(
+        padding: const EdgeInsets.only(bottom: 88), // room for Add student
         itemCount: students.length,
         separatorBuilder: (_, _) => const Divider(),
         itemBuilder: (context, i) {
@@ -127,7 +146,13 @@ class _Body extends StatelessWidget {
               '${s.levelName} · ${s.statusWords}',
               style: AppText.secondary.copyWith(color: s.waitingApproval ? AppColors.textWarning : null),
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: s.waitingApproval
+                ? TextButton(
+                    key: Key('student-approve-${s.id}'),
+                    onPressed: () => _approve(context, viewModel, s),
+                    child: const Text('Approve'),
+                  )
+                : const Icon(Icons.chevron_right),
             onTap: () {
               final open = onOpenStudent;
               if (open != null) {
@@ -142,5 +167,28 @@ class _Body extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+/// Approve a waiting student from its row (#9): the login shows once, or the
+/// server's refusal with its ways out.
+Future<void> _approve(BuildContext context, StudentsViewModel viewModel, Student student) async {
+  await viewModel.approve.execute(student.id);
+  if (!context.mounted) return;
+  switch (viewModel.approve.result) {
+    case Ok(:final value) when value.login != null:
+      await showLoginOnce(context, studentName: value.student.name, login: value.login!);
+    case Failure():
+      final error = viewModel.approveError;
+      if (error == null) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: RefusalPanel(error: error),
+          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))],
+        ),
+      );
+    default:
+      break;
   }
 }
