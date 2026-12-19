@@ -1,0 +1,5 @@
+// AOS26: names of the screens opened on top of the 5 tabs.
+
+abstract final class Routes {
+  static const profile = '/profile';
+}

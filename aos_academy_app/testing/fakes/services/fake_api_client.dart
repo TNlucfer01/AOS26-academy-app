@@ -1,0 +1,112 @@
+// AOS26: a fake ApiClient for widget tests (seam 2). It answers like the
+// backend (TNlucfer01/AOS26 back/src/controllers/academyAuth.controller.js),
+// from a few pretend academies kept in memory.
+
+import 'package:aos_academy_app/data/services/api/api_client.dart';
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
+import 'package:aos_academy_app/data/services/api/model/login_response.dart';
+import 'package:aos_academy_app/domain/models/academy.dart';
+import 'package:aos_academy_app/utils/result.dart';
+
+import '../../models/fake_academy.dart';
+
+class FakeApiClient implements ApiClient {
+  FakeApiClient({List<FakeAcademy>? academies, this.markitechWhatsapp = '+91 98765 43210'})
+      : academies = academies ?? defaultFakeAcademies();
+
+  final List<FakeAcademy> academies;
+  final String? markitechWhatsapp;
+
+  @override
+  String get baseUrl => 'https://fake.test';
+
+  @override
+  TokenProvider? tokenProvider;
+
+  /// Set to make every call fail as if the phone had no internet.
+  bool offline = false;
+
+  /// Tokens handed out (token -> academy id), and the ones the server ended.
+  final Map<String, int> _tokens = {};
+  final Set<String> ended = {};
+  int loginCalls = 0;
+
+  FakeAcademy? _byEmail(String email) {
+    for (final a in academies) {
+      if (a.email.toLowerCase() == email.toLowerCase()) return a;
+    }
+    return null;
+  }
+
+  /// The academy for the current token, or the failure the server would send.
+  Result<FakeAcademy> signedIn() {
+    if (offline) return const Result.failure(ApiException.offline());
+    final token = tokenProvider?.call();
+    final id = token == null ? null : _tokens[token];
+    if (id == null || ended.contains(token)) {
+      return const Result.failure(ApiException(
+        status: 401,
+        code: ApiErrorCodes.sessionExpired,
+        message: 'Your session has ended. Please log in again.',
+      ));
+    }
+    return Result.ok(academies.firstWhere((a) => a.id == id));
+  }
+
+  @override
+  Future<Result<LoginResponse>> login({required String email, required String password}) async {
+    loginCalls += 1;
+    if (offline) return const Result.failure(ApiException.offline());
+    final a = _byEmail(email);
+    if (a != null && a.locked) {
+      return const Result.failure(ApiException(
+        status: 423,
+        code: ApiErrorCodes.locked,
+        message: 'Too many tries. Try again in 15 minutes.',
+        details: {'retryAfterSeconds': 840},
+      ));
+    }
+    if (a == null || a.password != password) {
+      if (a != null && ++a.wrongTries >= 5) {
+        a.locked = true;
+        return const Result.failure(ApiException(
+          status: 423,
+          code: ApiErrorCodes.locked,
+          message: 'Too many tries. Try again in 15 minutes.',
+          details: {'retryAfterSeconds': 900},
+        ));
+      }
+      return const Result.failure(
+        ApiException(status: 401, code: ApiErrorCodes.wrongLogin, message: 'Wrong email or password.'),
+      );
+    }
+    if (!a.paidYet) {
+      return const Result.failure(ApiException(
+        status: 403,
+        code: ApiErrorCodes.notPaid,
+        message: "This academy hasn't paid for its first plan yet. Please contact Markitech.",
+      ));
+    }
+    if (a.pausedReason != null) {
+      return Result.failure(ApiException(
+        status: 403,
+        code: ApiErrorCodes.paused,
+        message: 'Markitech has paused this login.',
+        details: {'reason': a.pausedReason, 'markitechWhatsapp': markitechWhatsapp},
+      ));
+    }
+    a.wrongTries = 0;
+    final token = 'token-${a.id}-${_tokens.length}';
+    _tokens[token] = a.id;
+    return Result.ok(LoginResponse(token: token, academy: a.toAcademy()));
+  }
+
+  @override
+  Future<Result<Academy>> getMe() async => switch (signedIn()) {
+        Ok(:final value) => Result.ok(value.toAcademy()),
+        Failure(:final error) => Result.failure(error),
+      };
+
+  /// Like the owner sending a new login: every token so far stops working.
+  void endAllSessions() => ended.addAll(_tokens.keys);
+}

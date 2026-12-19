@@ -1,0 +1,104 @@
+// AOS26: the HTTP client for the shared backend (TNlucfer01/AOS26,
+// /api/academy). Every method returns a Result: the decoded answer, or an
+// ApiException in the backend's error format. Widget tests swap this for
+// testing/fakes/services/fake_api_client.dart (seam 2).
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../../../domain/models/academy.dart';
+import '../../../utils/result.dart';
+import 'api_exception.dart';
+import 'model/login_response.dart';
+
+/// Gives the token to send, or null when nobody is logged in.
+typedef TokenProvider = String? Function();
+
+class ApiClient {
+  ApiClient({required this.baseUrl, http.Client? client}) : _client = client ?? http.Client();
+
+  final String baseUrl;
+  final http.Client _client;
+
+  /// Set by the auth repository, so every call carries the current login.
+  TokenProvider? tokenProvider;
+
+  // The free Render server can take a while to wake up.
+  static const _timeout = Duration(seconds: 60);
+
+  /// POST /api/academy/auth/login
+  Future<Result<LoginResponse>> login({required String email, required String password}) =>
+      _post('/auth/login', {'email': email, 'password': password}, LoginResponse.fromJson);
+
+  /// GET /api/academy/auth/me: the academy for the current token.
+  Future<Result<Academy>> getMe() =>
+      _get('/auth/me', (json) => Academy.fromJson(json['academy'] as Map<String, dynamic>));
+
+  // ---------------------------------------------------------------------------
+
+  Uri _uri(String path) => Uri.parse('$baseUrl/api/academy$path');
+
+  Map<String, String> _headers() {
+    final token = tokenProvider?.call();
+    return {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+  }
+
+  Future<Result<T>> _get<T>(String path, T Function(Map<String, dynamic>) parse) =>
+      _send(() => _client.get(_uri(path), headers: _headers()), parse);
+
+  Future<Result<T>> _post<T>(String path, Object body, T Function(Map<String, dynamic>) parse) =>
+      _send(() => _client.post(_uri(path), headers: _headers(), body: jsonEncode(body)), parse);
+
+  Future<Result<T>> _send<T>(
+    Future<http.Response> Function() request,
+    T Function(Map<String, dynamic>) parse,
+  ) async {
+    final http.Response res;
+    try {
+      res = await request().timeout(_timeout);
+    } on SocketException {
+      return const Result.failure(ApiException.offline());
+    } on TimeoutException {
+      return const Result.failure(ApiException.offline());
+    } on http.ClientException {
+      return const Result.failure(ApiException.offline());
+    }
+
+    Map<String, dynamic> body;
+    try {
+      body = jsonDecode(res.body) as Map<String, dynamic>;
+    } on FormatException {
+      body = const {};
+    }
+
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      try {
+        return Result.ok(parse(body));
+      } on Object {
+        return Result.failure(ApiException(
+          status: res.statusCode,
+          code: 'BAD_ANSWER',
+          message: 'Abacus Online sent an answer the app could not read.',
+        ));
+      }
+    }
+
+    final error = (body['error'] as Map<String, dynamic>?) ?? const {};
+    final details = Map<String, dynamic>.of(error)
+      ..removeWhere((k, _) => const {'code', 'message', 'field'}.contains(k));
+    return Result.failure(ApiException(
+      status: res.statusCode,
+      code: error['code'] as String? ?? 'SERVER_ERROR',
+      message: error['message'] as String? ?? 'Something went wrong. Please try again.',
+      field: error['field'] as String?,
+      details: details,
+    ));
+  }
+}

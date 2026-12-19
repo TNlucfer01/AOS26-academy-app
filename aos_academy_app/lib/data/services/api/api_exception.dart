@@ -1,0 +1,58 @@
+// AOS26: an error in the backend's shared format:
+// { error: { code, message, field, ...extra facts } }.
+
+class ApiException implements Exception {
+  const ApiException({
+    required this.status,
+    required this.code,
+    required this.message,
+    this.field,
+    this.details = const {},
+  });
+
+  /// A check the app makes itself before asking the server (empty field).
+  const ApiException.invalid({required this.field, required this.message})
+      : status = 400,
+        code = ApiErrorCodes.required,
+        details = const {};
+
+  /// No answer from the server (no internet, server asleep).
+  const ApiException.offline()
+      : status = 0,
+        code = ApiErrorCodes.offline,
+        message = "Can't reach Abacus Online. Check your internet and try again.",
+        field = null,
+        details = const {};
+
+  final int status;
+  final String code;
+  final String message;
+  final String? field;
+
+  /// Extra facts for the screen, e.g. retryAfterSeconds or reason.
+  final Map<String, dynamic> details;
+
+  /// The saved login no longer works: show the login screen again.
+  bool get isLoggedOut => code == ApiErrorCodes.sessionExpired || code == ApiErrorCodes.notLoggedIn;
+
+  /// The server could not be reached or failed: keep the login and retry.
+  bool get isServerAway => code == ApiErrorCodes.offline || status >= 500;
+
+  @override
+  String toString() => 'ApiException($status $code: $message)';
+}
+
+/// Error codes the app reacts to. The server's `message` is always the words
+/// shown; these codes only pick a special screen state.
+abstract final class ApiErrorCodes {
+  static const offline = 'OFFLINE';
+  static const required = 'REQUIRED';
+  static const sessionExpired = 'SESSION_EXPIRED';
+  static const notLoggedIn = 'NOT_LOGGED_IN';
+
+  // Login (backend controllers/academyAuth.controller.js)
+  static const wrongLogin = 'WRONG_LOGIN';
+  static const locked = 'ACCOUNT_LOCKED'; // details: retryAfterSeconds, lockedUntil
+  static const paused = 'LOGIN_PAUSED'; // details: reason, markitechWhatsapp
+  static const notPaid = 'NOT_PAID';
+}
