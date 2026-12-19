@@ -1,9 +1,11 @@
 // AOS26: A-10 One competition (ticket #13): date, slots, fee, seats left and
 // status, then this academy's own registrations with paid or not and the slot.
+// Register students opens A-11 (#14) while registration is open.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/competition.dart';
+import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/error_message.dart';
 import '../view_models/competition_viewmodel.dart';
@@ -41,6 +43,16 @@ class CompetitionScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSizes.space4),
                     children: [
                       _Details(competition: entries.competition),
+                      if (entries.competition.canRegister) ...[
+                        const SizedBox(height: AppSizes.space4),
+                        FilledButton.icon(
+                          key: const Key('competition-register'),
+                          onPressed: () => Navigator.of(context)
+                              .pushNamed(Routes.registerStudents, arguments: entries.competition.id),
+                          icon: const Icon(Icons.how_to_reg_outlined),
+                          label: const Text('Register students'),
+                        ),
+                      ],
                       if (entries.unpaidNote != null) ...[
                         const SizedBox(height: AppSizes.space3),
                         Text(

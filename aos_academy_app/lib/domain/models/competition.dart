@@ -1,6 +1,8 @@
 // AOS26: competitions as the Academy app sees them (ticket #13 onward):
 // date, fee, seats left, status, and this academy's own entries.
 
+import 'student.dart';
+
 class CompetitionSlot {
   const CompetitionSlot({required this.hour, required this.label});
 
@@ -137,6 +139,91 @@ class CompetitionEntries {
         registrations: [
           for (final r in json['registrations'] as List<dynamic>) Registration.fromJson(r as Map<String, dynamic>),
         ],
+        unpaidNote: json['unpaidNote'] as String?,
+      );
+}
+
+/// One of this academy's active students on the Register screen (#14).
+class StudentToRegister {
+  const StudentToRegister({
+    required this.id,
+    required this.name,
+    required this.level,
+    required this.levelName,
+    required this.registered,
+    this.rollNo,
+  });
+
+  final int id;
+  final String name;
+  final String? rollNo;
+  final int level;
+  final String levelName;
+
+  /// Already in this competition: shown greyed out.
+  final bool registered;
+
+  factory StudentToRegister.fromJson(Map<String, dynamic> json) => StudentToRegister(
+        id: (json['id'] as num).toInt(),
+        name: json['name'] as String,
+        rollNo: json['rollNo'] as String?,
+        level: (json['level'] as num).toInt(),
+        levelName: json['levelName'] as String,
+        registered: json['registered'] as bool,
+      );
+}
+
+/// What the Register screen starts from (#14).
+class RegisterChoices {
+  const RegisterChoices({required this.competition, required this.students, this.levelChoices = const []});
+
+  final Competition competition;
+  final List<StudentToRegister> students;
+
+  /// Pre-level and Level 1 to 8, worded by the server.
+  final List<LevelChoice> levelChoices;
+
+  factory RegisterChoices.fromJson(Map<String, dynamic> json) => RegisterChoices(
+        competition: Competition.fromJson(json['competition'] as Map<String, dynamic>),
+        students: [
+          for (final s in json['students'] as List<dynamic>) StudentToRegister.fromJson(s as Map<String, dynamic>),
+        ],
+        levelChoices: [
+          for (final c in ((json['levelChoices'] as List?) ?? const []).cast<Map<String, dynamic>>())
+            LevelChoice(value: (c['value'] as num).toInt(), words: c['words'] as String),
+        ],
+      );
+}
+
+/// One student and the slot (IST start hour) they sit in.
+typedef EntryRequest = ({int studentId, int slot});
+
+/// What a registration saved (#14).
+class RegisterResult {
+  const RegisterResult({
+    required this.registrationIds,
+    required this.free,
+    required this.totalPaise,
+    this.unpaidNote,
+  });
+
+  final List<int> registrationIds;
+
+  /// Fee 0: paid at once, no payment step.
+  final bool free;
+
+  /// Fee x count, what Pay would cost for these entries.
+  final int totalPaise;
+  final String? unpaidNote;
+
+  int get count => registrationIds.length;
+
+  factory RegisterResult.fromJson(Map<String, dynamic> json) => RegisterResult(
+        registrationIds: [
+          for (final r in json['registrations'] as List<dynamic>) ((r as Map<String, dynamic>)['id'] as num).toInt(),
+        ],
+        free: json['free'] as bool? ?? false,
+        totalPaise: (json['totalPaise'] as num?)?.toInt() ?? 0,
         unpaidNote: json['unpaidNote'] as String?,
       );
 }

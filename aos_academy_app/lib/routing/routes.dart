@@ -25,4 +25,8 @@ abstract final class Routes {
 
   /// A competition and this academy's entries. Arguments: its id (int).
   static const competition = '/competitions/page';
+
+  /// Register students in a competition (#14). Arguments: its id (int).
+  /// Pops with the RegisterResult, or null.
+  static const registerStudents = '/competitions/register';
 }

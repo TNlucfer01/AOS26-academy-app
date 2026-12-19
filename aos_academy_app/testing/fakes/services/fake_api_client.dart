@@ -393,6 +393,93 @@ class FakeApiClient implements ApiClient {
     }
   }
 
+  @override
+  Future<Result<RegisterChoices>> getStudentsToRegister(int competitionId) async {
+    switch (signedIn()) {
+      case Ok(:final value):
+        final c = competitions.where((c) => c.id == competitionId).firstOrNull;
+        if (c == null) {
+          return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such competition.'));
+        }
+        return Result.ok(RegisterChoices(
+          competition: _competition(c, value.id),
+          students: [
+            for (final s in students)
+              if (s.academyId == value.id && !s.student.waitingApproval)
+                StudentToRegister(
+                  id: s.student.id,
+                  name: s.student.name,
+                  rollNo: s.student.rollNo,
+                  level: s.student.level,
+                  levelName: s.student.levelName,
+                  registered: registrations.any((r) => r.competitionId == c.id && r.studentId == s.student.id),
+                ),
+          ],
+          levelChoices: [for (final l in allLevels) LevelChoice(value: l, words: levelNameOf(l))],
+        ));
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  /// Every registration sent (#14), in order.
+  final List<({int competitionId, List<EntryRequest> entries})> registerCalls = [];
+
+  @override
+  Future<Result<RegisterResult>> registerStudents(int competitionId, List<EntryRequest> entries) async {
+    final FakeAcademy a;
+    switch (signedIn()) {
+      case Ok(:final value):
+        a = value;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+    final c = competitions.where((c) => c.id == competitionId).firstOrNull;
+    if (c == null) {
+      return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such competition.'));
+    }
+    registerCalls.add((competitionId: competitionId, entries: entries));
+    if (c.status != 'registration_open') {
+      return const Result.failure(
+        ApiException(status: 409, code: 'NOT_OPEN', message: 'Registration is not open for this competition.'),
+      );
+    }
+    final left = c.seats - registrations.where((r) => r.competitionId == c.id).length;
+    if (entries.length > left) {
+      return Result.failure(ApiException(
+        status: 409,
+        code: ApiErrorCodes.seatsFull,
+        message: left == 0
+            ? 'No seats are left in this competition.'
+            : 'Only ${left == 1 ? '1 seat' : '$left seats'} left. Untick some students to register the rest.',
+        details: {'seatsLeft': left},
+      ));
+    }
+    final ids = <int>[];
+    for (final e in entries) {
+      final s = students.firstWhere((s) => s.academyId == a.id && s.student.id == e.studentId);
+      final id = registrations.length + 1;
+      registrations.add(FakeRegistration(
+        id: id,
+        competitionId: c.id,
+        academyId: a.id,
+        studentId: s.student.id,
+        studentName: s.student.name,
+        level: s.student.level,
+        slot: e.slot,
+        paid: c.feePerStudentPaise == 0,
+      ));
+      ids.add(id);
+    }
+    final free = c.feePerStudentPaise == 0;
+    return Result.ok(RegisterResult(
+      registrationIds: ids,
+      free: free,
+      totalPaise: free ? 0 : ids.length * c.feePerStudentPaise,
+      unpaidNote: free ? null : 'Unpaid entries are removed when the first slot opens.',
+    ));
+  }
+
   /// Every Change level sent (#12), in order.
   final List<({List<int> studentIds, int toLevel, String reason})> levelChanges = [];
 
