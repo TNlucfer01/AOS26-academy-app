@@ -206,7 +206,7 @@ class _Body extends StatelessWidget {
             onLongPress: () => viewModel.toggleSelected(s.id),
             onTap: viewModel.selecting
                 ? () => viewModel.toggleSelected(s.id)
-                : () => Navigator.of(context).pushNamed(Routes.student, arguments: s.id),
+                : () => Navigator.of(context).pushNamed(Routes.student(s.id)),
           );
         },
       ),

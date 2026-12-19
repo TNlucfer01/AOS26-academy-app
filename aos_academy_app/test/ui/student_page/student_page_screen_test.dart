@@ -61,4 +61,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('student-details')), findsOneWidget);
   });
+
+  group('browser refresh', () {
+    // The URL the app starts on, as the browser gives it after a refresh.
+    void startOnUrl(WidgetTester tester, String url) {
+      tester.binding.platformDispatcher.defaultRouteNameTestValue = url;
+      addTearDown(tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    }
+
+    testWidgets('the URL holds the student id and reopens the same student', (tester) async {
+      await openStudent(tester, 11);
+      final route = ModalRoute.of(tester.element(find.byKey(const Key('student-details'))))!;
+      expect(route.settings.name, '/students/11');
+
+      startOnUrl(tester, '/students/11');
+      await reopenAcademyApp(tester, services);
+
+      expect(find.byKey(const Key('student-details')), findsOneWidget);
+      expect(find.text('Kumar'), findsOneWidget);
+      expect(find.byKey(const Key('marks-table')), findsOneWidget);
+    });
+
+    testWidgets('when the login has ended, the URL opens the login screen', (tester) async {
+      startOnUrl(tester, '/students/11');
+      await pumpAcademyApp(tester, services); // no saved token
+
+      expect(find.byKey(const Key('login-email')), findsOneWidget);
+      expect(find.byKey(const Key('student-details')), findsNothing);
+    });
+
+    testWidgets('a URL without a valid id opens the app instead of crashing', (tester) async {
+      await openStudent(tester, 11);
+
+      startOnUrl(tester, '/students/page'); // the old URL, which had no id
+      await reopenAcademyApp(tester, services);
+
+      // Flutter reports (in debug only) that the route was not found and
+      // falls back to the first screen.
+      expect(tester.takeException(), contains('Could not navigate to initial route'));
+      expect(find.byKey(const Key('student-details')), findsNothing);
+      expect(find.widgetWithText(NavigationDestination, 'Students'), findsOneWidget);
+    });
+  });
 }
