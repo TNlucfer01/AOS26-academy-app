@@ -21,7 +21,7 @@ aos_academy_app/
     data/
       services/      talk to the outside world: api/ (HTTP client, error type, api models),
                      token storage, external links
-      repositories/  the app's data for view models, one folder per area (auth/, students/, ...)
+      repositories/  the app's data for view models, one folder per area (auth/, students/, ...); Profile lives in auth/
     ui/
       core/themes/   the ONE theme file (AD-19)
       core/ui/       widgets shared by several screens
@@ -31,7 +31,7 @@ aos_academy_app/
     main.dart              production backend
     main_development.dart  backend on this PC (port 4000)
   test/            same folders as lib/
-  testing/         fakes and test data shared by tests (fakes/services, fakes/repositories, models)
+  testing/         fakes and test data shared by tests (fakes/services, models)
 ```
 
 Rules:
@@ -39,7 +39,7 @@ Rules:
 - Views only talk to their view model. View models only talk to repositories. Repositories only talk to services.
 - Calls that can fail return `Result<T>` (`Ok` or `Failure`), never throw to the screen.
 - A screen action is a `Command0` or `Command1` on its view model, so running and error states come from the command.
-- Dependencies come from `package:provider` (`config/dependencies.dart`). Widget tests build the app on the fakes in `testing/` (`testing/app.dart`), which is seam 2 from the spec.
+- Dependencies come from `package:provider` (`config/dependencies.dart`). Widget tests build the app on the fakes in `testing/fakes/services/` (`testing/app.dart`), which is seam 2 from the spec. One adapter seam (`FakeApiClient`, split into domain `part` files) keeps test setup aligned with the real backend seam instead of maintaining duplicate repository fakes.
 - Imports use `package:material_ui` (the app was created after the Material decoupling). Plain logic uses `package:flutter/foundation.dart`.
 
 ## What we did not copy

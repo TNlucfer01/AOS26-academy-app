@@ -2,6 +2,7 @@
 // storage.
 
 import '../../../domain/models/academy.dart';
+import '../../../domain/models/academy_profile.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/api_exception.dart';
@@ -90,6 +91,9 @@ class AuthRepositoryRemote extends AuthRepository {
 
   @override
   Future<void> sessionEnded() => _forget();
+
+  @override
+  Future<Result<AcademyProfile>> getProfile() => _api.getProfile();
 
   Future<void> _forget() async {
     await _tokens.clear();

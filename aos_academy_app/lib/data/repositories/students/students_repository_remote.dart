@@ -5,9 +5,10 @@ import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
+import '../notify_on_ok.dart';
 import 'students_repository.dart';
 
-class StudentsRepositoryRemote extends StudentsRepository {
+class StudentsRepositoryRemote extends StudentsRepository with NotifyOnOk {
   StudentsRepositoryRemote({required ApiClient apiClient}) : _api = apiClient;
 
   final ApiClient _api;
@@ -20,30 +21,23 @@ class StudentsRepositoryRemote extends StudentsRepository {
 
   @override
   Future<Result<SavedStudent>> addStudent(NewStudent student, {required bool approve}) =>
-      _changed(_api.addStudent(student, approve: approve));
+      notifyOnOk(_api.addStudent(student, approve: approve));
 
   @override
-  Future<Result<SavedStudent>> approveStudent(int id) => _changed(_api.approveStudent(id));
+  Future<Result<SavedStudent>> approveStudent(int id) => notifyOnOk(_api.approveStudent(id));
 
   @override
   Future<Result<StudentDetail>> updateStudent(int id, NewStudent details) =>
-      _changed(_api.updateStudent(id, details));
+      notifyOnOk(_api.updateStudent(id, details));
 
   @override
-  Future<Result<StudentLogin>> sendLoginAgain(int id) => _changed(_api.sendLoginAgain(id));
+  Future<Result<StudentLogin>> sendLoginAgain(int id) => notifyOnOk(_api.sendLoginAgain(id));
 
   @override
   Future<Result<void>> deleteStudent(int id, {required String confirmName}) =>
-      _changed(_api.deleteStudent(id, confirmName: confirmName));
+      notifyOnOk(_api.deleteStudent(id, confirmName: confirmName));
 
   @override
   Future<Result<int>> changeLevel(List<int> studentIds, {required int toLevel, required String reason}) =>
-      _changed(_api.changeLevel(studentIds, toLevel: toLevel, reason: reason));
-
-  /// Tells the listening screens to reload after a change that worked.
-  Future<Result<T>> _changed<T>(Future<Result<T>> call) async {
-    final result = await call;
-    if (result is Ok<T>) notifyListeners();
-    return result;
-  }
+      notifyOnOk(_api.changeLevel(studentIds, toLevel: toLevel, reason: reason));
 }

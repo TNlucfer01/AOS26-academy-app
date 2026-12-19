@@ -5,7 +5,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/auth/auth_repository.dart';
-import '../../../data/repositories/profile/profile_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../data/services/external_link_service.dart';
 import '../../../domain/models/academy_profile.dart';
@@ -16,10 +15,8 @@ import '../../../utils/whatsapp.dart';
 class ProfileViewModel extends ChangeNotifier {
   ProfileViewModel({
     required AuthRepository authRepository,
-    required ProfileRepository profileRepository,
     required ExternalLinkService links,
   })  : _auth = authRepository,
-        _profiles = profileRepository,
         _links = links {
     load = Command0<void>(_load)..execute();
     logout = Command0<void>(_auth.logout);
@@ -27,7 +24,6 @@ class ProfileViewModel extends ChangeNotifier {
   }
 
   final AuthRepository _auth;
-  final ProfileRepository _profiles;
   final ExternalLinkService _links;
 
   late final Command0<void> load;
@@ -53,7 +49,7 @@ class ProfileViewModel extends ChangeNotifier {
   Uri? get helpLink => whatsappLink(_profile?.markitechWhatsapp);
 
   Future<Result<void>> _load() async {
-    final result = await _profiles.getProfile();
+    final result = await _auth.getProfile();
     if (result case Ok(:final value)) {
       _profile = value;
       notifyListeners();

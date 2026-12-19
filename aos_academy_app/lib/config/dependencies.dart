@@ -18,8 +18,6 @@ import '../data/repositories/home/home_repository.dart';
 import '../data/repositories/payments/payments_repository.dart';
 import '../data/repositories/payments/payments_repository_remote.dart';
 import '../data/repositories/home/home_repository_remote.dart';
-import '../data/repositories/profile/profile_repository.dart';
-import '../data/repositories/profile/profile_repository_remote.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../data/repositories/students/students_repository_remote.dart';
 import '../data/services/api/api_client.dart';
@@ -46,9 +44,6 @@ List<SingleChildWidget> repositories() => [
           apiClient: context.read<ApiClient>(),
           authRepository: context.read<AuthRepository>(),
         ),
-      ),
-      Provider<ProfileRepository>(
-        create: (context) => ProfileRepositoryRemote(apiClient: context.read<ApiClient>()),
       ),
       ChangeNotifierProvider<StudentsRepository>(
         create: (context) => StudentsRepositoryRemote(apiClient: context.read<ApiClient>()),

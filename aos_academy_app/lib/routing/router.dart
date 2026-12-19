@@ -11,7 +11,6 @@ import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/payments/payments_repository.dart';
-import '../data/repositories/profile/profile_repository.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../data/services/external_link_service.dart';
 import '../ui/assessment_results/view_models/assessment_results_viewmodel.dart';
@@ -126,7 +125,6 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         builder: (context) => _owned(
           create: (context) => ProfileViewModel(
             authRepository: context.read<AuthRepository>(),
-            profileRepository: context.read<ProfileRepository>(),
             links: context.read<ExternalLinkService>(),
           ),
           builder: (viewModel) => ProfileScreen(viewModel: viewModel),
