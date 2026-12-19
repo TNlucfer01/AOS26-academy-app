@@ -74,7 +74,7 @@ class HomeActivityView extends StatelessWidget {
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     // Opens that competition's entries (#13).
-                    onTap: () => Navigator.of(context).pushNamed(Routes.competition, arguments: c.competitionId),
+                    onTap: () => Navigator.of(context).pushNamed(Routes.competition(c.competitionId)),
                   ),
               ],
             ),
@@ -126,7 +126,7 @@ class HomeActivityView extends StatelessWidget {
                     ),
                     trailing: _StatusChip(words: t.statusWords, running: t.running),
                     // Opens its results (#18).
-                    onTap: () => Navigator.of(context).pushNamed(Routes.assessment, arguments: t.id),
+                    onTap: () => Navigator.of(context).pushNamed(Routes.assessment(t.id)),
                   ),
               ],
             ),

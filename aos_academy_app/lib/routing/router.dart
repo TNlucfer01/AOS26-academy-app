@@ -45,16 +45,71 @@ import 'routes.dart';
 // A name that matches nothing returns null. When the browser opens such a URL
 // (a refresh on an old link), Flutter falls back to the first screen.
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-  final studentId = Routes.studentIdIn(settings.name);
-  if (studentId != null) {
-    return MaterialPageRoute<void>(
-      settings: settings,
-      builder: (_) => AfterLoginCheck(
-        builder: (context) => StudentPageScreen(
-          viewModel: StudentPageViewModel(
-            studentsRepository: context.read<StudentsRepository>(),
-            studentId: studentId,
-          ),
+  final name = settings.name;
+  // Screens with the id in the name. They can open straight from a URL, so
+  // each waits for the saved login first.
+  if (Routes.studentIdIn(name) case final id?) {
+    return _afterLogin<void>(
+      settings,
+      (context) => StudentPageScreen(
+        viewModel: StudentPageViewModel(studentsRepository: context.read<StudentsRepository>(), studentId: id),
+      ),
+    );
+  }
+  if (Routes.competitionIdIn(name) case final id?) {
+    return _afterLogin<void>(
+      settings,
+      (context) => CompetitionScreen(
+        viewModel: CompetitionViewModel(
+          competitionsRepository: context.read<CompetitionsRepository>(),
+          links: context.read<ExternalLinkService>(),
+          competitionId: id,
+        ),
+      ),
+    );
+  }
+  if (Routes.registerStudentsIdIn(name) case final id?) {
+    return _afterLogin<RegisterResult>(
+      settings,
+      (context) => RegisterStudentsScreen(
+        viewModel: RegisterStudentsViewModel(
+          competitionsRepository: context.read<CompetitionsRepository>(),
+          links: context.read<ExternalLinkService>(),
+          competitionId: id,
+        ),
+      ),
+    );
+  }
+  if (Routes.paymentIdIn(name) case final id?) {
+    return _afterLogin<void>(
+      settings,
+      (context) => PaymentScreen(
+        viewModel: PaymentViewModel(
+          paymentsRepository: context.read<PaymentsRepository>(),
+          competitionsRepository: context.read<CompetitionsRepository>(),
+          paymentId: id,
+        ),
+      ),
+    );
+  }
+  if (Routes.draftAssessmentIdIn(name) case final id?) {
+    return _afterLogin<void>(
+      settings,
+      (context) => NewAssessmentScreen(
+        viewModel: NewAssessmentViewModel(
+          assessmentsRepository: context.read<AssessmentsRepository>(),
+          assessmentId: id,
+        ),
+      ),
+    );
+  }
+  if (Routes.assessmentIdIn(name) case final id?) {
+    return _afterLogin<void>(
+      settings,
+      (context) => AssessmentResultsScreen(
+        viewModel: AssessmentResultsViewModel(
+          assessmentsRepository: context.read<AssessmentsRepository>(),
+          assessmentId: id,
         ),
       ),
     );
@@ -92,7 +147,9 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           viewModel: AddStudentViewModel(studentsRepository: context.read<StudentsRepository>()),
         ),
       ),
-    Routes.editStudent => MaterialPageRoute<void>(
+    // After a refresh the StudentDetail is gone, so this matches nothing and
+    // the first screen opens, instead of crashing.
+    Routes.editStudent when settings.arguments is StudentDetail => MaterialPageRoute<void>(
         settings: settings,
         builder: (context) => EditStudentScreen(
           viewModel: EditStudentViewModel(
@@ -101,54 +158,15 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           ),
         ),
       ),
-    Routes.competition => MaterialPageRoute<void>(
-        settings: settings,
-        builder: (context) => CompetitionScreen(
-          viewModel: CompetitionViewModel(
-            competitionsRepository: context.read<CompetitionsRepository>(),
-            links: context.read<ExternalLinkService>(),
-            competitionId: settings.arguments! as int,
-          ),
-        ),
-      ),
-    Routes.registerStudents => MaterialPageRoute<RegisterResult>(
-        settings: settings,
-        builder: (context) => RegisterStudentsScreen(
-          viewModel: RegisterStudentsViewModel(
-            competitionsRepository: context.read<CompetitionsRepository>(),
-            links: context.read<ExternalLinkService>(),
-            competitionId: settings.arguments! as int,
-          ),
-        ),
-      ),
-    Routes.payment => MaterialPageRoute<void>(
-        settings: settings,
-        builder: (context) => PaymentScreen(
-          viewModel: PaymentViewModel(
-            paymentsRepository: context.read<PaymentsRepository>(),
-            competitionsRepository: context.read<CompetitionsRepository>(),
-            paymentId: settings.arguments! as int,
-          ),
-        ),
-      ),
-    Routes.newAssessment => MaterialPageRoute<void>(
-        settings: settings,
-        builder: (context) => NewAssessmentScreen(
-          viewModel: NewAssessmentViewModel(
-            assessmentsRepository: context.read<AssessmentsRepository>(),
-            assessmentId: settings.arguments as int?,
-          ),
-        ),
-      ),
-    Routes.assessment => MaterialPageRoute<void>(
-        settings: settings,
-        builder: (context) => AssessmentResultsScreen(
-          viewModel: AssessmentResultsViewModel(
-            assessmentsRepository: context.read<AssessmentsRepository>(),
-            assessmentId: settings.arguments! as int,
-          ),
+    Routes.newAssessment => _afterLogin<void>(
+        settings,
+        (context) => NewAssessmentScreen(
+          viewModel: NewAssessmentViewModel(assessmentsRepository: context.read<AssessmentsRepository>()),
         ),
       ),
     _ => null,
   };
 }
+
+MaterialPageRoute<T> _afterLogin<T>(RouteSettings settings, WidgetBuilder builder) =>
+    MaterialPageRoute<T>(settings: settings, builder: (_) => AfterLoginCheck(builder: builder));

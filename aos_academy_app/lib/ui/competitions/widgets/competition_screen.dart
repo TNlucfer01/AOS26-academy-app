@@ -52,7 +52,7 @@ class CompetitionScreen extends StatelessWidget {
                         FilledButton.icon(
                           key: const Key('competition-register'),
                           onPressed: () => Navigator.of(context)
-                              .pushNamed(Routes.registerStudents, arguments: entries.competition.id),
+                              .pushNamed(Routes.registerStudents(entries.competition.id)),
                           icon: const Icon(Icons.how_to_reg_outlined),
                           label: const Text('Register students'),
                         ),
@@ -263,7 +263,7 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
   if (!context.mounted) return;
   switch (viewModel.pay.result) {
     case Ok(:final value):
-      await Navigator.of(context).pushNamed(Routes.payment, arguments: value.paymentId);
+      await Navigator.of(context).pushNamed(Routes.payment(value.paymentId));
     default:
       final error = viewModel.actionError(viewModel.pay);
       if (error != null) _snack(context, error);
