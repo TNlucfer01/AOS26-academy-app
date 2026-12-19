@@ -103,6 +103,13 @@ class ApiClient {
         (_) {},
       );
 
+  /// POST /api/academy/students/level (#12): returns how many changed.
+  Future<Result<int>> changeLevel(List<int> studentIds, {required int toLevel, required String reason}) => _post(
+        '/students/level',
+        {'studentIds': studentIds, 'toLevel': toLevel, 'reason': reason},
+        (json) => (json['changed'] as num).toInt(),
+      );
+
   // ---------------------------------------------------------------------------
 
   Uri _uri(String path, [Map<String, String>? query]) {

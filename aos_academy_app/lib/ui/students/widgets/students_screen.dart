@@ -1,5 +1,6 @@
 // AOS26: A-06 Students (ticket #8): search, level and status chips, and flat
 // rows with the name on top and the level and status under it (AD-3).
+// Press and hold rows to pick them, then Change level for all of them (#12).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/error_message.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../change_level/widgets/change_level_sheet.dart';
 import '../view_models/students_viewmodel.dart';
 
 class StudentsScreen extends StatelessWidget {
@@ -25,6 +27,9 @@ class StudentsScreen extends StatelessWidget {
         children: [
           Column(
             children: [
+          if (viewModel.selecting)
+            _SelectionBar(viewModel: viewModel)
+          else
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space2),
             child: TextField(
@@ -42,6 +47,7 @@ class StudentsScreen extends StatelessWidget {
           Expanded(child: _Body(viewModel: viewModel)),
             ],
           ),
+          if (!viewModel.selecting)
           Positioned(
             right: AppSizes.space4,
             bottom: AppSizes.space4,
@@ -56,6 +62,47 @@ class StudentsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shown while rows are picked: how many, Change level, and close.
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({required this.viewModel});
+
+  final StudentsViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = viewModel.selected.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSizes.space2, AppSizes.space2, AppSizes.space4, AppSizes.space2),
+      child: Row(
+        key: const Key('students-selection'),
+        children: [
+          IconButton(
+            key: const Key('students-selection-clear'),
+            tooltip: 'Stop picking',
+            icon: const Icon(Icons.close),
+            onPressed: viewModel.clearSelection,
+          ),
+          Expanded(child: Text('$count picked', style: AppText.label)),
+          FilledButton(
+            key: const Key('students-change-level'),
+            // The theme makes buttons full width; inside a Row it must size to its text.
+            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+            onPressed: () => _changeLevel(context, viewModel),
+            child: const Text('Change level'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _changeLevel(BuildContext context, StudentsViewModel viewModel) async {
+  final changed = await showChangeLevel(context, viewModel.changeLevelForSelected());
+  if (changed == null || !context.mounted) return;
+  viewModel.clearSelection();
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(levelChangedWords(changed))));
 }
 
 class _Chips extends StatelessWidget {
@@ -135,21 +182,31 @@ class _Body extends StatelessWidget {
         separatorBuilder: (_, _) => const Divider(),
         itemBuilder: (context, i) {
           final s = students[i];
+          final picked = viewModel.selected.contains(s.id);
           return ListTile(
             key: Key('student-${s.id}'),
+            selected: picked,
+            leading: viewModel.selecting
+                ? Icon(picked ? Icons.check_circle : Icons.radio_button_unchecked, key: Key('student-pick-${s.id}'))
+                : null,
             title: Text(s.name, style: AppText.label),
             subtitle: Text(
               '${s.levelName} · ${s.statusWords}',
               style: AppText.secondary.copyWith(color: s.waitingApproval ? AppColors.textWarning : null),
             ),
-            trailing: s.waitingApproval
+            trailing: viewModel.selecting
+                ? null
+                : s.waitingApproval
                 ? TextButton(
                     key: Key('student-approve-${s.id}'),
                     onPressed: () => _approve(context, viewModel, s),
                     child: const Text('Approve'),
                   )
                 : const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).pushNamed(Routes.student(s.id)),
+            onLongPress: () => viewModel.toggleSelected(s.id),
+            onTap: viewModel.selecting
+                ? () => viewModel.toggleSelected(s.id)
+                : () => Navigator.of(context).pushNamed(Routes.student(s.id)),
           );
         },
       ),

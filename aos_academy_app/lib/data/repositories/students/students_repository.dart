@@ -25,6 +25,10 @@ abstract class StudentsRepository extends ChangeNotifier {
   /// Send login again (#11): a new password, sent and shown once.
   Future<Result<StudentLogin>> sendLoginAgain(int id);
 
+  /// Change level with a reason (#12), for one or many students. Each is
+  /// saved as a Promotion. Returns how many changed.
+  Future<Result<int>> changeLevel(List<int> studentIds, {required int toLevel, required String reason});
+
   /// Delete (#11), after the academy typed the name.
   Future<Result<void>> deleteStudent(int id, {required String confirmName});
 }

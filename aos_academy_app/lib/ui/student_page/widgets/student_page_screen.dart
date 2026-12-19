@@ -1,7 +1,6 @@
 // AOS26: A-08 Student page (ticket #10): details, the growth graph, the marks
 // table (test, date, level, marks, time), certificates and level changes.
-// The menu has Edit, Send login again and Delete (#11); Change level comes
-// with #12.
+// The menu has Edit, Send login again and Delete (#11), and Change level (#12).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +11,7 @@ import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/error_message.dart';
 import '../../core/ui/login_once_view.dart';
+import '../../change_level/widgets/change_level_sheet.dart';
 import '../view_models/student_page_viewmodel.dart';
 import 'growth_graph.dart';
 
@@ -35,11 +35,13 @@ class StudentPageScreen extends StatelessWidget {
                   key: const Key('student-menu'),
                   onSelected: (action) => switch (action) {
                     _Action.edit => Navigator.of(context).pushNamed(Routes.editStudent, arguments: page.detail),
+                    _Action.level => _changeLevel(context, viewModel),
                     _Action.login => _sendLoginAgain(context, viewModel),
                     _Action.delete => _delete(context, viewModel, page),
                   },
                   itemBuilder: (_) => const [
                     PopupMenuItem(value: _Action.edit, key: Key('student-edit'), child: Text('Edit')),
+                    PopupMenuItem(value: _Action.level, key: Key('student-change-level'), child: Text('Change level')),
                     PopupMenuItem(value: _Action.login, key: Key('student-login'), child: Text('Send login again')),
                     PopupMenuItem(value: _Action.delete, key: Key('student-delete'), child: Text('Delete')),
                   ],
@@ -209,10 +211,15 @@ class _MarksTable extends StatelessWidget {
   }
 }
 
-enum _Action { edit, login, delete }
+enum _Action { edit, level, login, delete }
 
 void _snack(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+Future<void> _changeLevel(BuildContext context, StudentPageViewModel viewModel) async {
+  final changed = await showChangeLevel(context, viewModel.changeLevel());
+  if (changed != null && context.mounted) _snack(context, levelChangedWords(changed));
+}
 
 Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewModel) async {
   await viewModel.sendLoginAgain.execute();

@@ -9,6 +9,7 @@ import 'package:aos_academy_app/domain/models/academy.dart';
 import 'package:aos_academy_app/domain/models/academy_profile.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/domain/models/home_summary.dart';
+import 'package:aos_academy_app/domain/models/level.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
 import 'package:aos_academy_app/utils/result.dart';
@@ -217,6 +218,7 @@ class FakeApiClient implements ApiClient {
           detail: _detail(row),
           results: row.results,
           certificates: row.certificates,
+          levelHistory: row.levelHistory,
           canDelete: DeleteDecision(ok: row.deleteBlockedReason == null, reason: row.deleteBlockedReason),
         ));
       case Failure(:final error):
@@ -314,6 +316,53 @@ class FakeApiClient implements ApiClient {
       case Failure(:final error):
         return Result.failure(error);
     }
+  }
+
+  /// Every Change level sent (#12), in order.
+  final List<({List<int> studentIds, int toLevel, String reason})> levelChanges = [];
+
+  @override
+  Future<Result<int>> changeLevel(List<int> studentIds, {required int toLevel, required String reason}) async {
+    final FakeAcademy a;
+    switch (signedIn()) {
+      case Ok(:final value):
+        a = value;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+    if (toLevel < 0 || toLevel > 8) {
+      return const Result.failure(ApiException(status: 400, code: 'INVALID', message: 'Choose the new level.', field: 'toLevel'));
+    }
+    if (reason.trim().isEmpty) {
+      return const Result.failure(
+        ApiException(status: 400, code: 'REQUIRED', message: 'Say why the level changes.', field: 'reason'),
+      );
+    }
+    if (a.standing == 'expired') return Result.failure(_notActive('change levels'));
+    final rows = students.where((s) => s.academyId == a.id && studentIds.contains(s.student.id)).toList();
+    if (rows.length != studentIds.toSet().length) {
+      return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such student.'));
+    }
+    levelChanges.add((studentIds: studentIds, toLevel: toLevel, reason: reason));
+    var changed = 0;
+    for (final row in rows.where((r) => r.student.level != toLevel)) {
+      final s = row.student;
+      row.levelHistory.insert(
+        0,
+        LevelChange(fromLevelName: s.levelName, toLevelName: levelNameOf(toLevel), changedAt: DateTime(2027, 1, 12), note: reason),
+      );
+      row.student = Student(
+        id: s.id,
+        name: s.name,
+        level: toLevel,
+        levelName: levelNameOf(toLevel),
+        status: s.status,
+        statusWords: s.statusWords,
+        rollNo: s.rollNo,
+      );
+      changed++;
+    }
+    return Result.ok(changed);
   }
 
   /// The passwords handed out by Add and send login and Approve, by student id.

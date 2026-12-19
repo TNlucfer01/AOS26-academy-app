@@ -107,4 +107,24 @@ void main() {
     );
     expect(failureOf(await api.getMe()).code, 'BAD_ANSWER');
   });
+
+  test('change level posts the students, the level and the reason (#12)', () async {
+    late http.Request sent;
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        sent = req;
+        return http.Response(jsonEncode({'changed': 2, 'toLevel': 3, 'toLevelName': 'Level 3'}), 200);
+      }),
+    );
+    final result = await api.changeLevel([11, 13], toLevel: 3, reason: 'Passed');
+    expect(sent.method, 'POST');
+    expect(sent.url.toString(), 'https://api.test/api/academy/students/level');
+    expect(jsonDecode(sent.body), {
+      'studentIds': [11, 13],
+      'toLevel': 3,
+      'reason': 'Passed',
+    });
+    expect((result as Ok).value, 2);
+  });
 }

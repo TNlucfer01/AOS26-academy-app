@@ -10,6 +10,7 @@ import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../change_level/view_models/change_level_viewmodel.dart';
 
 class StudentPageViewModel extends ChangeNotifier {
   StudentPageViewModel({required StudentsRepository studentsRepository, required this.studentId})
@@ -24,6 +25,13 @@ class StudentPageViewModel extends ChangeNotifier {
   final int studentId;
 
   late final Command0<void> load;
+
+  /// The Change level sheet for this student (#12).
+  ChangeLevelViewModel changeLevel() => ChangeLevelViewModel(
+        studentsRepository: _students,
+        studentIds: [studentId],
+        currentLevel: page?.detail.student.level,
+      );
   late final Command0<StudentLogin> sendLoginAgain;
 
   /// Delete, with the name the academy typed.

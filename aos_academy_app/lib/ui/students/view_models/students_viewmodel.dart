@@ -1,6 +1,7 @@
 // AOS26: A-06 Students (ticket #8): the academy's students as flat rows, with
 // search and level and status chips (AD-3). The server filters; the chips'
 // status words come from the server too. Approve on a waiting row (#9).
+// Press and hold picks rows for Change level (#12).
 
 import 'dart:async';
 
@@ -11,6 +12,7 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../change_level/view_models/change_level_viewmodel.dart';
 
 class StudentsViewModel extends ChangeNotifier {
   StudentsViewModel({required StudentsRepository studentsRepository, this.searchDelay = const Duration(milliseconds: 350)})
@@ -35,6 +37,30 @@ class StudentsViewModel extends ChangeNotifier {
         final ApiException e => e,
         _ => null,
       };
+
+  final Set<int> _selected = {};
+
+  /// The rows picked for Change level (#12), by student id.
+  Set<int> get selected => Set.unmodifiable(_selected);
+
+  /// True while rows are being picked: a tap then picks or drops a row.
+  bool get selecting => _selected.isNotEmpty;
+
+  /// Press and hold a row to start picking; tap more rows to add them.
+  void toggleSelected(int studentId) {
+    if (!_selected.remove(studentId)) _selected.add(studentId);
+    notifyListeners();
+  }
+
+  void clearSelection() {
+    if (_selected.isEmpty) return;
+    _selected.clear();
+    notifyListeners();
+  }
+
+  /// The Change level sheet for the picked rows.
+  ChangeLevelViewModel changeLevelForSelected() =>
+      ChangeLevelViewModel(studentsRepository: _students, studentIds: _selected.toList()..sort());
 
   /// A student was added or approved somewhere: show the list as it is now.
   void _reload() => load.execute();
