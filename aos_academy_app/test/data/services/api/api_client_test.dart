@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
+import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -357,5 +358,37 @@ void main() {
     expect(results.levels.single.rows.single.marksWords, '46/50');
     expect(results.notTaken.single.name, 'Ravi M.');
     expect((await api.remindNotTaken(4) as Ok).value, 2);
+  });
+
+  test('Close early and Change end time post to the academy routes (#19)', () async {
+    final row = {'id': 4, 'name': 'Weekly 14', 'statusWords': 'Running', 'timeLimitMinutes': 10};
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        expect(req.method, 'POST');
+        if (req.url.path == '/api/academy/assessments/4/close') {
+          return http.Response(
+            jsonEncode({
+              'assessment': {...row, 'status': 'closed', 'statusWords': 'Closed'},
+              'creditsReturned': 2,
+            }),
+            200,
+          );
+        }
+        expect(req.url.path, '/api/academy/assessments/4/end-time');
+        expect(jsonDecode(req.body), {'endsAt': '2027-01-25T14:30:00.000Z'});
+        return http.Response(
+          jsonEncode({
+            'assessment': {...row, 'status': 'sent', 'endsAt': '2027-01-25T14:30:00.000Z'},
+          }),
+          200,
+        );
+      }),
+    );
+    final closed = (await api.closeAssessment(4) as Ok<CloseResult>).value;
+    expect([closed.assessment.status, closed.creditsReturned], ['closed', 2]);
+    // An end picked in India time goes as UTC.
+    final moved = (await api.moveEndTime(4, DateTime.utc(2027, 1, 25, 14, 30)) as Ok<Assessment>).value;
+    expect(moved.endsAt, DateTime.utc(2027, 1, 25, 14, 30));
   });
 }

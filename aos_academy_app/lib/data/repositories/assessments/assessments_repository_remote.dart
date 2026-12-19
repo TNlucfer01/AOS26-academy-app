@@ -32,6 +32,12 @@ class AssessmentsRepositoryRemote extends AssessmentsRepository {
   @override
   Future<Result<int>> remind(int id) => _api.remindNotTaken(id);
 
+  @override
+  Future<Result<CloseResult>> close(int id) => _changed(_api.closeAssessment(id));
+
+  @override
+  Future<Result<Assessment>> moveEnd(int id, DateTime endsAt) => _changed(_api.moveEndTime(id, endsAt));
+
   /// Tells the listening screens to reload after a change that worked.
   Future<Result<T>> _changed<T>(Future<Result<T>> call) async {
     final result = await call;
