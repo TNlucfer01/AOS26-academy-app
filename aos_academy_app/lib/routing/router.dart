@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
+import '../data/repositories/payments/payments_repository.dart';
 import '../data/repositories/profile/profile_repository.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../data/services/external_link_service.dart';
@@ -20,6 +21,8 @@ import '../ui/change_password/view_models/change_password_viewmodel.dart';
 import '../ui/change_password/widgets/change_password_screen.dart';
 import '../ui/competitions/view_models/competition_viewmodel.dart';
 import '../ui/competitions/widgets/competition_screen.dart';
+import '../ui/payment/view_models/payment_viewmodel.dart';
+import '../ui/payment/widgets/payment_screen.dart';
 import '../ui/plan/widgets/plan_screen.dart';
 import '../domain/models/student_page.dart';
 import '../domain/models/competition.dart';
@@ -98,6 +101,7 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         builder: (context) => CompetitionScreen(
           viewModel: CompetitionViewModel(
             competitionsRepository: context.read<CompetitionsRepository>(),
+            links: context.read<ExternalLinkService>(),
             competitionId: settings.arguments! as int,
           ),
         ),
@@ -107,7 +111,18 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         builder: (context) => RegisterStudentsScreen(
           viewModel: RegisterStudentsViewModel(
             competitionsRepository: context.read<CompetitionsRepository>(),
+            links: context.read<ExternalLinkService>(),
             competitionId: settings.arguments! as int,
+          ),
+        ),
+      ),
+    Routes.payment => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) => PaymentScreen(
+          viewModel: PaymentViewModel(
+            paymentsRepository: context.read<PaymentsRepository>(),
+            competitionsRepository: context.read<CompetitionsRepository>(),
+            paymentId: settings.arguments! as int,
           ),
         ),
       ),

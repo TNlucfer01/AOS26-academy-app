@@ -7,19 +7,38 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../data/services/api/api_exception.dart';
+import '../../../data/services/external_link_service.dart';
 import '../../../domain/models/competition.dart';
+import '../../../domain/models/payment.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../competitions/view_models/competition_viewmodel.dart';
 
 class RegisterStudentsViewModel extends ChangeNotifier {
-  RegisterStudentsViewModel({required CompetitionsRepository competitionsRepository, required this.competitionId})
-      : _competitions = competitionsRepository {
+  RegisterStudentsViewModel({
+    required CompetitionsRepository competitionsRepository,
+    required ExternalLinkService links,
+    required this.competitionId,
+  })  : _competitions = competitionsRepository,
+        _links = links {
     load = Command0<void>(_load)..execute();
     register = Command0<RegisterResult>(_register);
+    pay = Command1<PayLink, List<int>>((ids) => openPayLink(_competitions, _links, competitionId, ids));
   }
 
   final CompetitionsRepository _competitions;
+  final ExternalLinkService _links;
+
+  /// After Register and pay (#15): the link for the new entries.
+  late final Command1<PayLink, List<int>> pay;
+
+  /// Why the payment link didn't open, in the server's words.
+  String? get payError => switch (pay.error) {
+        final ApiException e => e.message,
+        null => null,
+        _ => 'Something went wrong. Please try again.',
+      };
   final int competitionId;
 
   late final Command0<void> load;
