@@ -185,8 +185,10 @@ class _EntryRow extends StatelessWidget {
   }
 }
 
-void _snack(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+/// Shows [text] at once, replacing any message still on screen.
+void _snack(BuildContext context, String text) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(text)));
 
 Future<void> _moveSlot(
   BuildContext context,

@@ -31,6 +31,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  // The Waiting for payment screen spins until the payment settles, so it
+  // never "settles" for pumpAndSettle; pump a few frames instead.
+  Future<void> pumpWaiting(WidgetTester tester) async {
+    for (var i = 0; i < 5; i += 1) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
   testWidgets('pay for chosen unpaid entries: the link opens, then Waiting for payment, then Paid', (tester) async {
     await openCompetition(tester, 1); // Anitha (entry 2) is unpaid
     await tester.tap(find.byKey(const Key('competition-pay')));
@@ -39,7 +47,7 @@ void main() {
     expect(find.text('Pay ₹150'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('pay-confirm')));
-    await tester.pumpAndSettle();
+    await pumpWaiting(tester);
     expect(services.links.openedOverApp.single.toString(), 'https://rzp.io/i/fake500');
     expect(find.text('Waiting for payment'), findsOneWidget);
 
@@ -61,7 +69,7 @@ void main() {
     await tester.tap(find.byKey(const Key('competition-pay')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pay-confirm')));
-    await tester.pumpAndSettle();
+    await pumpWaiting(tester);
     services.api.settlePayment(500);
     await tester.tap(find.byKey(const Key('payment-check')));
     await tester.pumpAndSettle();
@@ -73,7 +81,7 @@ void main() {
     await tester.tap(find.byKey(const Key('competition-pay')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pay-confirm')));
-    await tester.pumpAndSettle();
+    await pumpWaiting(tester);
     services.api.settlePayment(500, state: 'failed');
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
@@ -140,7 +148,7 @@ void main() {
     await tester.tap(find.byKey(const Key('register-student-14')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('register-pay')));
-    await tester.pumpAndSettle();
+    await pumpWaiting(tester);
 
     expect(find.text('Waiting for payment'), findsOneWidget);
     final payment = services.api.payments.values.single;
