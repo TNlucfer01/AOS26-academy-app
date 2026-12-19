@@ -7,19 +7,19 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/home/home_repository.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
-import '../../../utils/command.dart';
+import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
-import '../../../utils/result.dart';
 
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel({required HomeRepository homeRepository}) : _home = homeRepository {
     _home.addListener(notifyListeners);
-    load = Command0<void>(_load)..execute();
+    // HomeRepository already listens to sibling repositories and refreshes.
+    load = ScreenLoader<HomeSummary>(_home.refresh);
   }
 
   final HomeRepository _home;
 
-  late final Command0<void> load;
+  late final ScreenLoader<HomeSummary> load;
 
   HomeSummary? get summary => _home.summary;
 
@@ -28,15 +28,9 @@ class HomeViewModel extends ChangeNotifier {
 
   String? get loadError => load.errorMessage;
 
-  Future<Result<void>> _load() async {
-    return switch (await _home.refresh()) {
-      Ok() => const Result.ok(null),
-      Failure(:final error) => Result.failure(error),
-    };
-  }
-
   @override
   void dispose() {
+    load.dispose();
     _home.removeListener(notifyListeners);
     super.dispose();
   }

@@ -56,5 +56,11 @@ class CompetitionsRepositoryRemote extends CompetitionsRepository with NotifyOnO
       notifyOnOk(_api.withdrawEntry(competitionId, registrationId));
 
   @override
-  void paymentSettled() => notifyListeners();
+  Future<Result<AcademyPayment>> getPayment(int id) async {
+    final result = await _api.getPayment(id);
+    if (result case Ok(:final value) when value.done && value.competitionId != null) {
+      notifyListeners();
+    }
+    return result;
+  }
 }

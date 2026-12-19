@@ -33,6 +33,7 @@ abstract class CompetitionsRepository extends ChangeNotifier {
   /// Withdraws an unpaid entry, until registration closes (#15).
   Future<Result<void>> withdraw(int competitionId, int registrationId);
 
-  /// A payment settled elsewhere (A-17): screens reload to show Paid.
-  void paymentSettled();
+  /// Reads one payment until the server settles it (#15). Listening screens
+  /// reload when a competition payment finishes.
+  Future<Result<AcademyPayment>> getPayment(int id);
 }

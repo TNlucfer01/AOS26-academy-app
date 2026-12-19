@@ -52,7 +52,7 @@ class CompetitionScreen extends StatelessWidget {
                           label: const Text('Register students'),
                         ),
                       ],
-                      if (entries.competition.canRegister && viewModel.unpaid.isNotEmpty) ...[
+                      if (entries.canPay) ...[
                         const SizedBox(height: AppSizes.space2),
                         OutlinedButton.icon(
                           key: const Key('competition-pay'),
@@ -166,7 +166,7 @@ class _EntryRow extends StatelessWidget {
             itemBuilder: (_) => [
               PopupMenuItem(value: _EntryAction.move, key: Key('entry-move-${r.id}'), child: const Text('Move slot')),
               // Paid entries can't be withdrawn.
-              if (!r.paid)
+              if (r.withdrawable)
                 PopupMenuItem(
                   value: _EntryAction.withdraw,
                   key: Key('entry-withdraw-${r.id}'),
@@ -246,7 +246,7 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
   final chosen = await showModalBottomSheet<List<int>>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => _PaySheet(unpaid: viewModel.unpaid, feePerStudentPaise: competition.feePerStudentPaise),
+    builder: (_) => _PaySheet(unpaid: viewModel.unpaid, competition: competition),
   );
   if (chosen == null || chosen.isEmpty || !context.mounted) return;
   await viewModel.pay.execute(chosen);
@@ -261,10 +261,10 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
 }
 
 class _PaySheet extends StatefulWidget {
-  const _PaySheet({required this.unpaid, required this.feePerStudentPaise});
+  const _PaySheet({required this.unpaid, required this.competition});
 
   final List<Registration> unpaid;
-  final int feePerStudentPaise;
+  final Competition competition;
 
   @override
   State<_PaySheet> createState() => _PaySheetState();
@@ -275,7 +275,7 @@ class _PaySheetState extends State<_PaySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final total = _chosen.length * widget.feePerStudentPaise;
+    final total = widget.competition.feeTotal(_chosen.length);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(AppSizes.space4),

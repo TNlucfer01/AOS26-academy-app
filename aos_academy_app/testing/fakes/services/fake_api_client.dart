@@ -1,21 +1,20 @@
-// AOS26: a fake ApiClient for widget tests (seam 2). It answers like the
-// backend (TNlucfer01/AOS26 back/src/controllers/academyAuth.controller.js),
-// from a few pretend academies kept in memory.
+// AOS26: a fake backend for tests (seam 2), speaking real JSON over a fake
+// http.Client so every test runs through the real ApiClient, ApiSession, and
+// every model's fromJson parser.
+
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
-import 'package:aos_academy_app/data/services/api/model/login_response.dart';
-import 'package:aos_academy_app/domain/models/academy.dart';
-import 'package:aos_academy_app/domain/models/academy_profile.dart';
+import 'package:aos_academy_app/data/services/api/api_session.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
-import 'package:aos_academy_app/domain/models/home_summary.dart';
-import 'package:aos_academy_app/domain/models/payment.dart';
 import 'package:aos_academy_app/domain/models/level.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
-import 'package:aos_academy_app/utils/result.dart';
+import 'package:http/http.dart' as http;
 
 import '../../models/fake_academy.dart';
 import '../../models/fake_assessments.dart';
@@ -27,19 +26,65 @@ part 'fake_api_auth.dart';
 part 'fake_api_competitions.dart';
 part 'fake_api_assessments.dart';
 
-abstract class _FakeApiBase implements ApiClient {
+const _utf8JsonHeaders = {'content-type': 'application/json; charset=utf-8'};
+
+http.Response _jsonOk(Map<String, dynamic> body, [int status = 200]) =>
+    http.Response(jsonEncode(body), status, headers: _utf8JsonHeaders);
+
+http.Response _jsonError(
+  int status,
+  String code,
+  String message, {
+  String? field,
+  Map<String, dynamic> details = const {},
+}) =>
+    http.Response(
+      jsonEncode({
+        'error': {
+          'code': code,
+          'message': message,
+          'field': ?field,
+          ...details,
+        },
+      }),
+      status,
+      headers: _utf8JsonHeaders,
+    );
+
+class _DispatchClient extends http.BaseClient {
+  Future<http.Response> Function(http.Request request)? handler;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final req = request as http.Request;
+    final res = await handler!(req);
+    return http.StreamedResponse(
+      Stream<List<int>>.value(res.bodyBytes),
+      res.statusCode,
+      headers: res.headers,
+      request: request,
+    );
+  }
+}
+
+abstract class _FakeApiBase extends ApiClient {
   _FakeApiBase({
+    required _DispatchClient transport,
     List<FakeAcademy>? academies,
     List<FakeStudent>? students,
     List<FakeCompetition>? competitions,
     List<FakeRegistration>? registrations,
     List<FakeAssessment>? assessments,
     this.markitechWhatsapp = '+91 98765 43210',
-  })  : assessments = assessments ?? defaultFakeAssessments(),
+  })  : _transport = transport,
+        assessments = assessments ?? defaultFakeAssessments(),
         academies = academies ?? defaultFakeAcademies(),
         students = students ?? defaultFakeStudents(),
         competitions = competitions ?? defaultFakeCompetitions(),
-        registrations = registrations ?? defaultFakeRegistrations();
+        registrations = registrations ?? defaultFakeRegistrations(),
+        super(baseUrl: 'https://fake.test', session: ApiSession(), client: transport);
+
+  final _DispatchClient _transport;
 
   final List<FakeAcademy> academies;
 
@@ -62,15 +107,6 @@ abstract class _FakeApiBase implements ApiClient {
   final List<FakeCompetition> competitions;
   final List<FakeRegistration> registrations;
 
-  @override
-  String get baseUrl => 'https://fake.test';
-
-  @override
-  TokenProvider? tokenProvider;
-
-  @override
-  void Function()? onSessionEnded;
-
   /// Set to make every call fail as if the phone had no internet.
   bool offline = false;
 
@@ -86,33 +122,25 @@ abstract class _FakeApiBase implements ApiClient {
     return null;
   }
 
-  /// The academy for the current token, or the failure the server would send.
-  Result<FakeAcademy> signedIn() {
-    if (offline) return const Result.failure(ApiException.offline());
-    final token = tokenProvider?.call();
-    final id = token == null ? null : _tokens[token];
-    if (id == null || ended.contains(token)) {
-      // Like the real client: a request with a token that has ended.
-      if (token != null) onSessionEnded?.call();
-      return const Result.failure(ApiException(
-        status: 401,
-        code: ApiErrorCodes.sessionExpired,
-        message: 'Your session has ended. Please log in again.',
-      ));
-    }
-    return Result.ok(academies.firstWhere((a) => a.id == id));
+  /// Resolves the bearer token on an incoming request to its academy.
+  FakeAcademy? _authenticate(http.Request request) {
+    final header = request.headers['Authorization'];
+    if (header == null || !header.startsWith('Bearer ')) return null;
+    final token = header.substring('Bearer '.length);
+    final id = _tokens[token];
+    if (id == null || ended.contains(token)) return null;
+    return academies.firstWhere((a) => a.id == id);
   }
 
-  ApiException _notActive(String words) => ApiException(
-        status: 409,
-        code: ApiErrorCodes.notActive,
-        message: "Your plan has ended, so you can't $words. Renew your plan to keep going.",
+  http.Response _notActive(String words) => _jsonError(
+        409,
+        ApiErrorCodes.notActive,
+        "Your plan has ended, so you can't $words. Renew your plan to keep going.",
         details: const {
           'offers': ['renew'],
         },
       );
 }
-
 
 class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCompetitions, _FakeAssessments {
   FakeApiClient({
@@ -122,5 +150,34 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCom
     super.registrations,
     super.assessments,
     super.markitechWhatsapp,
-  });
+  }) : super(transport: _DispatchClient()) {
+    _transport.handler = _handle;
+  }
+
+  Future<http.Response> _handle(http.Request request) async {
+    if (offline) throw const SocketException('No internet');
+    final rawPath = request.url.path;
+    final path = rawPath.startsWith('/api/academy') ? rawPath.substring('/api/academy'.length) : rawPath;
+    final method = request.method;
+    final body = request.body.isEmpty ? const <String, dynamic>{} : jsonDecode(request.body) as Map<String, dynamic>;
+    final query = request.url.queryParameters;
+
+    final publicResponse = _routePublicAuth(method, path, body);
+    if (publicResponse != null) return publicResponse;
+
+    final academy = _authenticate(request);
+    if (academy == null) {
+      return _jsonError(
+        401,
+        ApiErrorCodes.sessionExpired,
+        'Your session has ended. Please log in again.',
+      );
+    }
+
+    return _routeAuth(method, path, body, academy) ??
+        _routeStudents(method, path, query, body, academy) ??
+        _routeCompetitions(method, path, body, academy) ??
+        _routeAssessments(method, path, body, academy) ??
+        _jsonError(404, 'NOT_FOUND', 'No route for $method $path.');
+  }
 }

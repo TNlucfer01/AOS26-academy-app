@@ -20,24 +20,17 @@ import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
 import 'api_exception.dart';
+import 'api_session.dart';
 import 'model/login_response.dart';
 
-/// Gives the token to send, or null when nobody is logged in.
-typedef TokenProvider = String? Function();
-
 class ApiClient {
-  ApiClient({required this.baseUrl, http.Client? client}) : _client = client ?? http.Client();
+  ApiClient({required this.baseUrl, ApiSession? session, http.Client? client})
+      : session = session ?? ApiSession(),
+        _client = client ?? http.Client();
 
   final String baseUrl;
+  final ApiSession session;
   final http.Client _client;
-
-  /// Set by the auth repository, so every call carries the current login.
-  TokenProvider? tokenProvider;
-
-  /// Set by the auth repository: called when a request with a token is
-  /// answered "your session has ended" (a new password on another phone, or
-  /// a paused login), so the app goes back to the login screen.
-  void Function()? onSessionEnded;
 
   // The free Render server can take a while to wake up.
   static const _timeout = Duration(seconds: 60);
@@ -236,7 +229,7 @@ class ApiClient {
   }
 
   Map<String, String> _headers() {
-    final token = tokenProvider?.call();
+    final token = session.token;
     return {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
@@ -254,7 +247,7 @@ class ApiClient {
     Future<http.Response> Function() request,
     T Function(Map<String, dynamic>) parse,
   ) async {
-    final sentToken = tokenProvider?.call() != null;
+    final sentToken = session.hasToken;
     final http.Response res;
     try {
       res = await request().timeout(_timeout);
@@ -295,7 +288,7 @@ class ApiClient {
       field: error['field'] as String?,
       details: details,
     );
-    if (exception.isLoggedOut && sentToken) onSessionEnded?.call();
+    if (exception.isLoggedOut && sentToken) session.notifyEnded();
     return Result.failure(exception);
   }
 }

@@ -10,28 +10,29 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/assessments/assessments_repository.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../utils/command.dart';
-import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
-
-/// Who Add students can offer (#20), and the credits left to hold.
-typedef AddChoices = ({int creditsLeft, List<AssessmentStudent> students});
+import '../../../utils/screen_loader.dart';
+import '../../core/command_api_error.dart';
 
 class AssessmentResultsViewModel extends ChangeNotifier {
   AssessmentResultsViewModel({required AssessmentsRepository assessmentsRepository, required this.assessmentId})
       : _assessments = assessmentsRepository {
-    load = Command0<void>(_load)..execute();
+    load = ScreenLoader<AssessmentResults>(
+      () => _assessments.getResults(assessmentId),
+      reloadOn: _assessments,
+    );
     remind = Command0<int>(() => _assessments.remind(assessmentId));
     close = Command0<int>(_close);
     moveEnd = Command1<DateTime, DateTime>(_moveEnd);
-    loadChoices = Command0<AddChoices>(_loadChoices);
-    addStudents = Command1<int, List<int>>(_addStudents);
-    removeStudent = Command1<int, int>(_removeStudent);
+    loadChoices = Command0<AddChoices>(() => _assessments.getAddChoices(assessmentId));
+    addStudents = Command1<int, List<int>>((ids) => _assessments.addStudents(assessmentId, ids));
+    removeStudent = Command1<int, int>((studentId) => _assessments.removeStudent(assessmentId, studentId));
   }
 
   final AssessmentsRepository _assessments;
   final int assessmentId;
 
-  late final Command0<void> load;
+  late final ScreenLoader<AssessmentResults> load;
 
   /// Messages the parents of those who haven't taken it.
   late final Command0<int> remind;
@@ -56,68 +57,23 @@ class AssessmentResultsViewModel extends ChangeNotifier {
   bool get changing =>
       close.running || moveEnd.running || loadChoices.running || addStudents.running || removeStudent.running;
 
-  AssessmentResults? _results;
-  AssessmentResults? get results => _results;
+  AssessmentResults? get results => load.value;
 
   String? errorOf(Command<Object?> command) => command.errorMessage;
 
-  Future<Result<void>> _load() async {
-    final result = await _assessments.getResults(assessmentId);
-    if (result case Ok(:final value)) {
-      _results = value;
-      notifyListeners();
-    }
-    return switch (result) {
-      Ok() => const Result.ok(null),
-      Failure(:final error) => Result.failure(error),
-    };
-  }
+  Future<Result<int>> _close() async => switch (await _assessments.close(assessmentId)) {
+        Ok(:final value) => Result.ok(value.creditsReturned),
+        Failure(:final error) => Result.failure(error),
+      };
 
-  Future<Result<int>> _close() async {
-    final result = await _assessments.close(assessmentId);
-    // Through the command, so a failed reload shows its error and Retry.
-    if (result is Ok<CloseResult>) await load.execute();
-    return switch (result) {
-      Ok(:final value) => Result.ok(value.creditsReturned),
-      Failure(:final error) => Result.failure(error),
-    };
-  }
+  Future<Result<DateTime>> _moveEnd(DateTime endsAt) async => switch (await _assessments.moveEnd(assessmentId, endsAt)) {
+        Ok(:final value) => Result.ok(value.endsAt ?? endsAt),
+        Failure(:final error) => Result.failure(error),
+      };
 
-  Future<Result<DateTime>> _moveEnd(DateTime endsAt) async {
-    final result = await _assessments.moveEnd(assessmentId, endsAt);
-    if (result is Ok<Assessment>) await load.execute();
-    return switch (result) {
-      Ok(:final value) => Result.ok(value.endsAt ?? endsAt),
-      Failure(:final error) => Result.failure(error),
-    };
-  }
-
-  Future<Result<AddChoices>> _loadChoices() async {
-    final assessment = await _assessments.getAssessment(assessmentId);
-    if (assessment is Failure<Assessment>) return Result.failure(assessment.error);
-    final form = await _assessments.getForm();
-    if (form is Failure<AssessmentForm>) return Result.failure(form.error);
-    final a = (assessment as Ok<Assessment>).value;
-    final f = (form as Ok<AssessmentForm>).value;
-    final inIt = {for (final s in a.students) s.id};
-    return Result.ok((
-      creditsLeft: f.creditsLeft,
-      students: [
-        for (final s in f.students)
-          if (!inIt.contains(s.id) && a.levels.contains(s.level)) s,
-      ],
-    ));
-  }
-
-  Future<Result<int>> _addStudents(List<int> studentIds) async {
-    final result = await _assessments.addStudents(assessmentId, studentIds);
-    if (result is Ok<int>) await load.execute();
-    return result;
-  }
-
-  Future<Result<int>> _removeStudent(int studentId) async {
-    final result = await _assessments.removeStudent(assessmentId, studentId);
-    if (result is Ok<int>) await load.execute();
-    return result;
+  @override
+  void dispose() {
+    load.dispose();
+    super.dispose();
   }
 }
