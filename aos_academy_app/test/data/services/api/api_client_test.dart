@@ -21,6 +21,9 @@ const academyJson = {
 
 ApiException failureOf(Result<Object?> result) => (result as Failure).error as ApiException;
 
+// The slot labels hold an en dash, which needs UTF-8, as the server sends.
+const _utf8Json = {'content-type': 'application/json; charset=utf-8'};
+
 void main() {
   test('login posts JSON and returns the token and academy', () async {
     late http.Request sent;
@@ -126,5 +129,62 @@ void main() {
       'reason': 'Passed',
     });
     expect((result as Ok).value, 2);
+  });
+
+  test('competitions and my registrations read the academy routes (#13)', () async {
+    final asked = <String>[];
+    final competition = {
+      'id': 1,
+      'name': 'Spring Cup',
+      'examOpensAt': '2027-01-20T03:30:00.000Z',
+      'slots': [
+        {'hour': 9, 'label': '09:00–10:00'},
+      ],
+      'feePerStudentPaise': 15000,
+      'seats': 10,
+      'seatsLeft': 7,
+      'status': 'registration_open',
+      'statusWords': 'Registration',
+      'canRegister': true,
+      'myCount': 2,
+      'myPaidCount': 1,
+    };
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        asked.add(req.url.path);
+        if (req.url.path.endsWith('/registrations')) {
+          return http.Response(
+            jsonEncode({
+              'competition': competition,
+              'registrations': [
+                {
+                  'id': 5,
+                  'studentId': 11,
+                  'studentName': 'Anu',
+                  'rollNo': 'R-11',
+                  'levelName': 'Level 1',
+                  'slot': 9,
+                  'slotLabel': '09:00–10:00',
+                  'paid': false,
+                  'paidWords': 'Not paid',
+                },
+              ],
+              'unpaidNote': 'Unpaid entries are removed when the first slot opens.',
+            }),
+            200,
+            headers: _utf8Json,
+          );
+        }
+        return http.Response(jsonEncode({'competitions': [competition]}), 200, headers: _utf8Json);
+      }),
+    );
+    final list = (await api.getCompetitions() as Ok).value;
+    expect(list.single.myUnpaidCount, 1);
+    expect(list.single.slots.single.label, '09:00–10:00');
+    final entries = (await api.getCompetitionEntries(1) as Ok).value;
+    expect(entries.registrations.single.paidWords, 'Not paid');
+    expect(entries.unpaidNote, isNotNull);
+    expect(asked, ['/api/academy/competitions', '/api/academy/competitions/1/registrations']);
   });
 }

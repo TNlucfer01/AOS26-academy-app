@@ -1,0 +1,88 @@
+// AOS26: A-09 Competitions tab (ticket #13): one row per competition with
+// its date, fee, seats left and status, and how many of this academy's
+// students are in it. A tap opens the competition.
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../routing/routes.dart';
+import '../../core/themes/app_theme.dart';
+import '../../core/ui/error_message.dart';
+import '../view_models/competitions_viewmodel.dart';
+import 'competition_tile.dart';
+
+class CompetitionsScreen extends StatelessWidget {
+  const CompetitionsScreen({super.key, required this.viewModel});
+
+  final CompetitionsViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([viewModel, viewModel.load]),
+      builder: (context, _) {
+        if (!viewModel.loaded) {
+          if (viewModel.load.running) return const Center(child: CircularProgressIndicator());
+          return Padding(
+            padding: const EdgeInsets.all(AppSizes.space6),
+            child: Center(
+              child: ErrorMessage(
+                message: viewModel.loadError ?? 'Something went wrong. Please try again.',
+                retryKey: const Key('competitions-retry'),
+                onRetry: viewModel.load.execute,
+              ),
+            ),
+          );
+        }
+        final list = viewModel.competitions;
+        return RefreshIndicator(
+          onRefresh: viewModel.load.execute,
+          child: list.isEmpty
+              ? ListView(
+                  children: const [
+                    SizedBox(height: AppSizes.space8),
+                    Center(
+                      child: Text(
+                        'No competitions are open right now.',
+                        key: Key('competitions-empty'),
+                        style: AppText.secondary,
+                      ),
+                    ),
+                  ],
+                )
+              : ListView.separated(
+                  itemCount: list.length,
+                  separatorBuilder: (_, _) => const Divider(),
+                  itemBuilder: (context, i) {
+                    final c = list[i];
+                    final mine = myEntriesWords(c);
+                    return ListTile(
+                      key: Key('competition-${c.id}'),
+                      title: Text(c.name, style: AppText.label),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(competitionFacts(c), style: AppText.secondary),
+                          if (mine != null)
+                            Text(
+                              mine,
+                              key: Key('competition-mine-${c.id}'),
+                              style: AppText.secondary.copyWith(
+                                color: c.myUnpaidCount > 0 ? AppColors.textWarning : AppColors.textBrand,
+                              ),
+                            ),
+                        ],
+                      ),
+                      trailing: Chip(
+                        key: Key('competition-status-${c.id}'),
+                        label: Text(c.statusWords),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onTap: () => Navigator.of(context).pushNamed(Routes.competition, arguments: c.id),
+                    );
+                  },
+                ),
+        );
+      },
+    );
+  }
+}

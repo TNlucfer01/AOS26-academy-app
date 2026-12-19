@@ -38,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('needs-competition-4')));
     await tester.pumpAndSettle();
-    expect(find.text('Competitions will show here.'), findsOneWidget);
+    expect(find.text('Winter Cup'), findsWidgets, reason: "opens that competition's entries");
   });
 
   testWidgets('the last test by level and the top student per level', (tester) async {

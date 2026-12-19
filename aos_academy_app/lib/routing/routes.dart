@@ -22,4 +22,7 @@ abstract final class Routes {
 
   /// Arguments: the StudentDetail to edit.
   static const editStudent = '/students/edit';
+
+  /// A competition and this academy's entries. Arguments: its id (int).
+  static const competition = '/competitions/page';
 }

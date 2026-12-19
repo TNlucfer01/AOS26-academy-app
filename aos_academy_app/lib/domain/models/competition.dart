@@ -1,0 +1,142 @@
+// AOS26: competitions as the Academy app sees them (ticket #13 onward):
+// date, fee, seats left, status, and this academy's own entries.
+
+class CompetitionSlot {
+  const CompetitionSlot({required this.hour, required this.label});
+
+  /// The IST hour the slot starts (9 is 09:00 to 10:00).
+  final int hour;
+
+  /// "09:00–10:00", from the server.
+  final String label;
+
+  factory CompetitionSlot.fromJson(Map<String, dynamic> json) =>
+      CompetitionSlot(hour: (json['hour'] as num).toInt(), label: json['label'] as String);
+}
+
+class Competition {
+  const Competition({
+    required this.id,
+    required this.name,
+    required this.examOpensAt,
+    required this.feePerStudentPaise,
+    required this.seats,
+    required this.seatsLeft,
+    required this.status,
+    required this.statusWords,
+    required this.canRegister,
+    this.slots = const [],
+    this.timeLimitMinutes = 15,
+    this.description,
+    this.myCount = 0,
+    this.myPaidCount = 0,
+  });
+
+  final int id;
+  final String name;
+  final String? description;
+
+  /// When the first slot opens; its day is the exam day.
+  final DateTime examOpensAt;
+  final List<CompetitionSlot> slots;
+  final int timeLimitMinutes;
+  final int feePerStudentPaise;
+  final int seats;
+
+  /// Seats left across every academy.
+  final int seatsLeft;
+
+  /// registration_open | exam_live | marked | results_released
+  final String status;
+
+  /// The server's words for the status (D-74): "Registration", "Results out".
+  final String statusWords;
+
+  /// True while registration is open (#14).
+  final bool canRegister;
+
+  /// This academy's entries, and how many of them are paid.
+  final int myCount;
+  final int myPaidCount;
+  int get myUnpaidCount => myCount - myPaidCount;
+
+  bool get free => feePerStudentPaise == 0;
+
+  factory Competition.fromJson(Map<String, dynamic> json) => Competition(
+        id: (json['id'] as num).toInt(),
+        name: json['name'] as String,
+        description: json['description'] as String?,
+        examOpensAt: DateTime.parse(json['examOpensAt'] as String),
+        slots: [
+          for (final s in (json['slots'] as List<dynamic>? ?? const []))
+            CompetitionSlot.fromJson(s as Map<String, dynamic>),
+        ],
+        timeLimitMinutes: (json['timeLimitMinutes'] as num?)?.toInt() ?? 15,
+        feePerStudentPaise: (json['feePerStudentPaise'] as num).toInt(),
+        seats: (json['seats'] as num).toInt(),
+        seatsLeft: (json['seatsLeft'] as num).toInt(),
+        status: json['status'] as String,
+        statusWords: json['statusWords'] as String,
+        canRegister: json['canRegister'] as bool? ?? false,
+        myCount: (json['myCount'] as num?)?.toInt() ?? 0,
+        myPaidCount: (json['myPaidCount'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// One of this academy's students entered in a competition.
+class Registration {
+  const Registration({
+    required this.id,
+    required this.studentId,
+    required this.studentName,
+    required this.levelName,
+    required this.slot,
+    required this.slotLabel,
+    required this.paid,
+    required this.paidWords,
+    this.rollNo,
+  });
+
+  final int id;
+  final int studentId;
+  final String studentName;
+  final String? rollNo;
+  final String levelName;
+  final int slot;
+  final String slotLabel;
+  final bool paid;
+
+  /// "Paid" or "Not paid", from the server.
+  final String paidWords;
+
+  factory Registration.fromJson(Map<String, dynamic> json) => Registration(
+        id: (json['id'] as num).toInt(),
+        studentId: (json['studentId'] as num).toInt(),
+        studentName: json['studentName'] as String,
+        rollNo: json['rollNo'] as String?,
+        levelName: json['levelName'] as String,
+        slot: (json['slot'] as num).toInt(),
+        slotLabel: json['slotLabel'] as String,
+        paid: json['paid'] as bool,
+        paidWords: json['paidWords'] as String,
+      );
+}
+
+/// A competition with this academy's entries in it (A-10).
+class CompetitionEntries {
+  const CompetitionEntries({required this.competition, this.registrations = const [], this.unpaidNote});
+
+  final Competition competition;
+  final List<Registration> registrations;
+
+  /// "Unpaid entries are removed when the first slot opens.", while any are unpaid.
+  final String? unpaidNote;
+
+  factory CompetitionEntries.fromJson(Map<String, dynamic> json) => CompetitionEntries(
+        competition: Competition.fromJson(json['competition'] as Map<String, dynamic>),
+        registrations: [
+          for (final r in json['registrations'] as List<dynamic>) Registration.fromJson(r as Map<String, dynamic>),
+        ],
+        unpaidNote: json['unpaidNote'] as String?,
+      );
+}

@@ -7,6 +7,7 @@ import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/data/services/api/model/login_response.dart';
 import 'package:aos_academy_app/domain/models/academy.dart';
 import 'package:aos_academy_app/domain/models/academy_profile.dart';
+import 'package:aos_academy_app/domain/models/competition.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/domain/models/home_summary.dart';
 import 'package:aos_academy_app/domain/models/level.dart';
@@ -15,18 +16,30 @@ import 'package:aos_academy_app/domain/models/student_page.dart';
 import 'package:aos_academy_app/utils/result.dart';
 
 import '../../models/fake_academy.dart';
+import '../../models/fake_competitions.dart';
 import '../../models/fake_students.dart';
 
 class FakeApiClient implements ApiClient {
-  FakeApiClient({List<FakeAcademy>? academies, List<FakeStudent>? students, this.markitechWhatsapp = '+91 98765 43210'})
-      : academies = academies ?? defaultFakeAcademies(),
-        students = students ?? defaultFakeStudents();
+  FakeApiClient({
+    List<FakeAcademy>? academies,
+    List<FakeStudent>? students,
+    List<FakeCompetition>? competitions,
+    List<FakeRegistration>? registrations,
+    this.markitechWhatsapp = '+91 98765 43210',
+  })  : academies = academies ?? defaultFakeAcademies(),
+        students = students ?? defaultFakeStudents(),
+        competitions = competitions ?? defaultFakeCompetitions(),
+        registrations = registrations ?? defaultFakeRegistrations();
 
   final List<FakeAcademy> academies;
 
   /// Every academy's students; each call only sees the signed-in academy's.
   final List<FakeStudent> students;
   final String? markitechWhatsapp;
+
+  /// Every competition, and every academy's entries (#13 onward).
+  final List<FakeCompetition> competitions;
+  final List<FakeRegistration> registrations;
 
   @override
   String get baseUrl => 'https://fake.test';
@@ -313,6 +326,68 @@ class FakeApiClient implements ApiClient {
         }
         students.remove(value);
         return const Result.ok(null);
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  // ---- Competitions (#13). No plan check: they work with an expired plan (D-64).
+
+  Competition _competition(FakeCompetition c, int academyId) {
+    final all = registrations.where((r) => r.competitionId == c.id);
+    final mine = all.where((r) => r.academyId == academyId);
+    return Competition(
+      id: c.id,
+      name: c.name,
+      examOpensAt: c.examOpensAt,
+      slots: c.slots,
+      feePerStudentPaise: c.feePerStudentPaise,
+      seats: c.seats,
+      seatsLeft: (c.seats - all.length).clamp(0, c.seats),
+      status: c.status,
+      statusWords: c.statusWords,
+      canRegister: c.status == 'registration_open',
+      myCount: mine.length,
+      myPaidCount: mine.where((r) => r.paid).length,
+    );
+  }
+
+  @override
+  Future<Result<List<Competition>>> getCompetitions() async {
+    switch (signedIn()) {
+      case Ok(:final value):
+        final shown = competitions.where(
+          (c) =>
+              c.status == 'registration_open' ||
+              registrations.any((r) => r.competitionId == c.id && r.academyId == value.id),
+        );
+        final open = shown.where((c) => c.status == 'registration_open');
+        final later = shown.where((c) => c.status != 'registration_open');
+        return Result.ok([for (final c in [...open, ...later]) _competition(c, value.id)]);
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  @override
+  Future<Result<CompetitionEntries>> getCompetitionEntries(int competitionId) async {
+    switch (signedIn()) {
+      case Ok(:final value):
+        final c = competitions.where((c) => c.id == competitionId).firstOrNull;
+        if (c == null) {
+          return const Result.failure(ApiException(status: 404, code: 'NOT_FOUND', message: 'No such competition.'));
+        }
+        final mine = [
+          for (final r in registrations)
+            if (r.competitionId == c.id && r.academyId == value.id) r.toModel(),
+        ];
+        return Result.ok(CompetitionEntries(
+          competition: _competition(c, value.id),
+          registrations: mine,
+          unpaidNote: c.status == 'registration_open' && mine.any((r) => !r.paid)
+              ? 'Unpaid entries are removed when the first slot opens.'
+              : null,
+        ));
       case Failure(:final error):
         return Result.failure(error);
     }

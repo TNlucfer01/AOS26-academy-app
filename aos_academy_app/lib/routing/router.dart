@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
+import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/profile/profile_repository.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../data/services/external_link_service.dart';
@@ -17,6 +18,8 @@ import '../ui/add_student/view_models/add_student_viewmodel.dart';
 import '../ui/add_student/widgets/add_student_screen.dart';
 import '../ui/change_password/view_models/change_password_viewmodel.dart';
 import '../ui/change_password/widgets/change_password_screen.dart';
+import '../ui/competitions/view_models/competition_viewmodel.dart';
+import '../ui/competitions/widgets/competition_screen.dart';
 import '../ui/plan/widgets/plan_screen.dart';
 import '../domain/models/student_page.dart';
 import '../ui/edit_student/view_models/edit_student_viewmodel.dart';
@@ -84,6 +87,15 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           viewModel: EditStudentViewModel(
             studentsRepository: context.read<StudentsRepository>(),
             detail: settings.arguments! as StudentDetail,
+          ),
+        ),
+      ),
+    Routes.competition => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) => CompetitionScreen(
+          viewModel: CompetitionViewModel(
+            competitionsRepository: context.read<CompetitionsRepository>(),
+            competitionId: settings.arguments! as int,
           ),
         ),
       ),
