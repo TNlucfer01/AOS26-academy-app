@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/auth/auth_repository.dart';
+import '../../../data/repositories/home/home_repository.dart';
 import '../../../data/services/external_link_service.dart';
 import '../../auth/login/view_models/login_viewmodel.dart';
 import '../../auth/login/widgets/login_screen.dart';
+import '../../home/view_models/home_viewmodel.dart';
 import '../../shell/view_models/shell_viewmodel.dart';
 import '../../shell/widgets/app_shell.dart';
 import '../view_models/offline_viewmodel.dart';
@@ -28,7 +30,10 @@ class AuthGate extends StatelessWidget {
       AuthStatus.loggedOut => LoginScreen(
           viewModel: LoginViewModel(authRepository: auth, links: context.read<ExternalLinkService>()),
         ),
-      AuthStatus.loggedIn => AppShell(viewModel: ShellViewModel(authRepository: auth)),
+      AuthStatus.loggedIn => AppShell(
+          viewModel: ShellViewModel(authRepository: auth, homeRepository: context.read<HomeRepository>()),
+          homeViewModel: HomeViewModel(homeRepository: context.read<HomeRepository>()),
+        ),
       AuthStatus.offline => OfflineScreen(viewModel: OfflineViewModel(authRepository: auth)),
     };
   }

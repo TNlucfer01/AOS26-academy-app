@@ -10,6 +10,8 @@ import 'package:provider/single_child_widget.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
+import '../data/repositories/home/home_repository.dart';
+import '../data/repositories/home/home_repository_remote.dart';
 import '../data/repositories/profile/profile_repository.dart';
 import '../data/repositories/profile/profile_repository_remote.dart';
 import '../data/services/api/api_client.dart';
@@ -30,6 +32,12 @@ List<SingleChildWidget> repositories() => [
           apiClient: context.read<ApiClient>(),
           tokenStorage: context.read<TokenStorageService>(),
         )..start(),
+      ),
+      ChangeNotifierProvider<HomeRepository>(
+        create: (context) => HomeRepositoryRemote(
+          apiClient: context.read<ApiClient>(),
+          authRepository: context.read<AuthRepository>(),
+        ),
       ),
       Provider<ProfileRepository>(
         create: (context) => ProfileRepositoryRemote(apiClient: context.read<ApiClient>()),

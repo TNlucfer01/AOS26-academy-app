@@ -15,12 +15,25 @@ class FakeAcademy {
     this.phone = '9876500000',
     this.whatsapp,
     this.address,
+    this.studentsUsed = 12,
+    this.studentLimit = 50,
+    this.creditsLeft = 165,
+    this.creditsTotal = 200,
+    this.planWarning,
   });
 
   final String ownerName;
   final String phone;
   final String? whatsapp;
   final String? address;
+
+  // Home (#6)
+  int studentsUsed;
+  int studentLimit;
+  int creditsLeft;
+  int creditsTotal;
+  DateTime planEndsAt = DateTime.utc(2027, 1, 31);
+  String? planWarning;
 
   final int id;
   final String name;
@@ -38,7 +51,7 @@ class FakeAcademy {
         email: email,
         standing: standing,
         standingWords: standing == 'expired' ? 'Expired' : 'Active',
-        planEndsAt: DateTime.utc(2027, 1, 31),
+        planEndsAt: planEndsAt,
       );
 }
 

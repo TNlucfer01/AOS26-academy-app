@@ -1,0 +1,15 @@
+// AOS26: Home's tiles and the plan standing (#6). Kept here, not in one view
+// model, because the expired banner shows on every tab.
+
+import 'package:flutter/foundation.dart';
+
+import '../../../domain/models/home_summary.dart';
+import '../../../utils/result.dart';
+
+abstract class HomeRepository extends ChangeNotifier {
+  /// The last summary from the server, or null before the first load.
+  HomeSummary? get summary;
+
+  /// Asks the server again.
+  Future<Result<HomeSummary>> refresh();
+}
