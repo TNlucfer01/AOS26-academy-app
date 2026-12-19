@@ -32,7 +32,7 @@ class RegisterStudentsScreen extends StatelessWidget {
     if (payNow && !value.free) {
       await viewModel.pay.execute(value.registrationIds);
       if (viewModel.pay.result case Ok(value: final link)) {
-        await navigator.pushReplacementNamed(Routes.payment, arguments: link.paymentId);
+        await navigator.pushReplacementNamed(Routes.payment(link.paymentId));
         return;
       }
       // Registered, but the link didn't open: they can pay from the competition.

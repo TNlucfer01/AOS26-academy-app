@@ -77,7 +77,7 @@ class CompetitionsScreen extends StatelessWidget {
                         label: Text(c.statusWords),
                         visualDensity: VisualDensity.compact,
                       ),
-                      onTap: () => Navigator.of(context).pushNamed(Routes.competition, arguments: c.id),
+                      onTap: () => Navigator.of(context).pushNamed(Routes.competition(c.id)),
                     );
                   },
                 ),

@@ -102,7 +102,7 @@ class _Row extends StatelessWidget {
         backgroundColor: a.running ? AppColors.bgBrandSubtle : null,
       ),
       // A draft opens the New assessment steps again; a sent one its results (#18).
-      onTap: () => Navigator.of(context).pushNamed(a.draft ? Routes.newAssessment : Routes.assessment, arguments: a.id),
+      onTap: () => Navigator.of(context).pushNamed(a.draft ? Routes.draftAssessment(a.id) : Routes.assessment(a.id)),
     );
   }
 }
