@@ -7,6 +7,7 @@ import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/data/services/api/model/login_response.dart';
 import 'package:aos_academy_app/domain/models/academy.dart';
 import 'package:aos_academy_app/domain/models/academy_profile.dart';
+import 'package:aos_academy_app/domain/models/home_summary.dart';
 import 'package:aos_academy_app/utils/result.dart';
 
 import '../../models/fake_academy.dart';
@@ -124,6 +125,30 @@ class FakeApiClient implements ApiClient {
     _tokens.forEach((token, id) {
       if (id == academyId) ended.add(token);
     });
+  }
+
+  int homeCalls = 0;
+
+  @override
+  Future<Result<HomeSummary>> getHome() async {
+    homeCalls += 1;
+    return switch (signedIn()) {
+      Ok(:final value) => Result.ok(HomeSummary(
+          academyName: value.name,
+          standing: value.standing,
+          studentsUsed: value.studentsUsed,
+          studentLimit: value.studentLimit,
+          creditsLeft: value.creditsLeft,
+          creditsTotal: value.creditsTotal,
+          daysLeft: value.standing == 'expired' ? 0 : 30,
+          planEndsAt: value.planEndsAt,
+          planWarning: value.standing == 'expired' ? null : value.planWarning,
+          expiredMessage: value.standing == 'expired'
+              ? 'Your plan ended on 31 Jan 2027. Renew to add students and send assessments again.'
+              : null,
+        )),
+      Failure(:final error) => Result.failure(error),
+    };
   }
 
   @override
