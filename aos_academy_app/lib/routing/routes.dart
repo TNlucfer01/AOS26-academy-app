@@ -60,9 +60,11 @@ abstract final class Routes {
   /// leading zero.
   static const _id = '([1-9][0-9]{0,9})';
 
+  static final Map<String, RegExp> _patterns = {};
+
   /// Extracts the positive integer id matched by [template] (using `:id`), or null.
   static int? matchId(String template, String? name) {
-    final pattern = RegExp('^${template.replaceFirst(':id', _id)}\$');
+    final pattern = _patterns.putIfAbsent(template, () => RegExp('^${template.replaceFirst(':id', _id)}\$'));
     final match = pattern.firstMatch(name ?? '');
     return match == null ? null : int.parse(match.group(1)!);
   }

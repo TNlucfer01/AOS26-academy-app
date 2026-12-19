@@ -136,7 +136,6 @@ final List<_RouteEntry> _routes = [
               detail: settings.arguments! as StudentDetail,
             ),
           ),
-          requiresLogin: true,
         )
       : null,
   _exactRoute<void>(
@@ -163,7 +162,7 @@ _RouteEntry _idRoute<T>(
     (settings) {
       final id = parseId(settings.name);
       if (id == null) return null;
-      return _buildRoute<T>(settings, (context) => build(context, id), requiresLogin: true);
+      return _buildRoute<T>(settings, (context) => build(context, id));
     };
 
 _RouteEntry _exactRoute<T>(
@@ -179,7 +178,7 @@ _RouteEntry _exactRoute<T>(
 MaterialPageRoute<T> _buildRoute<T>(
   RouteSettings settings,
   WidgetBuilder builder, {
-  required bool requiresLogin,
+  bool requiresLogin = true,
 }) =>
     MaterialPageRoute<T>(
       settings: settings,

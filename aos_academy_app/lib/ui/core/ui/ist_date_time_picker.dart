@@ -10,7 +10,7 @@ import '../../../utils/dates.dart';
 Future<DateTime?> pickIstDateTime(BuildContext context, DateTime initial) async {
   final shown = toIst(initial);
   final shownDay = DateTime(shown.year, shown.month, shown.day);
-  final now = DateTime.now();
+  final now = toIst(DateTime.now());
   final today = DateTime(now.year, now.month, now.day);
   final lastDay = today.add(const Duration(days: 365));
   // Only today onwards. The picker must open on a day between its first and

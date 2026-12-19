@@ -36,7 +36,7 @@ aos_academy_app/
 
 Rules:
 
-- Views only talk to their view model. View models only talk to repositories. Repositories only talk to services.
+- Views only talk to their view model. View models only talk to repositories. Repositories talk to services, and may subscribe to sibling repositories wired in `config/dependencies.dart` for cross-area refresh (e.g. `HomeRepository` refreshing on student/assessment/competition changes, `PaymentsRepository` notifying `CompetitionsRepository` on settlement).
 - Calls that can fail return `Result<T>` (`Ok` or `Failure`), never throw to the screen.
 - A screen action is a `Command0` or `Command1` on its view model, so running and error states come from the command.
 - Dependencies come from `package:provider` (`config/dependencies.dart`). Widget tests build the app on the fakes in `testing/fakes/services/` (`testing/app.dart`), which is seam 2 from the spec. One adapter seam (`FakeApiClient`, split into domain `part` files) keeps test setup aligned with the real backend seam instead of maintaining duplicate repository fakes.
@@ -49,4 +49,4 @@ Rules:
 
 ## Consequences
 
-- Every new ticket adds `domain/models/`, a repository (interface + remote) and its fake, then `ui/<feature>/` with a view model and widgets, and tests under the matching `test/` folders.
+- Every new ticket adds `domain/models/`, a repository (interface + remote), adds handlers to the matching `testing/fakes/services/fake_api_*.dart` part file, then `ui/<feature>/` with a view model and widgets, and tests under the matching `test/` folders.
