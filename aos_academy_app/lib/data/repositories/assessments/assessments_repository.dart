@@ -4,6 +4,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/assessment.dart';
+import '../../../domain/models/attempt_review.dart';
 import '../../../utils/result.dart';
 
 abstract class AssessmentsRepository extends ChangeNotifier {
@@ -42,4 +43,7 @@ abstract class AssessmentsRepository extends ChangeNotifier {
 
   /// Removes a student who hasn't started (#20). Returns the credits back.
   Future<Result<int>> removeStudent(int id, int studentId);
+
+  /// One attempt question by question (#82).
+  Future<Result<AttemptReview>> getAttemptReview(int attemptId);
 }

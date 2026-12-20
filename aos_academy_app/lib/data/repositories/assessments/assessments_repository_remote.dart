@@ -1,6 +1,7 @@
 // AOS26: AssessmentsRepository on the backend's academy routes.
 
 import '../../../domain/models/assessment.dart';
+import '../../../domain/models/attempt_review.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../notify_on_ok.dart';
@@ -58,4 +59,7 @@ class AssessmentsRepositoryRemote extends AssessmentsRepository with NotifyOnOk 
 
   @override
   Future<Result<int>> removeStudent(int id, int studentId) => notifyOnOk(_api.removeAssessmentStudent(id, studentId));
+
+  @override
+  Future<Result<AttemptReview>> getAttemptReview(int attemptId) => _api.getAttemptReview(attemptId);
 }

@@ -68,6 +68,11 @@ abstract final class Routes {
 
   static int? assessmentIdIn(String? name) => matchId('/assessments/:id', name);
 
+  /// A-18 Attempt review (#82), e.g. `/attempts/101`.
+  static String attemptReview(int id) => '/attempts/$id';
+
+  static int? attemptIdIn(String? name) => matchId('/attempts/:id', name);
+
   /// An id as the server makes them: 1 or more, at most 10 digits, no
   /// leading zero.
   static const _id = '([1-9][0-9]{0,9})';

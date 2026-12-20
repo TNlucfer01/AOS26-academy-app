@@ -11,6 +11,10 @@ mixin _FakeAssessments on _FakeApiBase {
   static final _endTimePath = RegExp(r'^/assessments/(\d+)/end-time$');
   static final _studentsPath = RegExp(r'^/assessments/(\d+)/students$');
   static final _removeStudentPath = RegExp(r'^/assessments/(\d+)/students/(\d+)$');
+  static final _attemptPath = RegExp(r'^/attempts/(\d+)$');
+
+  /// Attempt review payloads by attempt id (#82).
+  final Map<int, ({int academyId, Map<String, dynamic> payload})> attemptReviews = {};
 
   /// Every draft saved (#16), in order.
   final List<AssessmentDraft> savedDrafts = [];
@@ -309,6 +313,15 @@ mixin _FakeAssessments on _FakeApiBase {
       t.studentIds = [...t.studentIds]..remove(studentId);
       a.creditsLeft += 1;
       return _jsonOk({'creditsReturned': 1});
+    }
+
+    if (_attemptPath.firstMatch(path) case final m? when method == 'GET') {
+      final attemptId = int.parse(m.group(1)!);
+      final entry = attemptReviews[attemptId];
+      if (entry == null || entry.academyId != a.id) {
+        return _jsonError(404, ApiErrorCodes.notFound, 'No such attempt.');
+      }
+      return _jsonOk(entry.payload);
     }
 
     return null;

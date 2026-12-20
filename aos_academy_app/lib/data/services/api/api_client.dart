@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import '../../../domain/models/academy.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../domain/models/assessment.dart';
+import '../../../domain/models/attempt_review.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../domain/models/payment.dart';
@@ -311,6 +312,10 @@ class ApiClient {
         () => _client.delete(_uri('/assessments/$id/students/$studentId'), headers: _headers()),
         (json) => (json['creditsReturned'] as num).toInt(),
       );
+
+  /// GET /api/academy/attempts/:id (#82): one attempt question by question.
+  Future<Result<AttemptReview>> getAttemptReview(int attemptId) =>
+      _get('/attempts/$attemptId', AttemptReview.fromJson);
 
   // ---------------------------------------------------------------------------
 
