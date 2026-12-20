@@ -17,18 +17,26 @@ AOS26
 | AD-5 | **Payments:** a Razorpay **payment link** opened over the app. On return the app shows "Waiting for payment", then "Paid" when the webhook settles it. In-app checkout can come later. |
 | AD-6 | **Home:** header (logo, academy name, profile icon); plan warning from 7 days before the end (becomes the expired banner after); tiles: students used / limit, credits left, plan end date; **Needs you** (waiting approval, unpaid competition entries); **last test graph** and **top student per level**; recent assessments (running now first) with took count and average; quick buttons **Add student**, **New assessment**. |
 | AD-7 | **Students:** Add form has **Add and send login** (approves now) and **Save for later** (Waiting approval, still counts toward the limit). Press and hold to select many, then one **Change level** with one reason. |
-| AD-8 | **Student page** (from Students or from results): header with all details, **growth graph** (accuracy and time), marks table (test, date, level, marks, time). Actions: Edit, Change level (reason, saved as a Promotion), **Send login again** (new password), Delete (type the name; can't be undone). Certificates made after a promotion (D-7) show here. Tapping a marks row to see the paper = version 2. |
+| AD-8 | **Student page** (from Students or from results): header with all details, **growth graph** (accuracy and time), marks table (test, date, level, marks, time). Actions: Edit, Change level (reason, saved as a Promotion), **Send login again** (new password), Delete (type the name; can't be undone). Certificates made after a promotion (D-7) show here. Tapping a marks row to see the paper = version 2. *Redesigned by AD-24; tapping a test now opens Attempt review (AD-22).* |
 | AD-9 | **Delete guard:** a student with a paid competition registration whose results aren't out can't be deleted; Delete explains why (D-65). Deleting withdraws their unpaid registrations. |
 | AD-10 | **New assessment** = 4 steps: 1 details (name, **one time limit** for everyone, default 10 min, **end date and time**), 2 students, 3 **question counts per level**, 4 review and Send. |
 | AD-11 | **Counts per level:** each level in the assessment gets its own add/sub, multiply, divide counts, prefilled from the level's usual mix and editable. Levels without multiply or divide don't show those boxes. |
 | AD-12 | **End time:** the assessment closes by itself at the end time. The academy can **Close early** or **move the end time** while it's open. A student who started before the end keeps their full minutes, then is auto-submitted. |
 | AD-13 | **Credits:** Send is **blocked** when credits left < students picked; the review says how many are missing and offers **Remove students** or **Buy add-on**. Credits are **held at Send** and unused ones come back when it ends. |
-| AD-14 | **After Send:** students can be added until the end (holds more credits); students who haven't started can be removed (credit comes back). Send messages each parent (WhatsApp / email) with the test name, end time and a link into the Student app. |
-| AD-15 | **Results:** grouped **by level**, sorted by marks, **"Rank in Level 2"**. Row: rank, name, marks (46/50), time. Students see their marks on submit (no release step). A **Not taken yet** group at the bottom with one **Remind** button (messages those parents). |
-| AD-16 | **Promote tab** (Obsidian note): every student in a list; filters marks, test (several), level (one). Tick students, **Promote** opens a dialog listing them to confirm, each moves up one level with a reason. Plus a **notification log**. The system never promotes on its own (D-6). |
+| AD-14 | **After Send:** students can be added until the end (holds more credits); students who haven't started can be removed (credit comes back). Send messages each parent (WhatsApp / email) with the test name, end time and a link into the Student app. *Now sent in-app (AD-20).* |
+| AD-15 | **Results:** grouped **by level**, sorted by marks, **"Rank in Level 2"**. Row: rank, name, marks (46/50), time. Students see their marks on submit (no release step). A **Not taken yet** group at the bottom with one **Remind** button (messages those parents). *Remind is now in-app (AD-20); the page is redesigned by AD-23.* |
+| AD-16 | **Promote tab** (Obsidian note): every student in a list; filters marks, test (several), level (one). Tick students, **Promote** opens a dialog listing them to confirm, each moves up one level with a reason. Plus a **notification log**. The system never promotes on its own (D-6). *The log moves to Profile → Messages sent, and the tests filter becomes a searchable picker (AD-25).* |
 | AD-17 | **Plan and payments** (profile): package, end date, students used / limit, credits left + history; **Renew** (1, 3, 6 or 12 months, price × months + 18% GST, days left carry over, credits left end, so early renewal warns "Your 340 credits left will end"); **Change package** (new limits now, end date stays; a smaller limit than current students warns that adding is blocked until under it); **Buy add-on**; payments list. |
 | AD-18 | **Competitions:** fee **per competition** set by the owner; at ₹0 the app skips the payment step. Register = tick students (level filter, already registered greyed), one slot for all (9 am to 9 pm, one hour each) with a per-student change, review fee × count, **Pay now** or **Pay later** (until the first slot opens; unpaid are then deleted, D-53, D-56). Move slot / withdraw unpaid until registration closes (D-62, D-66, D-67); the UI intentionally keeps Move slot and unpaid Withdraw clickable after registration closes so tapping them surfaces the server's explanation. Works with an expired plan (D-64). |
 | AD-19 | **Theme:** the app uses the website's colour roles (`front/src/tokens.css` in `TNlucfer01/AOS26`): Markitech blue `#1B4DB1` for main buttons, links and the active tab, navy, a gold accent used sparingly, and the same text, success, warning and danger colours. **Inter** font, **light theme only** (D-45), 8 px corners, 48 px tall buttons. All of it lives in **one Flutter theme file**; screens use the roles and text styles, never raw colours or font sizes, so a brand change is one edit (D-42, D-43). Chosen 2026-12-18. |
+| AD-20 | **Reminders to families go in-app** (agreed with Aathi 2026-12-20). Every Reminder from the academy to a student's family (assessment sent, Remind, level changed and certificate, competition registration and slot) is sent **in-app**: pushed to the Student app with Firebase Cloud Messaging and kept in its inbox. Only the **Student login** (Add and send login, Send login again) still goes by email and WhatsApp, because a family without the app can't get a push. There is no email fallback. The switch is immediate, since nothing is live yet. Plan, payment and expiry Reminders go to the academy owner and stay on email. Building the Student app's inbox and push is its own ticket. |
+| AD-21 | **Archive a student** (answers OQ-2; see ADR AOS26-0002). An **Archived student** can't log in ("Your academy has archived this login. Please contact your academy."), doesn't count toward the student limit, is hidden from Students (except under an **Archived** chip), Promote, New assessment and Register, and keeps all attempts, promotions and certificates. Archiving removes them from open assessments they haven't started (the credit comes back) and withdraws unpaid registrations. It is **blocked** while they hold a paid registration whose results aren't out (same reason style as AD-9). **Unarchive** works only while the academy is under its limit. The academy (here) and the Owner (website) both archive through the student lifecycle module (D-72). **Delete** stays, only for a student with no attempts and no registrations. |
+| AD-22 | **Attempt review** (new screen A-18). One assessment attempt question by question. Top: marks, accuracy, time, rank in level. **By type**: right out of total for Add/subtract, Multiply and Divide. **Every question**: the sum, the student's answer, the right answer, right / wrong / skipped, and the time spent on it (`answers.time_taken_ms`), with the slowest 3 marked 🐢. Chips: All / Wrong / Skipped. Opened from a test on the student page and from a student on the assessment page: the same screen both ways. Assessments only; competition attempts are later. |
+| AD-23 | **Assessment page redesign** (A-12). Header (status, end time, Close / Move end time), tiles (took X of Y, average, highest, average time), **Hardest questions** per level (the questions most students got wrong; every student at a level gets the same questions), results by level (tap a row for Attempt review), Not taken yet + Remind. Tapping a hardest question opens a sheet with the sum, the right answer, and who got it wrong with what they answered. |
+| AD-24 | **Student page redesign** (A-09). Header card (name, roll no, level, status, parent, phone), 4 tiles (tests taken, average marks, average accuracy, last test), growth graph, **Tests** (tap for Attempt review), **Level history** (promotions and certificates), **Messages sent** to this family. The ⋮ menu has Edit, Change level, Send login again, Archive / Unarchive, Delete. |
+| AD-25 | **Promote changes** (A-13). The notification log leaves Promote and becomes **Messages sent** under Profile (A-19, the screen titled "Messages to families" today, ticket #21), with search. The tests filter opens a **test picker** (A-20): a sheet with a search box, newest first with dates, tick several, and a **Last 3 tests** shortcut on top. |
+| AD-26 | **Search on every list.** One shared search box sits at the top of each list with rows: Students, Assessments, Assessment results, Promote, Competitions, Competition registrations, Register students, New assessment step 2, Payments, Messages sent. It matches student name and roll no, or the test / competition name on lists of those. |
+| AD-27 | **Logo on Home** is a bug fix, not a design change: the header must show the academy's logo when the Owner has set one (AD-6). |
 
 ## 2. Screen list
 
@@ -42,15 +50,18 @@ AOS26
 | A-06 | Renew / Change package / Buy add-on | Profile | AD-17 |
 | A-07 | Students list | Students | AD-3, AD-7 |
 | A-08 | Add / Edit student | Students | AD-7 |
-| A-09 | Student page | Students | AD-8, AD-9 |
+| A-09 | Student page | Students | AD-8, AD-9, AD-21, AD-24 |
 | A-10 | Assessments list | Assessments | AD-3 |
 | A-11 | New assessment (4 steps) | Assessments | AD-10 to AD-13 |
-| A-12 | Assessment page and results | Assessments | AD-12, AD-14, AD-15 |
-| A-13 | Promote | Promote | AD-16 |
+| A-12 | Assessment page and results | Assessments | AD-12, AD-14, AD-15, AD-23 |
+| A-13 | Promote | Promote | AD-16, AD-25 |
 | A-14 | Competitions list | Competitions | AD-18 |
 | A-15 | Competition page (my registrations) | Competitions | AD-18 |
 | A-16 | Register students | Competitions | AD-18 |
 | A-17 | Payment waiting / paid | any | AD-5 |
+| A-18 | Attempt review | Students, Assessments | AD-22 |
+| A-19 | Messages sent | Profile | AD-20, AD-25 |
+| A-20 | Test picker (sheet) | Promote | AD-25 |
 
 ## 3. Main flows
 
@@ -242,6 +253,147 @@ Dialog: "Move these 2 to Level 3?" list + reason + [Promote]
 Pay later: unpaid entries are removed when the first slot opens.
 ```
 
+## 4b. Wireframes for the 2026-12-20 feedback (AD-20 to AD-27)
+
+### A-09 · Student page (redesign, AD-24)
+```
++------------------------------+
+| < Students              [:]  |  <- Edit, Change level, Send login
+| +--------------------------+ |     again, Archive, Delete
+| | Asha K.         Level 2  | |
+| | AB10042 · Active         | |
+| | Parent S. K. · +91 98xxx | |
+| +--------------------------+ |
+| +------+------+------+-----+ |
+| | 12   | 44/50| 91%  | Dec | |
+| | tests| avg  | acc. | last| |
+| +------+------+------+-----+ |
+| Growth                       |
+|  [ accuracy and time graph ] |
+| Tests                        |
+|  Monthly Dec L2 46/50 08:12 >|  <- opens Attempt review
+|  Monthly Nov L1 44/50 09:40 >|
+| Level history                |
+|  L1 > L2 · 5 Dec · cert     >|
+| Messages sent                |
+|  Weekly 14 · In-app · Seen   |
+|  Remind · In-app · Not seen  |
++------------------------------+
+```
+
+### A-18 · Attempt review (new, AD-22)
+```
++------------------------------+
+| < Asha K. · Weekly 14        |
+| 46/50 · 92% · 08:12          |
+| Rank 1 in Level 2            |
+| Add/sub 18/20   Multiply 4/5 |
+| Divide 4/5                   |
+| (All 50)(Wrong 4)(Skipped 0) |
+|------------------------------|
+| 7   45 + 12 - 8   = 49       |
+|     answered 49  right  0:06 |
+|------------------------------|
+| 12  34 x 7        = 238      |
+|     answered 228 wrong  0:21 |  <- (slow): one of the slowest 3
+|------------------------------|
+| 31  96 / 8        = 12       |
+|     skipped             0:00 |
++------------------------------+
+```
+
+### A-12 · Assessment page (redesign, AD-23)
+```
++------------------------------+
+| < Weekly 14        [Close]   |
+| Open · ends 18 Dec 8:00 pm   |
+| [ Move end time ]            |
+| +------+------+------+-----+ |
+| |12/24 |41/50 |48/50 |08:40| |
+| | took | avg  | best | time| |
+| +------+------+------+-----+ |
+| Hardest questions            |
+|  L2 Q12  34 x 7  9/14 wrong >|
+|  L5 Q3   96 / 8  6/10 wrong >|
+| [ Search name or roll no ]   |
+| Level 2                      |
+|  1  Asha K.     46/50  08:12>|  <- opens Attempt review
+|  2  Meena R.    44/50  09:01>|
+| Level 5                      |
+|  1  Karthik S.  19/20  07:40>|
+| Not taken yet (12) [Remind]  |
+|  Ravi M. · Level 2           |
++------------------------------+
+Sheet on a hardest question:
+  L2 Q12 · 34 x 7 = 238 · 9 of 14 wrong
+  Ravi M. 228 · Meena R. 228 · Divya S. 2380 ...
+```
+
+### A-07 · Students: Archived chip and Archive dialog (AD-21)
+```
++------------------------------+
+| Students (82)            [+] |
+| [ Search name or roll no ]   |
+| (All)(Waiting 3)(Archived 4) |
+| (L1)(L2)...                  |
+|------------------------------|
+| Ravi M.                    > |
+| Level 1 · Archived           |
++------------------------------+
+Archive dialog: "Archive Ravi M.? They can't log in, and one student
+  place is freed. Their results and certificates are kept." [Archive]
+Blocked: "Ravi M. has a paid place in Winter Cup. You can archive
+  them after its results are out."
+Unarchive at the limit: "You're at 100 of 100 students. Archive
+  someone or buy an add-on first."
+```
+
+### A-13 · Promote (AD-25)
+```
++------------------------------+
+| Promote                      |
+| [ Search name or roll no ]   |
+| Marks [>= 40]  Tests [2 v]   |  <- Tests opens the test picker
+| Level [L2 v]                 |
+|------------------------------|
+| [x] Asha K.  L2  avg 46/50   |
+| [x] Meena R. L2  avg 44/50   |
+| [ ] Ravi M.  L2  avg 31/50   |
+| [ Promote 2 students ]       |
++------------------------------+
+```
+
+### A-20 · Test picker (sheet, AD-25)
+```
++------------------------------+
+| Pick tests            [Done] |
+| [ Search test name ]         |
+| [ Last 3 tests ]             |
+|------------------------------|
+| [x] Weekly 14      18 Dec    |
+| [x] Monthly Dec    10 Dec    |
+| [ ] Weekly 13       4 Dec    |
+| [ ] Monthly Nov    10 Nov    |
++------------------------------+
+```
+
+### A-19 · Messages sent (Profile, AD-20, AD-25)
+```
++------------------------------+
+| < Messages sent              |
+| [ Search name or test ]      |
+|------------------------------|
+| Asha K. · Weekly 14 sent     |
+| In-app · 18 Dec · Seen       |
+|------------------------------|
+| Ravi M. · Remind, Weekly 14  |
+| In-app · 18 Dec · Not seen   |
+|------------------------------|
+| Meena R. · Login details     |
+| Email · 17 Dec · Sent        |
++------------------------------+
+```
+
 ## 5. Backend changes this needs (ask before any migration)
 
 - `assessments.question_counts` per level (today one set for every level).
@@ -249,11 +401,18 @@ Pay later: unpaid entries are removed when the first slot opens.
 - Credit **hold** at Send and return on close; add/remove students after Send.
 - Academy routes (none exist yet): login, password reset, home summary, students CRUD + approve + send login again, assessments, results, promote, plan payments, competition registrations (M10 already sketches `/api/academy/competitions/...`).
 - Messages to parents for Send and Remind (WhatsApp / email).
+- From the 2026-12-20 feedback:
+  - **In-app channel** (AD-20): a third transport beside email and WhatsApp (D-73), an inbox the Student app reads, each phone's FCM device token kept with the student's login, a Seen time per message, and the FCM service account key as a Render environment variable (never in the repo).
+  - **Archived student** (AD-21): the `archived` status back on `students` (migration 014 took it out), left out of the limit count and the pickers, the archive guard and unarchive in the student lifecycle module (D-72), and a login refusal with its own reason.
+  - **Attempt review** (AD-22): a route returning one attempt's questions with `answer_given`, `is_correct` and `time_taken_ms`, and totals by type.
+  - **Hardest questions** (AD-23): per level, wrong counts per assessment question, and who answered what.
+  - **Search** (AD-26): a `search` parameter on the paged lists that don't have one yet.
 
 ## 6. Still open (fog)
 
-- Push notifications, weak internet, Tamil.
+- ~~Push notifications~~ (decided in AD-20), weak internet, Tamil.
+- Firebase project owner account, and whether iPhone (Apple Developer account, APNs key) is needed at launch: supervisor's call.
 - Academy details edit: which fields the academy may change itself.
-- Notification log contents on Promote.
+- ~~Notification log contents on Promote~~ (moved to Messages sent, AD-25).
 - Level name: the level guides say "Z Level"; the app uses **Pre-level** (Obsidian note, glossary).
 - Academy username: email (code today) vs phone (still to discuss, Dec 12).
