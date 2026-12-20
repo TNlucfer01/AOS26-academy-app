@@ -97,3 +97,31 @@ List<FakeRegistration> defaultFakeRegistrations() => [
       FakeRegistration(id: 4, competitionId: 3, academyId: 1, studentId: 11, studentName: 'Anu', level: 1, paid: true),
       FakeRegistration(id: 5, competitionId: 4, academyId: 2, studentId: 21, studentName: 'Arun', level: 1, paid: true),
     ];
+
+class FakeCompetitionResult {
+  const FakeCompetitionResult({
+    required this.registrationId,
+    this.score,
+    this.outOf = 100,
+    this.timeTakenSeconds,
+    this.rankInLevel,
+    this.absent = false,
+  });
+
+  final int registrationId;
+  final int? score;
+  final int outOf;
+  final int? timeTakenSeconds;
+  final int? rankInLevel;
+  final bool absent;
+}
+
+List<FakeCompetitionResult> defaultFakeCompetitionResults() => [
+      const FakeCompetitionResult(
+        registrationId: 4,
+        score: 94,
+        outOf: 100,
+        timeTakenSeconds: 410,
+        rankInLevel: 1,
+      ),
+    ];

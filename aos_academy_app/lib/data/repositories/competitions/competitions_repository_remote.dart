@@ -26,6 +26,9 @@ class CompetitionsRepositoryRemote extends CompetitionsRepository with NotifyOnO
   Future<Result<CompetitionEntries>> getEntries(int competitionId) => _api.getCompetitionEntries(competitionId);
 
   @override
+  Future<Result<CompetitionResults>> getResults(int competitionId) => _api.getCompetitionResults(competitionId);
+
+  @override
   Future<Result<RegisterChoices>> getStudentsToRegister(int competitionId) =>
       _api.getStudentsToRegister(competitionId);
 

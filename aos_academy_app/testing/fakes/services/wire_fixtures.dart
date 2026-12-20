@@ -272,6 +272,44 @@ abstract final class WireFixtures {
         'unpaidNote': unpaidNote,
       };
 
+  static Map<String, dynamic> competitionResultRow(FakeRegistration r, FakeCompetitionResult? result) => {
+        'registrationId': r.id,
+        'studentId': r.studentId,
+        'studentName': r.studentName,
+        'rollNo': 'R-${r.studentId}',
+        'level': r.level,
+        'levelName': levelNameOf(r.level),
+        'slot': r.slot,
+        'slotLabel': slotLabel(r.slot),
+        'score': result?.score,
+        'outOf': result?.outOf ?? 100,
+        'timeTakenSeconds': result?.timeTakenSeconds,
+        'rankInLevel': result?.rankInLevel,
+        'absent': result?.absent ?? true,
+      };
+
+  static Map<String, dynamic> competitionResults(
+    Map<String, dynamic> competitionMap,
+    List<Map<String, dynamic>> rows,
+  ) {
+    final satCount = rows.where((r) => r['absent'] != true).length;
+    final ranks = [
+      for (final r in rows)
+        if (r['rankInLevel'] != null) (r['rankInLevel'] as num).toInt(),
+    ];
+    ranks.sort();
+    return {
+      'competition': competitionMap,
+      'summary': {
+        'totalEntries': rows.length,
+        'satCount': satCount,
+        'absentCount': rows.length - satCount,
+        'topRank': ranks.isEmpty ? null : ranks.first,
+      },
+      'results': rows,
+    };
+  }
+
   static Map<String, dynamic> registerResult({
     required List<int> registrationIds,
     required bool free,
