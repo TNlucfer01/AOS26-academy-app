@@ -16,10 +16,9 @@ import 'plan_repository.dart';
 class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
   PlanRepositoryRemote({
     required ApiClient apiClient,
-    required ExternalLinkService links,
+    required this._links,
     required CompetitionsRepository competitionsRepository,
   })  : _api = apiClient,
-        _links = links,
         _payments = competitionsRepository {
     _payments.addListener(notifyListeners);
   }
