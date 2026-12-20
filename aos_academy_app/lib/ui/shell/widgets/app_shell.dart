@@ -48,6 +48,8 @@ class AppShell extends StatelessWidget {
         appBar: AppBar(
           title: viewModel.onHome
               ? _HomeTitle(name: viewModel.academyName, logo: viewModel.logo)
+              : viewModel.tabIndex == studentsTabIndex
+              ? _StudentsTitle(viewModel: studentsViewModel)
               : Text(appTabs[viewModel.tabIndex].label),
           actions: [
             if (viewModel.onHome)
@@ -125,6 +127,27 @@ class _HomeTitle extends StatelessWidget {
         const SizedBox(width: AppSizes.space3),
         Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
       ],
+    );
+  }
+}
+
+/// Students' title with the academy's count, "Students (82)" (A-07). It
+/// listens to the Students list on its own, so typing a search doesn't
+/// rebuild the whole shell.
+class _StudentsTitle extends StatelessWidget {
+  const _StudentsTitle({required this.viewModel});
+
+  final StudentsViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: viewModel.load,
+      builder: (context, _) {
+        final label = appTabs[studentsTabIndex].label;
+        final count = viewModel.allCount;
+        return Text(count == null ? label : '$label ($count)', key: const Key('students-title'));
+      },
     );
   }
 }

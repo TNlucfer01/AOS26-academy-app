@@ -10,6 +10,9 @@ class AppTab {
   final IconData selectedIcon;
 }
 
+/// Where Students sits in [appTabs]; its title carries the academy's count.
+const studentsTabIndex = 1;
+
 const appTabs = [
   AppTab('Home', Icons.home_outlined, Icons.home),
   AppTab('Students', Icons.people_outline, Icons.people),

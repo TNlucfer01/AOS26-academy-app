@@ -128,17 +128,26 @@ abstract final class WireFixtures {
         'rollNo': s.rollNo,
       };
 
+  /// [academyStudents] is every student of the academy, for the whole-academy
+  /// counts; [students] is the filtered rows.
   static Map<String, dynamic> studentList(
     List<Student> students, {
+    List<Student>? academyStudents,
     List<StatusChoice> statusChoices = studentStatusChoices,
     List<LevelChoice>? levels,
-  }) =>
-      {
+  }) {
+    final all = academyStudents ?? students;
+    return {
         'students': [for (final s in students) student(s)],
         'total': students.length,
-        'statusChoices': [for (final c in statusChoices) {'value': c.value, 'words': c.words}],
+        'allCount': all.length,
+        'statusChoices': [
+          for (final c in statusChoices)
+            {'value': c.value, 'words': c.words, 'count': all.where((s) => s.status.wire == c.value).length},
+        ],
         'levelChoices': [for (final c in (levels ?? levelChoices)) {'value': c.value, 'words': c.words}],
       };
+  }
 
   static Map<String, dynamic> studentDetail(FakeStudent row) => {
         ...student(row.student),
