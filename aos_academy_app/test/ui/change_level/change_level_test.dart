@@ -116,7 +116,8 @@ void main() {
 
     expect(find.text('Level changed for 2 students.'), findsOneWidget);
     expect(find.byKey(const Key('students-selection')), findsNothing, reason: 'picking ends');
-    expect(find.text('Level 4 · Active'), findsNWidgets(2));
+    expect(services.api.students.firstWhere((s) => s.student.id == 11).student.level, 4);
+    expect(services.api.students.firstWhere((s) => s.student.id == 13).student.level, 4);
     expect(services.api.levelChanges.single.studentIds, [11, 13]);
   });
 

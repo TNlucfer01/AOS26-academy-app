@@ -173,10 +173,6 @@ class _Body extends StatelessWidget {
             value: viewModel.isTicked(s.id),
             onChanged: s.canPromote ? (_) => viewModel.toggle(s) : null,
             title: Text(s.name, style: AppText.label),
-            subtitle: Text(
-              s.canPromote ? '${s.levelName} · ${marksWords(s)}' : '${s.levelName}, the top level · ${marksWords(s)}',
-              style: AppText.secondary,
-            ),
           );
         },
       ),

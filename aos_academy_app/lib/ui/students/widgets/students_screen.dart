@@ -183,10 +183,6 @@ class _Body extends StatelessWidget {
                 ? Icon(picked ? Icons.check_circle : Icons.radio_button_unchecked, key: Key('student-pick-${s.id}'))
                 : null,
             title: Text(s.name, style: AppText.label),
-            subtitle: Text(
-              '${s.levelName} · ${s.statusWords}',
-              style: AppText.secondary.copyWith(color: s.waitingApproval ? AppColors.textWarning : null),
-            ),
             trailing: viewModel.selecting
                 ? null
                 : s.waitingApproval

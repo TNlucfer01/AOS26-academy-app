@@ -36,14 +36,16 @@ void main() {
 
   CheckboxListTile row(WidgetTester tester, int id) => tester.widget<CheckboxListTile>(find.byKey(Key('promote-student-$id')));
 
-  testWidgets("each student shows with their level and marks; waiting students don't show", (tester) async {
+  testWidgets("each student shows without level or marks subtitle; waiting students don't show", (tester) async {
     await openPromote(tester);
 
-    expect(find.text('Level 1 · Average 42.5/50 over 2 tests'), findsOneWidget, reason: 'Anu: 40/50 and 45/50');
-    expect(find.text('Level 2 · No tests yet'), findsOneWidget, reason: 'Anitha');
+    expect(find.text('Anu'), findsOneWidget);
+    expect(find.text('Anitha'), findsOneWidget);
+    expect(find.text('Level 1 · Average 42.5/50 over 2 tests'), findsNothing);
+    expect(find.text('Level 2 · No tests yet'), findsNothing);
     expect(find.byKey(const Key('promote-student-12')), findsNothing, reason: 'Kavin is waiting approval');
     expect(find.text('Arun'), findsNothing, reason: "another academy's student");
-    expect(find.text('Level 8, the top level · No tests yet'), findsOneWidget);
+    expect(find.text('Level 8, the top level · No tests yet'), findsNothing);
     expect(row(tester, 14).onChanged, isNull, reason: 'Level 8 is the top, so it cannot be ticked');
   });
 
@@ -99,10 +101,11 @@ void main() {
     expect(find.text('2 students promoted.'), findsOneWidget);
     expect(services.api.promotes.single.studentIds, [11, 13]);
     expect(services.api.promotes.single.reason, 'Term 1 results');
-    expect(find.text('Level 2 · Average 42.5/50 over 2 tests'), findsOneWidget, reason: 'the list reloaded');
-    expect(find.text('Level 3 · No tests yet'), findsOneWidget);
     expect(find.byKey(const Key('promote-bar')), findsNothing, reason: 'the ticks are cleared');
     final anu = services.api.students.firstWhere((s) => s.student.id == 11);
+    final anitha = services.api.students.firstWhere((s) => s.student.id == 13);
+    expect(anu.student.level, 2);
+    expect(anitha.student.level, 3);
     expect(anu.certificates.first.title, 'Promoted to Level 2', reason: 'a certificate was made');
   });
 
