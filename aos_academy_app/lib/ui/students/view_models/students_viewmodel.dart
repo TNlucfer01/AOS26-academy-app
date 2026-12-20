@@ -11,6 +11,7 @@ import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
+import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
 
@@ -38,6 +39,13 @@ class StudentsViewModel extends ChangeNotifier {
   ApiException? get approveError => approve.apiError;
 
   Refusal? get approveRefusal => approve.refusal;
+
+  /// Where Approve emails the login (the server sends email only): the
+  /// parent email, '' when none is on file, null when it could not be loaded.
+  Future<String?> loginEmailOf(int studentId) async => switch (await _students.getStudent(studentId)) {
+        Ok(:final value) => value.detail.email ?? '',
+        _ => null,
+      };
 
   final Set<int> _selected = {};
 

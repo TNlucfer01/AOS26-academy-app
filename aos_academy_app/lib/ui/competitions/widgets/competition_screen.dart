@@ -70,7 +70,22 @@ class CompetitionScreen extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: AppSizes.space6),
-                      const Text('Your students', style: AppText.heading),
+                      Row(
+                        children: [
+                          const Expanded(child: Text('Your students', style: AppText.heading)),
+                          if (!viewModel.moveMode && viewModel.movableRegistrations.isNotEmpty)
+                            TextButton.icon(
+                              key: const Key('competition-bulk-move'),
+                              onPressed: () => viewModel.startMoveMode(),
+                              icon: const Icon(Icons.swap_horiz, size: 18),
+                              label: const Text('Move slots'),
+                            ),
+                        ],
+                      ),
+                      if (viewModel.moveMode) ...[
+                        const SizedBox(height: AppSizes.space2),
+                        _BulkMoveBar(viewModel: viewModel, competition: entries.competition),
+                      ],
                       const SizedBox(height: AppSizes.space2),
                       if (entries.registrations.isEmpty)
                         const Text(
@@ -159,42 +174,135 @@ class _EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = registration;
+    final movable = r.canMove(competition);
+    final selected = viewModel.selectedForMove.contains(r.id);
     return ListTile(
       key: Key('entry-${r.id}'),
       contentPadding: EdgeInsets.zero,
+      selected: viewModel.moveMode && selected,
+      leading: viewModel.moveMode
+          ? Icon(
+              selected ? Icons.check_circle : Icons.radio_button_unchecked,
+              key: Key('entry-pick-${r.id}'),
+              color: movable ? null : AppColors.textSecondary,
+            )
+          : null,
       title: Text(r.studentName, style: AppText.label),
       subtitle: Text('${r.levelName} · ${r.slotLabel}', style: AppText.secondary),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            r.paidWords,
-            key: Key('entry-paid-${r.id}'),
-            style: AppText.label.copyWith(color: r.paid ? AppColors.textSuccess : AppColors.textWarning),
-          ),
-          if (r.canMove(competition) || r.canWithdraw(competition))
-            PopupMenuButton<_EntryAction>(
-              key: Key('entry-menu-${r.id}'),
-              onSelected: (action) => switch (action) {
-                _EntryAction.move => _moveSlot(context, viewModel, competition, r),
-                _EntryAction.withdraw => _withdraw(context, viewModel, r),
-              },
-              itemBuilder: (_) => [
-                if (r.canMove(competition))
-                  PopupMenuItem(value: _EntryAction.move, key: Key('entry-move-${r.id}'), child: const Text('Move slot')),
-                // Paid entries can't be withdrawn.
-                if (r.canWithdraw(competition))
-                  PopupMenuItem(
-                    value: _EntryAction.withdraw,
-                    key: Key('entry-withdraw-${r.id}'),
-                    child: const Text('Withdraw'),
+      onTap: viewModel.moveMode && movable ? () => viewModel.toggleMoveSelection(r.id) : null,
+      onLongPress: movable ? () => viewModel.toggleMoveSelection(r.id) : null,
+      trailing: viewModel.moveMode
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  r.paidWords,
+                  key: Key('entry-paid-${r.id}'),
+                  style: AppText.label.copyWith(color: r.paid ? AppColors.textSuccess : AppColors.textWarning),
+                ),
+                if (movable || r.canWithdraw(competition))
+                  PopupMenuButton<_EntryAction>(
+                    key: Key('entry-menu-${r.id}'),
+                    onSelected: (action) => switch (action) {
+                      _EntryAction.move => _moveSlot(context, viewModel, competition, r),
+                      _EntryAction.withdraw => _withdraw(context, viewModel, r),
+                    },
+                    itemBuilder: (_) => [
+                      if (movable)
+                        PopupMenuItem(
+                          value: _EntryAction.move,
+                          key: Key('entry-move-${r.id}'),
+                          child: const Text('Move slot'),
+                        ),
+                      // Paid entries can't be withdrawn.
+                      if (r.canWithdraw(competition))
+                        PopupMenuItem(
+                          value: _EntryAction.withdraw,
+                          key: Key('entry-withdraw-${r.id}'),
+                          child: const Text('Withdraw'),
+                        ),
+                    ],
                   ),
               ],
             ),
+    );
+  }
+}
+
+class _BulkMoveBar extends StatelessWidget {
+  const _BulkMoveBar({required this.viewModel, required this.competition});
+
+  final CompetitionViewModel viewModel;
+  final Competition competition;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = viewModel.selectedForMove.length;
+    return Container(
+      key: const Key('competition-move-bar'),
+      padding: const EdgeInsets.symmetric(horizontal: AppSizes.space2, vertical: AppSizes.space1),
+      decoration: BoxDecoration(
+        color: AppColors.bgSubtle,
+        borderRadius: BorderRadius.circular(AppSizes.radius),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            key: const Key('competition-move-cancel'),
+            tooltip: 'Cancel',
+            icon: const Icon(Icons.close),
+            onPressed: viewModel.clearMoveSelection,
+          ),
+          Expanded(child: Text('$count selected', style: AppText.label)),
+          TextButton(
+            key: const Key('competition-move-select-all'),
+            onPressed: viewModel.selectAllMovable,
+            child: const Text('All'),
+          ),
+          const SizedBox(width: AppSizes.space1),
+          FilledButton(
+            key: const Key('competition-move-apply'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+            onPressed: count == 0 ? null : () => _moveSelectedSlots(context, viewModel, competition),
+            child: const Text('Move to slot'),
+          ),
         ],
       ),
     );
   }
+}
+
+Future<void> _moveSelectedSlots(
+  BuildContext context,
+  CompetitionViewModel viewModel,
+  Competition competition,
+) async {
+  final ids = viewModel.selectedForMove.toList();
+  final hour = await showDialog<int>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      key: const Key('bulk-move-slot-dialog'),
+      title: Text('Move ${ids.length} ${ids.length == 1 ? 'student' : 'students'} to'),
+      children: [
+        for (final s in competition.slots)
+          SimpleDialogOption(
+            key: Key('bulk-move-to-${s.hour}'),
+            onPressed: () => Navigator.of(context).pop(s.hour),
+            child: Text(s.label),
+          ),
+      ],
+    ),
+  );
+  if (hour == null || !context.mounted) return;
+  await runAndReport1(
+    context,
+    viewModel.moveSlots,
+    (registrationIds: ids, slot: hour),
+    success: (moved) => moved == 0
+        ? 'Selected students are already in that slot.'
+        : '$moved ${moved == 1 ? 'student' : 'students'} moved.',
+  );
 }
 
 Future<void> _moveSlot(

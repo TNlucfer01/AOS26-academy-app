@@ -9,6 +9,7 @@ import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../utils/command.dart';
+import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
 import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
@@ -27,6 +28,7 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
     moveSlot = Command1<void, ({int registrationId, int slot})>(
       (m) => _competitions.moveSlot(competitionId, m.registrationId, m.slot),
     );
+    moveSlots = Command1<int, ({List<int> registrationIds, int slot})>(_moveSlots);
     withdraw = Command1<void, int>((id) => _competitions.withdraw(competitionId, id));
   }
 
@@ -38,7 +40,68 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
   /// Pay for the chosen unpaid entries: opens the Razorpay link over the app.
   late final Command1<PayLink, List<int>> pay;
   late final Command1<void, ({int registrationId, int slot})> moveSlot;
+  late final Command1<int, ({List<int> registrationIds, int slot})> moveSlots;
   late final Command1<void, int> withdraw;
+
+  Set<int>? _selectedForMove;
+  bool? _moveMode;
+
+  Set<int> get _selectedIds => _selectedForMove ??= {};
+  bool get moveMode => _moveMode ?? false;
+  Set<int> get selectedForMove => Set.unmodifiable(_selectedIds);
+
+  List<Registration> get movableRegistrations {
+    final comp = entries?.competition;
+    if (comp == null) return const [];
+    return [
+      for (final r in registrations)
+        if (r.canMove(comp)) r,
+    ];
+  }
+
+  void startMoveMode([int? initialId]) {
+    _moveMode = true;
+    if (initialId != null) _selectedIds.add(initialId);
+    notifyListeners();
+  }
+
+  void toggleMoveSelection(int registrationId) {
+    _moveMode = true;
+    if (!_selectedIds.remove(registrationId)) _selectedIds.add(registrationId);
+    notifyListeners();
+  }
+
+  void selectAllMovable() {
+    _moveMode = true;
+    _selectedIds
+      ..clear()
+      ..addAll(movableRegistrations.map((r) => r.id));
+    notifyListeners();
+  }
+
+  void clearMoveSelection() {
+    _moveMode = false;
+    _selectedIds.clear();
+    notifyListeners();
+  }
+
+  Future<Result<int>> _moveSlots(({List<int> registrationIds, int slot}) req) async {
+    final byId = {for (final r in entries?.registrations ?? const <Registration>[]) r.id: r};
+    var moved = 0;
+    for (final id in req.registrationIds) {
+      final reg = byId[id];
+      if (reg != null && reg.slot == req.slot) continue;
+      final res = await _competitions.moveSlot(competitionId, id, req.slot);
+      if (res is Failure<void>) {
+        return Result.failure(res.error);
+      }
+      moved++;
+    }
+    _moveMode = false;
+    _selectedIds.clear();
+    notifyListeners();
+    return Result.ok(moved);
+  }
 
   /// This academy's unpaid entries, the ones Pay can choose from.
   List<Registration> get unpaid => entries?.unpaid ?? const [];

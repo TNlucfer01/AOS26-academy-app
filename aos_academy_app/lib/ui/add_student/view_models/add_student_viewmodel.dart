@@ -33,7 +33,28 @@ class AddStudentViewModel extends ChangeNotifier {
 
   Refusal? get refusal => save.refusal;
 
-  String? fieldError(String field) => save.fieldError(field);
+  Map<String, String> _missing = {};
+
+  String? fieldError(String field) => _missing[field] ?? save.fieldError(field);
+
+  /// Flags every blank field at once, here, so an empty form never reaches
+  /// the server (which only reports the first problem). Formats stay the server's job.
+  void submit(NewStudent s, {required bool approve}) {
+    _missing = {
+      for (final (field, label, value) in [
+        ('name', "Student's name", s.name),
+        ('fatherName', "Father's name", s.fatherName),
+        ('motherName', "Mother's name", s.motherName),
+        ('parentPhone', 'Parent phone', s.parentPhone),
+        ('whatsapp', 'WhatsApp', s.whatsapp),
+        ('email', 'Parent email', s.email),
+      ])
+        if (value.trim().isEmpty) field: '$label is required.',
+      if (s.level < 0) 'level': 'Choose a level.',
+    };
+    notifyListeners();
+    if (_missing.isEmpty) save.execute((student: s, approve: approve));
+  }
 
   SavedStudent? get saved => switch (save.result) {
         Ok(:final value) => value,

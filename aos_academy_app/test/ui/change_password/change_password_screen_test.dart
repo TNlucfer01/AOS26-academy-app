@@ -58,6 +58,13 @@ void main() {
     expect(services.api.academies.first.password, 'right password');
   });
 
+  testWidgets('a blank form shows every missing field at once', (tester) async {
+    await openChangePassword(tester);
+    await fill(tester, current: '', next: '');
+    expect(find.text('Enter your current password.'), findsOneWidget);
+    expect(find.text('Enter a new password.'), findsOneWidget);
+  });
+
   testWidgets("a short password gets the server's rule", (tester) async {
     await openChangePassword(tester);
     await fill(tester, current: 'right password', next: 'short');

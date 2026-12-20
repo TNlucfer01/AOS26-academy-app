@@ -50,7 +50,7 @@ class AssessmentDraftForm {
   int get missingCredits => (creditsNeeded - creditsLeft).clamp(0, creditsNeeded);
 
   bool canGoOn({bool sending = false}) => switch (_step) {
-        0 => name.trim().isNotEmpty,
+        0 => name.trim().isNotEmpty && timeLimitMinutes > 0,
         1 => _picked.isNotEmpty,
         2 => levels.every((l) => countsFor(l.level).total > 0),
         _ => missingCredits == 0 && !sending,

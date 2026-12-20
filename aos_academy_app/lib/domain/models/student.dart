@@ -189,11 +189,25 @@ class StudentLogin {
         username: json['username'] as String,
         password: json['password'] as String,
         sentTo: [
-          for (final s in ((json['sent'] as List?) ?? const []).cast<Map<String, dynamic>>())
-            '${s['channel'] == 'whatsapp' ? 'WhatsApp' : 'Email'} to ${s['to']}'
-                '${s['status'] == 'failed' ? ' (not sent: ${s['error'] ?? 'failed'})' : ''}',
+          for (final s in ((json['sent'] as List?) ?? const []).cast<Map<String, dynamic>>()) _formatDelivery(s),
         ],
       );
+
+  static String _formatDelivery(Map<String, dynamic> s) {
+    final channel = s['channel'] == 'whatsapp' ? 'WhatsApp' : 'Email';
+    final rawTo = s['to'] ?? s['recipient'] ?? s['email'] ?? s['destination'];
+    final to = rawTo is String ? rawTo.trim() : '';
+    final status = s['status'] as String?;
+    final error = (s['error'] as String?)?.trim();
+    if (to.isEmpty) {
+      final reason = (error != null && error.isNotEmpty) ? error : 'no address on file';
+      return '$channel (not sent: $reason)';
+    }
+    if (status == 'failed') {
+      return '$channel to $to (not sent: ${error?.isNotEmpty == true ? error : 'failed'})';
+    }
+    return '$channel to $to';
+  }
 }
 
 /// The answer to Add student and Approve: the student, and the login when

@@ -64,13 +64,26 @@ void main() {
     expect(services.api.studentPasswords, isEmpty);
   });
 
-  testWidgets('Approve later from the row shows the login once', (tester) async {
+  testWidgets('Approve later from the row asks confirmation, then shows the login once', (tester) async {
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
     await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('student-approve-12'))); // Kavin, waiting
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('approve-confirm-dialog')), findsOneWidget);
+    expect(find.text('The login will be emailed to parent@test.local.'), findsOneWidget);
+
+    // Cancelling leaves the student waiting without creating a login.
+    await tester.tap(find.byKey(const Key('approve-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-approve-12')), findsOneWidget);
+
+    // Confirming approves and shows the one-time login.
+    await tester.tap(find.byKey(const Key('student-approve-12')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('approve-confirm')));
     await tester.pumpAndSettle();
     expect(find.text("Kavin's login"), findsOneWidget);
     await tester.tap(find.byKey(const Key('login-once-done')));
@@ -110,10 +123,12 @@ void main() {
     expect(find.byKey(const Key('offer-renew')), findsOneWidget);
   });
 
-  testWidgets('a missing field is shown on that field', (tester) async {
+  testWidgets('an empty form flags every blank field without asking the server', (tester) async {
     await openAdd(tester);
     await tester.tap(find.byKey(const Key('add-later')));
     await tester.pumpAndSettle();
-    expect(find.text('Fill this in.'), findsOneWidget);
+    expect(find.text("Student's name is required."), findsOneWidget);
+    expect(find.text("Father's name is required."), findsOneWidget);
+    expect(find.text('Fill this in.'), findsNothing); // the fake server's reply: never asked
   });
 }

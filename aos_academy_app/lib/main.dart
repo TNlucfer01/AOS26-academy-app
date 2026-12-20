@@ -25,6 +25,7 @@ void main() {
 
 /// The app's root: the theme, the first screen for the login state, and the
 /// screens opened by name.
+
 class AcademyApp extends StatefulWidget {
   const AcademyApp({super.key});
 
