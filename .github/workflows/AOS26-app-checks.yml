@@ -55,6 +55,10 @@ jobs:
             echo "::error::Pass ApiSession into ApiClient instead of adding tokenProvider/onSessionEnded fields."
             exit 1
           fi
+          if ! grep -q "android\.permission\.INTERNET" android/app/src/main/AndroidManifest.xml; then
+            echo "::error::android/app/src/main/AndroidManifest.xml must declare android.permission.INTERNET for release APKs."
+            exit 1
+          fi
       # Finds code errors, lint warnings, and infos.
       - run: flutter analyze
       # Runs every test under test/.

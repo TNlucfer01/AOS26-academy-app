@@ -57,6 +57,9 @@ Assert-NoMatch -Paths @('lib/ui') -Pattern "(==|!=)\s*['""](draft|sent|closed)['
 if (Select-String -Path 'lib/data/services/api/api_client.dart' -Pattern '\b(tokenProvider|onSessionEnded)\b') {
   throw 'Pass ApiSession into ApiClient instead of adding tokenProvider/onSessionEnded fields.'
 }
+if (-not (Select-String -Path 'android/app/src/main/AndroidManifest.xml' -Pattern 'android\.permission\.INTERNET')) {
+  throw 'android/app/src/main/AndroidManifest.xml must declare android.permission.INTERNET for release APKs.'
+}
 
 Write-Host 'Running flutter analyze...'
 flutter analyze
