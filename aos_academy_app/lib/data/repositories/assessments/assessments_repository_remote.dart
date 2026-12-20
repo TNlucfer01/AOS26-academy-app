@@ -32,10 +32,6 @@ class AssessmentsRepositoryRemote extends AssessmentsRepository with NotifyOnOk 
   Future<Result<AssessmentResults>> getResults(int id) => _api.getAssessmentResults(id);
 
   @override
-  Future<Result<HardestQuestionDetail>> getHardestQuestion(int id, int level, int position) =>
-      _api.getHardestQuestion(id, level, position);
-
-  @override
   Future<Result<int>> remind(int id) => _api.remindNotTaken(id);
 
   @override

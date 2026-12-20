@@ -307,10 +307,6 @@ class ApiClient {
   Future<Result<AssessmentResults>> getAssessmentResults(int id) =>
       _get('/assessments/$id/results', AssessmentResults.fromJson);
 
-  /// GET /api/academy/assessments/:id/hardest-questions/:level/:position (#83).
-  Future<Result<HardestQuestionDetail>> getHardestQuestion(int assessmentId, int level, int position) =>
-      _get('/assessments/$assessmentId/hardest-questions/$level/$position', HardestQuestionDetail.fromJson);
-
   /// POST /api/academy/assessments/:id/remind (#18): returns how many were reminded.
   Future<Result<int>> remindNotTaken(int id) =>
       _post('/assessments/$id/remind', const {}, (json) => (json['reminded'] as num).toInt());

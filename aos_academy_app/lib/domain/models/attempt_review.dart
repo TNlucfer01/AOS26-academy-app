@@ -23,20 +23,6 @@ enum AttemptQuestionResult {
 /// "49", "0.75", "-8": whole numbers without ".0".
 String formatAnswerNumber(num n) => n == n.truncate() ? n.truncate().toString() : n.toString();
 
-/// Formats a question's [numbers] according to [type] ("45 + 12 - 8", "34 × 7", "96 ÷ 8").
-String formatQuestionSum(String type, List<num> numbers) {
-  if (numbers.isEmpty) return '';
-  if (type == 'multiply' || type == 'divide') {
-    final sign = type == 'multiply' ? '×' : '÷';
-    return numbers.map(formatAnswerNumber).join(' $sign ');
-  }
-  final out = StringBuffer(formatAnswerNumber(numbers.first));
-  for (final n in numbers.skip(1)) {
-    out.write(n < 0 ? ' - ${formatAnswerNumber(-n)}' : ' + ${formatAnswerNumber(n)}');
-  }
-  return out.toString();
-}
-
 /// Right out of total for one question type, with the server's words.
 class AttemptTypeSummary {
   const AttemptTypeSummary({
@@ -84,7 +70,18 @@ class AttemptQuestion {
 
   /// The sum as the student saw it: add/sub numbers are signed, so
   /// [45, 12, -8] reads "45 + 12 - 8"; multiply "34 × 7"; divide "96 ÷ 8".
-  String get sum => formatQuestionSum(type, numbers);
+  String get sum {
+    if (numbers.isEmpty) return '';
+    if (type == 'multiply' || type == 'divide') {
+      final sign = type == 'multiply' ? '×' : '÷';
+      return numbers.map(formatAnswerNumber).join(' $sign ');
+    }
+    final out = StringBuffer(formatAnswerNumber(numbers.first));
+    for (final n in numbers.skip(1)) {
+      out.write(n < 0 ? ' - ${formatAnswerNumber(-n)}' : ' + ${formatAnswerNumber(n)}');
+    }
+    return out.toString();
+  }
 
   factory AttemptQuestion.fromJson(Map<String, dynamic> json) => AttemptQuestion(
         position: (json['position'] as num).toInt(),

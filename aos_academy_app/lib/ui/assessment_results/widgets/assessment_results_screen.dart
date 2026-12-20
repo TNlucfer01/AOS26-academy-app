@@ -4,14 +4,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/assessment.dart';
-import '../../../domain/models/attempt_review.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
-import '../../../utils/result.dart';
 import '../../../utils/text.dart';
 import '../../core/action_outcome.dart';
-import '../../core/command_api_error.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
@@ -114,19 +111,6 @@ class AssessmentResultsScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _openHardestQuestion(BuildContext context, int level, int position) async {
-    viewModel.loadHardestQuestion.execute((level: level, position: position));
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => _HardestQuestionSheet(
-        viewModel: viewModel,
-        level: level,
-        position: position,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -190,13 +174,6 @@ class AssessmentResultsScreen extends StatelessWidget {
                             busy: viewModel.loadChoices.running || viewModel.addStudents.running,
                             label: 'Add students',
                           ),
-                        ),
-                      ],
-                      if (r.levels.isNotEmpty) ...[
-                        const SizedBox(height: AppSizes.space6),
-                        _HardestQuestionsSection(
-                          levels: r.levels,
-                          onTapQuestion: (level, position) => _openHardestQuestion(context, level, position),
                         ),
                       ],
                       if (r.levels.isEmpty)
@@ -411,171 +388,10 @@ class _LevelGroup extends StatelessWidget {
                 const Icon(Icons.chevron_right),
               ],
             ),
-            // Opens Attempt review (#82, #83).
+            // Opens Attempt review (#82, #96).
             onTap: () => Navigator.of(context).pushNamed(Routes.attemptReview(row.attemptId)),
           ),
       ],
-    );
-  }
-}
-
-class _HardestQuestionsSection extends StatelessWidget {
-  const _HardestQuestionsSection({required this.levels, required this.onTapQuestion});
-
-  final List<LevelResults> levels;
-  final void Function(int level, int position) onTapQuestion;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text('Hardest questions', style: AppText.heading),
-        const SizedBox(height: AppSizes.space2),
-        for (final level in levels) ...[
-          if (level.hardestQuestions.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSizes.space2),
-              child: Text(
-                '${level.levelName} · no wrong answers',
-                key: Key('hardest-none-${level.level}'),
-                style: AppText.secondary,
-              ),
-            )
-          else ...[
-            Padding(
-              padding: const EdgeInsets.only(top: AppSizes.space2, bottom: AppSizes.space1),
-              child: Text(level.levelName, style: AppText.label),
-            ),
-            for (final q in level.hardestQuestions)
-              ListTile(
-                key: Key('hardest-${level.level}-${q.position}'),
-                contentPadding: EdgeInsets.zero,
-                title: Text('Q${q.position}  ${q.sum}', style: AppText.body),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('${q.wrongCount}/${q.outOf} wrong', style: AppText.secondary),
-                    const SizedBox(width: AppSizes.space1),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-                onTap: () => onTapQuestion(level.level, q.position),
-              ),
-          ],
-        ],
-      ],
-    );
-  }
-}
-
-class _HardestQuestionSheet extends StatelessWidget {
-  const _HardestQuestionSheet({
-    required this.viewModel,
-    required this.level,
-    required this.position,
-  });
-
-  final AssessmentResultsViewModel viewModel;
-  final int level;
-  final int position;
-
-  @override
-  Widget build(BuildContext context) {
-    final cmd = viewModel.loadHardestQuestion;
-    return ListenableBuilder(
-      listenable: cmd,
-      builder: (context, _) {
-        final detail = switch (cmd.result) {
-          Ok(:final value) => value,
-          _ => null,
-        };
-        final error = cmd.errorMessage;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSizes.space4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (cmd.running)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSizes.space6),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (error != null)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(error, style: AppText.error),
-                      const SizedBox(height: AppSizes.space3),
-                      OutlinedButton(
-                        onPressed: () => cmd.execute((level: level, position: position)),
-                        child: const Text('Try again'),
-                      ),
-                    ],
-                  )
-                else if (detail != null) ...[
-                  Text(
-                    '${detail.levelName} · Q${detail.question.position} · ${detail.question.typeWords}',
-                    key: const Key('hardest-sheet-title'),
-                    style: AppText.label,
-                  ),
-                  const SizedBox(height: AppSizes.space1),
-                  Text(
-                    '${detail.question.sum} = ${formatAnswerNumber(detail.question.rightAnswer)}',
-                    key: const Key('hardest-sheet-sum'),
-                    style: AppText.heading,
-                  ),
-                  const SizedBox(height: AppSizes.space1),
-                  Text(
-                    '${detail.question.wrongCount} of ${detail.question.outOf} got it wrong',
-                    key: const Key('hardest-sheet-count'),
-                    style: AppText.secondary,
-                  ),
-                  const SizedBox(height: AppSizes.space3),
-                  const Divider(),
-                  if (detail.wrongStudents.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: AppSizes.space3),
-                      child: Text('No wrong answers.', style: AppText.secondary),
-                    )
-                  else
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 280),
-                      child: ListView.separated(
-                        shrinkWrap: true,
-                        itemCount: detail.wrongStudents.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, i) {
-                          final s = detail.wrongStudents[i];
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: AppSizes.space2),
-                            child: Row(
-                              children: [
-                                Expanded(child: Text(s.name, style: AppText.body)),
-                                Text(
-                                  s.answerGiven == null ? '—' : formatAnswerNumber(s.answerGiven!),
-                                  style: AppText.label.copyWith(color: AppColors.textDanger),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                ],
-                const SizedBox(height: AppSizes.space3),
-                FilledButton(
-                  key: const Key('hardest-sheet-close'),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Close'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }
