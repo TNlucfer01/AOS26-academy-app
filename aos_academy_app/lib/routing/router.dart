@@ -39,6 +39,8 @@ import '../ui/plan/widgets/plan_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/profile/widgets/profile_screen.dart';
 import '../ui/register_students/view_models/register_students_viewmodel.dart';
+import '../ui/renew/view_models/renew_viewmodel.dart';
+import '../ui/renew/widgets/renew_screen.dart';
 import '../ui/register_students/widgets/register_students_screen.dart';
 import '../ui/startup/widgets/after_login_check.dart';
 import '../ui/student_page/view_models/student_page_viewmodel.dart';
@@ -128,6 +130,13 @@ final List<_RouteEntry> _routes = [
     (context, _) => OwnedViewModel(
       create: (c) => PlanViewModel(planRepository: c.read<PlanRepository>()),
       builder: (vm) => PlanScreen(viewModel: vm),
+    ),
+  ),
+  _exactRoute<void>(
+    Routes.renew,
+    (context, _) => OwnedViewModel(
+      create: (c) => RenewViewModel(planRepository: c.read<PlanRepository>()),
+      builder: (vm) => RenewScreen(viewModel: vm),
     ),
   ),
   _exactRoute<void>(

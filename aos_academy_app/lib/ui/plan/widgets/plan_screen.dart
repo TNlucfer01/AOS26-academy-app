@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/plan.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
@@ -41,6 +42,12 @@ class PlanScreen extends StatelessWidget {
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
                 _PlanCard(plan: plan),
+                const SizedBox(height: AppSizes.space4),
+                FilledButton(
+                  key: const Key('plan-renew'),
+                  onPressed: () => Navigator.of(context).pushNamed(Routes.renew),
+                  child: const Text('Renew'),
+                ),
                 const SizedBox(height: AppSizes.space6),
                 const Text('Credit history', style: AppText.heading),
                 const SizedBox(height: AppSizes.space2),

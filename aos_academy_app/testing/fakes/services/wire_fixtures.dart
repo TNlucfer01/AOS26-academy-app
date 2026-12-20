@@ -295,7 +295,7 @@ abstract final class WireFixtures {
   static Map<String, dynamic> payment({
     required int id,
     required int amountPaise,
-    required int competitionId,
+    required int? competitionId,
     required PaymentState state,
   }) =>
       {

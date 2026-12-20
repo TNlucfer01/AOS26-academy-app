@@ -53,7 +53,11 @@ List<SingleChildWidget> repositories() => [
         create: (context) => AssessmentsRepositoryRemote(apiClient: context.read<ApiClient>()),
       ),
       ChangeNotifierProvider<PlanRepository>(
-        create: (context) => PlanRepositoryRemote(apiClient: context.read<ApiClient>()),
+        create: (context) => PlanRepositoryRemote(
+          apiClient: context.read<ApiClient>(),
+          links: context.read<ExternalLinkService>(),
+          competitionsRepository: context.read<CompetitionsRepository>(),
+        ),
       ),
       ChangeNotifierProvider<HomeRepository>(
         create: (context) => HomeRepositoryRemote(

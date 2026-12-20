@@ -137,3 +137,59 @@ class PlanPage {
         payments: [for (final p in json['payments'] as List<dynamic>) PlanPayment.fromJson(p as Map<String, dynamic>)],
       );
 }
+
+/// One renewal length and what it costs and gives (the Quote, D-76).
+class RenewOption {
+  const RenewOption({
+    required this.months,
+    required this.baseAmountPaise,
+    required this.gstPaise,
+    required this.amountPaise,
+    required this.credits,
+  });
+
+  final int months;
+  final int baseAmountPaise;
+  final int gstPaise;
+
+  /// What the academy pays: price x months + 18% GST.
+  final int amountPaise;
+  final int credits;
+
+  factory RenewOption.fromJson(Map<String, dynamic> json) => RenewOption(
+        months: (json['months'] as num).toInt(),
+        baseAmountPaise: (json['baseAmountPaise'] as num).toInt(),
+        gstPaise: (json['gstPaise'] as num).toInt(),
+        amountPaise: (json['amountPaise'] as num).toInt(),
+        credits: (json['credits'] as num).toInt(),
+      );
+}
+
+/// Renew the plan (#23): the Quote for each length on the academy's package.
+class RenewQuote {
+  const RenewQuote({
+    required this.packageName,
+    required this.options,
+    required this.daysLeft,
+    required this.creditsLeft,
+    this.creditsWarning,
+  });
+
+  final String packageName;
+  final List<RenewOption> options;
+
+  /// Days left on the plan now; they carry over to the new plan.
+  final int daysLeft;
+  final int creditsLeft;
+
+  /// "Your 340 credits left will end when the new plan starts.", or null.
+  final String? creditsWarning;
+
+  factory RenewQuote.fromJson(Map<String, dynamic> json) => RenewQuote(
+        packageName: json['packageName'] as String,
+        options: [for (final o in json['options'] as List<dynamic>) RenewOption.fromJson(o as Map<String, dynamic>)],
+        daysLeft: (json['daysLeft'] as num?)?.toInt() ?? 0,
+        creditsLeft: (json['creditsLeft'] as num?)?.toInt() ?? 0,
+        creditsWarning: json['creditsWarning'] as String?,
+      );
+}

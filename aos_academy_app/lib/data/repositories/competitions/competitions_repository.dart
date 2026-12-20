@@ -34,6 +34,6 @@ abstract class CompetitionsRepository extends ChangeNotifier {
   Future<Result<void>> withdraw(int competitionId, int registrationId);
 
   /// Reads one payment until the server settles it (#15). Listening screens
-  /// reload when a competition payment finishes.
+  /// reload when a payment finishes (competition entries and the plan).
   Future<Result<AcademyPayment>> getPayment(int id);
 }

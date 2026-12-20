@@ -58,7 +58,9 @@ class CompetitionsRepositoryRemote extends CompetitionsRepository with NotifyOnO
   @override
   Future<Result<AcademyPayment>> getPayment(int id) async {
     final result = await _api.getPayment(id);
-    if (result case Ok(:final value) when value.done && value.competitionId != null) {
+    // Any payment that finishes reloads its listeners: competition entries,
+    // and the plan (PlanRepositoryRemote listens here).
+    if (result case Ok(:final value) when value.done) {
       notifyListeners();
     }
     return result;
