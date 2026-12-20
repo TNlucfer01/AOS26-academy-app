@@ -418,6 +418,7 @@ abstract final class WireFixtures {
               'attemptId': t.attemptIdFor(s.id),
               'studentId': s.id,
               'name': s.name,
+              'rollNo': s.rollNo,
               'marksWords': '${t.results[s.id]!.score}/${t.results[s.id]!.outOf}',
               'timeTakenSeconds': t.results[s.id]!.seconds,
             },
@@ -425,6 +426,27 @@ abstract final class WireFixtures {
       });
     }
     final scores = [for (final s in took) t.results[s.id]!.score];
+    final average = scores.isEmpty ? null : ((scores.reduce((a, b) => a + b) / scores.length) * 10).round() / 10;
+    final outOfValues = {for (final s in took) t.results[s.id]!.outOf};
+    final sharedOutOf = outOfValues.length == 1 && outOfValues.first > 0 ? outOfValues.first : null;
+    final avgText = average == null
+        ? null
+        : (average == average.roundToDouble() ? average.toStringAsFixed(0) : average.toStringAsFixed(1));
+    final averageWords = avgText == null ? null : (sharedOutOf != null ? '$avgText/$sharedOutOf' : avgText);
+
+    Student? bestStudent;
+    for (final s in took) {
+      if (bestStudent == null || t.results[s.id]!.score > t.results[bestStudent.id]!.score) {
+        bestStudent = s;
+      }
+    }
+    final best = bestStudent == null ? null : t.results[bestStudent.id]!.score;
+    final bestWords =
+        bestStudent == null ? null : '${t.results[bestStudent.id]!.score}/${t.results[bestStudent.id]!.outOf}';
+
+    final times = [for (final s in took) t.results[s.id]!.seconds];
+    final averageTimeSeconds = times.isEmpty ? null : (times.reduce((a, b) => a + b) / times.length).round();
+
     return {
       'assessment': {
         'id': t.id,
@@ -435,7 +457,11 @@ abstract final class WireFixtures {
       },
       'took': took.length,
       'assigned': picked.length,
-      'average': scores.isEmpty ? null : scores.reduce((a, b) => a + b) / scores.length,
+      'average': average,
+      'averageWords': averageWords,
+      'best': best,
+      'bestWords': bestWords,
+      'averageTimeSeconds': averageTimeSeconds,
       'levels': groups,
       'notTaken': [
         for (final s in picked)
@@ -443,6 +469,7 @@ abstract final class WireFixtures {
             {
               'studentId': s.id,
               'name': s.name,
+              'rollNo': s.rollNo,
               'levelName': s.levelName,
               'started': t.started.containsKey(s.id),
             },
