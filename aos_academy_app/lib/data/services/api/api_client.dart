@@ -128,6 +128,14 @@ class ApiClient {
   /// GET /api/academy/plan (#22): the plan, credit history and payments.
   Future<Result<PlanPage>> getPlan() => _get('/plan', PlanPage.fromJson);
 
+  /// GET /api/academy/plan/renew (#23): the Quote for 1, 3, 6 and 12 months.
+  Future<Result<RenewQuote>> getRenewQuote() => _get('/plan/renew', RenewQuote.fromJson);
+
+  /// POST /api/academy/plan/renew (#23): opens the renewal and its payment
+  /// link. [expectedAmountPaise] is the total shown; a changed price is refused.
+  Future<Result<PayLink>> renew({required int months, required int expectedAmountPaise}) =>
+      _post('/plan/renew', {'months': months, 'expectedAmountPaise': expectedAmountPaise}, PayLink.fromJson);
+
   /// GET /api/academy/competitions (#13).
   Future<Result<List<Competition>>> getCompetitions() => _get(
         '/competitions',

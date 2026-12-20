@@ -12,9 +12,10 @@ mixin _FakeCompetitions on _FakeApiBase {
   /// Every registration sent (#14), in order.
   final List<({int competitionId, List<EntryRequest> entries})> registerCalls = [];
 
-  /// Payments opened through Pay, by id: state is waiting until a test
-  /// settles it with [settlePayment], like Razorpay's webhook.
-  final Map<int, ({int academyId, int competitionId, List<int> registrationIds, int amountPaise, PaymentState state})>
+  /// Payments opened through Pay (and plan payments, #23, with no
+  /// competition), by id: state is waiting until a test settles it with
+  /// [settlePayment], like Razorpay's webhook.
+  final Map<int, ({int academyId, int? competitionId, List<int> registrationIds, int amountPaise, PaymentState state})>
       payments = {};
 
   /// Set to make Pay answer like a server with no Razorpay keys.

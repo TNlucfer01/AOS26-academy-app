@@ -1,0 +1,111 @@
+// AOS26: widget tests for Renew the plan (ticket #23), from Plan and
+// payments through the payment link and the Waiting / Paid screen, against
+// the fake API (seam 2).
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/actions.dart';
+import '../../../testing/app.dart';
+
+void main() {
+  late FakeServices services;
+
+  setUp(() => services = FakeServices());
+
+  Future<void> openRenew(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(500, 1800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await openProfile(tester);
+    await tester.tap(find.byKey(const Key('profile-plan')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('plan-renew')));
+    await tester.pumpAndSettle();
+  }
+
+  // The Waiting for payment screen spins until the payment settles, so it
+  // never "settles" for pumpAndSettle; pump a few frames instead.
+  Future<void> pumpWaiting(WidgetTester tester) async {
+    for (var i = 0; i < 5; i += 1) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('the Quote for 1, 3, 6 and 12 months: price x months + 18% GST', (tester) async {
+    await openRenew(tester);
+
+    expect(find.text('Standard'), findsOneWidget);
+    expect(find.text('1 month · ₹1,180'), findsOneWidget);
+    expect(find.text('₹1,000 + ₹180 GST · 200 credits'), findsOneWidget);
+    expect(find.text('3 months · ₹3,540'), findsOneWidget);
+    expect(find.text('6 months · ₹7,080'), findsOneWidget);
+    expect(find.text('12 months · ₹14,160'), findsOneWidget);
+    expect(find.text('Pay ₹1,180'), findsOneWidget, reason: '1 month is picked first');
+  });
+
+  testWidgets('an early renewal warns that credits left will end; days left carry over', (tester) async {
+    await openRenew(tester);
+    expect(find.text('Your 165 credits left will end when the new plan starts.'), findsOneWidget);
+    expect(find.text('Your 30 days left carry over to the new plan.'), findsOneWidget);
+  });
+
+  testWidgets('Pay opens the link, then Waiting for payment, then Paid; the plan shows the new end', (tester) async {
+    await openRenew(tester);
+    await tester.tap(find.byKey(const Key('renew-months-3')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pay ₹3,540'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('renew-pay')));
+    await pumpWaiting(tester);
+    expect(services.api.renewCalls.single, (months: 3, expectedAmountPaise: 354000));
+    expect(services.links.openedOverApp.single.toString(), 'https://rzp.io/i/fake600');
+    expect(find.text('Waiting for payment'), findsOneWidget);
+
+    // Razorpay's webhook settles it; the screen sees it on its next check.
+    services.api.settleRenewal(600);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Paid'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('payment-done')));
+    await tester.pumpAndSettle();
+    expect(find.text('Plan and payments'), findsOneWidget, reason: 'back on Plan and payments');
+    expect(find.text('Ends on 1 May 2027'), findsOneWidget, reason: 'the 30 days left carried over');
+    expect(find.text('600 of 600'), findsOneWidget, reason: "the new plan's credits");
+    expect(find.text('10 Jan 2027 · Paid'), findsOneWidget, reason: 'the renewal in the payments list');
+  });
+
+  testWidgets('a changed price is refused, and the new total shows', (tester) async {
+    await openRenew(tester);
+    services.api.academies.first.pricePerMonthPaise = 120000;
+    await tester.tap(find.byKey(const Key('renew-pay')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The price changed, check it again.'), findsOneWidget);
+    expect(services.links.openedOverApp, isEmpty);
+    expect(find.text('Pay ₹1,416'), findsOneWidget, reason: 'the Quote was read again');
+  });
+
+  testWidgets('renew works with an ended plan, with no credits warning', (tester) async {
+    services.api.academies.first.standing = 'expired';
+    await openRenew(tester);
+    expect(find.byKey(const Key('renew-credits-warning')), findsNothing);
+    expect(find.byKey(const Key('renew-days')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('renew-pay')));
+    await pumpWaiting(tester);
+    expect(find.text('Waiting for payment'), findsOneWidget);
+    expect(services.links.openedOverApp, hasLength(1));
+  });
+
+  testWidgets("when online payment isn't set up, the server's words show", (tester) async {
+    services.api.razorpayReady = false;
+    await openRenew(tester);
+    await tester.tap(find.byKey(const Key('renew-pay')));
+    await tester.pumpAndSettle();
+    expect(find.text('Online payment is not set up.'), findsOneWidget);
+    expect(services.links.openedOverApp, isEmpty);
+  });
+}

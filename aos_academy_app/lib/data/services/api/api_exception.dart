@@ -92,6 +92,8 @@ abstract final class ApiErrorCodes {
   static const notOpen = 'NOT_OPEN';
   static const closed = 'CLOSED';
   static const razorpayNotSetUp = 'RAZORPAY_NOT_SET_UP';
+  static const priceChanged = 'PRICE_CHANGED'; // the Quote changed since it was shown (#23)
+  static const pendingExists = 'PENDING_EXISTS'; // a plan payment is already waiting (#23)
   static const invalidRegistrations = 'INVALID_REGISTRATIONS';
   static const invalidSlot = 'INVALID_SLOT';
   static const alreadyPaid = 'ALREADY_PAID';

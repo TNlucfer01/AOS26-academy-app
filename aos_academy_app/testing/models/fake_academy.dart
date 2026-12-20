@@ -41,6 +41,10 @@ class FakeAcademy {
   String packageName = 'Standard';
   int creditsHeld = 0;
 
+  // Renew (#23): the package's price and credits a month.
+  int pricePerMonthPaise = 100000;
+  int creditsPerMonth = 200;
+
   // Home activity (#7)
   HomeActivity activity = const HomeActivity();
 

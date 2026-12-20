@@ -9,6 +9,9 @@ abstract final class Routes {
   static const forgotPassword = '/forgot-password';
   static const changePassword = '/profile/change-password';
   static const plan = '/plan';
+
+  /// Renew the plan (#23), from Plan and payments.
+  static const renew = '/plan/renew';
   static const addStudent = '/students/add';
 
   /// Messages sent to the academy's families (#21), from the Promote tab.
