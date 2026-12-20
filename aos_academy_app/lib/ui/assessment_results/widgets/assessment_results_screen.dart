@@ -3,7 +3,6 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../domain/models/attempt_review.dart';
 import '../../../routing/routes.dart';
@@ -12,6 +11,7 @@ import '../../../utils/format.dart';
 import '../../../utils/result.dart';
 import '../../../utils/text.dart';
 import '../../core/action_outcome.dart';
+import '../../core/command_api_error.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
@@ -115,11 +115,14 @@ class AssessmentResultsScreen extends StatelessWidget {
   }
 
   Future<void> _openHardestQuestion(BuildContext context, int level, int position) async {
+    viewModel.loadHardestQuestion.execute((level: level, position: position));
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (context) => _HardestQuestionSheet(
-        load: () => viewModel.loadHardestQuestion(level, position),
+        viewModel: viewModel,
+        level: level,
+        position: position,
       ),
     );
   }
@@ -478,127 +481,113 @@ class _HardestQuestionsSection extends StatelessWidget {
   }
 }
 
-class _HardestQuestionSheet extends StatefulWidget {
-  const _HardestQuestionSheet({required this.load});
+class _HardestQuestionSheet extends StatelessWidget {
+  const _HardestQuestionSheet({
+    required this.viewModel,
+    required this.level,
+    required this.position,
+  });
 
-  final Future<Result<HardestQuestionDetail>> Function() load;
-
-  @override
-  State<_HardestQuestionSheet> createState() => _HardestQuestionSheetState();
-}
-
-class _HardestQuestionSheetState extends State<_HardestQuestionSheet> {
-  HardestQuestionDetail? _detail;
-  String? _error;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetch();
-  }
-
-  Future<void> _fetch() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final res = await widget.load();
-    if (!mounted) return;
-    setState(() {
-      _loading = false;
-      switch (res) {
-        case Ok(:final value):
-          _detail = value;
-        case Failure(:final error):
-          _error = error is ApiException ? error.message : error.toString();
-      }
-    });
-  }
+  final AssessmentResultsViewModel viewModel;
+  final int level;
+  final int position;
 
   @override
   Widget build(BuildContext context) {
-    final detail = _detail;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.space4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_loading)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSizes.space6),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (_error != null)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(_error!, style: AppText.error),
-                  const SizedBox(height: AppSizes.space3),
-                  OutlinedButton(onPressed: _fetch, child: const Text('Try again')),
-                ],
-              )
-            else if (detail != null) ...[
-              Text(
-                '${detail.levelName} · Q${detail.position} · ${detail.typeWords}',
-                key: const Key('hardest-sheet-title'),
-                style: AppText.label,
-              ),
-              const SizedBox(height: AppSizes.space1),
-              Text(
-                '${detail.sum} = ${formatAnswerNumber(detail.rightAnswer)}',
-                key: const Key('hardest-sheet-sum'),
-                style: AppText.heading,
-              ),
-              const SizedBox(height: AppSizes.space1),
-              Text(
-                '${detail.wrongCount} of ${detail.outOf} got it wrong',
-                key: const Key('hardest-sheet-count'),
-                style: AppText.secondary,
-              ),
-              const SizedBox(height: AppSizes.space3),
-              const Divider(),
-              if (detail.wrongStudents.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSizes.space3),
-                  child: Text('No wrong answers.', style: AppText.secondary),
-                )
-              else
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 280),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: detail.wrongStudents.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, i) {
-                      final s = detail.wrongStudents[i];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: AppSizes.space2),
-                        child: Row(
-                          children: [
-                            Expanded(child: Text(s.name, style: AppText.body)),
-                            Text(
-                              s.answerGiven == null ? '—' : formatAnswerNumber(s.answerGiven!),
-                              style: AppText.label.copyWith(color: AppColors.textDanger),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+    final cmd = viewModel.loadHardestQuestion;
+    return ListenableBuilder(
+      listenable: cmd,
+      builder: (context, _) {
+        final detail = switch (cmd.result) {
+          Ok(:final value) => value,
+          _ => null,
+        };
+        final error = cmd.errorMessage;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.space4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (cmd.running)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppSizes.space6),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (error != null)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(error, style: AppText.error),
+                      const SizedBox(height: AppSizes.space3),
+                      OutlinedButton(
+                        onPressed: () => cmd.execute((level: level, position: position)),
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  )
+                else if (detail != null) ...[
+                  Text(
+                    '${detail.levelName} · Q${detail.question.position} · ${detail.question.typeWords}',
+                    key: const Key('hardest-sheet-title'),
+                    style: AppText.label,
                   ),
+                  const SizedBox(height: AppSizes.space1),
+                  Text(
+                    '${detail.question.sum} = ${formatAnswerNumber(detail.question.rightAnswer)}',
+                    key: const Key('hardest-sheet-sum'),
+                    style: AppText.heading,
+                  ),
+                  const SizedBox(height: AppSizes.space1),
+                  Text(
+                    '${detail.question.wrongCount} of ${detail.question.outOf} got it wrong',
+                    key: const Key('hardest-sheet-count'),
+                    style: AppText.secondary,
+                  ),
+                  const SizedBox(height: AppSizes.space3),
+                  const Divider(),
+                  if (detail.wrongStudents.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSizes.space3),
+                      child: Text('No wrong answers.', style: AppText.secondary),
+                    )
+                  else
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 280),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: detail.wrongStudents.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (context, i) {
+                          final s = detail.wrongStudents[i];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: AppSizes.space2),
+                            child: Row(
+                              children: [
+                                Expanded(child: Text(s.name, style: AppText.body)),
+                                Text(
+                                  s.answerGiven == null ? '—' : formatAnswerNumber(s.answerGiven!),
+                                  style: AppText.label.copyWith(color: AppColors.textDanger),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+                const SizedBox(height: AppSizes.space3),
+                FilledButton(
+                  key: const Key('hardest-sheet-close'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Close'),
                 ),
-            ],
-            const SizedBox(height: AppSizes.space3),
-            FilledButton(
-              key: const Key('hardest-sheet-close'),
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

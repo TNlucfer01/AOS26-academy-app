@@ -425,16 +425,7 @@ abstract final class WireFixtures {
             },
         ],
         'hardestQuestions': [
-          for (final q in t.hardestQuestions[l] ?? const <FakeHardestQuestion>[])
-            {
-              'position': q.position,
-              'type': q.type,
-              'typeWords': _typeWords[q.type] ?? q.type,
-              'numbers': q.numbers,
-              'rightAnswer': q.rightAnswer,
-              'wrongCount': q.wrongCount,
-              'outOf': q.outOf,
-            },
+          for (final q in t.hardestQuestions[l] ?? const <FakeHardestQuestion>[]) hardestQuestion(q),
         ],
       });
     }
@@ -475,17 +466,21 @@ abstract final class WireFixtures {
     };
   }
 
+  static Map<String, dynamic> hardestQuestion(FakeHardestQuestion q) => {
+        'position': q.position,
+        'type': q.type,
+        'typeWords': _typeWords[q.type] ?? q.type,
+        'numbers': q.numbers,
+        'rightAnswer': q.rightAnswer,
+        'wrongCount': q.wrongCount,
+        'outOf': q.outOf,
+      };
+
   static Map<String, dynamic> hardestQuestionDetail(FakeAssessment t, int level, FakeHardestQuestion q) => {
         'question': {
           'level': level,
           'levelName': levelNameOf(level),
-          'position': q.position,
-          'type': q.type,
-          'typeWords': _typeWords[q.type] ?? q.type,
-          'numbers': q.numbers,
-          'rightAnswer': q.rightAnswer,
-          'wrongCount': q.wrongCount,
-          'outOf': q.outOf,
+          ...hardestQuestion(q),
         },
         'wrongStudents': [
           for (final s in q.wrongStudents)

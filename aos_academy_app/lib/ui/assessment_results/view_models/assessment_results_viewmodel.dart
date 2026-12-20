@@ -27,6 +27,9 @@ class AssessmentResultsViewModel extends ChangeNotifier {
     loadChoices = Command0<AddChoices>(() => _assessments.getAddChoices(assessmentId));
     addStudents = Command1<int, List<int>>((ids) => _assessments.addStudents(assessmentId, ids));
     removeStudent = Command1<int, int>((studentId) => _assessments.removeStudent(assessmentId, studentId));
+    loadHardestQuestion = Command1<HardestQuestionDetail, ({int level, int position})>(
+      (arg) => _assessments.getHardestQuestion(assessmentId, arg.level, arg.position),
+    );
   }
 
   final AssessmentsRepository _assessments;
@@ -52,6 +55,9 @@ class AssessmentResultsViewModel extends ChangeNotifier {
 
   /// Removes a student who hasn't started (#20). Returns the credits back.
   late final Command1<int, int> removeStudent;
+
+  /// Loads wrong students and their answers for one hardest question (#83).
+  late final Command1<HardestQuestionDetail, ({int level, int position})> loadHardestQuestion;
 
   /// A change is under way: the change buttons wait, so they can't race.
   bool get changing =>
@@ -108,9 +114,6 @@ class AssessmentResultsViewModel extends ChangeNotifier {
     ];
   }
 
-  Future<Result<HardestQuestionDetail>> loadHardestQuestion(int level, int position) =>
-      _assessments.getHardestQuestion(assessmentId, level, position);
-
   Future<Result<int>> _close() async => switch (await _assessments.close(assessmentId)) {
         Ok(:final value) => Result.ok(value.creditsReturned),
         Failure(:final error) => Result.failure(error),
@@ -124,6 +127,7 @@ class AssessmentResultsViewModel extends ChangeNotifier {
   @override
   void dispose() {
     load.dispose();
+    loadHardestQuestion.dispose();
     super.dispose();
   }
 }

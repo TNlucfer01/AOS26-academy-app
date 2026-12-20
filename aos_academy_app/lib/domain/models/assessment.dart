@@ -340,41 +340,21 @@ class HardestQuestionDetail {
   const HardestQuestionDetail({
     required this.level,
     required this.levelName,
-    required this.position,
-    required this.type,
-    required this.typeWords,
-    required this.numbers,
-    required this.rightAnswer,
-    required this.wrongCount,
-    required this.outOf,
+    required this.question,
     this.wrongStudents = const [],
   });
 
   final int level;
   final String levelName;
-  final int position;
-  final String type;
-  final String typeWords;
-  final List<num> numbers;
-  final num rightAnswer;
-  final int wrongCount;
-  final int outOf;
+  final HardestQuestion question;
   final List<WrongStudentAnswer> wrongStudents;
-
-  String get sum => formatQuestionSum(type, numbers);
 
   factory HardestQuestionDetail.fromJson(Map<String, dynamic> json) {
     final q = json['question'] as Map<String, dynamic>;
     return HardestQuestionDetail(
       level: (q['level'] as num).toInt(),
       levelName: q['levelName'] as String,
-      position: (q['position'] as num).toInt(),
-      type: q['type'] as String,
-      typeWords: q['typeWords'] as String? ?? q['type'] as String,
-      numbers: [for (final n in (q['numbers'] as List<dynamic>?) ?? const []) n as num],
-      rightAnswer: q['rightAnswer'] as num,
-      wrongCount: (q['wrongCount'] as num).toInt(),
-      outOf: (q['outOf'] as num).toInt(),
+      question: HardestQuestion.fromJson(q),
       wrongStudents: [
         for (final s in (json['wrongStudents'] as List<dynamic>?) ?? const [])
           WrongStudentAnswer.fromJson(s as Map<String, dynamic>),
