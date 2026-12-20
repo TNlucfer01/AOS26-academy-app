@@ -449,7 +449,7 @@ class NotTaken {
       );
 }
 
-/// A-12 Assessment results (#18, #83): by level, ranked, hardest questions, and Not taken yet.
+/// A-12 Assessment results (#18, #83): tiles, hardest questions, by level, ranked, and Not taken yet.
 class AssessmentResults {
   const AssessmentResults({
     required this.id,
@@ -460,9 +460,9 @@ class AssessmentResults {
     required this.assigned,
     this.endsAt,
     this.average,
-    this.outOf,
+    this.averageWords,
     this.best,
-    this.bestOutOf,
+    this.bestWords,
     this.averageTimeSeconds,
     this.levels = const [],
     this.notTaken = const [],
@@ -476,9 +476,9 @@ class AssessmentResults {
   final int took;
   final int assigned;
   final double? average;
-  final int? outOf;
-  final num? best;
-  final int? bestOutOf;
+  final String? averageWords;
+  final int? best;
+  final String? bestWords;
   final int? averageTimeSeconds;
   final List<LevelResults> levels;
   final List<NotTaken> notTaken;
@@ -502,9 +502,9 @@ class AssessmentResults {
       took: (json['took'] as num).toInt(),
       assigned: (json['assigned'] as num).toInt(),
       average: (json['average'] as num?)?.toDouble(),
-      outOf: (json['outOf'] as num?)?.toInt(),
-      best: json['best'] as num?,
-      bestOutOf: (json['bestOutOf'] as num?)?.toInt(),
+      averageWords: json['averageWords'] as String?,
+      best: (json['best'] as num?)?.toInt(),
+      bestWords: json['bestWords'] as String?,
       averageTimeSeconds: (json['averageTimeSeconds'] as num?)?.toInt(),
       levels: [for (final l in json['levels'] as List<dynamic>) LevelResults.fromJson(l as Map<String, dynamic>)],
       notTaken: [for (final n in json['notTaken'] as List<dynamic>) NotTaken.fromJson(n as Map<String, dynamic>)],

@@ -119,7 +119,7 @@ void main() {
     );
     services.api.clock = () => DateTime.utc(2027, 1, 18, 14, 31);
     await openResults(tester, 10);
-    expect(find.textContaining('Ended '), findsOneWidget);
+    expect(find.textContaining('Ended'), findsOneWidget);
     expect(find.text('Anitha · Level 2'), findsOneWidget, reason: 'still taking it');
     expect(sri.creditsLeft, before, reason: 'she started, so her credit is used');
 

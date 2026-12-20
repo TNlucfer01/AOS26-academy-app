@@ -47,6 +47,6 @@ abstract class StudentsRepository extends ChangeNotifier {
   /// Promotion and a certificate are saved.
   Future<Result<List<Promoted>>> promote(List<int> studentIds, {required String reason});
 
-  /// Messages sent to this academy's families (#21).
-  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = ''});
+  /// Messages sent to this academy's families (#21), or one student's (A-09).
+  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = '', int? studentId});
 }

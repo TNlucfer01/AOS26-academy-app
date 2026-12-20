@@ -142,9 +142,6 @@ class AssessmentResultsScreen extends StatelessWidget {
       ]),
       builder: (context, _) {
         final r = viewModel.results;
-        final filteredLevels = viewModel.filteredLevels;
-        final filteredNotTaken = viewModel.filteredNotTaken;
-        final searching = viewModel.search.trim().isNotEmpty;
         return Scaffold(
           appBar: AppBar(
             title: Text(r?.name ?? 'Assessment'),
@@ -170,40 +167,31 @@ class AssessmentResultsScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSizes.space4),
                     children: [
                       Text(
-                        r.running
-                            ? ['Open', if (r.endsAt != null) 'ends ${formatDayTime(r.endsAt!)}'].join(' · ')
-                            : (r.endsAt == null ? r.statusWords : 'Ended ${formatDayTime(r.endsAt!)}'),
+                        _statusLine(r),
                         key: const Key('results-status'),
                         style: AppText.secondary,
                       ),
-                      if (r.canMoveEnd || r.canAddStudents) ...[
+                      if (r.canMoveEnd) ...[
                         const SizedBox(height: AppSizes.space2),
-                        Wrap(
-                          spacing: AppSizes.space2,
-                          runSpacing: AppSizes.space2,
-                          children: [
-                            if (r.canMoveEnd)
-                              OutlinedButton(
-                                key: const Key('results-move-end'),
-                                style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
-                                onPressed: viewModel.changing ? null : () => _moveEnd(context, r),
-                                child: BusyLabel(busy: viewModel.moveEnd.running, label: 'Move end time'),
-                              ),
-                            if (r.canAddStudents)
-                              OutlinedButton(
-                                key: const Key('results-add'),
-                                style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
-                                onPressed: viewModel.changing ? null : () => _add(context, r),
-                                child: BusyLabel(
-                                  busy: viewModel.loadChoices.running || viewModel.addStudents.running,
-                                  label: 'Add students',
-                                ),
-                              ),
-                          ],
+                        OutlinedButton(
+                          key: const Key('results-move-end'),
+                          onPressed: viewModel.changing ? null : () => _moveEnd(context, r),
+                          child: BusyLabel(busy: viewModel.moveEnd.running, label: 'Move end time'),
                         ),
                       ],
                       const SizedBox(height: AppSizes.space3),
                       _SummaryTiles(results: r),
+                      if (r.canAddStudents) ...[
+                        const SizedBox(height: AppSizes.space3),
+                        OutlinedButton(
+                          key: const Key('results-add'),
+                          onPressed: viewModel.changing ? null : () => _add(context, r),
+                          child: BusyLabel(
+                            busy: viewModel.loadChoices.running || viewModel.addStudents.running,
+                            label: 'Add students',
+                          ),
+                        ),
+                      ],
                       if (r.levels.isNotEmpty) ...[
                         const SizedBox(height: AppSizes.space6),
                         _HardestQuestionsSection(
@@ -211,31 +199,31 @@ class AssessmentResultsScreen extends StatelessWidget {
                           onTapQuestion: (level, position) => _openHardestQuestion(context, level, position),
                         ),
                       ],
-                      const SizedBox(height: AppSizes.space3),
-                      SearchBox(
-                        fieldKey: const Key('results-search'),
-                        clearKey: const Key('results-search-clear'),
-                        hintText: 'Search name or roll no',
-                        value: viewModel.search,
-                        padding: EdgeInsets.zero,
-                        onChanged: viewModel.setSearch,
-                      ),
                       if (r.levels.isEmpty)
                         const Padding(
                           padding: EdgeInsets.only(top: AppSizes.space4),
                           child: Text('Nobody has taken it yet.', style: AppText.secondary),
                         )
-                      else if (searching && filteredLevels.isEmpty && filteredNotTaken.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSizes.space4),
-                          child: Text(
-                            'No matches for "${viewModel.search.trim()}".',
-                            key: const Key('results-search-empty'),
-                            style: AppText.secondary,
-                          ),
+                      else ...[
+                        const SizedBox(height: AppSizes.space3),
+                        SearchBox(
+                          fieldKey: const Key('results-search'),
+                          clearKey: const Key('results-search-clear'),
+                          hintText: 'Search name or roll no',
+                          value: viewModel.searchQuery,
+                          onChanged: viewModel.search,
+                          padding: EdgeInsets.zero,
                         ),
-                      for (final level in filteredLevels) _LevelGroup(results: level),
-                      if (r.notTaken.isNotEmpty && (!searching || filteredNotTaken.isNotEmpty)) ...[
+                        if (viewModel.hasNoSearchMatches)
+                          NoSearchMatches(
+                            query: viewModel.searchQuery.trim(),
+                            clearKey: const Key('results-search-empty-clear'),
+                            onClear: () => viewModel.search(''),
+                          )
+                        else
+                          for (final level in viewModel.filteredLevels) _LevelGroup(results: level),
+                      ],
+                      if (r.notTaken.isNotEmpty) ...[
                         const SizedBox(height: AppSizes.space6),
                         Row(
                           children: [
@@ -252,7 +240,7 @@ class AssessmentResultsScreen extends StatelessWidget {
                               ),
                           ],
                         ),
-                        for (final n in filteredNotTaken)
+                        for (final n in r.notTaken)
                           ListTile(
                             key: Key('not-taken-${n.studentId}'),
                             contentPadding: EdgeInsets.zero,
@@ -338,6 +326,51 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
   }
 }
 
+String _statusLine(AssessmentResults r) {
+  final end = r.endsAt == null ? null : formatDayTime(r.endsAt!);
+  if (r.closed) return end == null ? 'Ended' : 'Ended $end';
+  return end == null ? 'Open' : 'Open · ends $end';
+}
+
+class _SummaryTiles extends StatelessWidget {
+  const _SummaryTiles({required this.results});
+
+  final AssessmentResults results;
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = [
+      ('results-tile-took', '${results.took}/${results.assigned}', 'took'),
+      ('results-tile-avg', results.averageWords ?? '-', 'avg'),
+      ('results-tile-best', results.bestWords ?? '-', 'best'),
+      ('results-tile-time', formatDuration(results.averageTimeSeconds), 'time'),
+    ];
+    return Row(
+      children: [
+        for (var i = 0; i < tiles.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppSizes.space2),
+          Expanded(
+            child: Card(
+              key: Key(tiles[i].$1),
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSizes.space3, horizontal: AppSizes.space2),
+                child: Column(
+                  children: [
+                    Text(tiles[i].$2, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: AppSizes.space1),
+                    Text(tiles[i].$3, style: AppText.secondary, maxLines: 1),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _LevelGroup extends StatelessWidget {
   const _LevelGroup({required this.results});
 
@@ -366,66 +399,21 @@ class _LevelGroup extends StatelessWidget {
             ),
             title: Text(row.name, style: AppText.label),
             subtitle: Text('Rank ${row.rank ?? '-'} in ${results.levelName}', style: AppText.secondary),
-            trailing: Text(
-              '${row.marksWords}  ${formatDuration(row.timeTakenSeconds)}',
-              key: Key('result-marks-${row.studentId}'),
-              style: AppText.body,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${row.marksWords}  ${formatDuration(row.timeTakenSeconds)}',
+                  key: Key('result-marks-${row.studentId}'),
+                  style: AppText.body,
+                ),
+                const SizedBox(width: AppSizes.space1),
+                const Icon(Icons.chevron_right),
+              ],
             ),
             // Opens Attempt review (#82, #83).
             onTap: () => Navigator.of(context).pushNamed(Routes.attemptReview(row.attemptId)),
           ),
-      ],
-    );
-  }
-}
-
-class _SummaryTiles extends StatelessWidget {
-  const _SummaryTiles({required this.results});
-
-  final AssessmentResults results;
-
-  @override
-  Widget build(BuildContext context) {
-    final avg = results.average;
-    final avgText = avg == null
-        ? '—'
-        : '${formatNumber(avg)}${results.outOf != null && results.outOf! > 0 ? '/${results.outOf}' : ''}';
-    final best = results.best;
-    final bestText = best == null
-        ? '—'
-        : '${formatAnswerNumber(best)}${results.bestOutOf != null && results.bestOutOf! > 0 ? '/${results.bestOutOf}' : ''}';
-    final timeText = results.averageTimeSeconds == null ? '—' : formatDuration(results.averageTimeSeconds);
-
-    final tiles = [
-      (const Key('tile-took'), '${results.took}/${results.assigned}', 'took'),
-      (const Key('tile-avg'), avgText, 'avg'),
-      (const Key('tile-best'), bestText, 'best'),
-      (const Key('tile-time'), timeText, 'time'),
-    ];
-
-    return Row(
-      children: [
-        for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: AppSizes.space2),
-          Expanded(
-            child: Container(
-              key: tiles[i].$1,
-              padding: const EdgeInsets.symmetric(vertical: AppSizes.space3, horizontal: AppSizes.space2),
-              decoration: BoxDecoration(
-                color: AppColors.bgSurface,
-                border: Border.all(color: AppColors.borderSubtle),
-                borderRadius: BorderRadius.circular(AppSizes.radius),
-              ),
-              child: Column(
-                children: [
-                  Text(tiles[i].$2, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: AppSizes.space1),
-                  Text(tiles[i].$3, style: AppText.secondary),
-                ],
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }

@@ -13,8 +13,9 @@ import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
+import '../../core/search_query.dart';
 
-class AssessmentResultsViewModel extends ChangeNotifier {
+class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   AssessmentResultsViewModel({required AssessmentsRepository assessmentsRepository, required this.assessmentId})
       : _assessments = assessmentsRepository {
     load = ScreenLoader<AssessmentResults>(
@@ -63,36 +64,17 @@ class AssessmentResultsViewModel extends ChangeNotifier {
   bool get changing =>
       close.running || moveEnd.running || loadChoices.running || addStudents.running || removeStudent.running;
 
-  String _search = '';
-
   AssessmentResults? get results => load.value;
 
   String? get loadError => load.errorMessage;
 
-  String get search => _search;
-
-  void setSearch(String value) {
-    if (_search == value) return;
-    _search = value;
-    notifyListeners();
-  }
-
-  bool _matchesSearch(String name, String? rollNo) {
-    final q = _search.trim().toLowerCase();
-    if (q.isEmpty) return true;
-    if (name.toLowerCase().contains(q)) return true;
-    return rollNo != null && rollNo.toLowerCase().contains(q);
-  }
-
-  /// Results grouped by level, filtered by [search] (name or roll no).
   List<LevelResults> get filteredLevels {
-    final r = results;
-    if (r == null) return const [];
-    final q = _search.trim();
-    if (q.isEmpty) return r.levels;
+    final all = results?.levels ?? const <LevelResults>[];
+    final q = searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return all;
     return [
-      for (final level in r.levels)
-        if (level.rows.where((row) => _matchesSearch(row.name, row.rollNo)).toList() case final rows when rows.isNotEmpty)
+      for (final level in all)
+        if (_matchingRows(level.rows, q) case final rows when rows.isNotEmpty)
           LevelResults(
             level: level.level,
             levelName: level.levelName,
@@ -102,17 +84,13 @@ class AssessmentResultsViewModel extends ChangeNotifier {
     ];
   }
 
-  /// Not taken yet, filtered by [search] (name or roll no).
-  List<NotTaken> get filteredNotTaken {
-    final r = results;
-    if (r == null) return const [];
-    final q = _search.trim();
-    if (q.isEmpty) return r.notTaken;
-    return [
-      for (final n in r.notTaken)
-        if (_matchesSearch(n.name, n.rollNo)) n,
-    ];
-  }
+  bool get hasNoSearchMatches =>
+      searchQuery.trim().isNotEmpty && filteredLevels.isEmpty && (results?.levels.isNotEmpty ?? false);
+
+  static List<ResultRow> _matchingRows(List<ResultRow> rows, String q) => [
+        for (final row in rows)
+          if (row.name.toLowerCase().contains(q) || (row.rollNo?.toLowerCase().contains(q) ?? false)) row,
+      ];
 
   Future<Result<int>> _close() async => switch (await _assessments.close(assessmentId)) {
         Ok(:final value) => Result.ok(value.creditsReturned),

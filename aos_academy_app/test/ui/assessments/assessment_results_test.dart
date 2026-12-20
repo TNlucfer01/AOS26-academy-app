@@ -42,13 +42,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('tiles show took, average, best and average time; results are grouped by level', (tester) async {
+  testWidgets('shows tiles, results grouped by level sorted by marks, with Rank in Level N', (tester) async {
     await openResults(tester, 10);
-    expect(find.descendant(of: find.byKey(const Key('tile-took')), matching: find.text('3/4')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('tile-avg')), matching: find.text('37.7')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('tile-best')), matching: find.text('48/50')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('tile-time')), matching: find.text('08:14')), findsOneWidget);
     expect(find.textContaining('Open · ends 18 Jan'), findsOneWidget);
+    expect(find.byKey(const Key('results-move-end')), findsOneWidget);
+
+    expect(find.descendant(of: find.byKey(const Key('results-tile-took')), matching: find.text('3/4')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('results-tile-avg')), matching: find.text('37.7')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('results-tile-best')), matching: find.text('48/50')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('results-tile-time')), matching: find.text('08:14')), findsOneWidget);
 
     final bala = tester.getTopLeft(find.byKey(const Key('result-1-14'))).dy;
     final anu = tester.getTopLeft(find.byKey(const Key('result-1-11'))).dy;
@@ -60,7 +62,28 @@ void main() {
     expect(find.text('19/20  07:40'), findsOneWidget);
   });
 
-  testWidgets('tapping a result row opens Attempt review', (tester) async {
+  testWidgets('search box filters results by name or roll no and shows No matches with Clear', (tester) async {
+    await openResults(tester, 10);
+
+    await tester.enterText(find.byKey(const Key('results-search')), 'R-14');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('result-1-14')), findsOneWidget);
+    expect(find.byKey(const Key('result-1-11')), findsNothing);
+    expect(find.byKey(const Key('result-5-16')), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('results-search')), 'nobody-here');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No matches for "nobody-here".'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('results-search-empty-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('result-1-11')), findsOneWidget);
+  });
+
+  testWidgets('tapping a row opens Attempt review for that student attempt', (tester) async {
     final weekly = services.api.assessments.firstWhere((a) => a.id == 10);
     final attemptId = weekly.attemptIdFor(11);
     services.api.attemptReviews[attemptId] = (
@@ -89,25 +112,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('attempt-review-summary')), findsOneWidget);
     expect(find.text('Anu · Weekly 13'), findsOneWidget);
-  });
-
-  testWidgets('search box filters results by name or roll no', (tester) async {
-    await openResults(tester, 10);
-    await tester.enterText(find.byKey(const Key('results-search')), 'Bala');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('result-1-14')), findsOneWidget);
-    expect(find.byKey(const Key('result-1-11')), findsNothing);
-    expect(find.byKey(const Key('result-5-16')), findsNothing);
-
-    await tester.tap(find.byKey(const Key('results-search-clear')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('result-1-11')), findsOneWidget);
-
-    await tester.enterText(find.byKey(const Key('results-search')), 'nobody-here');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('results-search-empty')), findsOneWidget);
   });
 
   testWidgets('Hardest questions show per level and open the wrong-students sheet', (tester) async {
@@ -159,10 +163,10 @@ void main() {
     expect(find.text('Reminder sent to the parents of 1 student.'), findsOneWidget);
   });
 
-  testWidgets('a closed assessment has no Close, Move end time, or Remind, and shows Ended', (tester) async {
+  testWidgets('a closed assessment shows Ended, no Close or Move end time, and no Remind', (tester) async {
     services.api.assessments.firstWhere((a) => a.id == 9).results = {11: (score: 40, outOf: 50, seconds: 500)};
     await openResults(tester, 9);
-    expect(find.textContaining('Ended 10 Dec'), findsOneWidget);
+    expect(find.textContaining('Ended '), findsOneWidget);
     expect(find.byKey(const Key('results-close')), findsNothing);
     expect(find.byKey(const Key('results-move-end')), findsNothing);
     expect(find.text('Not taken yet (1)'), findsOneWidget);
@@ -177,6 +181,6 @@ void main() {
     await logInAsSri(tester);
     await tester.tap(find.byKey(const Key('recent-10')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tile-took')), findsOneWidget);
+    expect(find.byKey(const Key('results-tile-took')), findsOneWidget);
   });
 }

@@ -5,9 +5,12 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/students/students_repository.dart';
+import '../../../data/services/api/api_exception.dart';
+import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/command.dart';
+import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
 
@@ -20,7 +23,7 @@ class StudentPageViewModel extends ChangeNotifier {
     delete = Command1<void, String>((typed) => _students.deleteStudent(studentId, confirmName: typed));
     // After a delete the page is gone: don't ask for it again.
     load = ScreenLoader<StudentPage>(
-      () => _students.getStudent(studentId),
+      _fetch,
       reloadOn: _students,
       shouldReload: () => !delete.completed,
     );
@@ -38,6 +41,32 @@ class StudentPageViewModel extends ChangeNotifier {
 
   /// Delete, with the name the academy typed.
   late final Command1<void, String> delete;
+
+  List<FamilyMessage> _messages = const [];
+  String? _messagesError;
+
+  /// Messages sent to this family (#84, A-09).
+  List<FamilyMessage> get messages => _messages;
+  String? get messagesError => _messagesError;
+
+  Future<Result<StudentPage>> _fetch() async {
+    final (pageResult, messagesResult) = await (
+      _students.getStudent(studentId),
+      _students.getFamilyMessages(studentId: studentId),
+    ).wait;
+    switch (messagesResult) {
+      case Ok<List<FamilyMessage>>(:final value):
+        _messages = value;
+        _messagesError = null;
+      case Failure<List<FamilyMessage>>(:final error):
+        _messages = const [];
+        _messagesError = switch (error) {
+          final ApiException e => e.message,
+          _ => defaultErrorMessage,
+        };
+    }
+    return pageResult;
+  }
 
   /// The typed name matches the student's name exactly (spaces aside).
   bool nameMatches(String typed) => page != null && typed.trim() == page!.detail.student.name.trim();
