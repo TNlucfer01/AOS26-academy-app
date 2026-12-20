@@ -7,41 +7,25 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../domain/models/promote.dart';
 import '../../../utils/screen_loader.dart';
+import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
+import '../../core/search_query.dart';
 
-class FamilyMessagesViewModel extends ChangeNotifier {
+class FamilyMessagesViewModel extends ChangeNotifier with SearchQuery {
   FamilyMessagesViewModel({required StudentsRepository studentsRepository}) {
     load = ScreenLoader<List<FamilyMessage>>(studentsRepository.getFamilyMessages);
   }
 
   late final ScreenLoader<List<FamilyMessage>> load;
 
-  String _searchQuery = '';
-  String get searchQuery => _searchQuery;
-
-  void search(String text) {
-    if (text == _searchQuery) return;
-    _searchQuery = text;
-    notifyListeners();
-  }
-
   bool get loaded => load.loaded;
   String? get loadError => load.errorMessage;
   List<FamilyMessage> get allMessages => load.value ?? const [];
 
-  List<FamilyMessage> get messages {
-    final all = allMessages;
-    final needle = _searchQuery.trim().toLowerCase();
-    if (needle.isEmpty) return all;
-    return [
-      for (final m in all)
-        if (m.studentName.toLowerCase().contains(needle) ||
-            m.triggerWords.toLowerCase().contains(needle) ||
-            m.recipient.toLowerCase().contains(needle) ||
-            m.channelWords.toLowerCase().contains(needle))
-          m,
-    ];
-  }
+  List<FamilyMessage> get messages => [
+        for (final m in allMessages)
+          if (matchesNameQuery(m.studentName, searchQuery) || matchesNameQuery(m.triggerWords, searchQuery)) m,
+      ];
 
   @override
   void dispose() {

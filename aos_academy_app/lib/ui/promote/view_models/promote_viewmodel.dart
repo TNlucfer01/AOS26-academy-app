@@ -13,10 +13,11 @@ import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
+import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
-import '../../core/ui/search_box.dart';
+import '../../core/search_query.dart';
 
-class PromoteViewModel extends ChangeNotifier {
+class PromoteViewModel extends ChangeNotifier with SearchQuery {
   PromoteViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
     load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students);
     promote = Command1<List<Promoted>, String>(_promote);
@@ -38,21 +39,12 @@ class PromoteViewModel extends ChangeNotifier {
   PromoteFilter _filter = const PromoteFilter();
   PromoteFilter get filter => _filter;
 
-  String _searchQuery = '';
-  String get searchQuery => _searchQuery;
-
-  void search(String text) {
-    if (text == _searchQuery) return;
-    _searchQuery = text;
-    notifyListeners();
-  }
-
   bool get loaded => load.loaded;
   String? get loadError => load.errorMessage;
   List<PromoteStudent> get _allStudents => load.value?.students ?? const [];
   List<PromoteStudent> get students => [
         for (final s in _allStudents)
-          if (matchesStudentQuery(s.name, s.rollNo, _searchQuery)) s,
+          if (matchesStudentQuery(s.name, s.rollNo, searchQuery)) s,
       ];
   List<PromoteTest> get tests => load.value?.tests ?? const [];
 

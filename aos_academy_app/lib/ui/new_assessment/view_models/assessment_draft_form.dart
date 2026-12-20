@@ -5,7 +5,7 @@ import '../../../domain/models/assessment.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/dates.dart';
-import '../../core/ui/search_box.dart';
+import '../../../utils/text.dart';
 
 class AssessmentDraftForm {
   AssessmentDraftForm({DateTime Function()? clock}) {

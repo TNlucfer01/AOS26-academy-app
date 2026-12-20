@@ -46,7 +46,12 @@ class CompetitionsScreen extends StatelessWidget {
                 onRefresh: viewModel.load.execute,
                 child: list.isEmpty
                     ? (query.isNotEmpty
-                        ? NoSearchMatches(query: query, onClear: () => viewModel.search(''))
+                        ? ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              NoSearchMatches(query: query, onClear: () => viewModel.search('')),
+                            ],
+                          )
                         : ListView(
                             children: const [
                               SizedBox(height: AppSizes.space8),

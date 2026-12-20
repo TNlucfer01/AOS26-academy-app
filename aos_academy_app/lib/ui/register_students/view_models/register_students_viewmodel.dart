@@ -13,10 +13,11 @@ import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
+import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
-import '../../core/ui/search_box.dart';
+import '../../core/search_query.dart';
 
-class RegisterStudentsViewModel extends ChangeNotifier {
+class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
   RegisterStudentsViewModel({
     required CompetitionsRepository competitionsRepository,
     required this.competitionId,
@@ -49,27 +50,19 @@ class RegisterStudentsViewModel extends ChangeNotifier {
   ApiException? get registerError => register.apiError;
 
   int? _level;
-  String _searchQuery = '';
 
   /// The level chip that is on, or null for every level.
   int? get level => _level;
-  String get searchQuery => _searchQuery;
 
   void chooseLevel(int? level) {
     _level = _level == level ? null : level;
     notifyListeners();
   }
 
-  void search(String text) {
-    if (text == _searchQuery) return;
-    _searchQuery = text;
-    notifyListeners();
-  }
-
   /// The students under the level chip and search. Ticks are kept when either changes.
   List<StudentToRegister> get students => [
         for (final s in _choices?.students ?? const <StudentToRegister>[])
-          if ((_level == null || s.level == _level) && matchesStudentQuery(s.name, s.rollNo, _searchQuery)) s,
+          if ((_level == null || s.level == _level) && matchesStudentQuery(s.name, s.rollNo, searchQuery)) s,
       ];
 
   int? _slotForAll;

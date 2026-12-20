@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/promote.dart';
 import '../../../utils/dates.dart';
+import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/search_box.dart';
 
@@ -34,14 +35,10 @@ class _TestPickerSheetState extends State<_TestPickerSheet> {
   late final Set<int> _picked = {...widget.initialSelected};
   String _query = '';
 
-  List<PromoteTest> get _filtered {
-    final needle = _query.trim().toLowerCase();
-    if (needle.isEmpty) return widget.tests;
-    return [
-      for (final t in widget.tests)
-        if (t.name.toLowerCase().contains(needle)) t,
-    ];
-  }
+  List<PromoteTest> get _filtered => [
+        for (final t in widget.tests)
+          if (matchesNameQuery(t.name, _query)) t,
+      ];
 
   void _pickLast3() {
     setState(() {

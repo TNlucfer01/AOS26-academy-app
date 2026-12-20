@@ -6,9 +6,11 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../domain/models/competition.dart';
 import '../../../utils/screen_loader.dart';
+import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
+import '../../core/search_query.dart';
 
-class CompetitionsViewModel extends ChangeNotifier {
+class CompetitionsViewModel extends ChangeNotifier with SearchQuery {
   CompetitionsViewModel({required CompetitionsRepository competitionsRepository})
       : _competitions = competitionsRepository {
     load = ScreenLoader<List<Competition>>(
@@ -21,24 +23,10 @@ class CompetitionsViewModel extends ChangeNotifier {
 
   late final ScreenLoader<List<Competition>> load;
 
-  String _searchQuery = '';
-  String get searchQuery => _searchQuery;
-
-  void search(String text) {
-    if (text == _searchQuery) return;
-    _searchQuery = text;
-    notifyListeners();
-  }
-
-  List<Competition> get competitions {
-    final all = load.value ?? const [];
-    final needle = _searchQuery.trim().toLowerCase();
-    if (needle.isEmpty) return all;
-    return [
-      for (final c in all)
-        if (c.name.toLowerCase().contains(needle)) c,
-    ];
-  }
+  List<Competition> get competitions => [
+        for (final c in load.value ?? const <Competition>[])
+          if (matchesNameQuery(c.name, searchQuery)) c,
+      ];
 
   bool get loaded => load.loaded;
 
