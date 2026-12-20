@@ -232,7 +232,8 @@ mixin _FakeAssessments on _FakeApiBase {
           if (t.studentIds.contains(s.student.id) && !t.results.containsKey(s.student.id)) s.student.id,
       ];
       reminded.addAll(waitingIds);
-      return _jsonOk({'reminded': waitingIds.length});
+      // Remind goes in-app to each family still waiting (#98).
+      return _jsonOk({'reminded': waitingIds.length, 'messages': {'sent': waitingIds.length, 'failed': 0}});
     }
 
     if (_closePath.firstMatch(path) case final m? when method == 'POST') {

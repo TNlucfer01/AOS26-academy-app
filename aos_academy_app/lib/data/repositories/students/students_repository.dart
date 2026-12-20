@@ -41,5 +41,5 @@ abstract class StudentsRepository extends ChangeNotifier {
   Future<Result<List<Promoted>>> promote(List<int> studentIds, {required String reason});
 
   /// Messages sent to this academy's families (#21).
-  Future<Result<List<FamilyMessage>>> getFamilyMessages();
+  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = ''});
 }

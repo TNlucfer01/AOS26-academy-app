@@ -132,9 +132,13 @@ class FamilyMessage {
     required this.studentName,
     required this.triggerWords,
     required this.channel,
+    required this.channelWords,
     required this.recipient,
     required this.status,
     required this.createdAt,
+    this.about,
+    this.seenAt,
+    this.seenWords,
   });
 
   final int id;
@@ -143,9 +147,21 @@ class FamilyMessage {
   /// The server's words for what the message was ("Assessment sent").
   final String triggerWords;
 
-  /// email | whatsapp
+  /// email | whatsapp | in_app (#98)
   final String channel;
+
+  /// The server's words for the channel ("Email", "WhatsApp", "In-app").
+  final String channelWords;
   final String recipient;
+
+  /// What the message was about (the test name), or null.
+  final String? about;
+
+  /// When the family opened an in-app message in the Student app.
+  final DateTime? seenAt;
+
+  /// "Seen" or "Not seen" for an in-app message; null for Email and WhatsApp.
+  final String? seenWords;
 
   /// sending | sent | failed
   final String status;
@@ -153,15 +169,17 @@ class FamilyMessage {
 
   bool get failed => status == 'failed';
 
-  String get channelWords => channel == 'whatsapp' ? 'WhatsApp' : 'Email';
-
   factory FamilyMessage.fromJson(Map<String, dynamic> json) => FamilyMessage(
         id: (json['id'] as num).toInt(),
         studentName: json['studentName'] as String? ?? '',
         triggerWords: json['triggerWords'] as String? ?? json['trigger'] as String,
         channel: json['channel'] as String,
+        channelWords: json['channelWords'] as String? ?? json['channel'] as String,
         recipient: json['recipient'] as String? ?? '',
+        about: json['about'] as String?,
         status: json['status'] as String,
+        seenAt: json['seenAt'] == null ? null : DateTime.parse(json['seenAt'] as String),
+        seenWords: json['seenWords'] as String?,
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
 }

@@ -160,10 +160,12 @@ class ApiClient {
         (json) => [for (final p in json['promoted'] as List<dynamic>) Promoted.fromJson(p as Map<String, dynamic>)],
       );
 
-  /// GET /api/academy/promote/messages (#21): messages sent to this academy's families.
-  Future<Result<List<FamilyMessage>>> getFamilyMessages() => _get(
+  /// GET /api/academy/promote/messages (#21): messages sent to this academy's
+  /// families. The server searches student name, test name and what it was (#98).
+  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = ''}) => _get(
         '/promote/messages',
         (json) => [for (final m in json['data'] as List<dynamic>) FamilyMessage.fromJson(m as Map<String, dynamic>)],
+        query: {if (search.trim().isNotEmpty) 'search': search.trim()},
       );
 
   /// GET /api/academy/plan (#22): the plan, credit history and payments.
