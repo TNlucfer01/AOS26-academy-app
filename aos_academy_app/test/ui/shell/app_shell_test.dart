@@ -38,7 +38,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Promote'));
     await tester.pumpAndSettle();
-    expect(find.text('Promote will show here.'), findsOneWidget);
+    expect(find.byKey(const Key('promote-marks')), findsOneWidget);
   });
 
   testWidgets('stays logged in when the app opens again, until Log out', (tester) async {

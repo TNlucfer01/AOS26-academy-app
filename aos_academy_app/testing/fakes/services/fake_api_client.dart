@@ -26,6 +26,7 @@ part 'fake_api_students.dart';
 part 'fake_api_auth.dart';
 part 'fake_api_competitions.dart';
 part 'fake_api_assessments.dart';
+part 'fake_api_promote.dart';
 
 const _utf8JsonHeaders = {'content-type': 'application/json; charset=utf-8'};
 
@@ -143,7 +144,7 @@ abstract class _FakeApiBase extends ApiClient {
       );
 }
 
-class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCompetitions, _FakeAssessments {
+class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCompetitions, _FakeAssessments, _FakePromote {
   FakeApiClient({
     super.academies,
     super.students,
@@ -179,6 +180,7 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCom
         _routeStudents(method, path, query, body, academy) ??
         _routeCompetitions(method, path, body, academy) ??
         _routeAssessments(method, path, body, academy) ??
+        _routePromote(method, path, query, body, academy) ??
         _jsonError(404, ApiErrorCodes.notFound, 'No route for $method $path.');
   }
 }

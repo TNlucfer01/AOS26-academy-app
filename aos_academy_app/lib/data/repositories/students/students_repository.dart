@@ -3,6 +3,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
@@ -31,4 +32,14 @@ abstract class StudentsRepository extends ChangeNotifier {
 
   /// Delete (#11), after the academy typed the name.
   Future<Result<void>> deleteStudent(int id, {required String confirmName});
+
+  /// The Promote tab (#21): students with their marks, filtered.
+  Future<Result<PromoteList>> getPromoteList(PromoteFilter filter);
+
+  /// Promote (#21): each student moves up one level with the reason; a
+  /// Promotion and a certificate are saved.
+  Future<Result<List<Promoted>>> promote(List<int> studentIds, {required String reason});
+
+  /// Messages sent to this academy's families (#21).
+  Future<Result<List<FamilyMessage>>> getFamilyMessages();
 }

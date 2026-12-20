@@ -1,0 +1,157 @@
+// AOS26: widget tests for the Promote tab (ticket #21) and the log of
+// messages sent to families, against the fake API (seam 2).
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/actions.dart';
+import '../../../testing/app.dart';
+import '../../../testing/fakes/services/fake_api_client.dart';
+import '../../../testing/models/fake_students.dart';
+
+void main() {
+  late FakeServices services;
+
+  setUp(() {
+    services = FakeServices(
+      api: FakeApiClient(students: [...defaultFakeStudents(), FakeStudent(1, fakeStudent(14, 'Tara', 8))]),
+    );
+  });
+
+  Future<void> openPromote(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(500, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Promote'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tick(WidgetTester tester, int id) async {
+    await tester.tap(find.byKey(Key('promote-student-$id')));
+    await tester.pumpAndSettle();
+  }
+
+  CheckboxListTile row(WidgetTester tester, int id) => tester.widget<CheckboxListTile>(find.byKey(Key('promote-student-$id')));
+
+  testWidgets("each student shows with their level and marks; waiting students don't show", (tester) async {
+    await openPromote(tester);
+
+    expect(find.text('Level 1 · 85% average over 2 tests'), findsOneWidget, reason: 'Anu: 80 and 90');
+    expect(find.text('Level 2 · No tests yet'), findsOneWidget, reason: 'Anitha');
+    expect(find.byKey(const Key('promote-student-12')), findsNothing, reason: 'Kavin is waiting approval');
+    expect(find.text('Arun'), findsNothing, reason: "another academy's student");
+    expect(find.text('Level 8, the top level · No tests yet'), findsOneWidget);
+    expect(row(tester, 14).onChanged, isNull, reason: 'Level 8 is the top, so it cannot be ticked');
+  });
+
+  testWidgets('filters for marks, several tests and one level go to the server', (tester) async {
+    await openPromote(tester);
+
+    await tester.tap(find.byKey(const Key('promote-marks')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('80% or more').last);
+    await tester.pumpAndSettle();
+    expect(services.api.promoteQueries.last, {'minAccuracy': '80'});
+    expect(find.text('Anu'), findsOneWidget);
+    expect(find.text('Anitha'), findsNothing, reason: 'no tests, so no marks');
+
+    await tester.tap(find.byKey(const Key('promote-test-9')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('promote-test-10')));
+    await tester.pumpAndSettle();
+    expect(services.api.promoteQueries.last, {'minAccuracy': '80', 'assessmentIds': '9,10'});
+
+    await tester.tap(find.byKey(const Key('promote-level-2')));
+    await tester.pumpAndSettle();
+    expect(services.api.promoteQueries.last, {'level': '2', 'minAccuracy': '80', 'assessmentIds': '9,10'});
+    expect(find.text('No students match.'), findsOneWidget);
+  });
+
+  testWidgets('Promote lists the ticked students, takes a reason and moves each up one level', (tester) async {
+    await openPromote(tester);
+    await tick(tester, 11);
+    await tick(tester, 13);
+    expect(find.text('2 ticked'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('promote-open')));
+    await tester.pumpAndSettle();
+    expect(find.text('Promote 2 students?'), findsOneWidget);
+    expect(find.text('Anu: Level 1 to Level 2'), findsOneWidget);
+    expect(find.text('Anitha: Level 2 to Level 3'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('promote-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Say why they are promoted.'), findsOneWidget);
+    expect(services.api.promotes, isEmpty);
+
+    await tester.enterText(find.byKey(const Key('promote-reason')), 'Term 1 results');
+    await tester.tap(find.byKey(const Key('promote-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('promote-dialog')), findsNothing);
+    expect(find.text('2 students promoted.'), findsOneWidget);
+    expect(services.api.promotes.single.studentIds, [11, 13]);
+    expect(services.api.promotes.single.reason, 'Term 1 results');
+    expect(find.text('Level 2 · 85% average over 2 tests'), findsOneWidget, reason: 'the list reloaded');
+    expect(find.text('Level 3 · No tests yet'), findsOneWidget);
+    expect(find.byKey(const Key('promote-bar')), findsNothing, reason: 'the ticks are cleared');
+    final anu = services.api.students.firstWhere((s) => s.student.id == 11);
+    expect(anu.certificates.first.title, 'Promoted to Level 2', reason: 'a certificate was made');
+  });
+
+  testWidgets('Cancel closes the dialog and keeps the ticks', (tester) async {
+    await openPromote(tester);
+    await tick(tester, 11);
+    await tester.tap(find.byKey(const Key('promote-open')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('promote-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('promote-dialog')), findsNothing);
+    expect(find.text('1 ticked'), findsOneWidget);
+    expect(services.api.promotes, isEmpty);
+  });
+
+  testWidgets("with an ended plan Promote stays, and shows the server's reason with Renew", (tester) async {
+    services.api.academies.first.standing = 'expired';
+    await openPromote(tester);
+    await tick(tester, 11);
+    expect(find.byKey(const Key('promote-open')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('promote-open')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('promote-reason')), 'Term 1');
+    await tester.tap(find.byKey(const Key('promote-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining("you can't promote students"), findsOneWidget);
+    expect(find.byKey(const Key('promote-dialog')), findsOneWidget, reason: 'the dialog stays open');
+    await tester.tap(find.byKey(const Key('offer-renew')));
+    await tester.pumpAndSettle();
+    expect(find.text('Plan and payments'), findsWidgets, reason: 'Renew opens Plan and payments');
+  });
+
+  testWidgets("Messages shows what was sent to this academy's families", (tester) async {
+    services.api.familyMessages.addAll([
+      FakeFamilyMessage(id: 1, academyId: 1, studentName: 'Anu', triggerWords: 'Assessment sent'),
+      FakeFamilyMessage(id: 2, academyId: 1, studentName: 'Anitha', triggerWords: 'Assessment reminder', status: 'failed'),
+      FakeFamilyMessage(id: 3, academyId: 2, studentName: 'Arun', triggerWords: 'Assessment sent'),
+    ]);
+    await openPromote(tester);
+    await tester.tap(find.byKey(const Key('promote-messages')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Messages to families'), findsOneWidget);
+    expect(find.text('Assessment sent · Anu'), findsOneWidget);
+    expect(find.text('Assessment reminder · Anitha'), findsOneWidget);
+    expect(find.textContaining('Not sent'), findsOneWidget);
+    expect(find.textContaining('Arun'), findsNothing, reason: "another academy's message");
+  });
+
+  testWidgets('with no messages yet the log says so', (tester) async {
+    await openPromote(tester);
+    await tester.tap(find.byKey(const Key('promote-messages')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('family-messages-empty')), findsOneWidget);
+  });
+}

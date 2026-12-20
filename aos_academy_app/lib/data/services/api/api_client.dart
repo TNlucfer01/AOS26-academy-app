@@ -15,6 +15,7 @@ import '../../../domain/models/assessment.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../domain/models/payment.dart';
+import '../../../domain/models/promote.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
@@ -104,6 +105,23 @@ class ApiClient {
         '/students/level',
         {'studentIds': studentIds, 'toLevel': toLevel, 'reason': reason},
         (json) => (json['changed'] as num).toInt(),
+      );
+
+  /// GET /api/academy/promote (#21): students with their marks, and the tests to filter by.
+  Future<Result<PromoteList>> getPromoteList(PromoteFilter filter) =>
+      _get('/promote', PromoteList.fromJson, query: filter.toQuery());
+
+  /// POST /api/academy/promote (#21): each student moves up one level.
+  Future<Result<List<Promoted>>> promote(List<int> studentIds, {required String reason}) => _post(
+        '/promote',
+        {'studentIds': studentIds, 'reason': reason},
+        (json) => [for (final p in json['promoted'] as List<dynamic>) Promoted.fromJson(p as Map<String, dynamic>)],
+      );
+
+  /// GET /api/academy/promote/messages (#21): messages sent to this academy's families.
+  Future<Result<List<FamilyMessage>>> getFamilyMessages() => _get(
+        '/promote/messages',
+        (json) => [for (final m in json['data'] as List<dynamic>) FamilyMessage.fromJson(m as Map<String, dynamic>)],
       );
 
   /// GET /api/academy/competitions (#13).

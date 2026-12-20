@@ -1,0 +1,113 @@
+// AOS26: the Promote tab (ticket #21): every student with their marks, and
+// filters for marks, several tests and one level. The owner ticks students
+// and taps Promote; each moves up one level with a reason. The system never
+// promotes on its own (D-6).
+
+import 'package:flutter/foundation.dart';
+
+import '../../../data/repositories/students/students_repository.dart';
+import '../../../data/services/api/api_exception.dart';
+import '../../../domain/models/level.dart';
+import '../../../domain/models/promote.dart';
+import '../../../domain/models/student.dart';
+import '../../../utils/command.dart';
+import '../../../utils/result.dart';
+import '../../../utils/screen_loader.dart';
+import '../../core/command_api_error.dart';
+
+class PromoteViewModel extends ChangeNotifier {
+  PromoteViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
+    load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students);
+    promote = Command1<List<Promoted>, String>(_promote);
+  }
+
+  final StudentsRepository _students;
+
+  late final ScreenLoader<PromoteList> load;
+
+  /// Promote the ticked students with one reason.
+  late final Command1<List<Promoted>, String> promote;
+
+  /// The marks the Marks filter offers: at least this average accuracy %.
+  static const marksChoices = [50, 60, 70, 80, 90];
+
+  /// Pre-level and Level 1 to 8.
+  final List<LevelChoice> levelChoices = [for (final l in allLevels) LevelChoice(value: l, words: levelNameOf(l))];
+
+  PromoteFilter _filter = const PromoteFilter();
+  PromoteFilter get filter => _filter;
+
+  bool get loaded => load.loaded;
+  String? get loadError => load.errorMessage;
+  List<PromoteStudent> get students => load.value?.students ?? const [];
+  List<PromoteTest> get tests => load.value?.tests ?? const [];
+
+  final Set<int> _ticked = {};
+
+  /// The ticked students, by id, in list order.
+  List<PromoteStudent> get ticked => [
+        for (final s in students)
+          if (_ticked.contains(s.id)) s,
+      ];
+
+  bool isTicked(int id) => _ticked.contains(id);
+
+  void toggle(PromoteStudent student) {
+    if (!student.canPromote) return;
+    if (!_ticked.remove(student.id)) _ticked.add(student.id);
+    notifyListeners();
+  }
+
+  void clearTicks() {
+    if (_ticked.isEmpty) return;
+    _ticked.clear();
+    notifyListeners();
+  }
+
+  /// Tapping the chosen level again clears it.
+  void chooseLevel(int level) => _apply(_filter.copyWith(level: () => level == _filter.level ? null : level));
+
+  /// null shows every student.
+  void chooseMarks(int? minAccuracy) => _apply(_filter.copyWith(minAccuracy: () => minAccuracy));
+
+  void toggleTest(int assessmentId) {
+    final next = {..._filter.assessmentIds};
+    if (!next.remove(assessmentId)) next.add(assessmentId);
+    _apply(_filter.copyWith(assessmentIds: next));
+  }
+
+  void clearFilters() => _apply(const PromoteFilter());
+
+  void _apply(PromoteFilter next) {
+    _filter = next;
+    notifyListeners();
+    load.execute();
+  }
+
+  ApiException? get promoteError => promote.apiError;
+  Refusal? get refusal => promote.refusal;
+  String? fieldError(String field) => promote.fieldError(field);
+
+  Future<Result<List<Promoted>>> _promote(String reason) async {
+    final ids = [for (final s in ticked) s.id];
+    if (ids.isEmpty) {
+      return const Result.failure(ApiException.invalid(field: 'studentIds', message: 'Tick at least one student.'));
+    }
+    if (reason.trim().isEmpty) {
+      return const Result.failure(ApiException.invalid(field: 'reason', message: 'Say why they are promoted.'));
+    }
+    final result = await _students.promote(ids, reason: reason.trim());
+    if (result is Ok<List<Promoted>>) {
+      _ticked.clear();
+      notifyListeners();
+    }
+    return result;
+  }
+
+  @override
+  void dispose() {
+    promote.dispose();
+    load.dispose();
+    super.dispose();
+  }
+}
