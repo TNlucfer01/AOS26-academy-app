@@ -35,6 +35,12 @@ class StudentsRepositoryRemote extends StudentsRepository with NotifyOnOk {
   Future<Result<StudentLogin>> sendLoginAgain(int id) => notifyOnOk(_api.sendLoginAgain(id));
 
   @override
+  Future<Result<StudentDetail>> archiveStudent(int id) => notifyOnOk(_api.archiveStudent(id));
+
+  @override
+  Future<Result<StudentDetail>> unarchiveStudent(int id) => notifyOnOk(_api.unarchiveStudent(id));
+
+  @override
   Future<Result<void>> deleteStudent(int id, {required String confirmName}) =>
       notifyOnOk(_api.deleteStudent(id, confirmName: confirmName));
 

@@ -11,6 +11,7 @@ class FakeStudent {
     this.results = const [],
     this.certificates = const [],
     this.deleteBlockedReason,
+    this.archiveBlockedReason,
   });
 
   final int academyId;
@@ -20,6 +21,36 @@ class FakeStudent {
 
   /// The server's reason when this student can't be deleted (D-72), or null.
   String? deleteBlockedReason;
+
+  /// The server's reason when something is in progress and this student
+  /// can't be archived yet (#92), or null.
+  String? archiveBlockedReason;
+
+  /// When they were archived (#92); null unless Archived.
+  DateTime? archivedAt;
+
+  /// The server's canArchive refusal (student.lifecycle.js), or null.
+  String? get archiveRefusal => switch (student.status) {
+        StudentStatus.archived => '${student.name} is already archived.',
+        StudentStatus.waitingApproval =>
+          '${student.name} is waiting for approval. Approve them first, or delete them.',
+        StudentStatus.active => archiveBlockedReason,
+      };
+
+  /// Archive (or, with [at] null, unarchive back to Active), as the server does.
+  void archive(DateTime? at) {
+    archivedAt = at;
+    final s = student;
+    student = Student(
+      id: s.id,
+      name: s.name,
+      level: s.level,
+      levelName: s.levelName,
+      status: at == null ? StudentStatus.active : StudentStatus.archived,
+      statusWords: at == null ? 'Active' : 'Archived',
+      rollNo: s.rollNo,
+    );
+  }
 
   /// Level changes with their reasons (#12), newest first.
   List<LevelChange> levelHistory = [];
@@ -35,6 +66,7 @@ class FakeStudent {
 const studentStatusChoices = [
   StatusChoice(value: 'waiting_approval', words: 'Waiting approval'),
   StatusChoice(value: 'active', words: 'Active'),
+  StatusChoice(value: 'archived', words: 'Archived'),
 ];
 
 final levelChoices = [for (final l in allLevels) LevelChoice(value: l, words: levelNameOf(l))];
@@ -55,6 +87,7 @@ List<FakeStudent> defaultFakeStudents() => [
         fakeStudent(11, 'Anu', 1),
         results: [
           StudentResult(
+            attemptId: 31,
             assessmentId: 3,
             name: 'Weekly test 1',
             takenAt: DateTime.utc(2026, 11, 10, 5),
@@ -65,6 +98,7 @@ List<FakeStudent> defaultFakeStudents() => [
             timeTakenSeconds: 540,
           ),
           StudentResult(
+            attemptId: 32,
             assessmentId: 4,
             name: 'Weekly test 2',
             takenAt: DateTime.utc(2026, 12, 10, 5),

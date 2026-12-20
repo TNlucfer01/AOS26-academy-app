@@ -3,6 +3,7 @@
 
 import 'package:aos_academy_app/domain/models/academy.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/domain/models/attempt_review.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/domain/models/home_summary.dart';
@@ -56,6 +57,11 @@ void main() {
     final parsedStudentPage = StudentPage.fromJson(WireFixtures.studentPage(fakeStudents.first));
     expect(parsedStudentPage.detail.student.id, student.id);
     expect(parsedStudentPage.results.length, fakeStudents.first.results.length);
+    final withResults = fakeStudents.firstWhere((s) => s.results.isNotEmpty);
+    expect(
+      StudentPage.fromJson(WireFixtures.studentPage(withResults)).results.map((r) => r.attemptId),
+      withResults.results.map((r) => r.attemptId),
+    );
 
     final compMap = WireFixtures.competition(comp, seatsLeft: 8, myCount: 1, myPaidCount: 1);
     final parsedComp = Competition.fromJson(compMap);
@@ -106,5 +112,31 @@ void main() {
 
     final parsedResults = AssessmentResults.fromJson(WireFixtures.assessmentResults(assessment, [student]));
     expect(parsedResults.id, assessment.id);
+    for (final row in parsedResults.levels.expand((l) => l.rows)) {
+      expect(row.attemptId, assessment.attemptIdFor(row.studentId));
+    }
+
+    // Attempt review (#82): a skipped question with no answer row has null answer and time.
+    final parsedReview = AttemptReview.fromJson(
+      WireFixtures.attemptReview(
+        const FakeAttemptReview(
+          id: 101,
+          academyId: 1,
+          score: 1,
+          questions: [
+            FakeAttemptQuestion(1, 'add_sub', [45, 12, -8], 49, 49, AttemptQuestionResult.right, 6000),
+            FakeAttemptQuestion(2, 'divide', [96, 8], 12, null, AttemptQuestionResult.skipped, null),
+          ],
+        ),
+      ),
+    );
+    expect(parsedReview.attemptId, 101);
+    expect(parsedReview.outOf, 2);
+    expect(parsedReview.rankWords, 'Rank 1 in Level 2');
+    expect(parsedReview.byType.map((t) => '${t.typeWords} ${t.right}/${t.total}'), ['Add/sub 1/1', 'Divide 0/1']);
+    expect(parsedReview.questions.first.sum, '45 + 12 - 8');
+    expect(parsedReview.questions.last.answerGiven, isNull);
+    expect(parsedReview.questions.last.timeTakenMs, isNull);
+    expect(parsedReview.questions.last.result, AttemptQuestionResult.skipped);
   });
 }

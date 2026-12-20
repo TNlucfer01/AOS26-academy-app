@@ -280,6 +280,7 @@ class CloseResult {
 class ResultRow {
   const ResultRow({
     required this.rank,
+    required this.attemptId,
     required this.studentId,
     required this.name,
     required this.marksWords,
@@ -288,6 +289,9 @@ class ResultRow {
 
   /// Rank in the level, shared on a tie.
   final int? rank;
+
+  /// Opens Attempt review (#82).
+  final int attemptId;
   final int studentId;
   final String name;
 
@@ -297,6 +301,7 @@ class ResultRow {
 
   factory ResultRow.fromJson(Map<String, dynamic> json) => ResultRow(
         rank: (json['rank'] as num?)?.toInt(),
+        attemptId: (json['attemptId'] as num).toInt(),
         studentId: (json['studentId'] as num).toInt(),
         name: json['name'] as String,
         marksWords: json['marksWords'] as String,

@@ -10,7 +10,8 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../view_models/attempt_review_viewmodel.dart';
 
-String _formatMs(int ms) => formatMinutesSeconds((ms / 1000).round());
+/// "0:21"; no answer row means no time, shown as a dash.
+String _formatMs(int? ms) => ms == null ? '—' : formatMinutesSeconds((ms / 1000).round());
 
 class AttemptReviewScreen extends StatelessWidget {
   const AttemptReviewScreen({super.key, required this.viewModel});
@@ -60,7 +61,7 @@ class _SummaryHeader extends StatelessWidget {
     final accText = acc == null ? null : '${acc == acc.roundToDouble() ? acc.toStringAsFixed(0) : acc.toStringAsFixed(1)}%';
     final time = review.timeTakenSeconds;
     final headline = [
-      '${review.score}/${review.outOf}',
+      '${review.score ?? 0}/${review.outOf}',
       ?accText,
       if (time != null) formatMinutesSeconds(time),
     ].join(' · ');
@@ -72,7 +73,8 @@ class _SummaryHeader extends StatelessWidget {
         children: [
           Text(headline, key: const Key('attempt-review-summary'), style: AppText.heading),
           const SizedBox(height: AppSizes.space1),
-          Text(review.rankWords, key: const Key('attempt-review-rank'), style: AppText.secondary),
+          if (review.rankWords case final rank?)
+            Text(rank, key: const Key('attempt-review-rank'), style: AppText.secondary),
           if (review.byType.isNotEmpty) ...[
             const SizedBox(height: AppSizes.space2),
             Wrap(
@@ -80,7 +82,7 @@ class _SummaryHeader extends StatelessWidget {
               runSpacing: AppSizes.space1,
               children: [
                 for (final t in review.byType)
-                  Text('${t.label} ${t.right}/${t.total}', style: AppText.label),
+                  Text('${t.typeWords} ${t.right}/${t.total}', style: AppText.label),
               ],
             ),
           ],
@@ -144,32 +146,36 @@ class _QuestionList extends StatelessWidget {
     return ListView.separated(
       itemCount: questions.length,
       separatorBuilder: (_, _) => const Divider(),
-      itemBuilder: (context, i) => _QuestionRow(question: questions[i]),
+      itemBuilder: (context, i) => _QuestionRow(question: questions[i], slow: viewModel.isSlow(questions[i])),
     );
   }
 }
 
 class _QuestionRow extends StatelessWidget {
-  const _QuestionRow({required this.question});
+  const _QuestionRow({required this.question, required this.slow});
 
   final AttemptQuestion question;
+
+  /// One of the 3 slowest (the view model picks them).
+  final bool slow;
 
   @override
   Widget build(BuildContext context) {
     final q = question;
-    final statusColor = switch (q.status) {
-      AttemptQuestionStatus.right => AppColors.textSuccess,
-      AttemptQuestionStatus.wrong => AppColors.textDanger,
-      AttemptQuestionStatus.skipped => AppColors.textWarning,
+    final statusColor = switch (q.result) {
+      AttemptQuestionResult.right => AppColors.textSuccess,
+      AttemptQuestionResult.wrong => AppColors.textDanger,
+      AttemptQuestionResult.skipped => AppColors.textWarning,
     };
-    final answerText = q.status == AttemptQuestionStatus.skipped
+    final given = q.answerGiven;
+    final answerText = q.result == AttemptQuestionResult.skipped || given == null
         ? 'skipped'
-        : 'answered ${q.answerGiven ?? ''} ${q.status.wire}';
+        : 'answered ${formatAnswerNumber(given)} ${q.result.wire}';
 
     return ListTile(
       key: Key('attempt-q-${q.position}'),
       leading: Text('${q.position}', style: AppText.secondary),
-      title: Text('${q.sum} = ${q.rightAnswer}', style: AppText.label),
+      title: Text('${q.sum} = ${formatAnswerNumber(q.rightAnswer)}', style: AppText.label),
       subtitle: Row(
         children: [
           Flexible(
@@ -178,7 +184,7 @@ class _QuestionRow extends StatelessWidget {
               style: AppText.secondary.copyWith(color: statusColor),
             ),
           ),
-          if (q.slow) ...[
+          if (slow) ...[
             const SizedBox(width: AppSizes.space2),
             Text(
               '(slow)',

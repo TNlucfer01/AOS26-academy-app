@@ -1,6 +1,7 @@
 // AOS26: pretend assessments and question bank mixes for tests (#16 onward).
 
 import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/domain/models/attempt_review.dart';
 import 'package:aos_academy_app/domain/models/level.dart';
 
 class FakeAssessment {
@@ -39,11 +40,73 @@ class FakeAssessment {
   /// copied papers, so removing a level's last student doesn't drop it.
   Set<int>? paperLevels;
 
+  /// The pretend attempt id of a student's result row (#82), so a results
+  /// row can open Attempt review. The server sends the real attempts.id.
+  int attemptIdFor(int studentId) => id * 1000 + studentId;
+
   String get statusWords => switch (status) {
         AssessmentStatus.draft => 'Draft',
         AssessmentStatus.sent => 'Running',
         AssessmentStatus.closed => 'Closed',
       };
+}
+
+/// One question in a pretend Attempt review (#82): position, type, the
+/// numbers, the right answer, the answer given (null = none), the result the
+/// server decided, and the time in ms (null = no answer row).
+class FakeAttemptQuestion {
+  const FakeAttemptQuestion(
+    this.position,
+    this.type,
+    this.numbers,
+    this.rightAnswer,
+    this.answerGiven,
+    this.result,
+    this.timeTakenMs,
+  );
+
+  final int position;
+  final String type;
+  final List<num> numbers;
+  final num rightAnswer;
+  final num? answerGiven;
+  final AttemptQuestionResult result;
+  final int? timeTakenMs;
+}
+
+/// A pretend handed-in attempt for GET /attempts/:id (#82). The fixture
+/// works out outOf and the totals by type from the questions, as the server
+/// does.
+class FakeAttemptReview {
+  const FakeAttemptReview({
+    required this.id,
+    required this.academyId,
+    required this.questions,
+    this.assessmentId = 10,
+    this.assessmentName = 'Weekly 14',
+    this.studentId = 11,
+    this.studentName = 'Asha K.',
+    this.level = 2,
+    this.score = 0,
+    this.accuracyPercent,
+    this.timeTakenSeconds = 492,
+    this.rank = 1,
+    this.autoSubmitted = false,
+  });
+
+  final int id;
+  final int academyId;
+  final List<FakeAttemptQuestion> questions;
+  final int assessmentId;
+  final String assessmentName;
+  final int studentId;
+  final String studentName;
+  final int level;
+  final int score;
+  final num? accuracyPercent;
+  final int? timeTakenSeconds;
+  final int? rank;
+  final bool autoSubmitted;
 }
 
 /// Each level's bank: Pre-level and Level 1 to 4 have add/sub only; Level 5
