@@ -17,11 +17,15 @@ import '../domain/models/competition.dart';
 import '../domain/models/student_page.dart';
 import '../ui/add_student/view_models/add_student_viewmodel.dart';
 import '../ui/add_student/widgets/add_student_screen.dart';
+import '../ui/addons/view_models/addons_viewmodel.dart';
+import '../ui/addons/widgets/addons_screen.dart';
 import '../ui/assessment_results/view_models/assessment_results_viewmodel.dart';
 import '../ui/assessment_results/widgets/assessment_results_screen.dart';
 import '../ui/auth/forgot_password/view_models/forgot_password_viewmodel.dart';
 import '../ui/auth/forgot_password/widgets/forgot_password_screen.dart';
 import '../ui/change_password/view_models/change_password_viewmodel.dart';
+import '../ui/change_package/view_models/change_package_viewmodel.dart';
+import '../ui/change_package/widgets/change_package_screen.dart';
 import '../ui/change_password/widgets/change_password_screen.dart';
 import '../ui/competitions/view_models/competition_viewmodel.dart';
 import '../ui/competitions/widgets/competition_screen.dart';
@@ -137,6 +141,20 @@ final List<_RouteEntry> _routes = [
     (context, _) => OwnedViewModel(
       create: (c) => RenewViewModel(planRepository: c.read<PlanRepository>()),
       builder: (vm) => RenewScreen(viewModel: vm),
+    ),
+  ),
+  _exactRoute<String>(
+    Routes.changePackage,
+    (context, _) => OwnedViewModel(
+      create: (c) => ChangePackageViewModel(planRepository: c.read<PlanRepository>()),
+      builder: (vm) => ChangePackageScreen(viewModel: vm),
+    ),
+  ),
+  _exactRoute<void>(
+    Routes.addons,
+    (context, _) => OwnedViewModel(
+      create: (c) => AddonsViewModel(planRepository: c.read<PlanRepository>()),
+      builder: (vm) => AddonsScreen(viewModel: vm),
     ),
   ),
   _exactRoute<void>(

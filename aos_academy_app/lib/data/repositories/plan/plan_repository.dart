@@ -18,4 +18,17 @@ abstract class PlanRepository extends ChangeNotifier {
   /// Opens the renewal and its payment link over the app (#23). The Waiting
   /// / Paid screen follows the payment.
   Future<Result<PayLink>> renewAndOpen({required int months, required int expectedAmountPaise});
+
+  /// Packages with the Quote to change now (#24).
+  Future<Result<PackageChoices>> getPackageChoices();
+
+  /// Changes package now (#24). With something to pay, the payment link
+  /// opens over the app; with nothing to pay, it is applied at once.
+  Future<Result<PackageChange>> changePackageAndOpen({required int packageId, required int expectedAmountPaise});
+
+  /// Add-ons on offer (#24).
+  Future<Result<List<AddonChoice>>> getAddons();
+
+  /// Buys an add-on (#24): its payment link opens over the app.
+  Future<Result<PayLink>> buyAddonAndOpen({required int addonId, required int expectedAmountPaise});
 }
