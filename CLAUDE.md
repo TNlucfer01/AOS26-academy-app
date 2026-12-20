@@ -2,7 +2,7 @@ AOS26
 
 # Abacus Online: Academy app
 
-The Flutter phone app that academy owners use to run their students, assessments, promotions and competition entries. It talks to the shared Abacus Online backend in `TNlucfer01/AOS26`. Start with the UI plan: `design/AOS26-11-academy-app.md`.
+The Flutter phone app that academy owners use to run their students, assessments, promotions and competition entries. It talks to the shared Abacus Online backend in `TNlucfer01/AOS26` (local path: `C:\Users\WIN10\Aathi\mt\Abacus-online\AOS26`). Start with the UI plan: `design/AOS26-11-academy-app.md`.
 
 ## Company rule: AOS26 on every document
 - Every new doc is named `AOS26-<name>.md`, and line 1 inside it is `AOS26`, before the title. `CLAUDE.md` and `README.md` keep their names.
@@ -11,7 +11,7 @@ The Flutter phone app that academy owners use to run their students, assessments
 ## App structure
 The Flutter project in `aos_academy_app/` follows Flutter's Compass sample layout (data / domain / ui, MVVM with view models, repositories and services, `Result` and `Command`, provider). Put new code where `docs/adr/AOS26-0001-app-structure.md` says, with tests in the matching `test/` folder and fakes in `testing/`.
 
-Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). On Windows PowerShell, run `.\tool\check.ps1 -SkipTests` before every commit (runs architecture guardrails + `flutter analyze`), and `.\tool\check.ps1` for the full suite.
+Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). On Windows PowerShell, from `aos_academy_app/`, run `.\tool\check.ps1 -SkipTests` before every commit (runs architecture guardrails + `flutter analyze`), and `.\tool\check.ps1` for the full suite. During iteration, use targeted `flutter test <path>`, since `git push` runs the full suite in its pre-push hook.
 
 ## Git notes
 - Before starting an umbrella ticket, check `gh pr list` for open sub-issue PRs so wire shapes don't diverge.
