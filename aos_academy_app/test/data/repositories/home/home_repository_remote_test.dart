@@ -18,38 +18,55 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
   }
 }
 
+({
+  AuthRepositoryRemote auth,
+  StudentsRepositoryRemote students,
+  CompetitionsRepositoryRemote competitions,
+  AssessmentsRepositoryRemote assessments,
+  HomeRepositoryRemote home,
+}) _wireRepositories(FakeApiClient api) {
+  final tokens = FakeTokenStorageService();
+  final links = FakeExternalLinkService();
+  final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
+  final students = StudentsRepositoryRemote(apiClient: api);
+  final competitions = CompetitionsRepositoryRemote(apiClient: api, links: links);
+  final assessments = AssessmentsRepositoryRemote(apiClient: api);
+  final home = HomeRepositoryRemote(
+    apiClient: api,
+    authRepository: auth,
+    studentsRepository: students,
+    assessmentsRepository: assessments,
+    competitionsRepository: competitions,
+  );
+  addTearDown(() {
+    home.dispose();
+    assessments.dispose();
+    competitions.dispose();
+    students.dispose();
+    auth.dispose();
+  });
+  return (
+    auth: auth,
+    students: students,
+    competitions: competitions,
+    assessments: assessments,
+    home: home,
+  );
+}
+
 void main() {
   test('HomeRepository refreshes when students, assessments, or competitions mutate', () async {
     final api = FakeApiClient();
-    final tokens = FakeTokenStorageService();
-    final links = FakeExternalLinkService();
-    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
-    final students = StudentsRepositoryRemote(apiClient: api);
-    final competitions = CompetitionsRepositoryRemote(apiClient: api, links: links);
-    final assessments = AssessmentsRepositoryRemote(apiClient: api);
-    final home = HomeRepositoryRemote(
-      apiClient: api,
-      authRepository: auth,
-      studentsRepository: students,
-      assessmentsRepository: assessments,
-      competitionsRepository: competitions,
-    );
-    addTearDown(() {
-      home.dispose();
-      assessments.dispose();
-      competitions.dispose();
-      students.dispose();
-      auth.dispose();
-    });
+    final repos = _wireRepositories(api);
 
-    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await repos.auth.login(email: api.academies.first.email, password: api.academies.first.password);
     final before = api.homeCalls;
 
-    await students.changeLevel([11], toLevel: 2, reason: 'Ready');
+    await repos.students.changeLevel([11], toLevel: 2, reason: 'Ready');
     await _pumpMicrotasks();
     expect(api.homeCalls, before + 1);
 
-    await assessments.saveDraft(AssessmentDraft(
+    await repos.assessments.saveDraft(AssessmentDraft(
       name: 'Draft check',
       timeLimitMinutes: 10,
       endsAt: DateTime.utc(2027, 2, 1, 12),
@@ -59,9 +76,9 @@ void main() {
     await _pumpMicrotasks();
     expect(api.homeCalls, before + 2);
 
-    await competitions.pay(1, [2]); // creates payment 500
+    await repos.competitions.pay(1, [2]); // creates payment 500
     api.settlePayment(500);
-    await competitions.getPayment(500);
+    await repos.competitions.getPayment(500);
     await _pumpMicrotasks();
     expect(api.homeCalls, before + 3);
   });
@@ -69,41 +86,22 @@ void main() {
   test('HomeRepository loads the logo once per login and forgets it on Log out', () async {
     final api = FakeApiClient();
     api.academies.first.logoUrl = 'data:image/png;base64,iVBORw0KGgo=';
-    final tokens = FakeTokenStorageService();
-    final links = FakeExternalLinkService();
-    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
-    final students = StudentsRepositoryRemote(apiClient: api);
-    final competitions = CompetitionsRepositoryRemote(apiClient: api, links: links);
-    final assessments = AssessmentsRepositoryRemote(apiClient: api);
-    final home = HomeRepositoryRemote(
-      apiClient: api,
-      authRepository: auth,
-      studentsRepository: students,
-      assessmentsRepository: assessments,
-      competitionsRepository: competitions,
-    );
-    addTearDown(() {
-      home.dispose();
-      assessments.dispose();
-      competitions.dispose();
-      students.dispose();
-      auth.dispose();
-    });
+    final repos = _wireRepositories(api);
 
-    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
-    await home.refresh();
-    await home.refresh();
+    await repos.auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await repos.home.refresh();
+    await repos.home.refresh();
     await _pumpMicrotasks();
-    expect(home.logo, isNotNull);
-    expect(home.logo!.take(4), [0x89, 0x50, 0x4E, 0x47], reason: 'the data URL is decoded to the PNG bytes');
+    expect(repos.home.logo, isNotNull);
+    expect(repos.home.logo!.take(4), [0x89, 0x50, 0x4E, 0x47], reason: 'the data URL is decoded to the PNG bytes');
     expect(api.logoCalls, 1);
 
-    await auth.logout();
+    await repos.auth.logout();
     await _pumpMicrotasks();
-    expect(home.logo, isNull);
+    expect(repos.home.logo, isNull);
 
-    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
-    await home.refresh();
+    await repos.auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await repos.home.refresh();
     await _pumpMicrotasks();
     expect(api.logoCalls, 2, reason: 'a new login loads the logo again');
   });
@@ -112,39 +110,29 @@ void main() {
     final api = FakeApiClient();
     const logoBytes = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
     api.hostedFiles['https://cdn.example.test/sri-logo.png'] = logoBytes;
+    api.hostedFiles['/uploads/sri-logo.png'] = logoBytes;
     api.academies.first.logoUrl = 'https://cdn.example.test/sri-logo.png';
-    final tokens = FakeTokenStorageService();
-    final links = FakeExternalLinkService();
-    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
-    final students = StudentsRepositoryRemote(apiClient: api);
-    final competitions = CompetitionsRepositoryRemote(apiClient: api, links: links);
-    final assessments = AssessmentsRepositoryRemote(apiClient: api);
-    final home = HomeRepositoryRemote(
-      apiClient: api,
-      authRepository: auth,
-      studentsRepository: students,
-      assessmentsRepository: assessments,
-      competitionsRepository: competitions,
-    );
-    addTearDown(() {
-      home.dispose();
-      assessments.dispose();
-      competitions.dispose();
-      students.dispose();
-      auth.dispose();
-    });
+    final repos = _wireRepositories(api);
 
-    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
-    await home.refresh();
+    await repos.auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await repos.home.refresh();
     await _pumpMicrotasks();
-    expect(home.logo, logoBytes);
+    expect(repos.home.logo, logoBytes);
+
+    // Relative path resolves against baseUrl.
+    await repos.auth.logout();
+    api.academies.first.logoUrl = '/uploads/sri-logo.png';
+    await repos.auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await repos.home.refresh();
+    await _pumpMicrotasks();
+    expect(repos.home.logo, logoBytes);
 
     // Unreadable / 404 URL falls back to null without crashing.
-    await auth.logout();
+    await repos.auth.logout();
     api.academies.first.logoUrl = 'https://cdn.example.test/missing.png';
-    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
-    await home.refresh();
+    await repos.auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await repos.home.refresh();
     await _pumpMicrotasks();
-    expect(home.logo, isNull);
+    expect(repos.home.logo, isNull);
   });
 }

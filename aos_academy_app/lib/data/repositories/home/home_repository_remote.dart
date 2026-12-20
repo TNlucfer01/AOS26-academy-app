@@ -115,14 +115,7 @@ class HomeRepositoryRemote extends HomeRepository {
     try {
       return UriData.parse(url).contentAsBytes();
     } on FormatException {
-      final idx = url.indexOf(';base64,');
-      if (idx == -1) return null;
-      final compact = '${url.substring(0, idx + 8)}${url.substring(idx + 8).replaceAll(RegExp(r'\s+'), '')}';
-      try {
-        return UriData.parse(compact).contentAsBytes();
-      } on FormatException {
-        return null;
-      }
+      return null;
     }
   }
 

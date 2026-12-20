@@ -127,13 +127,18 @@ class _HomeTitle extends StatelessWidget {
           fit: BoxFit.cover,
           gaplessPlayback: true,
           semanticLabel: '$name logo',
-          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => Padding(
-            padding: const EdgeInsets.only(right: AppSizes.space3),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppSizes.radius),
-              child: child,
-            ),
-          ),
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+            if (frame == null && !wasSynchronouslyLoaded) {
+              return const SizedBox.shrink();
+            }
+            return Padding(
+              padding: const EdgeInsets.only(right: AppSizes.space3),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppSizes.radius),
+                child: child,
+              ),
+            );
+          },
           errorBuilder: (context, error, stack) => const SizedBox.shrink(),
         ),
         Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
