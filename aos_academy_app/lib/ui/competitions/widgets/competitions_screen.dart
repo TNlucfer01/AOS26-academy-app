@@ -4,6 +4,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/competition.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
@@ -92,7 +93,11 @@ class CompetitionsScreen extends StatelessWidget {
                               label: Text(c.statusWords),
                               visualDensity: VisualDensity.compact,
                             ),
-                            onTap: () => Navigator.of(context).pushNamed(Routes.competition(c.id)),
+                            onTap: () => Navigator.of(context).pushNamed(
+                              c.status == CompetitionStatus.resultsReleased
+                                  ? Routes.competitionResults(c.id)
+                                  : Routes.competition(c.id),
+                            ),
                           );
                         },
                       ),

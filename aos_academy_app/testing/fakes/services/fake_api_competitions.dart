@@ -4,6 +4,7 @@ part of 'fake_api_client.dart';
 
 mixin _FakeCompetitions on _FakeApiBase {
   static final _entriesPath = RegExp(r'^/competitions/(\d+)/registrations$');
+  static final _resultsPath = RegExp(r'^/competitions/(\d+)/results$');
   static final _entryPath = RegExp(r'^/competitions/(\d+)/registrations/(\d+)$');
   static final _studentsPath = RegExp(r'^/competitions/(\d+)/students$');
   static final _payPath = RegExp(r'^/competitions/(\d+)/pay$');
@@ -63,6 +64,41 @@ mixin _FakeCompetitions on _FakeApiBase {
       return _jsonOk({
         'competitions': [for (final c in [...open, ...later]) _competitionJson(c, a.id)],
       });
+    }
+
+    if (_resultsPath.firstMatch(path) case final m? when method == 'GET') {
+      final competitionId = int.parse(m.group(1)!);
+      final c = competitions.where((x) => x.id == competitionId).firstOrNull;
+      if (c == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such competition.');
+      if (c.status != CompetitionStatus.resultsReleased) {
+        return _jsonOk(WireFixtures.competitionResults(_competitionJson(c, a.id), const []));
+      }
+      final minePaid = [
+        for (final r in registrations)
+          if (r.competitionId == c.id && r.academyId == a.id && r.paid) r,
+      ];
+      final rows = [
+        for (final r in minePaid)
+          WireFixtures.competitionResultRow(
+            r,
+            competitionResults.where((res) => res.registrationId == r.id).firstOrNull,
+          ),
+      ]..sort((x, y) {
+          final l = (x['level'] as int).compareTo(y['level'] as int);
+          if (l != 0) return l;
+          final rx = x['rankInLevel'] as int?;
+          final ry = y['rankInLevel'] as int?;
+          if (rx != null && ry != null) {
+            final rc = rx.compareTo(ry);
+            if (rc != 0) return rc;
+          } else if (rx != null) {
+            return -1;
+          } else if (ry != null) {
+            return 1;
+          }
+          return (x['studentName'] as String).toLowerCase().compareTo((y['studentName'] as String).toLowerCase());
+        });
+      return _jsonOk(WireFixtures.competitionResults(_competitionJson(c, a.id), rows));
     }
 
     if (_entriesPath.firstMatch(path) case final m?) {

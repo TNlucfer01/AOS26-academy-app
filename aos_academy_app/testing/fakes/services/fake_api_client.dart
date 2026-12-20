@@ -77,6 +77,7 @@ abstract class _FakeApiBase extends ApiClient {
     List<FakeStudent>? students,
     List<FakeCompetition>? competitions,
     List<FakeRegistration>? registrations,
+    List<FakeCompetitionResult>? competitionResults,
     List<FakeAssessment>? assessments,
     this.markitechWhatsapp = '+91 98765 43210',
   })  : _transport = transport,
@@ -85,6 +86,7 @@ abstract class _FakeApiBase extends ApiClient {
         students = students ?? defaultFakeStudents(),
         competitions = competitions ?? defaultFakeCompetitions(),
         registrations = registrations ?? defaultFakeRegistrations(),
+        competitionResults = competitionResults ?? defaultFakeCompetitionResults(),
         super(baseUrl: 'https://fake.test', session: ApiSession(), client: transport);
 
   final _DispatchClient _transport;
@@ -109,6 +111,7 @@ abstract class _FakeApiBase extends ApiClient {
   /// Every competition, and every academy's entries (#13 onward).
   final List<FakeCompetition> competitions;
   final List<FakeRegistration> registrations;
+  final List<FakeCompetitionResult> competitionResults;
 
   /// Set to make every call fail as if the phone had no internet.
   bool offline = false;
@@ -154,6 +157,7 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCom
     super.students,
     super.competitions,
     super.registrations,
+    super.competitionResults,
     super.assessments,
     super.markitechWhatsapp,
   }) : super(transport: _DispatchClient()) {

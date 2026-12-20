@@ -232,6 +232,10 @@ class ApiClient {
   Future<Result<CompetitionEntries>> getCompetitionEntries(int competitionId) =>
       _get('/competitions/$competitionId/registrations', CompetitionEntries.fromJson);
 
+  /// GET /api/academy/competitions/:id/results: this academy's released results.
+  Future<Result<CompetitionResults>> getCompetitionResults(int competitionId) =>
+      _get('/competitions/$competitionId/results', CompetitionResults.fromJson);
+
   /// GET /api/academy/competitions/:id/students (#14): active students, the
   /// registered ones marked.
   Future<Result<RegisterChoices>> getStudentsToRegister(int competitionId) =>

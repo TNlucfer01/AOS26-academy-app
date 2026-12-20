@@ -263,3 +263,98 @@ class RegisterResult {
         unpaidNote: json['unpaidNote'] as String?,
       );
 }
+
+/// Summary counts for this academy's entries in a competition whose results are out.
+class CompetitionResultSummary {
+  const CompetitionResultSummary({
+    this.totalEntries = 0,
+    this.satCount = 0,
+    this.absentCount = 0,
+    this.topRank,
+  });
+
+  final int totalEntries;
+  final int satCount;
+  final int absentCount;
+  final int? topRank;
+
+  factory CompetitionResultSummary.fromJson(Map<String, dynamic> json) => CompetitionResultSummary(
+        totalEntries: (json['totalEntries'] as num?)?.toInt() ?? 0,
+        satCount: (json['satCount'] as num?)?.toInt() ?? 0,
+        absentCount: (json['absentCount'] as num?)?.toInt() ?? 0,
+        topRank: (json['topRank'] as num?)?.toInt(),
+      );
+}
+
+/// One student's released Competition Result.
+class CompetitionResultRow {
+  const CompetitionResultRow({
+    required this.registrationId,
+    required this.studentId,
+    required this.studentName,
+    required this.level,
+    required this.levelName,
+    required this.slot,
+    required this.slotLabel,
+    required this.outOf,
+    required this.absent,
+    this.rollNo,
+    this.score,
+    this.timeTakenSeconds,
+    this.rankInLevel,
+  });
+
+  final int registrationId;
+  final int studentId;
+  final String studentName;
+  final String? rollNo;
+  final int level;
+  final String levelName;
+  final int slot;
+  final String slotLabel;
+  final int? score;
+  final int outOf;
+  final int? timeTakenSeconds;
+  final int? rankInLevel;
+  final bool absent;
+
+  factory CompetitionResultRow.fromJson(Map<String, dynamic> json) => CompetitionResultRow(
+        registrationId: (json['registrationId'] as num).toInt(),
+        studentId: (json['studentId'] as num).toInt(),
+        studentName: json['studentName'] as String,
+        rollNo: json['rollNo'] as String?,
+        level: (json['level'] as num).toInt(),
+        levelName: json['levelName'] as String,
+        slot: (json['slot'] as num).toInt(),
+        slotLabel: json['slotLabel'] as String,
+        score: (json['score'] as num?)?.toInt(),
+        outOf: (json['outOf'] as num).toInt(),
+        timeTakenSeconds: (json['timeTakenSeconds'] as num?)?.toInt(),
+        rankInLevel: (json['rankInLevel'] as num?)?.toInt(),
+        absent: json['absent'] as bool? ?? false,
+      );
+}
+
+/// Released competition results for this academy.
+class CompetitionResults {
+  const CompetitionResults({
+    required this.competition,
+    required this.summary,
+    this.results = const [],
+  });
+
+  final Competition competition;
+  final CompetitionResultSummary summary;
+  final List<CompetitionResultRow> results;
+
+  factory CompetitionResults.fromJson(Map<String, dynamic> json) => CompetitionResults(
+        competition: Competition.fromJson(json['competition'] as Map<String, dynamic>),
+        summary: CompetitionResultSummary.fromJson(
+          (json['summary'] as Map<String, dynamic>?) ?? const {},
+        ),
+        results: [
+          for (final r in (json['results'] as List<dynamic>? ?? const []))
+            CompetitionResultRow.fromJson(r as Map<String, dynamic>),
+        ],
+      );
+}

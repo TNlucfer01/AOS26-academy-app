@@ -39,6 +39,11 @@ abstract final class Routes {
 
   static int? competitionIdIn(String? name) => matchId('/competitions/:id', name);
 
+  /// Released competition results for this academy, e.g. `/competitions/42/results`.
+  static String competitionResults(int id) => '/competitions/$id/results';
+
+  static int? competitionResultsIdIn(String? name) => matchId('/competitions/:id/results', name);
+
   /// Register students in a competition (#14), e.g. `/competitions/42/register`.
   /// Pops with the RegisterResult, or null. After a refresh the competition
   /// page is under it, because Flutter also opens `/competitions/42`.

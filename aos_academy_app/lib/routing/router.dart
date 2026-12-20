@@ -29,6 +29,8 @@ import '../ui/change_password/view_models/change_password_viewmodel.dart';
 import '../ui/change_package/view_models/change_package_viewmodel.dart';
 import '../ui/change_package/widgets/change_package_screen.dart';
 import '../ui/change_password/widgets/change_password_screen.dart';
+import '../ui/competition_results/view_models/competition_results_viewmodel.dart';
+import '../ui/competition_results/widgets/competition_results_screen.dart';
 import '../ui/competitions/view_models/competition_viewmodel.dart';
 import '../ui/competitions/widgets/competition_screen.dart';
 import '../ui/core/ui/owned_viewmodel.dart';
@@ -70,6 +72,16 @@ final List<_RouteEntry> _routes = [
     (context, id) => OwnedViewModel(
       create: (c) => CompetitionViewModel(competitionsRepository: c.read<CompetitionsRepository>(), competitionId: id),
       builder: (vm) => CompetitionScreen(viewModel: vm),
+    ),
+  ),
+  _idRoute<void>(
+    Routes.competitionResultsIdIn,
+    (context, id) => OwnedViewModel(
+      create: (c) => CompetitionResultsViewModel(
+        competitionsRepository: c.read<CompetitionsRepository>(),
+        competitionId: id,
+      ),
+      builder: (vm) => CompetitionResultsScreen(viewModel: vm),
     ),
   ),
   _idRoute<RegisterResult>(
