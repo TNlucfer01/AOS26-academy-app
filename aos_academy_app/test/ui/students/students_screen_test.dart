@@ -43,11 +43,16 @@ void main() {
     await openStudents(tester);
     expect(find.widgetWithText(FilterChip, 'Waiting approval 1'), findsOneWidget);
 
+    // The status chips carry counts now, so the level chips may start off screen.
+    await tester.ensureVisible(find.byKey(const Key('students-level-2')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('students-level-2')));
     await tester.pumpAndSettle();
     expect(find.text('Anu'), findsNothing);
     expect(find.text('Anitha'), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(const Key('students-status-active')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('students-status-active')));
     await tester.pumpAndSettle();
     expect(find.text('Kavin'), findsNothing);
