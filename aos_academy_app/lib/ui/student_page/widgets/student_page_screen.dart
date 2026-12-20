@@ -176,6 +176,8 @@ class _MarksTable extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: DataTable(
         key: const Key('marks-table'),
+        // A row opens that test's results (A-09 to A-12), with no tick boxes.
+        showCheckboxColumn: false,
         headingTextStyle: AppText.label,
         dataTextStyle: AppText.body,
         columns: const [
@@ -187,13 +189,17 @@ class _MarksTable extends StatelessWidget {
         ],
         rows: [
           for (final r in rows)
-            DataRow(cells: [
-              DataCell(Text(r.name)),
-              DataCell(Text(formatDay(r.takenAt))),
-              DataCell(Text(r.levelName)),
-              DataCell(Text(r.score == null ? '-' : '${r.score} / ${r.outOf}')),
-              DataCell(Text('${formatDuration(r.timeTakenSeconds)}${r.autoSubmitted ? ' (time up)' : ''}')),
-            ]),
+            DataRow(
+              key: ValueKey('marks-row-${r.assessmentId}'),
+              onSelectChanged: (_) => Navigator.of(context).pushNamed(Routes.assessment(r.assessmentId)),
+              cells: [
+                DataCell(Text(r.name)),
+                DataCell(Text(formatDay(r.takenAt))),
+                DataCell(Text(r.levelName)),
+                DataCell(Text(r.score == null ? '-' : '${r.score} / ${r.outOf}')),
+                DataCell(Text('${formatDuration(r.timeTakenSeconds)}${r.autoSubmitted ? ' (time up)' : ''}')),
+              ],
+            ),
         ],
       ),
     );

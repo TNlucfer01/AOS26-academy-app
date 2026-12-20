@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../domain/models/payment.dart';
+import '../../../utils/command.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
 
@@ -26,6 +27,7 @@ class PaymentViewModel extends ChangeNotifier {
         }
       },
     );
+    reopen = Command0<void>(() => _competitions.reopenPaymentLink(paymentId));
     _timer = Timer.periodic(every, (_) {
       if (!check.running) check.execute();
     });
@@ -41,6 +43,21 @@ class PaymentViewModel extends ChangeNotifier {
 
   late final ScreenLoader<AcademyPayment> check;
 
+  /// Open payment link again (A-17 · Payment cancelled / failed): the
+  /// Razorpay page was closed or a card was declined, and the link still
+  /// waits for payment.
+  late final Command0<void> reopen;
+
+  /// True while waiting, when this payment's link can be opened again.
+  bool get canReopen => waiting && _competitions.canReopenPaymentLink(paymentId);
+
+  /// Why the link did not open again, or null.
+  String? get reopenError => reopen.errorMessage;
+
+  /// A competition's payment, so the screen offers Pay later and goes back
+  /// to the competition; otherwise a plan payment.
+  bool get forCompetition => payment?.competitionId != null;
+
   AcademyPayment? get payment => check.value;
 
   bool get waiting => payment == null || !payment!.done;
@@ -51,6 +68,7 @@ class PaymentViewModel extends ChangeNotifier {
   void dispose() {
     _timer?.cancel();
     check.dispose();
+    reopen.dispose();
     super.dispose();
   }
 }

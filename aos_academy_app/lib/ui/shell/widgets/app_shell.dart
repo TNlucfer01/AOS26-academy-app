@@ -11,6 +11,7 @@ import '../../assessments/widgets/assessments_screen.dart';
 import '../../competitions/view_models/competitions_viewmodel.dart';
 import '../../competitions/widgets/competitions_screen.dart';
 import '../../home/view_models/home_viewmodel.dart';
+import '../../home/widgets/home_activity_view.dart' show HomeTargets;
 import '../../home/widgets/home_screen.dart';
 import '../../promote/view_models/promote_viewmodel.dart';
 import '../../promote/widgets/promote_screen.dart';
@@ -59,13 +60,20 @@ class AppShell extends StatelessWidget {
             if (viewModel.expiredMessage != null)
               ExpiredBanner(
                 message: viewModel.expiredMessage!,
-                onRenew: () => Navigator.of(context).pushNamed(Routes.plan),
+                onRenew: () => Navigator.of(context).pushNamed(Routes.renew),
               ),
             Expanded(
               child: IndexedStack(
                 index: viewModel.tabIndex,
                 children: [
-                  HomeScreen(viewModel: homeViewModel, onOpenTab: viewModel.selectTab),
+                  HomeScreen(
+                    viewModel: homeViewModel,
+                    onOpenTab: viewModel.selectTab,
+                    onOpenWaiting: () {
+                      studentsViewModel.showWaitingApproval();
+                      viewModel.selectTab(HomeTargets.students);
+                    },
+                  ),
                   StudentsScreen(viewModel: studentsViewModel),
                   AssessmentsScreen(viewModel: assessmentsViewModel),
                   CompetitionsScreen(viewModel: competitionsViewModel),

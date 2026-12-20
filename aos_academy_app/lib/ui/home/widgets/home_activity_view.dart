@@ -10,6 +10,7 @@ import '../../../utils/format.dart';
 import '../../../utils/money.dart';
 import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/plan_ended_sheet.dart';
 
 /// Where a Home item leads: the tab index in the shell (AD-2 order).
 abstract final class HomeTargets {
@@ -19,10 +20,24 @@ abstract final class HomeTargets {
 }
 
 class HomeActivityView extends StatelessWidget {
-  const HomeActivityView({super.key, required this.activity, required this.onOpenTab});
+  const HomeActivityView({
+    super.key,
+    required this.activity,
+    required this.onOpenTab,
+    this.onOpenWaiting,
+    this.planEnded = false,
+  });
 
   final HomeActivity activity;
   final ValueChanged<int> onOpenTab;
+
+  /// Opens the Students tab showing only students waiting approval
+  /// (A-07 · Waiting approvals). Without it, the Students tab opens as it is.
+  final VoidCallback? onOpenWaiting;
+
+  /// With an ended plan, Add student and New assessment show the Renew sheet
+  /// at once (A-03 · Blocked action).
+  final bool planEnded;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +49,9 @@ class HomeActivityView extends StatelessWidget {
             Expanded(
               child: FilledButton.icon(
                 key: const Key('home-add-student'),
-                onPressed: () => Navigator.of(context).pushNamed(Routes.addStudent),
+                onPressed: () => planEnded
+                    ? showPlanEndedSheet(context)
+                    : Navigator.of(context).pushNamed(Routes.addStudent),
                 icon: const Icon(Icons.person_add_alt_1_outlined),
                 label: const Text('Add student'),
               ),
@@ -43,7 +60,9 @@ class HomeActivityView extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 key: const Key('home-new-assessment'),
-                onPressed: () => Navigator.of(context).pushNamed(Routes.newAssessment),
+                onPressed: () => planEnded
+                    ? showPlanEndedSheet(context)
+                    : Navigator.of(context).pushNamed(Routes.newAssessment),
                 icon: const Icon(Icons.add_task),
                 label: const Text('New assessment'),
               ),
@@ -64,7 +83,7 @@ class HomeActivityView extends StatelessWidget {
                     title: Text(s.name),
                     subtitle: Text('${s.levelName} · Waiting approval'),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => onOpenTab(HomeTargets.students),
+                    onTap: onOpenWaiting ?? () => onOpenTab(HomeTargets.students),
                   ),
                 for (final c in activity.unpaidEntries)
                   ListTile(
@@ -183,45 +202,50 @@ class _LastTestGraph extends StatelessWidget {
     return Card(
       key: const Key('home-last-test'),
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(test.name, style: AppText.label),
-            const SizedBox(height: AppSizes.space1),
-            const Text('Average accuracy by level', style: AppText.secondary),
-            const SizedBox(height: AppSizes.space3),
-            for (final l in test.levels)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSizes.space2),
-                child: Row(
-                  children: [
-                    SizedBox(width: 72, child: Text(l.levelName, style: AppText.secondary)),
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppSizes.radius),
-                        child: LinearProgressIndicator(
-                          value: (l.averageAccuracy ?? 0) / 100,
-                          minHeight: AppSizes.space3,
-                          backgroundColor: AppColors.bgSubtle,
-                          color: AppColors.bgBrand,
+      clipBehavior: Clip.antiAlias,
+      // Opens that test's results (A-03 to A-12).
+      child: InkWell(
+        onTap: () => Navigator.of(context).pushNamed(Routes.assessment(test.id)),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.space4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(test.name, style: AppText.label),
+              const SizedBox(height: AppSizes.space1),
+              const Text('Average accuracy by level', style: AppText.secondary),
+              const SizedBox(height: AppSizes.space3),
+              for (final l in test.levels)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSizes.space2),
+                  child: Row(
+                    children: [
+                      SizedBox(width: 72, child: Text(l.levelName, style: AppText.secondary)),
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(AppSizes.radius),
+                          child: LinearProgressIndicator(
+                            value: (l.averageAccuracy ?? 0) / 100,
+                            minHeight: AppSizes.space3,
+                            backgroundColor: AppColors.bgSubtle,
+                            color: AppColors.bgBrand,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: AppSizes.space2),
-                    SizedBox(
-                      width: 96,
-                      child: Text(
-                        '${_percent(l.averageAccuracy)} · ${l.took}',
-                        style: AppText.secondary,
-                        textAlign: TextAlign.end,
+                      const SizedBox(width: AppSizes.space2),
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          '${_percent(l.averageAccuracy)} · ${l.took}',
+                          style: AppText.secondary,
+                          textAlign: TextAlign.end,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

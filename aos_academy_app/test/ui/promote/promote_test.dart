@@ -128,7 +128,7 @@ void main() {
     expect(find.byKey(const Key('promote-dialog')), findsOneWidget, reason: 'the dialog stays open');
     await tester.tap(find.byKey(const Key('offer-renew')));
     await tester.pumpAndSettle();
-    expect(find.text('Plan and payments'), findsWidgets, reason: 'Renew opens Plan and payments');
+    expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget, reason: 'Renew opens Renew');
   });
 
   testWidgets("Messages shows what was sent to this academy's families", (tester) async {

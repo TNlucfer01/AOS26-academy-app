@@ -90,7 +90,12 @@ void main() {
     expect(find.byKey(const Key('offer-change_package')), findsOneWidget);
     await tester.tap(find.byKey(const Key('offer-buy_addon')));
     await tester.pumpAndSettle();
-    expect(find.text('Plan and payments'), findsWidgets);
+    expect(find.widgetWithText(AppBar, 'Buy add-on'), findsOneWidget, reason: 'opens Buy add-on, as in the prototype');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('offer-change_package')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Change package'), findsOneWidget);
   });
 
   testWidgets("an ended plan: the button stays, and tapping shows the server's reason with Renew", (tester) async {

@@ -60,6 +60,7 @@ class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
     final result = await call;
     if (result case Ok(:final value)) {
       final url = value.url;
+      if (url != null) _payments.rememberPaymentLink(value.paymentId, url);
       if (url != null && !await _links.openOverApp(url)) return _notOpened<PackageChange>();
     }
     return result;
@@ -69,6 +70,7 @@ class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
   Future<Result<PayLink>> _openLink(Future<Result<PayLink>> call) async {
     final result = await call;
     if (result case Ok(:final value)) {
+      _payments.rememberPaymentLink(value.paymentId, value.url);
       if (!await _links.openOverApp(value.url)) return _notOpened<PayLink>();
     }
     return result;

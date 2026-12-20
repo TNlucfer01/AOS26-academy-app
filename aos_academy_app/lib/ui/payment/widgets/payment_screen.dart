@@ -1,4 +1,6 @@
-// AOS26: A-17 Waiting for payment / Paid (ticket #15).
+// AOS26: A-17 Waiting for payment / Paid (ticket #15). While it waits, the
+// Razorpay link can be opened again and a competition payment left for
+// later (A-17 · Payment failed / cancelled).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +16,7 @@ class PaymentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([viewModel, viewModel.check]),
+      listenable: Listenable.merge([viewModel, viewModel.check, viewModel.reopen]),
       builder: (context, _) {
         final payment = viewModel.payment;
         return Scaffold(
@@ -52,11 +54,36 @@ class PaymentScreen extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: AppSizes.space4),
+                  if (viewModel.canReopen) ...[
+                    FilledButton(
+                      key: const Key('payment-reopen'),
+                      onPressed: viewModel.reopen.running ? null : viewModel.reopen.execute,
+                      child: const Text('Open payment link again'),
+                    ),
+                    if (viewModel.reopenError != null) ...[
+                      const SizedBox(height: AppSizes.space2),
+                      Text(
+                        viewModel.reopenError!,
+                        key: const Key('payment-reopen-error'),
+                        textAlign: TextAlign.center,
+                        style: AppText.secondary.copyWith(color: AppColors.textDanger),
+                      ),
+                    ],
+                    const SizedBox(height: AppSizes.space2),
+                  ],
                   OutlinedButton(
                     key: const Key('payment-check'),
                     onPressed: viewModel.check.running ? null : viewModel.check.execute,
                     child: const Text('Check now'),
                   ),
+                  if (viewModel.forCompetition) ...[
+                    const SizedBox(height: AppSizes.space2),
+                    TextButton(
+                      key: const Key('payment-later'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Pay later'),
+                    ),
+                  ],
                 ] else ...[
                   Icon(
                     payment!.paid ? Icons.check_circle : Icons.info_outline,
@@ -74,7 +101,13 @@ class PaymentScreen extends StatelessWidget {
                   FilledButton(
                     key: const Key('payment-done'),
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Done'),
+                    child: Text(
+                      payment.paid
+                          ? 'Done'
+                          : viewModel.forCompetition
+                              ? 'Back to competition'
+                              : 'Back to plan and payments',
+                    ),
                   ),
                 ],
               ],
