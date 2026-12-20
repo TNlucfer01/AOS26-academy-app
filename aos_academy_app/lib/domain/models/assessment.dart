@@ -1,6 +1,7 @@
 // AOS26: assessments as the Academy app sees them (ticket #16 onward). The
 // academy never sees questions (D-46): only names, counts and results.
 
+import 'attempt_review.dart';
 import 'student.dart';
 
 /// How many of each type one level's paper has.
@@ -276,6 +277,112 @@ class CloseResult {
       );
 }
 
+/// One of the most-missed questions at a level (#83 / #97, AD-23).
+class HardestQuestion {
+  const HardestQuestion({
+    required this.position,
+    required this.type,
+    required this.typeWords,
+    required this.numbers,
+    required this.rightAnswer,
+    required this.wrongCount,
+    required this.outOf,
+  });
+
+  final int position;
+  final String type;
+  final String typeWords;
+  final List<num> numbers;
+  final num rightAnswer;
+  final int wrongCount;
+  final int outOf;
+
+  String get sum => formatQuestionSum(type, numbers);
+
+  factory HardestQuestion.fromJson(Map<String, dynamic> json) => HardestQuestion(
+        position: (json['position'] as num).toInt(),
+        type: json['type'] as String,
+        typeWords: json['typeWords'] as String? ?? json['type'] as String,
+        numbers: [for (final n in (json['numbers'] as List<dynamic>?) ?? const []) n as num],
+        rightAnswer: json['rightAnswer'] as num,
+        wrongCount: (json['wrongCount'] as num).toInt(),
+        outOf: (json['outOf'] as num).toInt(),
+      );
+}
+
+/// One student who got a hardest question wrong, and what they answered.
+class WrongStudentAnswer {
+  const WrongStudentAnswer({
+    required this.attemptId,
+    required this.studentId,
+    required this.name,
+    required this.answerGiven,
+    this.rollNo,
+  });
+
+  final int attemptId;
+  final int studentId;
+  final String name;
+  final String? rollNo;
+  final num? answerGiven;
+
+  factory WrongStudentAnswer.fromJson(Map<String, dynamic> json) => WrongStudentAnswer(
+        attemptId: (json['attemptId'] as num).toInt(),
+        studentId: (json['studentId'] as num).toInt(),
+        name: json['name'] as String,
+        rollNo: json['rollNo'] as String?,
+        answerGiven: json['answerGiven'] as num?,
+      );
+}
+
+/// Detail sheet payload for one hardest question (#83 / #97).
+class HardestQuestionDetail {
+  const HardestQuestionDetail({
+    required this.level,
+    required this.levelName,
+    required this.position,
+    required this.type,
+    required this.typeWords,
+    required this.numbers,
+    required this.rightAnswer,
+    required this.wrongCount,
+    required this.outOf,
+    this.wrongStudents = const [],
+  });
+
+  final int level;
+  final String levelName;
+  final int position;
+  final String type;
+  final String typeWords;
+  final List<num> numbers;
+  final num rightAnswer;
+  final int wrongCount;
+  final int outOf;
+  final List<WrongStudentAnswer> wrongStudents;
+
+  String get sum => formatQuestionSum(type, numbers);
+
+  factory HardestQuestionDetail.fromJson(Map<String, dynamic> json) {
+    final q = json['question'] as Map<String, dynamic>;
+    return HardestQuestionDetail(
+      level: (q['level'] as num).toInt(),
+      levelName: q['levelName'] as String,
+      position: (q['position'] as num).toInt(),
+      type: q['type'] as String,
+      typeWords: q['typeWords'] as String? ?? q['type'] as String,
+      numbers: [for (final n in (q['numbers'] as List<dynamic>?) ?? const []) n as num],
+      rightAnswer: q['rightAnswer'] as num,
+      wrongCount: (q['wrongCount'] as num).toInt(),
+      outOf: (q['outOf'] as num).toInt(),
+      wrongStudents: [
+        for (final s in (json['wrongStudents'] as List<dynamic>?) ?? const [])
+          WrongStudentAnswer.fromJson(s as Map<String, dynamic>),
+      ],
+    );
+  }
+}
+
 /// One student's result in a level (#18).
 class ResultRow {
   const ResultRow({
@@ -284,6 +391,7 @@ class ResultRow {
     required this.studentId,
     required this.name,
     required this.marksWords,
+    this.rollNo,
     this.timeTakenSeconds,
   });
 
@@ -294,6 +402,7 @@ class ResultRow {
   final int attemptId;
   final int studentId;
   final String name;
+  final String? rollNo;
 
   /// "46/50", from the server.
   final String marksWords;
@@ -304,30 +413,48 @@ class ResultRow {
         attemptId: (json['attemptId'] as num).toInt(),
         studentId: (json['studentId'] as num).toInt(),
         name: json['name'] as String,
+        rollNo: json['rollNo'] as String?,
         marksWords: json['marksWords'] as String,
         timeTakenSeconds: (json['timeTakenSeconds'] as num?)?.toInt(),
       );
 }
 
 class LevelResults {
-  const LevelResults({required this.level, required this.levelName, required this.rows});
+  const LevelResults({
+    required this.level,
+    required this.levelName,
+    required this.rows,
+    this.hardestQuestions = const [],
+  });
 
   final int level;
   final String levelName;
   final List<ResultRow> rows;
+  final List<HardestQuestion> hardestQuestions;
 
   factory LevelResults.fromJson(Map<String, dynamic> json) => LevelResults(
         level: (json['level'] as num).toInt(),
         levelName: json['levelName'] as String,
         rows: [for (final r in json['rows'] as List<dynamic>) ResultRow.fromJson(r as Map<String, dynamic>)],
+        hardestQuestions: [
+          for (final q in (json['hardestQuestions'] as List<dynamic>?) ?? const [])
+            HardestQuestion.fromJson(q as Map<String, dynamic>),
+        ],
       );
 }
 
 class NotTaken {
-  const NotTaken({required this.studentId, required this.name, required this.levelName, this.started = false});
+  const NotTaken({
+    required this.studentId,
+    required this.name,
+    required this.levelName,
+    this.rollNo,
+    this.started = false,
+  });
 
   final int studentId;
   final String name;
+  final String? rollNo;
   final String levelName;
 
   /// Taking it now (#20): only those who haven't started can be removed.
@@ -336,12 +463,13 @@ class NotTaken {
   factory NotTaken.fromJson(Map<String, dynamic> json) => NotTaken(
         studentId: (json['studentId'] as num).toInt(),
         name: json['name'] as String,
+        rollNo: json['rollNo'] as String?,
         levelName: json['levelName'] as String,
         started: json['started'] as bool? ?? false,
       );
 }
 
-/// A-12 Assessment results (#18): by level, ranked, and Not taken yet.
+/// A-12 Assessment results (#18, #83): by level, ranked, hardest questions, and Not taken yet.
 class AssessmentResults {
   const AssessmentResults({
     required this.id,
@@ -352,6 +480,10 @@ class AssessmentResults {
     required this.assigned,
     this.endsAt,
     this.average,
+    this.outOf,
+    this.best,
+    this.bestOutOf,
+    this.averageTimeSeconds,
     this.levels = const [],
     this.notTaken = const [],
   });
@@ -364,6 +496,10 @@ class AssessmentResults {
   final int took;
   final int assigned;
   final double? average;
+  final int? outOf;
+  final num? best;
+  final int? bestOutOf;
+  final int? averageTimeSeconds;
   final List<LevelResults> levels;
   final List<NotTaken> notTaken;
 
@@ -386,6 +522,10 @@ class AssessmentResults {
       took: (json['took'] as num).toInt(),
       assigned: (json['assigned'] as num).toInt(),
       average: (json['average'] as num?)?.toDouble(),
+      outOf: (json['outOf'] as num?)?.toInt(),
+      best: json['best'] as num?,
+      bestOutOf: (json['bestOutOf'] as num?)?.toInt(),
+      averageTimeSeconds: (json['averageTimeSeconds'] as num?)?.toInt(),
       levels: [for (final l in json['levels'] as List<dynamic>) LevelResults.fromJson(l as Map<String, dynamic>)],
       notTaken: [for (final n in json['notTaken'] as List<dynamic>) NotTaken.fromJson(n as Map<String, dynamic>)],
     );

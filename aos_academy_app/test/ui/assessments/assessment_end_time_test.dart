@@ -50,7 +50,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Closed. 1 credit came back.'), findsOneWidget);
-    expect(find.textContaining('Closed · ends'), findsOneWidget);
+    expect(find.textContaining('Ended '), findsOneWidget);
     expect(find.byKey(const Key('results-close')), findsNothing);
     expect(find.byKey(const Key('results-remind')), findsNothing);
     expect(sri.creditsLeft, before + 1);
@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keep open'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Running · ends'), findsOneWidget);
+    expect(find.textContaining('Open · ends'), findsOneWidget);
     expect(services.api.assessments.firstWhere((a) => a.id == 10).status, AssessmentStatus.sent);
   });
 
@@ -81,7 +81,10 @@ void main() {
     // Type the day (works across a month change), keep the time: 8:00 pm.
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '${target.month}/${target.day}/${target.year}');
+    await tester.enterText(
+      find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)),
+      '${target.month}/${target.day}/${target.year}',
+    );
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
@@ -89,7 +92,7 @@ void main() {
 
     final moved = fromIst(target, 20, 0);
     expect(find.text('Now ends ${formatDayTime(moved)}.'), findsOneWidget);
-    expect(find.textContaining('Running · ends ${formatDayTime(moved)}'), findsOneWidget);
+    expect(find.textContaining('Open · ends ${formatDayTime(moved)}'), findsOneWidget);
     expect(services.api.assessments.firstWhere((a) => a.id == 10).endsAt, moved);
   });
 
@@ -99,7 +102,7 @@ void main() {
     services.api.clock = () => DateTime.utc(2027, 1, 18, 14, 30);
     await openResults(tester, 10);
 
-    expect(find.textContaining('Closed · ends 18 Jan, 8:00 pm'), findsOneWidget);
+    expect(find.textContaining('Ended 18 Jan, 8:00 pm'), findsOneWidget);
     expect(find.byKey(const Key('results-close')), findsNothing);
     expect(find.byKey(const Key('results-move-end')), findsNothing);
     expect(sri.creditsLeft, before + 1);
@@ -116,7 +119,7 @@ void main() {
     );
     services.api.clock = () => DateTime.utc(2027, 1, 18, 14, 31);
     await openResults(tester, 10);
-    expect(find.textContaining('Closed'), findsOneWidget);
+    expect(find.textContaining('Ended '), findsOneWidget);
     expect(find.text('Anitha · Level 2'), findsOneWidget, reason: 'still taking it');
     expect(sri.creditsLeft, before, reason: 'she started, so her credit is used');
 

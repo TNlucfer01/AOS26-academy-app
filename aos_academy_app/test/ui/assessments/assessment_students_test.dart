@@ -39,7 +39,7 @@ void main() {
     final sri = services.api.academies.first;
     final before = sri.creditsLeft;
     await openResults(tester);
-    expect(find.textContaining('Took 1 of 2'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('tile-took')), matching: find.text('1/2')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('results-add')));
     await tester.pumpAndSettle();
@@ -56,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text("Added 1 student. Their parents have been sent the test."), findsOneWidget);
-    expect(find.textContaining('Took 1 of 3'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('tile-took')), matching: find.text('1/3')), findsOneWidget);
     expect(find.text('Meena · Level 2'), findsOneWidget);
     expect(sri.creditsLeft, before - 1);
     expect(services.api.parentMessages, ['Meena: Weekly 13']);
@@ -74,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('You need 1 credits and have 0. Remove 1 student or buy an add-on.'), findsOneWidget);
-    expect(find.textContaining('Took 1 of 2'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('tile-took')), matching: find.text('1/2')), findsOneWidget);
     expect(services.api.parentMessages, isEmpty);
   });
 
@@ -91,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Removed Anitha. 1 credit came back.'), findsOneWidget);
-    expect(find.textContaining('Took 1 of 1'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('tile-took')), matching: find.text('1/1')), findsOneWidget);
     expect(find.text('Anitha · Level 2'), findsNothing);
     expect(sri.creditsLeft, before + 1);
   });

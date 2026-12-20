@@ -411,6 +411,7 @@ abstract final class WireFixtures {
       groups.add({
         'level': l,
         'levelName': levelNameOf(l),
+        'outOf': rows.isEmpty ? 0 : t.results[rows.first.id]!.outOf,
         'rows': [
           for (final (i, s) in rows.indexed)
             {
@@ -418,13 +419,32 @@ abstract final class WireFixtures {
               'attemptId': t.attemptIdFor(s.id),
               'studentId': s.id,
               'name': s.name,
+              'rollNo': s.rollNo,
               'marksWords': '${t.results[s.id]!.score}/${t.results[s.id]!.outOf}',
               'timeTakenSeconds': t.results[s.id]!.seconds,
+            },
+        ],
+        'hardestQuestions': [
+          for (final q in t.hardestQuestions[l] ?? const <FakeHardestQuestion>[])
+            {
+              'position': q.position,
+              'type': q.type,
+              'typeWords': _typeWords[q.type] ?? q.type,
+              'numbers': q.numbers,
+              'rightAnswer': q.rightAnswer,
+              'wrongCount': q.wrongCount,
+              'outOf': q.outOf,
             },
         ],
       });
     }
     final scores = [for (final s in took) t.results[s.id]!.score];
+    final times = [for (final s in took) t.results[s.id]!.seconds];
+    final uniqueOutOfs = {for (final s in took) t.results[s.id]!.outOf};
+    final bestStudent = took.fold<Student?>(
+      null,
+      (best, s) => best == null || t.results[s.id]!.score > t.results[best.id]!.score ? s : best,
+    );
     return {
       'assessment': {
         'id': t.id,
@@ -436,6 +456,10 @@ abstract final class WireFixtures {
       'took': took.length,
       'assigned': picked.length,
       'average': scores.isEmpty ? null : scores.reduce((a, b) => a + b) / scores.length,
+      'outOf': uniqueOutOfs.length == 1 ? uniqueOutOfs.first : null,
+      'best': bestStudent == null ? null : t.results[bestStudent.id]!.score,
+      'bestOutOf': bestStudent == null ? null : t.results[bestStudent.id]!.outOf,
+      'averageTimeSeconds': times.isEmpty ? null : (times.reduce((a, b) => a + b) / times.length).round(),
       'levels': groups,
       'notTaken': [
         for (final s in picked)
@@ -443,12 +467,37 @@ abstract final class WireFixtures {
             {
               'studentId': s.id,
               'name': s.name,
+              'rollNo': s.rollNo,
               'levelName': s.levelName,
               'started': t.started.containsKey(s.id),
             },
       ],
     };
   }
+
+  static Map<String, dynamic> hardestQuestionDetail(FakeAssessment t, int level, FakeHardestQuestion q) => {
+        'question': {
+          'level': level,
+          'levelName': levelNameOf(level),
+          'position': q.position,
+          'type': q.type,
+          'typeWords': _typeWords[q.type] ?? q.type,
+          'numbers': q.numbers,
+          'rightAnswer': q.rightAnswer,
+          'wrongCount': q.wrongCount,
+          'outOf': q.outOf,
+        },
+        'wrongStudents': [
+          for (final s in q.wrongStudents)
+            {
+              'attemptId': t.attemptIdFor(s.studentId),
+              'studentId': s.studentId,
+              'name': s.name,
+              'rollNo': s.rollNo,
+              'answerGiven': s.answerGiven,
+            },
+        ],
+      };
 
   /// The server's words for each question type (backend words.js QUESTION_TYPE_WORDS).
   static const _typeWords = {'add_sub': 'Add/sub', 'multiply': 'Multiply', 'divide': 'Divide'};
