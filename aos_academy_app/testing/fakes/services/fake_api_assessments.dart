@@ -168,7 +168,7 @@ mixin _FakeAssessments on _FakeApiBase {
           creditsLeft: a.creditsLeft,
           students: [
             for (final s in students)
-              if (s.academyId == a.id && !s.student.waitingApproval) s.student,
+              if (s.academyId == a.id && s.student.status == StudentStatus.active) s.student,
           ],
           levels: levelMixes,
         ),
@@ -264,7 +264,7 @@ mixin _FakeAssessments on _FakeApiBase {
       final ids = studentIds.toSet().toList();
       final picked = [
         for (final s in students)
-          if (ids.contains(s.student.id) && s.academyId == a.id && !s.student.waitingApproval) s,
+          if (ids.contains(s.student.id) && s.academyId == a.id && s.student.status == StudentStatus.active) s,
       ];
       if (ids.isEmpty || picked.length != ids.length) {
         return _jsonError(400, ApiErrorCodes.invalid, 'Pick active students of your academy.', field: 'studentIds');

@@ -1,6 +1,7 @@
 // AOS26: A-08 Student page (ticket #10): details, the growth graph, the marks
 // table (test, date, level, marks, time), certificates and level changes.
-// The menu has Edit, Send login again and Delete (#11), and Change level (#12).
+// The menu has Edit, Send login again and Delete (#11), Change level (#12),
+// and Archive or Unarchive (#92, A-07).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/action_outcome.dart';
+import '../../core/command_api_error.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/snackbar.dart';
@@ -39,13 +41,23 @@ class StudentPageScreen extends StatelessWidget {
                     _Action.edit => Navigator.of(context).pushNamed(Routes.editStudent, arguments: page.detail),
                     _Action.level => _changeLevel(context, viewModel),
                     _Action.login => _sendLoginAgain(context, viewModel),
+                    _Action.archive => _archive(context, viewModel, page),
+                    _Action.unarchive => _unarchive(context, viewModel, page),
                     _Action.delete => _delete(context, viewModel, page),
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: _Action.edit, key: Key('student-edit'), child: Text('Edit')),
-                    PopupMenuItem(value: _Action.level, key: Key('student-change-level'), child: Text('Change level')),
-                    PopupMenuItem(value: _Action.login, key: Key('student-login'), child: Text('Send login again')),
-                    PopupMenuItem(value: _Action.delete, key: Key('student-delete'), child: Text('Delete')),
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(value: _Action.edit, key: Key('student-edit'), child: Text('Edit')),
+                    const PopupMenuItem(
+                      value: _Action.level,
+                      key: Key('student-change-level'),
+                      child: Text('Change level'),
+                    ),
+                    const PopupMenuItem(value: _Action.login, key: Key('student-login'), child: Text('Send login again')),
+                    if (page.detail.student.archived)
+                      const PopupMenuItem(value: _Action.unarchive, key: Key('student-unarchive'), child: Text('Unarchive'))
+                    else
+                      const PopupMenuItem(value: _Action.archive, key: Key('student-archive'), child: Text('Archive')),
+                    const PopupMenuItem(value: _Action.delete, key: Key('student-delete'), child: Text('Delete')),
                   ],
                 ),
             ],
@@ -62,6 +74,7 @@ class StudentPageScreen extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.all(AppSizes.space4),
                     children: [
+                      if (page.detail.archivedAt case final at?) _ArchivedBanner(at: at),
                       _Details(detail: page.detail),
                       const _Title('Growth'),
                       if (page.results.isEmpty)
@@ -109,6 +122,31 @@ class StudentPageScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// "Archived on 20 Dec 2026" above the details (A-07).
+class _ArchivedBanner extends StatelessWidget {
+  const _ArchivedBanner({required this.at});
+
+  final DateTime at;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const Key('student-archived-banner'),
+        margin: const EdgeInsets.only(bottom: AppSizes.space4),
+        padding: const EdgeInsets.all(AppSizes.space3),
+        decoration: BoxDecoration(
+          color: AppColors.bgWarningSubtle,
+          borderRadius: BorderRadius.circular(AppSizes.radius),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.archive_outlined, color: AppColors.textWarning),
+            const SizedBox(width: AppSizes.space2),
+            Expanded(child: Text('Archived on ${formatDay(at)}', style: AppText.label)),
+          ],
+        ),
+      );
 }
 
 class _Title extends StatelessWidget {
@@ -206,7 +244,59 @@ class _MarksTable extends StatelessWidget {
   }
 }
 
-enum _Action { edit, level, login, delete }
+enum _Action { edit, level, login, archive, unarchive, delete }
+
+/// Shows the server's refusal as it is, with one OK.
+Future<void> _showRefusal(BuildContext context, String reason, Key key) => showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(reason, key: key, style: AppText.body),
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+      ),
+    );
+
+/// Archive (#92, A-07): refused with the server's reason when something is
+/// in progress, otherwise confirmed in the A-07 dialog.
+Future<void> _archive(BuildContext context, StudentPageViewModel viewModel, StudentPage page) async {
+  final name = page.detail.student.name;
+  if (!page.canArchive.ok) {
+    await _showRefusal(context, page.canArchive.reason ?? '', const Key('archive-blocked'));
+    return;
+  }
+  final sure = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('Archive $name?'),
+      content: const Text(
+        "They can't log in, and one student place is freed. Their results and certificates are kept.",
+        style: AppText.body,
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        FilledButton(
+          key: const Key('archive-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Archive'),
+        ),
+      ],
+    ),
+  );
+  if (sure != true || !context.mounted) return;
+  await runAndReport(context, viewModel.archive, success: (_) => '$name is archived.');
+}
+
+/// Unarchive (#92): back as Active; at the student limit the server's reason
+/// shows in a dialog, so the academy can read the ways out.
+Future<void> _unarchive(BuildContext context, StudentPageViewModel viewModel, StudentPage page) async {
+  final name = page.detail.student.name;
+  await viewModel.unarchive.execute();
+  if (!context.mounted) return;
+  if (viewModel.unarchive.completed) {
+    showMessage(context, '$name is back.');
+  } else {
+    await _showRefusal(context, viewModel.unarchive.errorMessage ?? '', const Key('unarchive-blocked'));
+  }
+}
 
 Future<void> _changeLevel(BuildContext context, StudentPageViewModel viewModel) async {
   final changed = await showChangeLevel(
