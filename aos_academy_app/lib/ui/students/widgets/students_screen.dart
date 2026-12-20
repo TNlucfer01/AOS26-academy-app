@@ -125,7 +125,7 @@ class _Chips extends StatelessWidget {
         for (final choice in viewModel.statusChoices) ...[
           FilterChip(
             key: Key('students-status-${choice.value}'),
-            label: Text(choice.words),
+            label: Text(statusChipWords(choice)),
             selected: f.status == choice.value,
             onSelected: (_) => viewModel.chooseStatus(choice.value),
           ),
@@ -134,6 +134,13 @@ class _Chips extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A status chip's words with the academy's count, e.g. "Waiting approval 3"
+/// (A-07). An older server sends no count, so the words stand alone.
+String statusChipWords(StatusChoice choice) {
+  final count = choice.count;
+  return count == null ? choice.words : '${choice.words} $count';
 }
 
 class _Body extends StatelessWidget {

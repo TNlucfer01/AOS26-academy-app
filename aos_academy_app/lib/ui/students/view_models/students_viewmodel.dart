@@ -66,6 +66,10 @@ class StudentsViewModel extends ChangeNotifier {
   List<Student> get students => _list?.students ?? const [];
   List<StatusChoice> get statusChoices => _list?.statusChoices ?? const [];
 
+  /// Every student in the academy for the tab's title, or null before the
+  /// list loads (or from an older server).
+  int? get allCount => _list?.allCount;
+
   /// Pre-level and Level 1 to 8, worded by the server.
   List<LevelChoice> get levelChoices => _list?.levelChoices ?? const [];
   bool get loaded => load.loaded;

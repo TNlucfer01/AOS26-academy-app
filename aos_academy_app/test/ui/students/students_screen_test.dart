@@ -41,7 +41,7 @@ void main() {
 
   testWidgets("level and status chips filter; status words are the server's", (tester) async {
     await openStudents(tester);
-    expect(find.widgetWithText(FilterChip, 'Waiting approval'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Waiting approval 1'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('students-level-2')));
     await tester.pumpAndSettle();
@@ -60,6 +60,23 @@ void main() {
     await tester.tap(find.byKey(const Key('students-level-2'))); // tap again: all levels
     await tester.pumpAndSettle();
     expect(find.text('Anu'), findsOneWidget);
+  });
+
+  testWidgets('the title and status chips count the whole academy, whatever the filters (A-07)', (tester) async {
+    await openStudents(tester);
+    expect(find.text('Students (3)'), findsOneWidget, reason: "Sri Abacus's own students only");
+    expect(find.widgetWithText(FilterChip, 'Waiting approval 1'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Active 2'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('students-status-active')));
+    await tester.pumpAndSettle();
+    expect(find.text('Kavin'), findsNothing, reason: 'the list is narrowed');
+    expect(find.text('Students (3)'), findsOneWidget, reason: 'the counts stay put');
+    expect(find.widgetWithText(FilterChip, 'Waiting approval 1'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Students (3)'), findsNothing, reason: 'Home has its own title');
   });
 
   testWidgets('no match says so', (tester) async {

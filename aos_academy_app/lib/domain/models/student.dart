@@ -61,10 +61,14 @@ class Student {
 
 /// One status chip: the code to filter by and the server's words for it.
 class StatusChoice {
-  const StatusChoice({required this.value, required this.words});
+  const StatusChoice({required this.value, required this.words, this.count});
 
   final String value;
   final String words;
+
+  /// How many of the academy's students have this status, whatever the
+  /// filters; null from an older server.
+  final int? count;
 }
 
 /// One level chip: the level and the server's name for it.
@@ -87,11 +91,17 @@ class StudentList {
     required this.students,
     required this.total,
     required this.statusChoices,
+    this.allCount,
     this.levelChoices = const [],
   });
 
   final List<Student> students;
+  /// The rows that match the search and chips.
   final int total;
+
+  /// Every student in the academy, whatever the filters (A-07's title);
+  /// null from an older server.
+  final int? allCount;
   final List<StatusChoice> statusChoices;
   final List<LevelChoice> levelChoices;
 
@@ -100,9 +110,14 @@ class StudentList {
           for (final s in (json['students'] as List).cast<Map<String, dynamic>>()) Student.fromJson(s),
         ],
         total: (json['total'] as num?)?.toInt() ?? 0,
+        allCount: (json['allCount'] as num?)?.toInt(),
         statusChoices: [
           for (final c in ((json['statusChoices'] as List?) ?? const []).cast<Map<String, dynamic>>())
-            StatusChoice(value: c['value'] as String, words: c['words'] as String),
+            StatusChoice(
+              value: c['value'] as String,
+              words: c['words'] as String,
+              count: (c['count'] as num?)?.toInt(),
+            ),
         ],
         levelChoices: LevelChoice.listFromJson(json['levelChoices']),
       );

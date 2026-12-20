@@ -42,7 +42,10 @@ mixin _FakeStudents on _FakeApiBase {
               (filter.status == null || s.student.status.wire == filter.status))
             s.student,
       ];
-      return _jsonOk(WireFixtures.studentList(matched));
+      return _jsonOk(WireFixtures.studentList(
+        matched,
+        academyStudents: [for (final s in students) if (s.academyId == a.id) s.student],
+      ));
     }
 
     if (method == 'POST' && path == '/students') {
