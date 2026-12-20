@@ -2,6 +2,8 @@
 // Assessments, Competitions, Promote, and a profile icon on Home. Each later
 // ticket fills one tab.
 
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../routing/routes.dart';
