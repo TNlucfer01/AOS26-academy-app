@@ -6,7 +6,6 @@ mixin _FakeAssessments on _FakeApiBase {
   static final _assessmentPath = RegExp(r'^/assessments/(\d+)$');
   static final _sendPath = RegExp(r'^/assessments/(\d+)/send$');
   static final _resultsPath = RegExp(r'^/assessments/(\d+)/results$');
-  static final _hardestQuestionPath = RegExp(r'^/assessments/(\d+)/hardest-questions/(\d+)/(\d+)$');
   static final _remindPath = RegExp(r'^/assessments/(\d+)/remind$');
   static final _closePath = RegExp(r'^/assessments/(\d+)/close$');
   static final _endTimePath = RegExp(r'^/assessments/(\d+)/end-time$');
@@ -218,16 +217,6 @@ mixin _FakeAssessments on _FakeApiBase {
       final t = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
       if (t == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such assessment.');
       return _jsonOk(_resultsJson(t));
-    }
-
-    if (_hardestQuestionPath.firstMatch(path) case final m? when method == 'GET') {
-      final id = int.parse(m.group(1)!);
-      final level = int.parse(m.group(2)!);
-      final position = int.parse(m.group(3)!);
-      final t = assessments.where((x) => x.id == id && x.academyId == a.id).firstOrNull;
-      final q = t?.hardestQuestions[level]?.where((x) => x.position == position).firstOrNull;
-      if (t == null || q == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such question.');
-      return _jsonOk(WireFixtures.hardestQuestionDetail(t, level, q));
     }
 
     if (_remindPath.firstMatch(path) case final m? when method == 'POST') {

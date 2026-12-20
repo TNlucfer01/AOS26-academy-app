@@ -1,7 +1,6 @@
 // AOS26: assessments as the Academy app sees them (ticket #16 onward). The
 // academy never sees questions (D-46): only names, counts and results.
 
-import 'attempt_review.dart';
 import 'student.dart';
 
 /// How many of each type one level's paper has.
@@ -277,92 +276,6 @@ class CloseResult {
       );
 }
 
-/// One of the most-missed questions at a level (#83 / #97, AD-23).
-class HardestQuestion {
-  const HardestQuestion({
-    required this.position,
-    required this.type,
-    required this.typeWords,
-    required this.numbers,
-    required this.rightAnswer,
-    required this.wrongCount,
-    required this.outOf,
-  });
-
-  final int position;
-  final String type;
-  final String typeWords;
-  final List<num> numbers;
-  final num rightAnswer;
-  final int wrongCount;
-  final int outOf;
-
-  String get sum => formatQuestionSum(type, numbers);
-
-  factory HardestQuestion.fromJson(Map<String, dynamic> json) => HardestQuestion(
-        position: (json['position'] as num).toInt(),
-        type: json['type'] as String,
-        typeWords: json['typeWords'] as String? ?? json['type'] as String,
-        numbers: [for (final n in (json['numbers'] as List<dynamic>?) ?? const []) n as num],
-        rightAnswer: json['rightAnswer'] as num,
-        wrongCount: (json['wrongCount'] as num).toInt(),
-        outOf: (json['outOf'] as num).toInt(),
-      );
-}
-
-/// One student who got a hardest question wrong, and what they answered.
-class WrongStudentAnswer {
-  const WrongStudentAnswer({
-    required this.attemptId,
-    required this.studentId,
-    required this.name,
-    required this.answerGiven,
-    this.rollNo,
-  });
-
-  final int attemptId;
-  final int studentId;
-  final String name;
-  final String? rollNo;
-  final num? answerGiven;
-
-  factory WrongStudentAnswer.fromJson(Map<String, dynamic> json) => WrongStudentAnswer(
-        attemptId: (json['attemptId'] as num).toInt(),
-        studentId: (json['studentId'] as num).toInt(),
-        name: json['name'] as String,
-        rollNo: json['rollNo'] as String?,
-        answerGiven: json['answerGiven'] as num?,
-      );
-}
-
-/// Detail sheet payload for one hardest question (#83 / #97).
-class HardestQuestionDetail {
-  const HardestQuestionDetail({
-    required this.level,
-    required this.levelName,
-    required this.question,
-    this.wrongStudents = const [],
-  });
-
-  final int level;
-  final String levelName;
-  final HardestQuestion question;
-  final List<WrongStudentAnswer> wrongStudents;
-
-  factory HardestQuestionDetail.fromJson(Map<String, dynamic> json) {
-    final q = json['question'] as Map<String, dynamic>;
-    return HardestQuestionDetail(
-      level: (q['level'] as num).toInt(),
-      levelName: q['levelName'] as String,
-      question: HardestQuestion.fromJson(q),
-      wrongStudents: [
-        for (final s in (json['wrongStudents'] as List<dynamic>?) ?? const [])
-          WrongStudentAnswer.fromJson(s as Map<String, dynamic>),
-      ],
-    );
-  }
-}
-
 /// One student's result in a level (#18).
 class ResultRow {
   const ResultRow({
@@ -400,26 +313,16 @@ class ResultRow {
 }
 
 class LevelResults {
-  const LevelResults({
-    required this.level,
-    required this.levelName,
-    required this.rows,
-    this.hardestQuestions = const [],
-  });
+  const LevelResults({required this.level, required this.levelName, required this.rows});
 
   final int level;
   final String levelName;
   final List<ResultRow> rows;
-  final List<HardestQuestion> hardestQuestions;
 
   factory LevelResults.fromJson(Map<String, dynamic> json) => LevelResults(
         level: (json['level'] as num).toInt(),
         levelName: json['levelName'] as String,
         rows: [for (final r in json['rows'] as List<dynamic>) ResultRow.fromJson(r as Map<String, dynamic>)],
-        hardestQuestions: [
-          for (final q in (json['hardestQuestions'] as List<dynamic>?) ?? const [])
-            HardestQuestion.fromJson(q as Map<String, dynamic>),
-        ],
       );
 }
 
@@ -449,7 +352,7 @@ class NotTaken {
       );
 }
 
-/// A-12 Assessment results (#18, #83): tiles, hardest questions, by level, ranked, and Not taken yet.
+/// A-12 Assessment results (#18, #96): tiles, by level, ranked, and Not taken yet.
 class AssessmentResults {
   const AssessmentResults({
     required this.id,

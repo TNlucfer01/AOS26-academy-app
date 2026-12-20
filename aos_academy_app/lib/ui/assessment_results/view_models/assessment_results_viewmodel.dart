@@ -28,9 +28,6 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
     loadChoices = Command0<AddChoices>(() => _assessments.getAddChoices(assessmentId));
     addStudents = Command1<int, List<int>>((ids) => _assessments.addStudents(assessmentId, ids));
     removeStudent = Command1<int, int>((studentId) => _assessments.removeStudent(assessmentId, studentId));
-    loadHardestQuestion = Command1<HardestQuestionDetail, ({int level, int position})>(
-      (arg) => _assessments.getHardestQuestion(assessmentId, arg.level, arg.position),
-    );
   }
 
   final AssessmentsRepository _assessments;
@@ -57,9 +54,6 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   /// Removes a student who hasn't started (#20). Returns the credits back.
   late final Command1<int, int> removeStudent;
 
-  /// Loads wrong students and their answers for one hardest question (#83).
-  late final Command1<HardestQuestionDetail, ({int level, int position})> loadHardestQuestion;
-
   /// A change is under way: the change buttons wait, so they can't race.
   bool get changing =>
       close.running || moveEnd.running || loadChoices.running || addStudents.running || removeStudent.running;
@@ -75,12 +69,7 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
     return [
       for (final level in all)
         if (_matchingRows(level.rows, q) case final rows when rows.isNotEmpty)
-          LevelResults(
-            level: level.level,
-            levelName: level.levelName,
-            rows: rows,
-            hardestQuestions: level.hardestQuestions,
-          ),
+          LevelResults(level: level.level, levelName: level.levelName, rows: rows),
     ];
   }
 
@@ -105,7 +94,6 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   @override
   void dispose() {
     load.dispose();
-    loadHardestQuestion.dispose();
     super.dispose();
   }
 }
