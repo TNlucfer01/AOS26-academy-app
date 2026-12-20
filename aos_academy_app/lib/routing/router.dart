@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
+import '../data/repositories/plan/plan_repository.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../domain/models/competition.dart';
 import '../domain/models/student_page.dart';
@@ -33,6 +34,7 @@ import '../ui/new_assessment/view_models/new_assessment_viewmodel.dart';
 import '../ui/new_assessment/widgets/new_assessment_screen.dart';
 import '../ui/payment/view_models/payment_viewmodel.dart';
 import '../ui/payment/widgets/payment_screen.dart';
+import '../ui/plan/view_models/plan_viewmodel.dart';
 import '../ui/plan/widgets/plan_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/profile/widgets/profile_screen.dart';
@@ -121,7 +123,13 @@ final List<_RouteEntry> _routes = [
     ),
     requiresLogin: false,
   ),
-  _exactRoute<void>(Routes.plan, (_, _) => const PlanScreen()),
+  _exactRoute<void>(
+    Routes.plan,
+    (context, _) => OwnedViewModel(
+      create: (c) => PlanViewModel(planRepository: c.read<PlanRepository>()),
+      builder: (vm) => PlanScreen(viewModel: vm),
+    ),
+  ),
   _exactRoute<void>(
     Routes.familyMessages,
     (context, _) => OwnedViewModel(

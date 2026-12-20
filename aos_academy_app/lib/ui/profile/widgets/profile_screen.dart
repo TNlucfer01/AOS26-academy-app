@@ -46,6 +46,14 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     ListTile(
+                      key: const Key('profile-plan'),
+                      leading: const Icon(Icons.receipt_long_outlined),
+                      title: const Text('Plan and payments'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).pushNamed(Routes.plan),
+                    ),
+                    const Divider(),
+                    ListTile(
                       key: const Key('profile-change-password'),
                       leading: const Icon(Icons.lock_outline),
                       title: const Text('Change password'),
