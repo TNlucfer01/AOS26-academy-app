@@ -87,6 +87,7 @@ List<FakeStudent> defaultFakeStudents() => [
         fakeStudent(11, 'Anu', 1),
         results: [
           StudentResult(
+            attemptId: 31,
             assessmentId: 3,
             name: 'Weekly test 1',
             takenAt: DateTime.utc(2026, 11, 10, 5),
@@ -97,6 +98,7 @@ List<FakeStudent> defaultFakeStudents() => [
             timeTakenSeconds: 540,
           ),
           StudentResult(
+            attemptId: 32,
             assessmentId: 4,
             name: 'Weekly test 2',
             takenAt: DateTime.utc(2026, 12, 10, 5),

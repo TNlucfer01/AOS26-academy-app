@@ -47,6 +47,7 @@ class StudentDetail {
 /// One finished test (oldest first in the list).
 class StudentResult {
   const StudentResult({
+    required this.attemptId,
     required this.assessmentId,
     required this.name,
     required this.takenAt,
@@ -58,6 +59,8 @@ class StudentResult {
     this.autoSubmitted = false,
   });
 
+  /// Opens Attempt review (#82).
+  final int attemptId;
   final int assessmentId;
   final String name;
   final DateTime takenAt;
@@ -71,6 +74,7 @@ class StudentResult {
   final bool autoSubmitted;
 
   factory StudentResult.fromJson(Map<String, dynamic> json) => StudentResult(
+        attemptId: (json['attemptId'] as num).toInt(),
         assessmentId: (json['assessmentId'] as num).toInt(),
         name: json['name'] as String,
         takenAt: DateTime.parse(json['takenAt'] as String),
