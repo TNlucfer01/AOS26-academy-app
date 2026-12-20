@@ -12,6 +12,12 @@ abstract final class Routes {
 
   /// Renew the plan (#23), from Plan and payments.
   static const renew = '/plan/renew';
+
+  /// Change package (#24); pops with the words to show when applied at once.
+  static const changePackage = '/plan/change-package';
+
+  /// Buy add-ons (#24).
+  static const addons = '/plan/addons';
   static const addStudent = '/students/add';
 
   /// Messages sent to the academy's families (#21), from the Promote tab.

@@ -193,3 +193,126 @@ class RenewQuote {
         creditsWarning: json['creditsWarning'] as String?,
       );
 }
+
+/// A package to change to now (#24), with the Quote for the days left.
+class PackageChoice {
+  const PackageChoice({
+    required this.id,
+    required this.name,
+    required this.studentLimit,
+    required this.creditsPerMonth,
+    required this.current,
+    required this.baseAmountPaise,
+    required this.gstPaise,
+    required this.amountPaise,
+    required this.creditsChange,
+    required this.studentsFit,
+    this.overLimitWarning,
+  });
+
+  final int id;
+  final String name;
+  final int studentLimit;
+  final int creditsPerMonth;
+
+  /// The package the academy is on now.
+  final bool current;
+  final int baseAmountPaise;
+  final int gstPaise;
+
+  /// What changing now costs: 0 for a smaller package (no refunds).
+  final int amountPaise;
+
+  /// Credits added (or taken back) for the days left.
+  final int creditsChange;
+
+  /// False when the academy has more students than [studentLimit].
+  final bool studentsFit;
+
+  /// The server's words when the students don't fit, or null.
+  final String? overLimitWarning;
+
+  factory PackageChoice.fromJson(Map<String, dynamic> json) {
+    final quote = json['quote'] as Map<String, dynamic>;
+    return PackageChoice(
+      id: (json['id'] as num).toInt(),
+      name: json['name'] as String,
+      studentLimit: (json['studentLimit'] as num).toInt(),
+      creditsPerMonth: (json['creditsPerMonth'] as num).toInt(),
+      current: json['current'] as bool? ?? false,
+      baseAmountPaise: (quote['baseAmountPaise'] as num).toInt(),
+      gstPaise: (quote['gstPaise'] as num).toInt(),
+      amountPaise: (quote['amountPaise'] as num).toInt(),
+      creditsChange: (quote['creditsChange'] as num?)?.toInt() ?? 0,
+      studentsFit: quote['studentsFit'] as bool? ?? true,
+      overLimitWarning: json['overLimitWarning'] as String?,
+    );
+  }
+}
+
+class PackageChoices {
+  const PackageChoices({required this.packages, required this.daysLeft, this.planEndsAt});
+
+  final List<PackageChoice> packages;
+  final int daysLeft;
+
+  /// The end date, which a package change keeps.
+  final DateTime? planEndsAt;
+
+  factory PackageChoices.fromJson(Map<String, dynamic> json) => PackageChoices(
+        packages: [
+          for (final p in json['packages'] as List<dynamic>) PackageChoice.fromJson(p as Map<String, dynamic>),
+        ],
+        daysLeft: (json['daysLeft'] as num?)?.toInt() ?? 0,
+        planEndsAt: json['planEndsAt'] == null ? null : DateTime.parse(json['planEndsAt'] as String),
+      );
+}
+
+/// What Change package did: applied at once (nothing to pay), or a payment
+/// link to pay first.
+class PackageChange {
+  const PackageChange({required this.paymentId, required this.amountPaise, required this.applied, this.url});
+
+  final int paymentId;
+  final int amountPaise;
+  final bool applied;
+  final Uri? url;
+
+  factory PackageChange.fromJson(Map<String, dynamic> json) => PackageChange(
+        paymentId: (json['paymentId'] as num).toInt(),
+        amountPaise: (json['amountPaise'] as num).toInt(),
+        applied: json['applied'] as bool? ?? false,
+        url: json['url'] == null ? null : Uri.parse(json['url'] as String),
+      );
+}
+
+/// An add-on on offer (#24): extra students or credits, at its price + 18% GST.
+class AddonChoice {
+  const AddonChoice({
+    required this.id,
+    required this.name,
+    required this.extraStudents,
+    required this.extraCredits,
+    required this.baseAmountPaise,
+    required this.gstPaise,
+    required this.amountPaise,
+  });
+
+  final int id;
+  final String name;
+  final int extraStudents;
+  final int extraCredits;
+  final int baseAmountPaise;
+  final int gstPaise;
+  final int amountPaise;
+
+  factory AddonChoice.fromJson(Map<String, dynamic> json) => AddonChoice(
+        id: (json['id'] as num).toInt(),
+        name: json['name'] as String,
+        extraStudents: (json['extraStudents'] as num?)?.toInt() ?? 0,
+        extraCredits: (json['extraCredits'] as num?)?.toInt() ?? 0,
+        baseAmountPaise: (json['baseAmountPaise'] as num).toInt(),
+        gstPaise: (json['gstPaise'] as num).toInt(),
+        amountPaise: (json['amountPaise'] as num).toInt(),
+      );
+}

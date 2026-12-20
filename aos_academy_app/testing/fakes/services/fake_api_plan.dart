@@ -22,6 +22,28 @@ class FakeCreditChange {
   final DateTime createdAt;
 }
 
+/// A package the fake server offers (#24).
+class FakePackage {
+  FakePackage(this.id, this.name, {required this.pricePerMonthPaise, required this.studentLimit, required this.creditsPerMonth});
+
+  final int id;
+  final String name;
+  int pricePerMonthPaise;
+  final int studentLimit;
+  final int creditsPerMonth;
+}
+
+/// An add-on the fake server offers (#24).
+class FakeAddon {
+  FakeAddon(this.id, this.name, {required this.pricePaise, this.extraStudents = 0, this.extraCredits = 0});
+
+  final int id;
+  final String name;
+  int pricePaise;
+  final int extraStudents;
+  final int extraCredits;
+}
+
 /// A payment in the Plan and payments list, as the fake server keeps it.
 class FakePlanPayment {
   FakePlanPayment({
@@ -50,6 +72,27 @@ class FakePlanPayment {
 mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
   /// Renewals waiting for payment (#23), by payment id.
   final Map<int, ({int academyId, int months})> renewals = {};
+
+  /// Packages on offer; Standard (1) is every fake academy's package.
+  final List<FakePackage> packages = [
+    FakePackage(2, 'Starter', pricePerMonthPaise: 50000, studentLimit: 10, creditsPerMonth: 50),
+    FakePackage(1, 'Standard', pricePerMonthPaise: 100000, studentLimit: 50, creditsPerMonth: 200),
+    FakePackage(3, 'Pro', pricePerMonthPaise: 200000, studentLimit: 200, creditsPerMonth: 500),
+  ];
+
+  /// Add-ons on offer.
+  final List<FakeAddon> addons = [
+    FakeAddon(1, '+500 credits', pricePaise: 50000, extraCredits: 500),
+    FakeAddon(2, '+20 students', pricePaise: 40000, extraStudents: 20),
+  ];
+
+  /// Package changes and add-ons waiting for payment, by payment id.
+  final Map<int, ({int academyId, int packageId})> packageChanges = {};
+  final Map<int, ({int academyId, int addonId})> addonBuys = {};
+
+  /// Every Change package and Buy add-on sent, in order.
+  final List<({int packageId, int expectedAmountPaise})> changeCalls = [];
+  final List<({int addonId, int expectedAmountPaise})> addonCalls = [];
 
   /// Every Renew sent, in order.
   final List<({int months, int expectedAmountPaise})> renewCalls = [];
@@ -91,6 +134,79 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
 
   /// How many times Plan and payments was read.
   int planReads = 0;
+
+  /// The days left, as the fake plan has them.
+  int _daysLeft(FakeAcademy a) => a.standing == 'expired' ? 0 : 30;
+
+  /// The Quote for changing [a] to [to] now, as on the server.
+  ({int base, int gst, int amount, int credits, bool fits}) _changeQuote(FakeAcademy a, FakePackage to) {
+    final from = packages.firstWhere((p) => p.id == a.packageId);
+    final days = _daysLeft(a);
+    final diff = (to.pricePerMonthPaise - from.pricePerMonthPaise) * days / 30;
+    final base = diff <= 0 ? 0 : (diff / 100).round() * 100;
+    final credits = ((to.creditsPerMonth - from.creditsPerMonth) * days / 30).round();
+    return (base: base, gst: _withGst(base) - base, amount: _withGst(base), credits: credits, fits: a.studentsUsed <= to.studentLimit);
+  }
+
+  void _applyPackage(FakeAcademy a, FakePackage to, int credits) {
+    a
+      ..packageId = to.id
+      ..packageName = to.name
+      ..studentLimit = to.studentLimit
+      ..creditsTotal = a.creditsTotal + credits
+      ..creditsLeft = a.creditsLeft + credits;
+  }
+
+  /// What Razorpay's webhook does for a package change: the new limits now.
+  void settlePackageChange(int paymentId) {
+    settlePayment(paymentId);
+    final c = packageChanges.remove(paymentId)!;
+    final a = academies.firstWhere((x) => x.id == c.academyId);
+    final to = packages.firstWhere((p) => p.id == c.packageId);
+    _applyPackage(a, to, _changeQuote(a, to).credits);
+    for (final p in planPayments.where((p) => p.id == paymentId)) {
+      p.status = 'paid';
+    }
+  }
+
+  /// What Razorpay's webhook does for an add-on: extra students or credits.
+  void settleAddon(int paymentId) {
+    settlePayment(paymentId);
+    final b = addonBuys.remove(paymentId)!;
+    final a = academies.firstWhere((x) => x.id == b.academyId);
+    final addon = addons.firstWhere((x) => x.id == b.addonId);
+    a
+      ..studentLimit = a.studentLimit + addon.extraStudents
+      ..creditsTotal = a.creditsTotal + addon.extraCredits
+      ..creditsLeft = a.creditsLeft + addon.extraCredits;
+    for (final p in planPayments.where((p) => p.id == paymentId)) {
+      p.status = 'paid';
+    }
+  }
+
+  /// A waiting payment in the payments list and the payment the app follows.
+  int _openFakePayment(FakeAcademy a, String description, int amount) {
+    final id = 600 + payments.length;
+    payments[id] = (
+      academyId: a.id,
+      competitionId: null,
+      registrationIds: const [],
+      amountPaise: amount,
+      state: PaymentState.waiting,
+    );
+    planPayments.insert(
+      0,
+      FakePlanPayment(
+        id: id,
+        academyId: a.id,
+        description: description,
+        amountPaise: amount,
+        status: 'pending',
+        createdAt: DateTime.utc(2027, 1, 10, 5),
+      ),
+    );
+    return id;
+  }
 
   http.Response? _routePlan(String method, String path, Map<String, dynamic> body, FakeAcademy a) {
     if (method == 'GET' && path == '/plan') {
@@ -184,28 +300,103 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
           'You already have a renewal or package change waiting for payment. Pay that one, or ask Markitech to cancel it.',
         );
       }
-      final id = 600 + payments.length;
-      payments[id] = (
-        academyId: a.id,
-        competitionId: null,
-        registrationIds: const [],
-        amountPaise: amount,
-        state: PaymentState.waiting,
-      );
+      final id = _openFakePayment(a, 'Renew · ${a.packageName}', amount);
       renewals[id] = (academyId: a.id, months: months);
-      planPayments.insert(
-        0,
-        FakePlanPayment(
-          id: id,
-          academyId: a.id,
-          description: 'Renew · ${a.packageName}',
-          amountPaise: amount,
-          status: 'pending',
-          createdAt: DateTime.utc(2027, 1, 10, 5),
-        ),
-      );
+      return _jsonOk(WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amount), 201);
+    }
+    if (method == 'GET' && path == '/plan/packages') {
+      return _jsonOk({
+        'planEndsAt': a.planEndsAt.toUtc().toIso8601String(),
+        'daysLeft': _daysLeft(a),
+        'studentsUsed': a.studentsUsed,
+        'packages': [
+          for (final p in packages)
+            () {
+              final q = _changeQuote(a, p);
+              return {
+                'id': p.id,
+                'name': p.name,
+                'studentLimit': p.studentLimit,
+                'creditsPerMonth': p.creditsPerMonth,
+                'pricePerMonthPaise': p.pricePerMonthPaise,
+                'current': p.id == a.packageId,
+                'quote': {
+                  'baseAmountPaise': q.base,
+                  'gstPaise': q.gst,
+                  'amountPaise': q.amount,
+                  'creditsChange': q.credits,
+                  'studentsFit': q.fits,
+                },
+                'overLimitWarning': q.fits ? null : _overLimit(a, p),
+              };
+            }(),
+        ],
+      });
+    }
+
+    if (method == 'POST' && path == '/plan/change-package') {
+      final packageId = (body['packageId'] as num?)?.toInt() ?? 0;
+      final expected = (body['expectedAmountPaise'] as num?)?.toInt() ?? -1;
+      changeCalls.add((packageId: packageId, expectedAmountPaise: expected));
+      if (a.standing == 'expired') return _notActive('change package now');
+      final to = packages.where((p) => p.id == packageId).firstOrNull;
+      if (to == null) return _jsonError(400, ApiErrorCodes.required, 'Choose a package.', field: 'packageId');
+      final q = _changeQuote(a, to);
+      if (!q.fits) return _jsonError(409, 'STUDENTS_DONT_FIT', _overLimit(a, to), field: 'packageId');
+      if (expected != q.amount) {
+        return _jsonError(409, ApiErrorCodes.priceChanged, 'The price changed, check it again.', field: 'expectedAmountPaise');
+      }
+      if (q.amount == 0) {
+        _applyPackage(a, to, q.credits);
+        planPayments.insert(
+          0,
+          FakePlanPayment(id: 650, academyId: a.id, description: 'Change package · ${to.name}', amountPaise: 0),
+        );
+        return _jsonOk({'paymentId': 650, 'url': null, 'amountPaise': 0, 'applied': true}, 201);
+      }
+      if (!razorpayReady) return _jsonError(503, ApiErrorCodes.razorpayNotSetUp, 'Online payment is not set up.');
+      final id = _openFakePayment(a, 'Change package · ${to.name}', q.amount);
+      packageChanges[id] = (academyId: a.id, packageId: to.id);
+      return _jsonOk({'paymentId': id, 'url': 'https://rzp.io/i/fake$id', 'amountPaise': q.amount, 'applied': false}, 201);
+    }
+
+    if (method == 'GET' && path == '/plan/addons') {
+      return _jsonOk({
+        'addons': [
+          for (final x in addons)
+            {
+              'id': x.id,
+              'name': x.name,
+              'extraStudents': x.extraStudents,
+              'extraCredits': x.extraCredits,
+              'baseAmountPaise': x.pricePaise,
+              'gstPaise': _withGst(x.pricePaise) - x.pricePaise,
+              'amountPaise': _withGst(x.pricePaise),
+            },
+        ],
+      });
+    }
+
+    if (method == 'POST' && path == '/plan/addons') {
+      final addonId = (body['addonId'] as num?)?.toInt() ?? 0;
+      final expected = (body['expectedAmountPaise'] as num?)?.toInt() ?? -1;
+      addonCalls.add((addonId: addonId, expectedAmountPaise: expected));
+      if (a.standing == 'expired') return _notActive('buy add-ons');
+      final addon = addons.where((x) => x.id == addonId).firstOrNull;
+      if (addon == null) return _jsonError(400, ApiErrorCodes.required, 'Choose an add-on.', field: 'addonId');
+      final amount = _withGst(addon.pricePaise);
+      if (expected != amount) {
+        return _jsonError(409, ApiErrorCodes.priceChanged, 'The price changed, check it again.', field: 'expectedAmountPaise');
+      }
+      if (!razorpayReady) return _jsonError(503, ApiErrorCodes.razorpayNotSetUp, 'Online payment is not set up.');
+      final id = _openFakePayment(a, 'Add-on · ${addon.name}', amount);
+      addonBuys[id] = (academyId: a.id, addonId: addon.id);
       return _jsonOk(WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amount), 201);
     }
     return null;
   }
+
+  String _overLimit(FakeAcademy a, FakePackage p) =>
+      'You have ${a.studentsUsed} students and ${p.name} allows ${p.studentLimit}. '
+      'Move to ${p.name} once you have ${p.studentLimit} or fewer, or ask Markitech to change it at your next renewal.';
 }

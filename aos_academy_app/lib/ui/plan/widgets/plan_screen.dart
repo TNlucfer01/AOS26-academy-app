@@ -9,6 +9,7 @@ import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/snackbar.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/plan_viewmodel.dart';
 
@@ -19,6 +20,12 @@ class PlanScreen extends StatelessWidget {
   const PlanScreen({super.key, required this.viewModel});
 
   final PlanViewModel viewModel;
+
+  /// Change package pops with words when it was applied at once.
+  Future<void> _changePackage(BuildContext context) async {
+    final words = await Navigator.of(context).pushNamed<String>(Routes.changePackage);
+    if (words != null && context.mounted) showMessage(context, words);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +54,18 @@ class PlanScreen extends StatelessWidget {
                   key: const Key('plan-renew'),
                   onPressed: () => Navigator.of(context).pushNamed(Routes.renew),
                   child: const Text('Renew'),
+                ),
+                const SizedBox(height: AppSizes.space2),
+                OutlinedButton(
+                  key: const Key('plan-change-package'),
+                  onPressed: () => _changePackage(context),
+                  child: const Text('Change package'),
+                ),
+                const SizedBox(height: AppSizes.space2),
+                OutlinedButton(
+                  key: const Key('plan-addons'),
+                  onPressed: () => Navigator.of(context).pushNamed(Routes.addons),
+                  child: const Text('Buy add-on'),
                 ),
                 const SizedBox(height: AppSizes.space6),
                 const Text('Credit history', style: AppText.heading),

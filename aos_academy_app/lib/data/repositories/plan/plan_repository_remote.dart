@@ -37,16 +37,39 @@ class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
   Future<Result<PayLink>> renewAndOpen({required int months, required int expectedAmountPaise}) =>
       notifyOnOk(_openLink(_api.renew(months: months, expectedAmountPaise: expectedAmountPaise)));
 
+  @override
+  Future<Result<PackageChoices>> getPackageChoices() => _api.getPackageChoices();
+
+  @override
+  Future<Result<PackageChange>> changePackageAndOpen({required int packageId, required int expectedAmountPaise}) =>
+      notifyOnOk(_openChange(_api.changePackage(packageId: packageId, expectedAmountPaise: expectedAmountPaise)));
+
+  @override
+  Future<Result<List<AddonChoice>>> getAddons() => _api.getAddons();
+
+  @override
+  Future<Result<PayLink>> buyAddonAndOpen({required int addonId, required int expectedAmountPaise}) =>
+      notifyOnOk(_openLink(_api.buyAddon(addonId: addonId, expectedAmountPaise: expectedAmountPaise)));
+
+  static Result<T> _notOpened<T>() => Result.failure(
+        const ApiException(status: 0, code: 'LINK_NOT_OPENED', message: "The payment page didn't open. Please try again."),
+      );
+
+  /// A package change with something to pay opens its link; one applied at once has none.
+  Future<Result<PackageChange>> _openChange(Future<Result<PackageChange>> call) async {
+    final result = await call;
+    if (result case Ok(:final value)) {
+      final url = value.url;
+      if (url != null && !await _links.openOverApp(url)) return _notOpened<PackageChange>();
+    }
+    return result;
+  }
+
   /// Opens the payment link over the app once the server has made it.
   Future<Result<PayLink>> _openLink(Future<Result<PayLink>> call) async {
     final result = await call;
     if (result case Ok(:final value)) {
-      final opened = await _links.openOverApp(value.url);
-      if (!opened) {
-        return const Result.failure(
-          ApiException(status: 0, code: 'LINK_NOT_OPENED', message: "The payment page didn't open. Please try again."),
-        );
-      }
+      if (!await _links.openOverApp(value.url)) return _notOpened<PayLink>();
     }
     return result;
   }

@@ -136,6 +136,27 @@ class ApiClient {
   Future<Result<PayLink>> renew({required int months, required int expectedAmountPaise}) =>
       _post('/plan/renew', {'months': months, 'expectedAmountPaise': expectedAmountPaise}, PayLink.fromJson);
 
+  /// GET /api/academy/plan/packages (#24): packages with the Quote to change now.
+  Future<Result<PackageChoices>> getPackageChoices() => _get('/plan/packages', PackageChoices.fromJson);
+
+  /// POST /api/academy/plan/change-package (#24): applied at once when there
+  /// is nothing to pay, otherwise a payment link.
+  Future<Result<PackageChange>> changePackage({required int packageId, required int expectedAmountPaise}) => _post(
+        '/plan/change-package',
+        {'packageId': packageId, 'expectedAmountPaise': expectedAmountPaise},
+        PackageChange.fromJson,
+      );
+
+  /// GET /api/academy/plan/addons (#24): add-ons on offer with their price.
+  Future<Result<List<AddonChoice>>> getAddons() => _get(
+        '/plan/addons',
+        (json) => [for (final a in json['addons'] as List<dynamic>) AddonChoice.fromJson(a as Map<String, dynamic>)],
+      );
+
+  /// POST /api/academy/plan/addons (#24): the add-on's payment link.
+  Future<Result<PayLink>> buyAddon({required int addonId, required int expectedAmountPaise}) =>
+      _post('/plan/addons', {'addonId': addonId, 'expectedAmountPaise': expectedAmountPaise}, PayLink.fromJson);
+
   /// GET /api/academy/competitions (#13).
   Future<Result<List<Competition>>> getCompetitions() => _get(
         '/competitions',
