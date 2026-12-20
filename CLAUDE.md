@@ -11,7 +11,10 @@ The Flutter phone app that academy owners use to run their students, assessments
 ## App structure
 The Flutter project in `aos_academy_app/` follows Flutter's Compass sample layout (data / domain / ui, MVVM with view models, repositories and services, `Result` and `Command`, provider). Put new code where `docs/adr/AOS26-0001-app-structure.md` says, with tests in the matching `test/` folder and fakes in `testing/`.
 
-Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). On Windows PowerShell, run `.\tool\check.ps1` from `aos_academy_app/` (or `.\tool\check.ps1 -SkipTests` during iteration).
+Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). On Windows PowerShell, run `.\tool\check.ps1 -SkipTests` before every commit (runs architecture guardrails + `flutter analyze`), and `.\tool\check.ps1` for the full suite.
+
+## Git notes
+- Before starting an umbrella ticket, check `gh pr list` for open sub-issue PRs so wire shapes don't diverge.
 
 ## Agent skills
 
