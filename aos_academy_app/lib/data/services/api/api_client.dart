@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -62,9 +63,44 @@ class ApiClient {
   /// GET /api/academy/profile (#5).
   Future<Result<AcademyProfile>> getProfile() => _get('/profile', AcademyProfile.fromJson);
 
-  /// GET /api/academy/profile/logo: the academy's logo as a data URL, or
-  /// null when none is set. Kept apart from /home because it can be 200 KB.
+  /// GET /api/academy/profile/logo: the academy's logo as a data URL or image
+  /// URL, or null when none is set. Kept apart from /home because it can be 200 KB.
   Future<Result<String?>> getLogo() => _get('/profile/logo', (json) => json['logoUrl'] as String?);
+
+  /// Fetches raw bytes from an image URL (absolute http/https or relative to
+  /// [baseUrl]). Returns `Ok(null)` for non-HTTP schemes or 4xx responses.
+  Future<Result<Uint8List?>> fetchBytes(String url) async {
+    final Uri uri;
+    try {
+      uri = Uri.parse(baseUrl).resolve(url);
+    } on FormatException {
+      return const Result.ok(null);
+    }
+    if (uri.scheme != 'http' && uri.scheme != 'https') {
+      return const Result.ok(null);
+    }
+    final http.Response res;
+    try {
+      res = await _client.get(uri).timeout(_timeout);
+    } on SocketException {
+      return const Result.failure(ApiException.offline());
+    } on TimeoutException {
+      return const Result.failure(ApiException.offline());
+    } on http.ClientException {
+      return const Result.failure(ApiException.offline());
+    }
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return Result.ok(res.bodyBytes);
+    }
+    if (res.statusCode >= 500) {
+      return Result.failure(ApiException(
+        status: res.statusCode,
+        code: 'SERVER_ERROR',
+        message: 'Something went wrong. Please try again.',
+      ));
+    }
+    return const Result.ok(null);
+  }
 
   /// GET /api/academy/home (#6).
   Future<Result<HomeSummary>> getHome() => _get('/home', HomeSummary.fromJson);

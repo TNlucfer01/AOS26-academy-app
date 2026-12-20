@@ -85,8 +85,8 @@ class HomeRepositoryRemote extends HomeRepository {
     if (_auth.status != AuthStatus.loggedIn) return;
     switch (result) {
       case Ok(:final value):
-        final bytes = _decodeLogo(value);
-        if (bytes == null) return;
+        final bytes = await _resolveLogoBytes(value);
+        if (_auth.status != AuthStatus.loggedIn || bytes == null) return;
         _logo = bytes;
         notifyListeners();
       case Failure():
@@ -95,12 +95,34 @@ class HomeRepositoryRemote extends HomeRepository {
     }
   }
 
-  static Uint8List? _decodeLogo(String? url) {
-    if (url == null || url.isEmpty) return null;
+  Future<Uint8List?> _resolveLogoBytes(String? url) async {
+    if (url == null) return null;
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return null;
+    if (trimmed.toLowerCase().startsWith('data:')) {
+      return _decodeDataUrl(trimmed);
+    }
+    switch (await _api.fetchBytes(trimmed)) {
+      case Ok(:final value):
+        return value;
+      case Failure():
+        _logoLoaded = false;
+        return null;
+    }
+  }
+
+  static Uint8List? _decodeDataUrl(String url) {
     try {
       return UriData.parse(url).contentAsBytes();
     } on FormatException {
-      return null;
+      final idx = url.indexOf(';base64,');
+      if (idx == -1) return null;
+      final compact = '${url.substring(0, idx + 8)}${url.substring(idx + 8).replaceAll(RegExp(r'\s+'), '')}';
+      try {
+        return UriData.parse(compact).contentAsBytes();
+      } on FormatException {
+        return null;
+      }
     }
   }
 

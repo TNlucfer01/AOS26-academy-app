@@ -113,6 +113,9 @@ abstract class _FakeApiBase extends ApiClient {
   /// Set to make every call fail as if the phone had no internet.
   bool offline = false;
 
+  /// External or relative files served by the fake HTTP transport (e.g. logo URLs).
+  final Map<String, List<int>> hostedFiles = {};
+
   /// Tokens handed out (token -> academy id), and the ones the server ended.
   final Map<String, int> _tokens = {};
   final Set<String> ended = {};
@@ -159,6 +162,10 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCom
 
   Future<http.Response> _handle(http.Request request) async {
     if (offline) throw const SocketException('No internet');
+    if (request.method == 'GET') {
+      final bytes = hostedFiles[request.url.toString()] ?? hostedFiles[request.url.path];
+      if (bytes != null) return http.Response.bytes(bytes, 200);
+    }
     final rawPath = request.url.path;
     final path = rawPath.startsWith('/api/academy') ? rawPath.substring('/api/academy'.length) : rawPath;
     final method = request.method;

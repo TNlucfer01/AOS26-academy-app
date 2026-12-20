@@ -107,4 +107,44 @@ void main() {
     await _pumpMicrotasks();
     expect(api.logoCalls, 2, reason: 'a new login loads the logo again');
   });
+
+  test('HomeRepository loads an http(s) or relative logoUrl, and falls back to null when unreadable', () async {
+    final api = FakeApiClient();
+    const logoBytes = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    api.hostedFiles['https://cdn.example.test/sri-logo.png'] = logoBytes;
+    api.academies.first.logoUrl = 'https://cdn.example.test/sri-logo.png';
+    final tokens = FakeTokenStorageService();
+    final links = FakeExternalLinkService();
+    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
+    final students = StudentsRepositoryRemote(apiClient: api);
+    final competitions = CompetitionsRepositoryRemote(apiClient: api, links: links);
+    final assessments = AssessmentsRepositoryRemote(apiClient: api);
+    final home = HomeRepositoryRemote(
+      apiClient: api,
+      authRepository: auth,
+      studentsRepository: students,
+      assessmentsRepository: assessments,
+      competitionsRepository: competitions,
+    );
+    addTearDown(() {
+      home.dispose();
+      assessments.dispose();
+      competitions.dispose();
+      students.dispose();
+      auth.dispose();
+    });
+
+    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await home.refresh();
+    await _pumpMicrotasks();
+    expect(home.logo, logoBytes);
+
+    // Unreadable / 404 URL falls back to null without crashing.
+    await auth.logout();
+    api.academies.first.logoUrl = 'https://cdn.example.test/missing.png';
+    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await home.refresh();
+    await _pumpMicrotasks();
+    expect(home.logo, isNull);
+  });
 }

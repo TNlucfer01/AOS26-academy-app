@@ -119,20 +119,23 @@ class _HomeTitle extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppSizes.radius),
-          child: Image.memory(
-            logo,
-            key: const Key('home-logo'),
-            width: _logoSize,
-            height: _logoSize,
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            semanticLabel: '$name logo',
-            errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+        Image.memory(
+          logo,
+          key: const Key('home-logo'),
+          width: _logoSize,
+          height: _logoSize,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          semanticLabel: '$name logo',
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => Padding(
+            padding: const EdgeInsets.only(right: AppSizes.space3),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppSizes.radius),
+              child: child,
+            ),
           ),
+          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
         ),
-        const SizedBox(width: AppSizes.space3),
         Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
       ],
     );
