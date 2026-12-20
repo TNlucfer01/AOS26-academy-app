@@ -45,6 +45,9 @@ class FakeAcademy {
   int pricePerMonthPaise = 100000;
   int creditsPerMonth = 200;
 
+  // Home header logo (A-01): a data URL, as the website saves it.
+  String? logoUrl;
+
   // Home activity (#7)
   HomeActivity activity = const HomeActivity();
 

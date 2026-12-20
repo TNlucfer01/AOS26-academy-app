@@ -62,6 +62,10 @@ class ApiClient {
   /// GET /api/academy/profile (#5).
   Future<Result<AcademyProfile>> getProfile() => _get('/profile', AcademyProfile.fromJson);
 
+  /// GET /api/academy/profile/logo: the academy's logo as a data URL, or
+  /// null when none is set. Kept apart from /home because it can be 200 KB.
+  Future<Result<String?>> getLogo() => _get('/profile/logo', (json) => json['logoUrl'] as String?);
+
   /// GET /api/academy/home (#6).
   Future<Result<HomeSummary>> getHome() => _get('/home', HomeSummary.fromJson);
 

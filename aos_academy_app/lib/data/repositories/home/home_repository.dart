@@ -14,6 +14,10 @@ abstract class HomeRepository extends ChangeNotifier {
   /// The last activity from the server, or null before the first load.
   HomeActivity? get activity;
 
+  /// The academy's logo for the Home header, or null when none is set or it
+  /// hasn't loaded yet. Loaded once per login.
+  Uint8List? get logo;
+
   /// Asks the server again for both summary and activity.
   Future<Result<HomeSummary>> refresh();
 
