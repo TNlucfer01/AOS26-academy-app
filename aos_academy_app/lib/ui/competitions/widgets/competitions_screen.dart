@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/competition.dart';
 import '../../../routing/routes.dart';
+import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/list_row.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/competitions_viewmodel.dart';
 import 'competition_tile.dart';
@@ -71,24 +73,34 @@ class CompetitionsScreen extends StatelessWidget {
                         itemBuilder: (context, i) {
                           final c = list[i];
                           final mine = myEntriesWords(c);
-                          return ListTile(
+                          final mineText = mine == null
+                              ? null
+                              : Text(
+                                  mine,
+                                  key: Key('competition-mine-${c.id}'),
+                                  style: AppText.secondary.copyWith(
+                                    color: c.myUnpaidCount > 0 ? AppColors.textWarning : AppColors.textBrand,
+                                  ),
+                                );
+                          return ListRow(
                             key: Key('competition-${c.id}'),
-                            title: Text(c.name, style: AppText.label),
+                            title: c.name,
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(competitionFacts(c), style: AppText.secondary),
-                                if (mine != null)
-                                  Text(
-                                    mine,
-                                    key: Key('competition-mine-${c.id}'),
-                                    style: AppText.secondary.copyWith(
-                                      color: c.myUnpaidCount > 0 ? AppColors.textWarning : AppColors.textBrand,
-                                    ),
-                                  ),
+                                ?mineText,
                               ],
                             ),
-                            trailing: Chip(
+                            narrowSubtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(formatDayShortTime(c.examOpensAt), style: AppText.secondary),
+                                Text(competitionCost(c), style: AppText.secondary),
+                                ?mineText,
+                              ],
+                            ),
+                            action: Chip(
                               key: Key('competition-status-${c.id}'),
                               label: Text(c.statusWords),
                               visualDensity: VisualDensity.compact,

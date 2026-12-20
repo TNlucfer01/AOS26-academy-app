@@ -10,6 +10,7 @@ import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/list_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/search_box.dart';
@@ -176,22 +177,21 @@ class _Body extends StatelessWidget {
         itemBuilder: (context, i) {
           final s = students[i];
           final picked = viewModel.selected.contains(s.id);
-          return ListTile(
+          return ListRow(
             key: Key('student-${s.id}'),
             selected: picked,
             leading: viewModel.selecting
                 ? Icon(picked ? Icons.check_circle : Icons.radio_button_unchecked, key: Key('student-pick-${s.id}'))
                 : null,
-            title: Text(s.name, style: AppText.label),
-            trailing: viewModel.selecting
-                ? null
-                : s.waitingApproval
+            title: s.name,
+            action: !viewModel.selecting && s.waitingApproval
                 ? TextButton(
                     key: Key('student-approve-${s.id}'),
                     onPressed: () => _approve(context, viewModel, s),
                     child: const Text('Approve'),
                   )
-                : const Icon(Icons.chevron_right),
+                : null,
+            trailing: viewModel.selecting || s.waitingApproval ? null : const Icon(Icons.chevron_right),
             onLongPress: () => viewModel.toggleSelected(s.id),
             onTap: viewModel.selecting
                 ? () => viewModel.toggleSelected(s.id)

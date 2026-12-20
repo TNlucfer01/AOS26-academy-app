@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
+import '../../../testing/models/fake_students.dart';
 
 void main() {
   late FakeServices services;
@@ -90,6 +91,37 @@ void main() {
     await tester.tap(find.byKey(const Key('students-level-0')));
     await tester.pumpAndSettle();
     expect(find.text('No students match.'), findsOneWidget);
+  });
+
+  group('narrow rows (#114)', () {
+    const longName = 'Asha Krishnamurthy Venkataraman Subramanian Iyer';
+
+    Future<void> openAt(WidgetTester tester, double width) async {
+      services.api.students.add(FakeStudent(1, fakeStudent(99, longName, 2, waiting: true)));
+      await tester.binding.setSurfaceSize(Size(width, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await openStudents(tester);
+    }
+
+    testWidgets('at 280 px a long name stays on one line and Approve sits under it', (tester) async {
+      await openAt(tester, 280);
+      final name = find.text(longName);
+      final approve = find.byKey(const Key('student-approve-99'));
+      expect(tester.takeException(), isNull, reason: 'no overflow');
+      expect(tester.getSize(name).height, tester.getSize(find.text('Anu')).height, reason: 'one line');
+      expect(tester.getTopLeft(approve).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
+      expect(
+        tester.getSize(approve).width,
+        greaterThan(tester.getSize(find.descendant(of: approve, matching: find.text('Approve'))).width),
+      );
+    });
+
+    testWidgets('at 390 px Approve stays beside the name', (tester) async {
+      await openAt(tester, 390);
+      expect(tester.takeException(), isNull, reason: 'no overflow');
+      final approve = find.byKey(const Key('student-approve-99'));
+      expect(tester.getTopLeft(approve).dy, lessThan(tester.getBottomLeft(find.text(longName)).dy));
+    });
   });
 
   testWidgets('tapping a row opens the student page', (tester) async {

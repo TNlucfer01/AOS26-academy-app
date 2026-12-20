@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
 import '../../../testing/fakes/services/fake_api_client.dart';
+import '../../../testing/models/fake_competitions.dart';
 
 void main() {
   late FakeServices services;
@@ -36,6 +37,43 @@ void main() {
     expect(find.text('2 of your students, 1 not paid'), findsOneWidget);
     expect(find.text('Registration'), findsNWidgets(2));
     expect(find.text('Results out'), findsOneWidget);
+  });
+
+  group('narrow rows (#114)', () {
+    const longName = 'Tamil Nadu State Open Abacus and Mental Arithmetic Championship 2027';
+
+    Future<void> openAt(WidgetTester tester, double width) async {
+      services.api.competitions.add(FakeCompetition(id: 9, name: longName));
+      await pumpAcademyApp(tester, services);
+      await tester.binding.setSurfaceSize(Size(width, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await logInAsSri(tester);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Competitions'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('at 280 px the name keeps to one line, the date has its own line and the status sits under',
+        (tester) async {
+      await openAt(tester, 280);
+      expect(tester.takeException(), isNull, reason: 'no overflow');
+      final name = find.text(longName);
+      final status = find.byKey(const Key('competition-status-9'));
+      expect(tester.getSize(name).height, tester.getSize(find.text('Spring Cup')).height, reason: 'one line');
+      expect(find.text('20 Jan, 9 am'), findsNWidgets(3), reason: 'Spring, Free Practice and this one');
+      expect(tester.getTopLeft(status).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
+      expect(
+        tester.getSize(status).width,
+        greaterThan(tester.getSize(find.descendant(of: status, matching: find.text('Registration'))).width),
+      );
+    });
+
+    testWidgets('at 390 px the status stays beside the name and facts stay on one line', (tester) async {
+      await openAt(tester, 390);
+      expect(tester.takeException(), isNull, reason: 'no overflow');
+      expect(find.text('20 Jan, 9 am'), findsNothing);
+      final status = find.byKey(const Key('competition-status-9'));
+      expect(tester.getTopLeft(status).dy, lessThan(tester.getBottomLeft(find.text(longName)).dy));
+    });
   });
 
   testWidgets("a competition shows only this academy's entries, paid or not, with the slot", (tester) async {

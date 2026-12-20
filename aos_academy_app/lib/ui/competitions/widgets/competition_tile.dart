@@ -6,8 +6,10 @@ import '../../../utils/money.dart';
 import '../../../utils/text.dart';
 
 /// "20 Jan 2027 · ₹150 per student · 7 seats left"
-String competitionFacts(Competition c) => [
-      formatDay(c.examOpensAt),
+String competitionFacts(Competition c) => '${formatDay(c.examOpensAt)} · ${competitionCost(c)}';
+
+/// "₹150 per student · 7 seats left", the facts after the date.
+String competitionCost(Competition c) => [
       c.free ? 'Free' : '${formatRupees(c.feePerStudentPaise)} per student',
       '${plural(c.seatsLeft, 'seat')} left',
     ].join(' · ');
