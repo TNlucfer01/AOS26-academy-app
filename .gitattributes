@@ -5,3 +5,5 @@
 *.json text eol=lf
 *.ps1 text eol=lf
 *.sh text eol=lf
+# AOS26: shell hooks need LF line endings, even on Windows checkouts.
+.githooks/* text eol=lf

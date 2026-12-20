@@ -61,5 +61,5 @@ jobs:
           fi
       # Finds code errors, lint warnings, and infos.
       - run: flutter analyze
-      # Runs every test under test/.
-      - run: flutter test
+      # Runs every test under test/; the log lists only the failures.
+      - run: flutter test --reporter failures-only
