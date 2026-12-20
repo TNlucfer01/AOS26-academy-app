@@ -50,7 +50,7 @@ void main() {
     expect(find.text('Anitha is archived.'), findsOneWidget);
     expect(find.byKey(const Key('student-archived-banner')), findsOneWidget);
     expect(find.text('Archived on 20 Dec 2026'), findsOneWidget);
-    expect(find.text('Archived'), findsWidgets); // the status row
+    expect(find.text('R-13 · Archived'), findsOneWidget);
 
     // The menu now offers Unarchive instead of Archive.
     await tester.tap(find.byKey(const Key('student-menu')));

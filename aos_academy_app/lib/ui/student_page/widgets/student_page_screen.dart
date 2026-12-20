@@ -1,21 +1,23 @@
-// AOS26: A-08 Student page (ticket #10): details, the growth graph, the marks
-// table (test, date, level, marks, time), certificates and level changes.
-// The menu has Edit, Send login again and Delete (#11), Change level (#12),
-// and Archive or Unarchive (#92, A-07).
+// AOS26: A-09 Student page redesign (AD-24, ticket #84): header card,
+// 4 summary tiles, growth graph, Tests (opens Attempt review), Level history
+// (promotions and certificates) and Messages sent to this family.
+// The ⋮ menu has Edit, Change level (#12), Send login again (#11),
+// Archive or Unarchive (#92) by status, and Delete only when allowed.
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/promote.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
-import '../../core/themes/app_theme.dart';
+import '../../change_level/show_change_level.dart';
 import '../../core/action_outcome.dart';
 import '../../core/command_api_error.dart';
+import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/snackbar.dart';
-import '../../change_level/show_change_level.dart';
 import '../view_models/student_page_viewmodel.dart';
 import 'growth_graph.dart';
 
@@ -57,7 +59,8 @@ class StudentPageScreen extends StatelessWidget {
                       const PopupMenuItem(value: _Action.unarchive, key: Key('student-unarchive'), child: Text('Unarchive'))
                     else
                       const PopupMenuItem(value: _Action.archive, key: Key('student-archive'), child: Text('Archive')),
-                    const PopupMenuItem(value: _Action.delete, key: Key('student-delete'), child: Text('Delete')),
+                    if (page.canDelete.ok)
+                      const PopupMenuItem(value: _Action.delete, key: Key('student-delete'), child: Text('Delete')),
                   ],
                 ),
             ],
@@ -75,11 +78,11 @@ class StudentPageScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSizes.space4),
                     children: [
                       if (page.detail.archivedAt case final at?) _ArchivedBanner(at: at),
-                      _Details(detail: page.detail),
-                      const _Title('Growth'),
-                      if (page.results.isEmpty)
-                        const Text('No finished tests yet.', key: Key('student-no-results'), style: AppText.secondary)
-                      else ...[
+                      _HeaderCard(detail: page.detail),
+                      const SizedBox(height: AppSizes.space3),
+                      _SummaryTiles(results: page.results),
+                      if (page.results.isNotEmpty) ...[
+                        const _Title('Growth'),
                         Card(
                           margin: EdgeInsets.zero,
                           child: Padding(
@@ -87,33 +90,15 @@ class StudentPageScreen extends StatelessWidget {
                             child: GrowthGraph(results: page.results),
                           ),
                         ),
-                        const _Title('Marks'),
-                        _MarksTable(results: page.results),
                       ],
-                      if (page.certificates.isNotEmpty) ...[
-                        const _Title('Certificates'),
-                        for (final c in page.certificates)
-                          ListTile(
-                            key: Key('certificate-${c.id}'),
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.workspace_premium_outlined, color: AppColors.textAccent),
-                            title: Text(c.title),
-                            subtitle: Text([
-                              c.levelName,
-                              if (c.rankInLevel != null) 'Rank ${c.rankInLevel}',
-                              formatDay(c.createdAt),
-                            ].join(' · ')),
-                          ),
+                      const _Title('Tests'),
+                      _TestsList(results: page.results),
+                      if (page.levelHistory.isNotEmpty || page.certificates.isNotEmpty) ...[
+                        const _Title('Level history'),
+                        _LevelHistoryList(levelHistory: page.levelHistory, certificates: page.certificates),
                       ],
-                      if (page.levelHistory.isNotEmpty) ...[
-                        const _Title('Level changes'),
-                        for (final h in page.levelHistory)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text('${h.fromLevelName} to ${h.toLevelName}'),
-                            subtitle: Text([formatDay(h.changedAt), if (h.note != null) h.note!].join(' · ')),
-                          ),
-                      ],
+                      const _Title('Messages sent'),
+                      _MessagesList(messages: viewModel.messages, error: viewModel.messagesError),
                       const SizedBox(height: AppSizes.space8),
                     ],
                   ),
@@ -124,7 +109,7 @@ class StudentPageScreen extends StatelessWidget {
   }
 }
 
-/// "Archived on 20 Dec 2026" above the details (A-07).
+/// "Archived on 20 Dec 2026" above the header card (A-07).
 class _ArchivedBanner extends StatelessWidget {
   const _ArchivedBanner({required this.at});
 
@@ -161,85 +146,231 @@ class _Title extends StatelessWidget {
       );
 }
 
-class _Details extends StatelessWidget {
-  const _Details({required this.detail});
+/// Header card (A-09): name, level, roll no · status, parent · phone.
+class _HeaderCard extends StatelessWidget {
+  const _HeaderCard({required this.detail});
 
   final StudentDetail detail;
+
+  String? _firstNonEmpty(String? a, String? b) =>
+      a != null && a.isNotEmpty ? a : (b != null && b.isNotEmpty ? b : null);
 
   @override
   Widget build(BuildContext context) {
     final s = detail.student;
-    final rows = <(String, String?)>[
-      ('Level', s.levelName),
-      ('Status', s.statusWords),
-      ('Roll number', s.rollNo),
-      ("Father's name", detail.fatherName),
-      ("Mother's name", detail.motherName),
-      ('Parent phone', detail.parentPhone),
-      ('WhatsApp', detail.whatsapp),
-      ('Email', detail.email),
-      ('Login', detail.hasLogin ? detail.username : 'No login yet'),
-    ];
-    return Column(
+    final parent = _firstNonEmpty(detail.fatherName, detail.motherName);
+    final phone = _firstNonEmpty(detail.parentPhone, detail.whatsapp);
+    final contact = [?parent, ?phone].join(' · ');
+
+    return Card(
       key: const Key('student-details'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSizes.space4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(s.name, style: AppText.title)),
+                Text(s.levelName, style: AppText.label.copyWith(color: AppColors.textBrand)),
+              ],
+            ),
+            const SizedBox(height: AppSizes.space1),
+            Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
+            if (contact.isNotEmpty) ...[
+              const SizedBox(height: AppSizes.space1),
+              Text(contact, style: AppText.secondary),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 4 tiles (A-09): tests taken, average marks, average accuracy, last test.
+class _SummaryTiles extends StatelessWidget {
+  const _SummaryTiles({required this.results});
+
+  final List<StudentResult> results;
+
+  String _avgMarks() {
+    final scored = [for (final r in results) if (r.score != null && r.outOf > 0) r];
+    if (scored.isEmpty) return '—';
+    final avgScore = scored.map((r) => r.score!).reduce((a, b) => a + b) / scored.length;
+    final avgOutOf = scored.map((r) => r.outOf).reduce((a, b) => a + b) / scored.length;
+    return '${formatNumber(avgScore)}/${formatNumber(avgOutOf)}';
+  }
+
+  String _avgAccuracy() {
+    final accs = [for (final r in results) if (r.accuracyPercent != null) r.accuracyPercent!];
+    if (accs.isEmpty) return '—';
+    final avg = accs.reduce((a, b) => a + b) / accs.length;
+    return '${formatNumber(avg)}%';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = [
+      ('${results.length}', 'tests'),
+      (_avgMarks(), 'avg'),
+      (_avgAccuracy(), 'acc.'),
+      (results.isEmpty ? '—' : formatMonth(results.last.takenAt), 'last'),
+    ];
+    return Row(
+      key: const Key('student-tiles'),
       children: [
-        for (final (label, value) in rows)
-          if (value != null && value.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSizes.space2),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 120, child: Text(label, style: AppText.secondary)),
-                  Expanded(child: Text(value, style: AppText.body)),
-                ],
+        for (var i = 0; i < tiles.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppSizes.space2),
+          Expanded(
+            child: Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSizes.space3, horizontal: AppSizes.space2),
+                child: Column(
+                  children: [
+                    Text(tiles[i].$1, style: AppText.heading, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: AppSizes.space1),
+                    Text(tiles[i].$2, style: AppText.secondary),
+                  ],
+                ),
               ),
             ),
+          ),
+        ],
       ],
     );
   }
 }
 
-class _MarksTable extends StatelessWidget {
-  const _MarksTable({required this.results});
+/// Tests list (A-09): newest first; tapping a row opens Attempt review (#82).
+class _TestsList extends StatelessWidget {
+  const _TestsList({required this.results});
 
   final List<StudentResult> results;
 
   @override
   Widget build(BuildContext context) {
-    // Newest first in the table; the graph reads oldest to newest.
+    if (results.isEmpty) {
+      return const Text('No tests taken yet.', key: Key('student-no-results'), style: AppText.secondary);
+    }
     final rows = results.reversed.toList();
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        key: const Key('marks-table'),
-        // A row opens that test's results (A-09 to A-12), with no tick boxes.
-        showCheckboxColumn: false,
-        headingTextStyle: AppText.label,
-        dataTextStyle: AppText.body,
-        columns: const [
-          DataColumn(label: Text('Test')),
-          DataColumn(label: Text('Date')),
-          DataColumn(label: Text('Level')),
-          DataColumn(label: Text('Marks'), numeric: true),
-          DataColumn(label: Text('Time'), numeric: true),
-        ],
-        rows: [
-          for (final r in rows)
-            DataRow(
-              key: ValueKey('marks-row-${r.assessmentId}'),
-              onSelectChanged: (_) => Navigator.of(context).pushNamed(Routes.assessment(r.assessmentId)),
-              cells: [
-                DataCell(Text(r.name)),
-                DataCell(Text(formatDay(r.takenAt))),
-                DataCell(Text(r.levelName)),
-                DataCell(Text(r.score == null ? '-' : '${r.score} / ${r.outOf}')),
-                DataCell(Text('${formatDuration(r.timeTakenSeconds)}${r.autoSubmitted ? ' (time up)' : ''}')),
-              ],
+    return Column(
+      key: const Key('student-tests'),
+      children: [
+        for (final r in rows)
+          ListTile(
+            key: Key('test-row-${r.attemptId}'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(r.name, style: AppText.label),
+            subtitle: Text(
+              [
+                formatDay(r.takenAt),
+                r.levelName,
+                r.score == null ? '-' : '${r.score}/${r.outOf}',
+                '${formatDuration(r.timeTakenSeconds)}${r.autoSubmitted ? ' (time up)' : ''}',
+              ].join(' · '),
+              style: AppText.secondary,
             ),
-        ],
-      ),
+            trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
+            onTap: () => Navigator.of(context).pushNamed(Routes.attemptReview(r.attemptId)),
+          ),
+      ],
+    );
+  }
+}
+
+/// Level history (A-09): promotions with date and certificate, plus any
+/// competition certificates.
+class _LevelHistoryList extends StatelessWidget {
+  const _LevelHistoryList({required this.levelHistory, required this.certificates});
+
+  final List<LevelChange> levelHistory;
+  final List<StudentCertificate> certificates;
+
+  @override
+  Widget build(BuildContext context) {
+    final promoCertIds = <int>{};
+    final rows = <Widget>[];
+
+    for (final h in levelHistory) {
+      final cert = certificates
+          .where((c) => !promoCertIds.contains(c.id) && c.title == 'Promoted to ${h.toLevelName}')
+          .firstOrNull;
+      if (cert != null) promoCertIds.add(cert.id);
+      rows.add(
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(
+            cert != null ? Icons.workspace_premium_outlined : Icons.trending_up,
+            color: cert != null ? AppColors.textAccent : AppColors.textBrand,
+          ),
+          title: Text('${h.fromLevelName} > ${h.toLevelName}', style: AppText.label),
+          subtitle: Text(
+            [
+              formatDay(h.changedAt),
+              if (h.note != null && h.note!.isNotEmpty) h.note!,
+              if (cert != null) 'Certificate',
+            ].join(' · '),
+            style: AppText.secondary,
+          ),
+        ),
+      );
+    }
+
+    for (final c in certificates) {
+      if (promoCertIds.contains(c.id)) continue;
+      rows.add(
+        ListTile(
+          key: Key('certificate-${c.id}'),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.workspace_premium_outlined, color: AppColors.textAccent),
+          title: Text(c.title, style: AppText.label),
+          subtitle: Text(
+            [
+              c.levelName,
+              if (c.rankInLevel != null) 'Rank ${c.rankInLevel}',
+              formatDay(c.createdAt),
+            ].join(' · '),
+            style: AppText.secondary,
+          ),
+        ),
+      );
+    }
+
+    return Column(children: rows);
+  }
+}
+
+/// Messages sent to this family (A-09): In-app · Seen / Not seen, or Email · Sent.
+class _MessagesList extends StatelessWidget {
+  const _MessagesList({required this.messages, this.error});
+
+  final List<FamilyMessage> messages;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    if (error != null) {
+      return Text(error!, key: const Key('student-messages-error'), style: AppText.error);
+    }
+    if (messages.isEmpty) {
+      return const Text('No messages sent yet.', key: Key('student-no-messages'), style: AppText.secondary);
+    }
+    return Column(
+      children: [
+        for (final m in messages)
+          ListTile(
+            key: Key('student-message-${m.id}'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(m.about ?? m.triggerWords, style: AppText.label),
+            subtitle: Text(
+              '${m.deliveryWords} · ${formatDayTime(m.createdAt)}',
+              style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -314,21 +445,9 @@ Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewMode
   }
 }
 
-/// Delete (#11): blocked with the server's reason, or confirmed by typing the
-/// name exactly. After it, back to the list.
+/// Delete (#11): confirmed by typing the name exactly. After it, back to the list.
 Future<void> _delete(BuildContext context, StudentPageViewModel viewModel, StudentPage page) async {
   final name = page.detail.student.name;
-  if (!page.canDelete.ok) {
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text("$name can't be deleted"),
-        content: Text(page.canDelete.reason ?? '', key: const Key('delete-blocked')),
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))],
-      ),
-    );
-    return;
-  }
   final typed = await showDialog<String>(context: context, builder: (_) => _ConfirmDelete(viewModel: viewModel, name: name));
   if (typed == null || !context.mounted) return;
   await runAndReport1(context, viewModel.delete, typed, success: (_) => '$name is deleted.');
@@ -365,7 +484,7 @@ class _ConfirmDeleteState extends State<_ConfirmDelete> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('This cannot be undone. Type the student\'s name to confirm.', style: AppText.body),
+          const Text("This cannot be undone. Type the student's name to confirm.", style: AppText.body),
           const SizedBox(height: AppSizes.space3),
           TextField(
             key: const Key('delete-name'),

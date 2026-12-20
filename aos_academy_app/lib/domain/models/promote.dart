@@ -169,6 +169,11 @@ class FamilyMessage {
 
   bool get failed => status == 'failed';
 
+  /// "In-app · Seen", "In-app · Not seen", or "Email · Sent" / "Not sent".
+  String get deliveryWords => seenWords != null
+      ? '$channelWords · $seenWords'
+      : '$channelWords · ${failed ? 'Not sent' : (status == 'sending' ? 'Sending' : 'Sent')}';
+
   factory FamilyMessage.fromJson(Map<String, dynamic> json) => FamilyMessage(
         id: (json['id'] as num).toInt(),
         studentName: json['studentName'] as String? ?? '',
