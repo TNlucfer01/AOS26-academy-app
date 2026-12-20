@@ -136,6 +136,22 @@ class ApiClient {
         (json) => StudentLogin.fromJson(json['login'] as Map<String, dynamic>),
       );
 
+  /// POST /api/academy/students/:id/archive (#92, AD-21). Refused (409)
+  /// with the server's reason when something is in progress.
+  Future<Result<StudentDetail>> archiveStudent(int id) => _post(
+        '/students/$id/archive',
+        const {},
+        (json) => StudentDetail.fromJson(json['student'] as Map<String, dynamic>),
+      );
+
+  /// POST /api/academy/students/:id/unarchive (#92). Refused (409
+  /// STUDENT_LIMIT) with the server's reason at the student limit.
+  Future<Result<StudentDetail>> unarchiveStudent(int id) => _post(
+        '/students/$id/unarchive',
+        const {},
+        (json) => StudentDetail.fromJson(json['student'] as Map<String, dynamic>),
+      );
+
   /// DELETE /api/academy/students/:id (#11), with the name typed to confirm.
   Future<Result<void>> deleteStudent(int id, {required String confirmName}) => _send(
         () => _client.delete(_uri('/students/$id'), headers: _headers(), body: jsonEncode({'confirmName': confirmName})),

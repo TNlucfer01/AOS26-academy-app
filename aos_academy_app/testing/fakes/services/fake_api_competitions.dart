@@ -145,7 +145,7 @@ mixin _FakeCompetitions on _FakeApiBase {
           _competitionJson(c, a.id),
           [
             for (final s in students)
-              if (s.academyId == a.id && !s.student.waitingApproval)
+              if (s.academyId == a.id && s.student.status == StudentStatus.active)
                 (
                   student: s.student,
                   registered: registrations.any((r) => r.competitionId == c.id && r.studentId == s.student.id),

@@ -6,7 +6,10 @@ import 'level.dart';
 /// Approval state of a student as reported by the backend.
 enum StudentStatus {
   waitingApproval('waiting_approval'),
-  active('active');
+  active('active'),
+
+  /// AD-21 (#92): can't log in, holds no place in the student limit.
+  archived('archived');
 
   const StudentStatus(this.wire);
   final String wire;
@@ -14,6 +17,7 @@ enum StudentStatus {
   static StudentStatus fromWire(String value) => switch (value) {
         'waiting_approval' => StudentStatus.waitingApproval,
         'active' => StudentStatus.active,
+        'archived' => StudentStatus.archived,
         _ => throw FormatException('Unknown student status: $value'),
       };
 }
@@ -39,7 +43,7 @@ class Student {
   /// The server's name for the level ("Pre-level", "Level 2").
   String get levelName => _levelName ?? levelNameOf(level);
 
-  /// waiting_approval | active
+  /// waiting_approval | active | archived
   final StudentStatus status;
 
   /// The server's words for the status (D-74).
@@ -47,6 +51,8 @@ class Student {
   final String? rollNo;
 
   bool get waitingApproval => status == StudentStatus.waitingApproval;
+
+  bool get archived => status == StudentStatus.archived;
 
   factory Student.fromJson(Map<String, dynamic> json) => Student(
         id: (json['id'] as num).toInt(),
