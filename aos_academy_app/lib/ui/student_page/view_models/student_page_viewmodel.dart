@@ -5,9 +5,11 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/students/students_repository.dart';
+import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/command.dart';
+import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
 
@@ -20,7 +22,7 @@ class StudentPageViewModel extends ChangeNotifier {
     delete = Command1<void, String>((typed) => _students.deleteStudent(studentId, confirmName: typed));
     // After a delete the page is gone: don't ask for it again.
     load = ScreenLoader<StudentPage>(
-      () => _students.getStudent(studentId),
+      _fetch,
       reloadOn: _students,
       shouldReload: () => !delete.completed,
     );
@@ -38,6 +40,22 @@ class StudentPageViewModel extends ChangeNotifier {
 
   /// Delete, with the name the academy typed.
   late final Command1<void, String> delete;
+
+  List<FamilyMessage> _messages = const [];
+
+  /// Messages sent to this family (#84, A-09).
+  List<FamilyMessage> get messages => _messages;
+
+  Future<Result<StudentPage>> _fetch() async {
+    final (pageResult, messagesResult) = await (
+      _students.getStudent(studentId),
+      _students.getFamilyMessages(studentId: studentId),
+    ).wait;
+    if (messagesResult case Ok<List<FamilyMessage>>(:final value)) {
+      _messages = value;
+    }
+    return pageResult;
+  }
 
   /// The typed name matches the student's name exactly (spaces aside).
   bool nameMatches(String typed) => page != null && typed.trim() == page!.detail.student.name.trim();

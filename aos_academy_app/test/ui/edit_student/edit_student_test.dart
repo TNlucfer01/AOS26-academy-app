@@ -39,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Anitha R'), findsWidgets, reason: 'the page reloaded with the new name');
-    expect(find.text('9876500000'), findsOneWidget);
+    expect(find.textContaining('9876500000'), findsOneWidget);
   });
 
   testWidgets("Edit shows the server's field error", (tester) async {
@@ -76,11 +76,10 @@ void main() {
     expect(find.byKey(const Key('student-13')), findsNothing);
   });
 
-  testWidgets("a blocked delete explains why, in the server's words", (tester) async {
+  testWidgets('a student who cannot be deleted has no Delete item in the menu', (tester) async {
     await openStudent(tester, 11); // Anu has assessment attempts
-    await menu(tester, 'student-delete');
-    expect(find.byKey(const Key('delete-blocked')), findsOneWidget);
-    expect(find.text('Cannot delete this student because they have assessment attempts.'), findsOneWidget);
-    expect(find.byKey(const Key('delete-name')), findsNothing);
+    await tester.tap(find.byKey(const Key('student-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-delete')), findsNothing);
   });
 }

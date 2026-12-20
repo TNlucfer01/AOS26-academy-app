@@ -56,6 +56,6 @@ class StudentsRepositoryRemote extends StudentsRepository with NotifyOnOk {
       notifyOnOk(_api.promote(studentIds, reason: reason));
 
   @override
-  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = ''}) =>
-      _api.getFamilyMessages(search: search);
+  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = '', int? studentId}) =>
+      _api.getFamilyMessages(search: search, studentId: studentId);
 }
