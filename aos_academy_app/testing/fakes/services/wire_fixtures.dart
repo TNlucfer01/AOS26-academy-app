@@ -141,7 +141,8 @@ abstract final class WireFixtures {
     return {
         'students': [for (final s in students) student(s)],
         'total': students.length,
-        'allCount': all.length,
+        // Archived students are counted only on their own chip (#92).
+        'allCount': all.where((s) => !s.archived).length,
         'statusChoices': [
           for (final c in statusChoices)
             {'value': c.value, 'words': c.words, 'count': all.where((s) => s.status.wire == c.value).length},
@@ -159,6 +160,7 @@ abstract final class WireFixtures {
         'email': row.email,
         'username': 'AB${10000 + row.student.id}',
         'hasLogin': !row.student.waitingApproval,
+        'archivedAt': row.archivedAt?.toUtc().toIso8601String(),
       };
 
   static Map<String, dynamic> studentLogin(String username, String password, {String email = 'parent@test.local'}) => {
@@ -174,7 +176,13 @@ abstract final class WireFixtures {
         if (username != null && password != null) 'login': studentLogin(username, password),
       };
 
-  static Map<String, dynamic> studentPage(FakeStudent row) => {
+  /// A lifecycle decision as the server sends it: { ok } or { ok: false, code, reason }.
+  static Map<String, dynamic> decision(String? refusal, {String code = 'REFUSED'}) =>
+      refusal == null ? {'ok': true} : {'ok': false, 'code': code, 'reason': refusal};
+
+  /// [unarchiveRefusal] is the server's canUnarchive reason (it needs the
+  /// academy's limit), or null when they may come back.
+  static Map<String, dynamic> studentPage(FakeStudent row, {String? unarchiveRefusal}) => {
         'student': studentDetail(row),
         'results': [
           for (final r in row.results)
@@ -212,6 +220,8 @@ abstract final class WireFixtures {
             },
         ],
         'canDelete': {'ok': row.deleteBlockedReason == null, 'reason': row.deleteBlockedReason},
+        'canArchive': decision(row.archiveRefusal),
+        'canUnarchive': decision(unarchiveRefusal),
       };
 
   // ---- Competitions & Payments ---------------------------------------------

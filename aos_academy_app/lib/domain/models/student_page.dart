@@ -13,6 +13,7 @@ class StudentDetail {
     this.email,
     this.username,
     this.hasLogin = false,
+    this.archivedAt,
   });
 
   final Student student;
@@ -24,6 +25,9 @@ class StudentDetail {
   final String? username;
   final bool hasLogin;
 
+  /// When the student was archived (#92); null unless Archived.
+  final DateTime? archivedAt;
+
   factory StudentDetail.fromJson(Map<String, dynamic> json) => StudentDetail(
         student: Student.fromJson(json),
         fatherName: json['fatherName'] as String?,
@@ -33,6 +37,10 @@ class StudentDetail {
         email: json['email'] as String?,
         username: json['username'] as String?,
         hasLogin: json['hasLogin'] as bool? ?? false,
+        archivedAt: switch (json['archivedAt']) {
+          final String at => DateTime.parse(at),
+          _ => null,
+        },
       );
 }
 
@@ -122,12 +130,18 @@ class LevelChange {
       );
 }
 
-/// May the academy delete this student, and if not, the server's reason.
-class DeleteDecision {
-  const DeleteDecision({required this.ok, this.reason});
+/// May the academy delete, archive or unarchive this student, and if not,
+/// the server's reason (D-72).
+class StudentDecision {
+  const StudentDecision({required this.ok, this.reason});
 
   final bool ok;
   final String? reason;
+
+  static StudentDecision fromJson(Object? raw) => switch (raw) {
+        final Map<String, dynamic> d => StudentDecision(ok: d['ok'] as bool? ?? false, reason: d['reason'] as String?),
+        _ => const StudentDecision(ok: true),
+      };
 }
 
 class StudentPage {
@@ -136,11 +150,17 @@ class StudentPage {
     this.results = const [],
     this.certificates = const [],
     this.levelHistory = const [],
-    this.canDelete = const DeleteDecision(ok: true),
+    this.canDelete = const StudentDecision(ok: true),
+    this.canArchive = const StudentDecision(ok: true),
+    this.canUnarchive = const StudentDecision(ok: false),
   });
 
   final StudentDetail detail;
-  final DeleteDecision canDelete;
+  final StudentDecision canDelete;
+
+  /// Archive / Unarchive (#92, AD-21): the server decides, with a reason.
+  final StudentDecision canArchive;
+  final StudentDecision canUnarchive;
   final List<StudentResult> results;
   final List<StudentCertificate> certificates;
   final List<LevelChange> levelHistory;
@@ -152,10 +172,12 @@ class StudentPage {
       results: [for (final r in list('results')) StudentResult.fromJson(r)],
       certificates: [for (final c in list('certificates')) StudentCertificate.fromJson(c)],
       levelHistory: [for (final h in list('levelHistory')) LevelChange.fromJson(h)],
-      canDelete: switch (json['canDelete']) {
-        final Map<String, dynamic> d => DeleteDecision(ok: d['ok'] as bool? ?? false, reason: d['reason'] as String?),
-        _ => const DeleteDecision(ok: true),
-      },
+      canDelete: StudentDecision.fromJson(json['canDelete']),
+      canArchive: StudentDecision.fromJson(json['canArchive']),
+      // An older server sends no canUnarchive: nothing is archived there.
+      canUnarchive: json['canUnarchive'] == null
+          ? const StudentDecision(ok: false)
+          : StudentDecision.fromJson(json['canUnarchive']),
     );
   }
 }
