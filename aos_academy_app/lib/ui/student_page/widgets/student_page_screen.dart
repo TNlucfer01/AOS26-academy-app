@@ -98,7 +98,7 @@ class StudentPageScreen extends StatelessWidget {
                         _LevelHistoryList(levelHistory: page.levelHistory, certificates: page.certificates),
                       ],
                       const _Title('Messages sent'),
-                      _MessagesList(messages: viewModel.messages),
+                      _MessagesList(messages: viewModel.messages, error: viewModel.messagesError),
                       const SizedBox(height: AppSizes.space8),
                     ],
                   ),
@@ -152,11 +152,14 @@ class _HeaderCard extends StatelessWidget {
 
   final StudentDetail detail;
 
+  String? _firstNonEmpty(String? a, String? b) =>
+      a != null && a.isNotEmpty ? a : (b != null && b.isNotEmpty ? b : null);
+
   @override
   Widget build(BuildContext context) {
     final s = detail.student;
-    final parent = [detail.fatherName, detail.motherName].whereType<String>().where((v) => v.isNotEmpty).firstOrNull;
-    final phone = [detail.parentPhone, detail.whatsapp].whereType<String>().where((v) => v.isNotEmpty).firstOrNull;
+    final parent = _firstNonEmpty(detail.fatherName, detail.motherName);
+    final phone = _firstNonEmpty(detail.parentPhone, detail.whatsapp);
     final contact = [?parent, ?phone].join(' · ');
 
     return Card(
@@ -293,7 +296,7 @@ class _LevelHistoryList extends StatelessWidget {
 
     for (final h in levelHistory) {
       final cert = certificates
-          .where((c) => c.title == 'Promoted to ${h.toLevelName}')
+          .where((c) => !promoCertIds.contains(c.id) && c.title == 'Promoted to ${h.toLevelName}')
           .firstOrNull;
       if (cert != null) promoCertIds.add(cert.id);
       rows.add(
@@ -342,19 +345,16 @@ class _LevelHistoryList extends StatelessWidget {
 
 /// Messages sent to this family (A-09): In-app · Seen / Not seen, or Email · Sent.
 class _MessagesList extends StatelessWidget {
-  const _MessagesList({required this.messages});
+  const _MessagesList({required this.messages, this.error});
 
   final List<FamilyMessage> messages;
-
-  String _statusLine(FamilyMessage m) {
-    final delivery = m.seenWords != null
-        ? '${m.channelWords} · ${m.seenWords}'
-        : '${m.channelWords} · ${m.failed ? 'Not sent' : (m.status == 'sending' ? 'Sending' : 'Sent')}';
-    return '$delivery · ${formatDayTime(m.createdAt)}';
-  }
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
+    if (error != null) {
+      return Text(error!, key: const Key('student-messages-error'), style: AppText.error);
+    }
     if (messages.isEmpty) {
       return const Text('No messages sent yet.', key: Key('student-no-messages'), style: AppText.secondary);
     }
@@ -366,7 +366,7 @@ class _MessagesList extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(m.about ?? m.triggerWords, style: AppText.label),
             subtitle: Text(
-              _statusLine(m),
+              '${m.deliveryWords} · ${formatDayTime(m.createdAt)}',
               style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
             ),
           ),

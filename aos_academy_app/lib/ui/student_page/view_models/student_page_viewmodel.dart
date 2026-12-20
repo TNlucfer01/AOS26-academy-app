@@ -5,6 +5,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/students/students_repository.dart';
+import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
@@ -42,17 +43,27 @@ class StudentPageViewModel extends ChangeNotifier {
   late final Command1<void, String> delete;
 
   List<FamilyMessage> _messages = const [];
+  String? _messagesError;
 
   /// Messages sent to this family (#84, A-09).
   List<FamilyMessage> get messages => _messages;
+  String? get messagesError => _messagesError;
 
   Future<Result<StudentPage>> _fetch() async {
     final (pageResult, messagesResult) = await (
       _students.getStudent(studentId),
       _students.getFamilyMessages(studentId: studentId),
     ).wait;
-    if (messagesResult case Ok<List<FamilyMessage>>(:final value)) {
-      _messages = value;
+    switch (messagesResult) {
+      case Ok<List<FamilyMessage>>(:final value):
+        _messages = value;
+        _messagesError = null;
+      case Failure<List<FamilyMessage>>(:final error):
+        _messages = const [];
+        _messagesError = switch (error) {
+          final ApiException e => e.message,
+          _ => defaultErrorMessage,
+        };
     }
     return pageResult;
   }
