@@ -103,7 +103,6 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = assessment;
     final facts = [
-      if (a.levelNames.isNotEmpty) a.levelNames.join(', '),
       a.draft ? '${a.studentCount} students' : 'Took ${a.tookCount} of ${a.studentCount}',
       if (a.endsAt != null) 'Ends ${formatDayTime(a.endsAt!)}',
     ].join(' · ');

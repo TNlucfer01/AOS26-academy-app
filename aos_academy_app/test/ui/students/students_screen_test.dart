@@ -19,11 +19,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets("lists the academy's own students: name, then level and status", (tester) async {
+  testWidgets("lists the academy's own students without level or status subtitle", (tester) async {
     await openStudents(tester);
     expect(find.text('Anu'), findsOneWidget);
     expect(find.text('Kavin'), findsOneWidget);
-    expect(find.text('Level 2 · Waiting approval'), findsOneWidget);
+    expect(find.text('Level 2 · Waiting approval'), findsNothing);
     expect(find.text('Arun'), findsNothing, reason: "another academy's student");
   });
 
