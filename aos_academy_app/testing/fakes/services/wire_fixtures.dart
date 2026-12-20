@@ -411,6 +411,7 @@ abstract final class WireFixtures {
       groups.add({
         'level': l,
         'levelName': levelNameOf(l),
+        'outOf': rows.isEmpty ? 0 : t.results[rows.first.id]!.outOf,
         'rows': [
           for (final (i, s) in rows.indexed)
             {
@@ -422,6 +423,9 @@ abstract final class WireFixtures {
               'marksWords': '${t.results[s.id]!.score}/${t.results[s.id]!.outOf}',
               'timeTakenSeconds': t.results[s.id]!.seconds,
             },
+        ],
+        'hardestQuestions': [
+          for (final q in t.hardestQuestions[l] ?? const <FakeHardestQuestion>[]) hardestQuestion(q),
         ],
       });
     }
@@ -476,6 +480,34 @@ abstract final class WireFixtures {
       ],
     };
   }
+
+  static Map<String, dynamic> hardestQuestion(FakeHardestQuestion q) => {
+        'position': q.position,
+        'type': q.type,
+        'typeWords': _typeWords[q.type] ?? q.type,
+        'numbers': q.numbers,
+        'rightAnswer': q.rightAnswer,
+        'wrongCount': q.wrongCount,
+        'outOf': q.outOf,
+      };
+
+  static Map<String, dynamic> hardestQuestionDetail(FakeAssessment t, int level, FakeHardestQuestion q) => {
+        'question': {
+          'level': level,
+          'levelName': levelNameOf(level),
+          ...hardestQuestion(q),
+        },
+        'wrongStudents': [
+          for (final s in q.wrongStudents)
+            {
+              'attemptId': t.attemptIdFor(s.studentId),
+              'studentId': s.studentId,
+              'name': s.name,
+              'rollNo': s.rollNo,
+              'answerGiven': s.answerGiven,
+            },
+        ],
+      };
 
   /// The server's words for each question type (backend words.js QUESTION_TYPE_WORDS).
   static const _typeWords = {'add_sub': 'Add/sub', 'multiply': 'Multiply', 'divide': 'Divide'};

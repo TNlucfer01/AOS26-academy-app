@@ -26,6 +26,9 @@ abstract class AssessmentsRepository extends ChangeNotifier {
   /// Results by level, and who hasn't taken it (#18).
   Future<Result<AssessmentResults>> getResults(int id);
 
+  /// One hardest question's wrong students and their answers (#83).
+  Future<Result<HardestQuestionDetail>> getHardestQuestion(int id, int level, int position);
+
   /// Messages the parents of those who haven't taken it. Returns how many.
   Future<Result<int>> remind(int id);
 

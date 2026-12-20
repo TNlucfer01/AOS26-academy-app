@@ -1,6 +1,7 @@
 // AOS26: widget tests for Assessment results by level and Remind (ticket
 // #18), against the fake API client (seam 2).
 
+import 'package:aos_academy_app/domain/models/attempt_review.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,10 +92,18 @@ void main() {
         FakeAttemptReview(
           id: attemptId,
           academyId: 1,
-          studentName: 'Anu',
+          assessmentId: 10,
           assessmentName: 'Weekly 13',
+          studentId: 11,
+          studentName: 'Anu',
+          level: 1,
           score: 46,
-          questions: const [],
+          accuracyPercent: 92,
+          timeTakenSeconds: 492,
+          rank: 2,
+          questions: const [
+            FakeAttemptQuestion(1, 'add_sub', [12, 8, -3], 17, 17, AttemptQuestionResult.right, 4000),
+          ],
         ),
       ),
     );
@@ -103,6 +112,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('attempt-review-summary')), findsOneWidget);
     expect(find.text('Anu · Weekly 13'), findsOneWidget);
+  });
+
+  testWidgets('Hardest questions show per level and open the wrong-students sheet', (tester) async {
+    final weekly = services.api.assessments.firstWhere((a) => a.id == 10);
+    weekly.hardestQuestions = {
+      1: const [
+        FakeHardestQuestion(
+          position: 12,
+          type: 'multiply',
+          numbers: [34, 7],
+          rightAnswer: 238,
+          wrongCount: 2,
+          outOf: 2,
+          wrongStudents: [
+            (studentId: 11, name: 'Anu', rollNo: 'R-11', answerGiven: 228),
+            (studentId: 14, name: 'Bala', rollNo: 'R-14', answerGiven: 2380),
+          ],
+        ),
+      ],
+    };
+
+    await openResults(tester, 10);
+    expect(find.text('Hardest questions'), findsOneWidget);
+    expect(find.text('Q12  34 × 7'), findsOneWidget);
+    expect(find.text('2/2 wrong'), findsOneWidget);
+    expect(find.byKey(const Key('hardest-none-5')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('hardest-1-12')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('hardest-sheet-title')), findsOneWidget);
+    expect(find.text('Level 1 · Q12 · Multiply'), findsOneWidget);
+    expect(find.text('34 × 7 = 238'), findsOneWidget);
+    expect(find.text('2 of 2 got it wrong'), findsOneWidget);
+    expect(find.text('228'), findsOneWidget);
+    expect(find.text('2380'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('hardest-sheet-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('hardest-sheet-title')), findsNothing);
   });
 
   testWidgets('Not taken yet is at the bottom, and Remind messages only those parents', (tester) async {
