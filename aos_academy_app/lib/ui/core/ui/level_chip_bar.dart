@@ -27,21 +27,25 @@ class LevelChipBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: AppSizes.buttonHeight,
-      child: ListView(
+      // Not a lazy ListView: a few chips are cheap to build, and every chip must
+      // exist so it can be scrolled to (ensureVisible, screen readers).
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: padding,
-        children: [
-          ...leading,
-          for (final level in choices) ...[
-            FilterChip(
-              key: Key('$keyPrefix-${level.value}'),
-              label: Text(level.words),
-              selected: selected == level.value,
-              onSelected: (_) => onSelected(level.value),
-            ),
-            const SizedBox(width: AppSizes.space2),
+        child: Row(
+          children: [
+            ...leading,
+            for (final level in choices) ...[
+              FilterChip(
+                key: Key('$keyPrefix-${level.value}'),
+                label: Text(level.words),
+                selected: selected == level.value,
+                onSelected: (_) => onSelected(level.value),
+              ),
+              const SizedBox(width: AppSizes.space2),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

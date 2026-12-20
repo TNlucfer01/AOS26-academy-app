@@ -21,6 +21,8 @@ import '../ui/addons/view_models/addons_viewmodel.dart';
 import '../ui/addons/widgets/addons_screen.dart';
 import '../ui/assessment_results/view_models/assessment_results_viewmodel.dart';
 import '../ui/assessment_results/widgets/assessment_results_screen.dart';
+import '../ui/attempt_review/view_models/attempt_review_viewmodel.dart';
+import '../ui/attempt_review/widgets/attempt_review_screen.dart';
 import '../ui/auth/forgot_password/view_models/forgot_password_viewmodel.dart';
 import '../ui/auth/forgot_password/widgets/forgot_password_screen.dart';
 import '../ui/change_password/view_models/change_password_viewmodel.dart';
@@ -102,6 +104,16 @@ final List<_RouteEntry> _routes = [
         assessmentId: id,
       ),
       builder: (vm) => AssessmentResultsScreen(viewModel: vm),
+    ),
+  ),
+  _idRoute<void>(
+    Routes.attemptIdIn,
+    (context, id) => OwnedViewModel(
+      create: (c) => AttemptReviewViewModel(
+        assessmentsRepository: c.read<AssessmentsRepository>(),
+        attemptId: id,
+      ),
+      builder: (vm) => AttemptReviewScreen(viewModel: vm),
     ),
   ),
   _exactRoute<void>(

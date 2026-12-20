@@ -65,16 +65,24 @@ class LevelMix {
 
 /// An active student the assessment can go to.
 class AssessmentStudent {
-  const AssessmentStudent({required this.id, required this.name, required this.level, required this.levelName});
+  const AssessmentStudent({
+    required this.id,
+    required this.name,
+    required this.level,
+    required this.levelName,
+    this.rollNo,
+  });
 
   final int id;
   final String name;
+  final String? rollNo;
   final int level;
   final String levelName;
 
   factory AssessmentStudent.fromJson(Map<String, dynamic> json) => AssessmentStudent(
         id: (json['id'] as num).toInt(),
         name: json['name'] as String,
+        rollNo: json['rollNo'] as String?,
         level: (json['level'] as num).toInt(),
         levelName: json['levelName'] as String,
       );
@@ -243,7 +251,7 @@ class SendResult {
   /// One credit per student, held until each takes it or it closes.
   final int creditsHeld;
 
-  /// Messages to parents that went (WhatsApp and email).
+  /// In-app messages to families that went (#98).
   final int messagesSent;
 
   factory SendResult.fromJson(Map<String, dynamic> json) => SendResult(
@@ -272,6 +280,7 @@ class CloseResult {
 class ResultRow {
   const ResultRow({
     required this.rank,
+    required this.attemptId,
     required this.studentId,
     required this.name,
     required this.marksWords,
@@ -280,6 +289,9 @@ class ResultRow {
 
   /// Rank in the level, shared on a tie.
   final int? rank;
+
+  /// Opens Attempt review (#82).
+  final int attemptId;
   final int studentId;
   final String name;
 
@@ -289,6 +301,7 @@ class ResultRow {
 
   factory ResultRow.fromJson(Map<String, dynamic> json) => ResultRow(
         rank: (json['rank'] as num?)?.toInt(),
+        attemptId: (json['attemptId'] as num).toInt(),
         studentId: (json['studentId'] as num).toInt(),
         name: json['name'] as String,
         marksWords: json['marksWords'] as String,

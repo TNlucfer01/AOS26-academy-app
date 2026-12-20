@@ -10,9 +10,11 @@ import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../utils/command.dart';
 import '../../../utils/screen_loader.dart';
+import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
+import '../../core/search_query.dart';
 
-class CompetitionViewModel extends ChangeNotifier {
+class CompetitionViewModel extends ChangeNotifier with SearchQuery {
   CompetitionViewModel({
     required CompetitionsRepository competitionsRepository,
     required this.competitionId,
@@ -42,6 +44,11 @@ class CompetitionViewModel extends ChangeNotifier {
   List<Registration> get unpaid => entries?.unpaid ?? const [];
 
   CompetitionEntries? get entries => load.value;
+
+  List<Registration> get registrations => [
+        for (final r in entries?.registrations ?? const <Registration>[])
+          if (matchesStudentQuery(r.studentName, r.rollNo, searchQuery)) r,
+      ];
 
   String? get loadError => load.errorMessage;
 

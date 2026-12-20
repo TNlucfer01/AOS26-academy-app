@@ -11,6 +11,10 @@ mixin _FakeAssessments on _FakeApiBase {
   static final _endTimePath = RegExp(r'^/assessments/(\d+)/end-time$');
   static final _studentsPath = RegExp(r'^/assessments/(\d+)/students$');
   static final _removeStudentPath = RegExp(r'^/assessments/(\d+)/students/(\d+)$');
+  static final _attemptPath = RegExp(r'^/attempts/(\d+)$');
+
+  /// Attempt review payloads by attempt id (#82).
+  final Map<int, ({int academyId, Map<String, dynamic> payload})> attemptReviews = {};
 
   /// Every draft saved (#16), in order.
   final List<AssessmentDraft> savedDrafts = [];
@@ -164,7 +168,7 @@ mixin _FakeAssessments on _FakeApiBase {
           creditsLeft: a.creditsLeft,
           students: [
             for (final s in students)
-              if (s.academyId == a.id && !s.student.waitingApproval) s.student,
+              if (s.academyId == a.id && s.student.status == StudentStatus.active) s.student,
           ],
           levels: levelMixes,
         ),
@@ -228,7 +232,8 @@ mixin _FakeAssessments on _FakeApiBase {
           if (t.studentIds.contains(s.student.id) && !t.results.containsKey(s.student.id)) s.student.id,
       ];
       reminded.addAll(waitingIds);
-      return _jsonOk({'reminded': waitingIds.length});
+      // Remind goes in-app to each family still waiting (#98).
+      return _jsonOk({'reminded': waitingIds.length, 'messages': {'sent': waitingIds.length, 'failed': 0}});
     }
 
     if (_closePath.firstMatch(path) case final m? when method == 'POST') {
@@ -260,7 +265,7 @@ mixin _FakeAssessments on _FakeApiBase {
       final ids = studentIds.toSet().toList();
       final picked = [
         for (final s in students)
-          if (ids.contains(s.student.id) && s.academyId == a.id && !s.student.waitingApproval) s,
+          if (ids.contains(s.student.id) && s.academyId == a.id && s.student.status == StudentStatus.active) s,
       ];
       if (ids.isEmpty || picked.length != ids.length) {
         return _jsonError(400, ApiErrorCodes.invalid, 'Pick active students of your academy.', field: 'studentIds');
@@ -309,6 +314,15 @@ mixin _FakeAssessments on _FakeApiBase {
       t.studentIds = [...t.studentIds]..remove(studentId);
       a.creditsLeft += 1;
       return _jsonOk({'creditsReturned': 1});
+    }
+
+    if (_attemptPath.firstMatch(path) case final m? when method == 'GET') {
+      final attemptId = int.parse(m.group(1)!);
+      final entry = attemptReviews[attemptId];
+      if (entry == null || entry.academyId != a.id) {
+        return _jsonError(404, ApiErrorCodes.notFound, 'No such attempt.');
+      }
+      return _jsonOk(entry.payload);
     }
 
     return null;

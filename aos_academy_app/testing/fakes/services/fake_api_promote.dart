@@ -4,28 +4,41 @@
 
 part of 'fake_api_client.dart';
 
-/// A message sent to a family, as the fake server keeps it.
+/// A message sent to a family, as the fake server keeps it. Defaults to an
+/// in-app message, as Assessment sent and Remind go since #98.
 class FakeFamilyMessage {
   FakeFamilyMessage({
     required this.id,
     required this.academyId,
     required this.studentName,
     required this.triggerWords,
-    this.channel = 'whatsapp',
-    this.recipient = '+919876543210',
+    this.studentId = 0,
+    this.trigger = 'assessment_sent',
+    this.channel = 'in_app',
+    String? recipient,
+    this.about,
     this.status = 'sent',
+    this.seenAt,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.utc(2026, 12, 10, 5);
+  })  : recipient = recipient ?? (channel == 'in_app' ? 'Student app' : '+919876543210'),
+        createdAt = createdAt ?? DateTime.utc(2026, 12, 10, 5);
 
   final int id;
   final int academyId;
+  final int studentId;
   final String studentName;
+  final String trigger;
   final String triggerWords;
   final String channel;
   final String recipient;
+  final String? about;
   final String status;
+  DateTime? seenAt;
   final DateTime createdAt;
 }
+
+/// The server's words for each channel (back/src/services/words.js CHANNEL_WORDS).
+const _fakeChannelWords = {'email': 'Email', 'whatsapp': 'WhatsApp', 'in_app': 'In-app'};
 
 mixin _FakePromote on _FakeApiBase {
   /// The filters the Promote tab asked with, in order.
@@ -72,11 +85,19 @@ mixin _FakePromote on _FakeApiBase {
           'canPromote': s.level < 8,
         });
       }
+      final academyTests = [
+        for (final t in assessments)
+          if (t.academyId == a.id && t.status != AssessmentStatus.draft) t,
+      ]..sort((x, y) => (y.endsAt ?? DateTime(0)).compareTo(x.endsAt ?? DateTime(0)));
       return _jsonOk({
         'data': rows,
         'tests': [
-          for (final t in assessments)
-            if (t.academyId == a.id && t.status != AssessmentStatus.draft) {'id': t.id, 'name': t.name},
+          for (final t in academyTests)
+            {
+              'id': t.id,
+              'name': t.name,
+              if (t.endsAt != null) 'sentAt': t.endsAt!.toUtc().toIso8601String(),
+            },
         ],
       });
     }
@@ -144,20 +165,32 @@ mixin _FakePromote on _FakeApiBase {
     }
 
     if (method == 'GET' && path == '/promote/messages') {
+      // Same rules as the server: search matches the student's name, the test
+      // name (about) or the trigger words; studentId keeps one student's rows.
+      final search = (query['search'] ?? '').trim().toLowerCase();
+      final studentId = int.tryParse(query['studentId'] ?? '');
+      bool has(String? text) => text != null && text.toLowerCase().contains(search);
       return _jsonOk({
         'data': [
           for (final m in familyMessages)
-            if (m.academyId == a.id)
+            if (m.academyId == a.id &&
+                (studentId == null || m.studentId == studentId) &&
+                (search.isEmpty || has(m.studentName) || has(m.about) || has(m.triggerWords)))
               {
                 'id': m.id,
-                'studentId': 0,
+                'studentId': m.studentId,
                 'studentName': m.studentName,
-                'trigger': 'assessment_sent',
+                'trigger': m.trigger,
                 'triggerWords': m.triggerWords,
                 'channel': m.channel,
+                'channelWords': _fakeChannelWords[m.channel] ?? m.channel,
                 'recipient': m.recipient,
+                'about': m.about,
                 'status': m.status,
-                'createdAt': m.createdAt.toIso8601String(),
+                'seenAt': m.seenAt?.toUtc().toIso8601String(),
+                'seenWords': m.channel == 'in_app' ? (m.seenAt == null ? 'Not seen' : 'Seen') : null,
+                'createdAt': m.createdAt.toUtc().toIso8601String(),
+                'sentAt': m.status == 'sent' ? m.createdAt.toUtc().toIso8601String() : null,
               },
         ],
       });

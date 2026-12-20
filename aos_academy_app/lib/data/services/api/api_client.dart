@@ -6,12 +6,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
 import '../../../domain/models/academy.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../domain/models/assessment.dart';
+import '../../../domain/models/attempt_review.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../domain/models/payment.dart';
@@ -62,9 +64,44 @@ class ApiClient {
   /// GET /api/academy/profile (#5).
   Future<Result<AcademyProfile>> getProfile() => _get('/profile', AcademyProfile.fromJson);
 
-  /// GET /api/academy/profile/logo: the academy's logo as a data URL, or
-  /// null when none is set. Kept apart from /home because it can be 200 KB.
+  /// GET /api/academy/profile/logo: the academy's logo as a data URL or image
+  /// URL, or null when none is set. Kept apart from /home because it can be 200 KB.
   Future<Result<String?>> getLogo() => _get('/profile/logo', (json) => json['logoUrl'] as String?);
+
+  /// Fetches raw bytes from an image URL (absolute http/https or relative to
+  /// [baseUrl]). Returns `Ok(null)` for non-HTTP schemes or 4xx responses.
+  Future<Result<Uint8List?>> fetchBytes(String url) async {
+    final Uri uri;
+    try {
+      uri = Uri.parse(baseUrl).resolve(url);
+    } on FormatException {
+      return const Result.ok(null);
+    }
+    if (uri.scheme != 'http' && uri.scheme != 'https') {
+      return const Result.ok(null);
+    }
+    final http.Response res;
+    try {
+      res = await _client.get(uri).timeout(_timeout);
+    } on SocketException {
+      return const Result.failure(ApiException.offline());
+    } on TimeoutException {
+      return const Result.failure(ApiException.offline());
+    } on http.ClientException {
+      return const Result.failure(ApiException.offline());
+    }
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return Result.ok(res.bodyBytes);
+    }
+    if (res.statusCode >= 500) {
+      return Result.failure(ApiException(
+        status: res.statusCode,
+        code: 'SERVER_ERROR',
+        message: 'Something went wrong. Please try again.',
+      ));
+    }
+    return const Result.ok(null);
+  }
 
   /// GET /api/academy/home (#6).
   Future<Result<HomeSummary>> getHome() => _get('/home', HomeSummary.fromJson);
@@ -99,6 +136,22 @@ class ApiClient {
         (json) => StudentLogin.fromJson(json['login'] as Map<String, dynamic>),
       );
 
+  /// POST /api/academy/students/:id/archive (#92, AD-21). Refused (409)
+  /// with the server's reason when something is in progress.
+  Future<Result<StudentDetail>> archiveStudent(int id) => _post(
+        '/students/$id/archive',
+        const {},
+        (json) => StudentDetail.fromJson(json['student'] as Map<String, dynamic>),
+      );
+
+  /// POST /api/academy/students/:id/unarchive (#92). Refused (409
+  /// STUDENT_LIMIT) with the server's reason at the student limit.
+  Future<Result<StudentDetail>> unarchiveStudent(int id) => _post(
+        '/students/$id/unarchive',
+        const {},
+        (json) => StudentDetail.fromJson(json['student'] as Map<String, dynamic>),
+      );
+
   /// DELETE /api/academy/students/:id (#11), with the name typed to confirm.
   Future<Result<void>> deleteStudent(int id, {required String confirmName}) => _send(
         () => _client.delete(_uri('/students/$id'), headers: _headers(), body: jsonEncode({'confirmName': confirmName})),
@@ -123,10 +176,12 @@ class ApiClient {
         (json) => [for (final p in json['promoted'] as List<dynamic>) Promoted.fromJson(p as Map<String, dynamic>)],
       );
 
-  /// GET /api/academy/promote/messages (#21): messages sent to this academy's families.
-  Future<Result<List<FamilyMessage>>> getFamilyMessages() => _get(
+  /// GET /api/academy/promote/messages (#21): messages sent to this academy's
+  /// families. The server searches student name, test name and what it was (#98).
+  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = ''}) => _get(
         '/promote/messages',
         (json) => [for (final m in json['data'] as List<dynamic>) FamilyMessage.fromJson(m as Map<String, dynamic>)],
+        query: {if (search.trim().isNotEmpty) 'search': search.trim()},
       );
 
   /// GET /api/academy/plan (#22): the plan, credit history and payments.
@@ -275,6 +330,10 @@ class ApiClient {
         () => _client.delete(_uri('/assessments/$id/students/$studentId'), headers: _headers()),
         (json) => (json['creditsReturned'] as num).toInt(),
       );
+
+  /// GET /api/academy/attempts/:id (#82): one attempt question by question.
+  Future<Result<AttemptReview>> getAttemptReview(int attemptId) =>
+      _get('/attempts/$attemptId', AttemptReview.fromJson);
 
   // ---------------------------------------------------------------------------
 

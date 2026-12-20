@@ -6,14 +6,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/promote.dart';
-import '../../../routing/routes.dart';
 import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../view_models/promote_viewmodel.dart';
 import 'promote_dialog.dart';
+import 'test_picker_sheet.dart';
 
 /// "Average 46/50 over 2 tests" (A-13), out of the paper. When the server
 /// sends no marks out of the paper, "80% average over 2 tests". With no tests,
@@ -70,14 +71,22 @@ class _Filters extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SearchBox(
+          fieldKey: const Key('promote-search'),
+          clearKey: const Key('promote-search-clear'),
+          hintText: 'Search name or roll no',
+          value: viewModel.searchQuery,
+          onChanged: viewModel.search,
+        ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space2, 0),
+          padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space1),
           child: Row(
             children: [
               Expanded(
                 child: DropdownButtonFormField<int?>(
                   key: const Key('promote-marks'),
                   initialValue: f.minAccuracy,
+                  isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Marks'),
                   items: [
                     const DropdownMenuItem<int?>(value: null, child: Text('Any marks')),
@@ -87,36 +96,31 @@ class _Filters extends StatelessWidget {
                   onChanged: viewModel.chooseMarks,
                 ),
               ),
-              const SizedBox(width: AppSizes.space2),
-              TextButton.icon(
-                key: const Key('promote-messages'),
-                onPressed: () => Navigator.of(context).pushNamed(Routes.familyMessages),
-                icon: const Icon(Icons.forum_outlined),
-                label: const Text('Messages'),
-              ),
+              if (viewModel.tests.isNotEmpty) ...[
+                const SizedBox(width: AppSizes.space2),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('promote-tests'),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+                    onPressed: () async {
+                      final picked = await showTestPickerSheet(
+                        context,
+                        tests: viewModel.testsNewestFirst,
+                        selected: f.assessmentIds,
+                      );
+                      if (picked != null) viewModel.setTests(picked);
+                    },
+                    icon: const Icon(Icons.arrow_drop_down),
+                    label: Text(
+                      f.assessmentIds.isEmpty ? 'Tests' : 'Tests (${f.assessmentIds.length})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
-        if (viewModel.tests.isNotEmpty)
-          SizedBox(
-            height: AppSizes.buttonHeight,
-            child: ListView(
-              key: const Key('promote-tests'),
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space1),
-              children: [
-                for (final t in viewModel.tests) ...[
-                  FilterChip(
-                    key: Key('promote-test-${t.id}'),
-                    label: Text(t.name),
-                    selected: f.assessmentIds.contains(t.id),
-                    onSelected: (_) => viewModel.toggleTest(t.id),
-                  ),
-                  const SizedBox(width: AppSizes.space2),
-                ],
-              ],
-            ),
-          ),
         LevelChipBar(
           choices: viewModel.levelChoices,
           selected: f.level,
@@ -145,6 +149,10 @@ class _Body extends StatelessWidget {
     }
     final students = viewModel.students;
     if (students.isEmpty) {
+      final query = viewModel.searchQuery.trim();
+      if (query.isNotEmpty) {
+        return NoSearchMatches(query: query, onClear: () => viewModel.search(''));
+      }
       return Center(
         child: Text(
           viewModel.filter.isEmpty ? 'No students yet.' : 'No students match.',

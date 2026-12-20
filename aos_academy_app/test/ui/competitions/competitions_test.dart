@@ -86,4 +86,43 @@ void main() {
     // The list stays as it was; a failed refresh doesn't blank it.
     expect(find.byKey(const Key('competition-1')), findsOneWidget);
   });
+
+  testWidgets('competition registrations search filters by student name or roll no', (tester) async {
+    await openCompetitions(tester);
+    await tester.tap(find.byKey(const Key('competition-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('entry-1')), findsOneWidget);
+    expect(find.byKey(const Key('entry-2')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('competition-entries-search')), 'R-11');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('entry-1')), findsOneWidget);
+    expect(find.byKey(const Key('entry-2')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('competition-entries-search-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('entry-1')), findsOneWidget);
+    expect(find.byKey(const Key('entry-2')), findsOneWidget);
+  });
+
+  testWidgets('competitions search filters by name and shows No matches with Clear', (tester) async {
+    await openCompetitions(tester);
+    expect(find.byKey(const Key('competition-1')), findsOneWidget);
+    expect(find.byKey(const Key('competition-2')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('competitions-search')), 'Practice');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('competition-1')), findsNothing);
+    expect(find.byKey(const Key('competition-2')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('competitions-search')), 'Zzz');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.text('No matches for "Zzz".'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('competition-1')), findsOneWidget);
+    expect(find.byKey(const Key('competition-2')), findsOneWidget);
+  });
 }

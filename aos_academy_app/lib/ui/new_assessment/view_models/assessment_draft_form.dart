@@ -5,6 +5,7 @@ import '../../../domain/models/assessment.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/dates.dart';
+import '../../../utils/text.dart';
 
 class AssessmentDraftForm {
   AssessmentDraftForm({DateTime Function()? clock}) {
@@ -33,6 +34,8 @@ class AssessmentDraftForm {
 
   int? _levelFilter;
   int? get levelFilter => _levelFilter;
+
+  String searchQuery = '';
 
   final Map<int, QuestionCounts> _counts = {};
 
@@ -79,7 +82,7 @@ class AssessmentDraftForm {
 
   List<AssessmentStudent> get students => [
         for (final s in form?.students ?? const <AssessmentStudent>[])
-          if (_levelFilter == null || s.level == _levelFilter) s,
+          if ((_levelFilter == null || s.level == _levelFilter) && matchesStudentQuery(s.name, s.rollNo, searchQuery)) s,
       ];
 
   void toggle(int studentId) {

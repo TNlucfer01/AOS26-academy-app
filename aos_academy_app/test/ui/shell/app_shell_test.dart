@@ -56,6 +56,40 @@ void main() {
     expect(find.text('Sri Abacus'), findsOneWidget);
   });
 
+  testWidgets('Home shows an https logo beside the name', (tester) async {
+    final pngBytes = UriData.parse(_onePixelPng).contentAsBytes();
+    services.api.hostedFiles['https://cdn.example.test/sri.png'] = pngBytes;
+    services.api.academies.first.logoUrl = 'https://cdn.example.test/sri.png';
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+
+    expect(find.byKey(const Key('home-logo')), findsOneWidget);
+    expect(find.text('Sri Abacus'), findsOneWidget);
+  });
+
+  testWidgets('Home shows the name alone with no blank space when logo bytes cannot be read', (tester) async {
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    final nameXWithoutLogo = tester.getTopLeft(find.text('Sri Abacus')).dx;
+
+    await tester.tap(find.byKey(const Key('profile-icon')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('profile-logout')), 200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-logout')));
+    await tester.pumpAndSettle();
+
+    services.api.academies.first.logoUrl = 'data:image/png;base64,bm90LWFuLWltYWdl'; // "not-an-image"
+    await logInAsSri(tester);
+
+    expect(find.text('Sri Abacus'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Sri Abacus')).dx,
+      nameXWithoutLogo,
+      reason: 'unreadable logo leaves no blank space before the academy name',
+    );
+  });
+
   testWidgets('each tab opens; the profile icon is on Home only', (tester) async {
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
@@ -78,6 +112,8 @@ void main() {
     expect(find.byKey(const Key('profile-icon')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('profile-icon')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('profile-logout')), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();

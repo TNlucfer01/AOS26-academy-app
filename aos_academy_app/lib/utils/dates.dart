@@ -23,3 +23,11 @@ DateTime toIst(DateTime moment) => moment.toUtc().add(const Duration(hours: 5, m
 /// The moment India's clock reads [day] at [hour]:[minute].
 DateTime fromIst(DateTime day, int hour, int minute) =>
     DateTime.utc(day.year, day.month, day.day, hour, minute).subtract(const Duration(hours: 5, minutes: 30));
+
+/// "8:12" or "0:06" for a duration in seconds.
+String formatMinutesSeconds(int seconds) {
+  final safe = seconds < 0 ? 0 : seconds;
+  final m = safe ~/ 60;
+  final s = (safe % 60).toString().padLeft(2, '0');
+  return '$m:$s';
+}

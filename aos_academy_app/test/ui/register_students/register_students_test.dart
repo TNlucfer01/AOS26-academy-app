@@ -138,4 +138,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('competition-register')), findsNothing);
   });
+
+  testWidgets('search filters by name or roll no and keeps ticks', (tester) async {
+    await openRegister(tester, 1);
+    await tick(tester, 14);
+    expect(find.textContaining('1 student'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('register-search')), 'R-11');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('register-student-14')), findsNothing);
+    expect(find.byKey(const Key('register-student-11')), findsOneWidget);
+    expect(find.textContaining('1 student'), findsOneWidget, reason: 'tick survives search');
+
+    await tester.tap(find.byKey(const Key('register-search-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('register-student-14')), findsOneWidget);
+    expect(find.textContaining('1 student'), findsOneWidget);
+  });
 }

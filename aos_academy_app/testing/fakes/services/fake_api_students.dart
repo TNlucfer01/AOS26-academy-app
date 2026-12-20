@@ -6,6 +6,7 @@ mixin _FakeStudents on _FakeApiBase {
   static final _studentPath = RegExp(r'^/students/(\d+)$');
   static final _approvePath = RegExp(r'^/students/(\d+)/approve$');
   static final _loginPath = RegExp(r'^/students/(\d+)/login$');
+  static final _archivePath = RegExp(r'^/students/(\d+)/(archive|unarchive)$');
 
   /// The filters the Students list asked with, in order.
   final List<StudentFilter> studentQueries = [];
@@ -39,7 +40,8 @@ mixin _FakeStudents on _FakeApiBase {
           if (s.academyId == a.id &&
               (search.isEmpty || s.student.name.toLowerCase().contains(search)) &&
               (filter.level == null || s.student.level == filter.level) &&
-              (filter.status == null || s.student.status.wire == filter.status))
+              // No status chip hides Archived students (#92), as the server does.
+              (filter.status == null ? !s.student.archived : s.student.status.wire == filter.status))
             s.student,
       ];
       return _jsonOk(WireFixtures.studentList(
@@ -63,7 +65,7 @@ mixin _FakeStudents on _FakeApiBase {
       final level = (body['level'] as num?)?.toInt() ?? -1;
       if (level < 0 || level > 8) return _jsonError(400, ApiErrorCodes.required, 'Choose a level.', field: 'level');
       if (a.standing == 'expired') return _notActive('add students');
-      if (students.where((s) => s.academyId == a.id).length >= a.studentLimit) {
+      if (_placesUsed(a) >= a.studentLimit) {
         return _jsonError(
           409,
           ApiErrorCodes.studentLimit,
@@ -133,13 +135,35 @@ mixin _FakeStudents on _FakeApiBase {
       return _jsonOk({'login': WireFixtures.studentLogin('AB${10000 + id}', password, email: row.email)});
     }
 
+    if (_archivePath.firstMatch(path) case final m? when method == 'POST') {
+      final row = _ownStudent(a, int.parse(m.group(1)!));
+      if (row == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
+      if (m.group(2) == 'archive') {
+        if (row.archiveRefusal case final reason?) return _jsonError(409, 'STUDENT_IN_PROGRESS', reason);
+        row.archive(DateTime.utc(2026, 12, 20, 5));
+      } else {
+        if (_unarchiveRefusal(a, row) case final reason?) {
+          return _jsonError(
+            409,
+            ApiErrorCodes.studentLimit,
+            reason,
+            details: const {
+              'offers': ['buy_addon', 'change_package'],
+            },
+          );
+        }
+        row.archive(null);
+      }
+      return _jsonOk({'student': WireFixtures.studentDetail(row)});
+    }
+
     if (_studentPath.firstMatch(path) case final m?) {
       final id = int.parse(m.group(1)!);
       final row = _ownStudent(a, id);
       if (row == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
 
       if (method == 'GET') {
-        return _jsonOk(WireFixtures.studentPage(row));
+        return _jsonOk(WireFixtures.studentPage(row, unarchiveRefusal: _unarchiveRefusal(a, row)));
       }
 
       if (method == 'PUT') {
@@ -179,6 +203,19 @@ mixin _FakeStudents on _FakeApiBase {
       }
     }
 
+    return null;
+  }
+
+  /// Places in the student limit: every student but an Archived one (AD-21).
+  int _placesUsed(FakeAcademy a) => students.where((s) => s.academyId == a.id && !s.student.archived).length;
+
+  /// The server's canUnarchive refusal (student.lifecycle.js), or null.
+  String? _unarchiveRefusal(FakeAcademy a, FakeStudent row) {
+    if (!row.student.archived) return 'This student is not archived.';
+    final used = _placesUsed(a);
+    if (used >= a.studentLimit) {
+      return "You're at $used of ${a.studentLimit} students. Archive someone or buy an add-on first.";
+    }
     return null;
   }
 

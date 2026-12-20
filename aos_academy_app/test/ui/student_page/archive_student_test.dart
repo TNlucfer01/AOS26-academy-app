@@ -1,0 +1,128 @@
+// AOS26: archive and unarchive a student (ticket #92, A-07, AD-21), run
+// against the fake API client (seam 2). The server decides and words every
+// refusal; the app shows the reason as it is.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/actions.dart';
+import '../../../testing/app.dart';
+
+void main() {
+  late FakeServices services;
+
+  setUp(() => services = FakeServices());
+
+  Future<void> openStudents(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(500, 2000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openStudent(WidgetTester tester, int id) async {
+    await openStudents(tester);
+    await tester.tap(find.byKey(Key('student-$id')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> chooseFromMenu(WidgetTester tester, String key) async {
+    await tester.tap(find.byKey(const Key('student-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Archive from the menu asks first, then the page shows it is archived', (tester) async {
+    await openStudent(tester, 13);
+    await chooseFromMenu(tester, 'student-archive');
+
+    expect(find.text('Archive Anitha?'), findsOneWidget);
+    expect(
+      find.text("They can't log in, and one student place is freed. Their results and certificates are kept."),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('archive-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Anitha is archived.'), findsOneWidget);
+    expect(find.byKey(const Key('student-archived-banner')), findsOneWidget);
+    expect(find.text('Archived on 20 Dec 2026'), findsOneWidget);
+    expect(find.text('Archived'), findsWidgets); // the status row
+
+    // The menu now offers Unarchive instead of Archive.
+    await tester.tap(find.byKey(const Key('student-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-archive')), findsNothing);
+    expect(find.byKey(const Key('student-unarchive')), findsOneWidget);
+  });
+
+  testWidgets('Cancel leaves the student as they were', (tester) async {
+    await openStudent(tester, 13);
+    await chooseFromMenu(tester, 'student-archive');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-archived-banner')), findsNothing);
+    expect(services.api.students.firstWhere((s) => s.student.id == 13).student.status.wire, 'active');
+  });
+
+  testWidgets('Unarchive brings them back', (tester) async {
+    services.api.students.firstWhere((s) => s.student.id == 13).archive(DateTime.utc(2026, 12, 20, 5));
+    await openStudents(tester);
+    await tester.ensureVisible(find.byKey(const Key('students-status-archived')));
+    await tester.tap(find.byKey(const Key('students-status-archived')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('student-13')));
+    await tester.pumpAndSettle();
+
+    await chooseFromMenu(tester, 'student-unarchive');
+    expect(find.text('Anitha is back.'), findsOneWidget);
+    expect(find.byKey(const Key('student-archived-banner')), findsNothing);
+  });
+
+  testWidgets('Unarchive at the student limit shows the server reason', (tester) async {
+    services.api.students.firstWhere((s) => s.student.id == 13).archive(DateTime.utc(2026, 12, 20, 5));
+    services.api.academies.first.studentLimit = 2; // Anu and Kavin hold both places
+    await openStudents(tester);
+    await tester.ensureVisible(find.byKey(const Key('students-status-archived')));
+    await tester.tap(find.byKey(const Key('students-status-archived')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('student-13')));
+    await tester.pumpAndSettle();
+
+    await chooseFromMenu(tester, 'student-unarchive');
+    expect(
+      find.text("You're at 2 of 2 students. Archive someone or buy an add-on first."),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('student-archived-banner')), findsOneWidget);
+  });
+
+  testWidgets('a student who cannot be archived gets the server reason, not the dialog', (tester) async {
+    services.api.students.firstWhere((s) => s.student.id == 13).archiveBlockedReason =
+        'Anitha has a test that is still running. You can archive them after it closes.';
+    await openStudent(tester, 13);
+    await chooseFromMenu(tester, 'student-archive');
+    expect(find.text('Archive Anitha?'), findsNothing);
+    expect(
+      find.text('Anitha has a test that is still running. You can archive them after it closes.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Students hides Archived students; the Archived chip shows them', (tester) async {
+    services.api.students.firstWhere((s) => s.student.id == 13).archive(DateTime.utc(2026, 12, 20, 5));
+    await openStudents(tester);
+    expect(find.byKey(const Key('student-13')), findsNothing);
+    expect(find.text('Archived 1'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('students-status-archived')));
+    await tester.tap(find.byKey(const Key('students-status-archived')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-13')), findsOneWidget);
+    expect(find.text('Level 2 · Archived'), findsOneWidget);
+    expect(find.byKey(const Key('student-11')), findsNothing);
+  });
+}

@@ -13,9 +13,11 @@ import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
+import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
+import '../../core/search_query.dart';
 
-class RegisterStudentsViewModel extends ChangeNotifier {
+class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
   RegisterStudentsViewModel({
     required CompetitionsRepository competitionsRepository,
     required this.competitionId,
@@ -57,10 +59,10 @@ class RegisterStudentsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The students under the level chip. Ticks are kept when the chip changes.
+  /// The students under the level chip and search. Ticks are kept when either changes.
   List<StudentToRegister> get students => [
         for (final s in _choices?.students ?? const <StudentToRegister>[])
-          if (_level == null || s.level == _level) s,
+          if ((_level == null || s.level == _level) && matchesStudentQuery(s.name, s.rollNo, searchQuery)) s,
       ];
 
   int? _slotForAll;

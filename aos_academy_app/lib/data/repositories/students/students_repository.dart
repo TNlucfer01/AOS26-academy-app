@@ -33,6 +33,13 @@ abstract class StudentsRepository extends ChangeNotifier {
   /// Delete (#11), after the academy typed the name.
   Future<Result<void>> deleteStudent(int id, {required String confirmName});
 
+  /// Archive (#92, AD-21): the student can't log in and frees a place;
+  /// every result stays. Refused with the server's reason.
+  Future<Result<StudentDetail>> archiveStudent(int id);
+
+  /// Unarchive (#92): back as Active, refused at the student limit.
+  Future<Result<StudentDetail>> unarchiveStudent(int id);
+
   /// The Promote tab (#21): students with their marks, filtered.
   Future<Result<PromoteList>> getPromoteList(PromoteFilter filter);
 
@@ -41,5 +48,5 @@ abstract class StudentsRepository extends ChangeNotifier {
   Future<Result<List<Promoted>>> promote(List<int> studentIds, {required String reason});
 
   /// Messages sent to this academy's families (#21).
-  Future<Result<List<FamilyMessage>>> getFamilyMessages();
+  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = ''});
 }

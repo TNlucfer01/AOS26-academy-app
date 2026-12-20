@@ -9,6 +9,7 @@ import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/plan_viewmodel.dart';
@@ -77,10 +78,25 @@ class PlanScreen extends StatelessWidget {
                 const SizedBox(height: AppSizes.space6),
                 const Text('Payments', style: AppText.heading),
                 const SizedBox(height: AppSizes.space2),
-                if (viewModel.payments.isEmpty)
+                if (viewModel.allPayments.isEmpty)
                   const Text('No payments yet.', key: Key('plan-payments-empty'), style: AppText.secondary)
-                else
-                  for (final p in viewModel.payments) _PaymentRow(payment: p),
+                else ...[
+                  SearchBox(
+                    fieldKey: const Key('plan-payments-search'),
+                    clearKey: const Key('plan-payments-search-clear'),
+                    hintText: 'Search payment',
+                    value: viewModel.paymentQuery,
+                    padding: const EdgeInsets.only(bottom: AppSizes.space2),
+                    onChanged: viewModel.searchPayments,
+                  ),
+                  if (viewModel.payments.isEmpty)
+                    NoSearchMatches(
+                      query: viewModel.paymentQuery.trim(),
+                      onClear: () => viewModel.searchPayments(''),
+                    )
+                  else
+                    for (final p in viewModel.payments) _PaymentRow(payment: p),
+                ],
               ],
             ),
           );

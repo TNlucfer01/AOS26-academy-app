@@ -1,11 +1,13 @@
 // AOS26: Messages to families (ticket #21): what the server sent, to whom,
-// how and when, newest first.
+// how and when, newest first. An in-app message (#98) says Seen or Not seen
+// instead of an address.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/search_box.dart';
 import '../view_models/family_messages_viewmodel.dart';
 
 class FamilyMessagesScreen extends StatelessWidget {
@@ -16,9 +18,9 @@ class FamilyMessagesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Messages to families')),
+      appBar: AppBar(title: const Text('Messages sent')),
       body: ListenableBuilder(
-        listenable: viewModel.load,
+        listenable: Listenable.merge([viewModel, viewModel.load]),
         builder: (context, _) {
           if (!viewModel.loaded) {
             return AsyncLoadView(
@@ -28,30 +30,51 @@ class FamilyMessagesScreen extends StatelessWidget {
               onRetry: viewModel.load.execute,
             );
           }
-          final messages = viewModel.messages;
-          if (messages.isEmpty) {
+          if (viewModel.noneSent) {
             return const Center(
               child: Text('No messages sent yet.', key: Key('family-messages-empty'), style: AppText.secondary),
             );
           }
-          return RefreshIndicator(
-            onRefresh: viewModel.load.execute,
-            child: ListView.separated(
-              itemCount: messages.length,
-              separatorBuilder: (_, _) => const Divider(),
-              itemBuilder: (context, i) {
-                final m = messages[i];
-                return ListTile(
-                  key: Key('family-message-${m.id}'),
-                  title: Text('${m.triggerWords} · ${m.studentName}', style: AppText.label),
-                  subtitle: Text(
-                    '${m.channelWords} to ${m.recipient} · ${formatDayTime(m.createdAt)}'
-                    '${m.failed ? ' · Not sent' : ''}',
-                    style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
-                  ),
-                );
-              },
-            ),
+          final messages = viewModel.messages;
+          return Column(
+            children: [
+              SearchBox(
+                fieldKey: const Key('family-messages-search'),
+                clearKey: const Key('family-messages-search-clear'),
+                hintText: 'Search name or test',
+                value: viewModel.searchQuery,
+                onChanged: viewModel.search,
+              ),
+              const Divider(),
+              Expanded(
+                child: messages.isEmpty
+                    ? NoSearchMatches(
+                        query: viewModel.searchQuery.trim(),
+                        onClear: () => viewModel.search(''),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: viewModel.load.execute,
+                        child: ListView.separated(
+                          itemCount: messages.length,
+                          separatorBuilder: (_, _) => const Divider(),
+                          itemBuilder: (context, i) {
+                            final m = messages[i];
+                            return ListTile(
+                              key: Key('family-message-${m.id}'),
+                              title: Text('${m.triggerWords} · ${m.studentName}', style: AppText.label),
+                              subtitle: Text(
+                                // In-app: "In-app · Not seen"; Email/WhatsApp: "Email to x".
+                                '${m.seenWords != null ? '${m.channelWords} · ${m.seenWords}' : '${m.channelWords} to ${m.recipient}'}'
+                                ' · ${formatDayTime(m.createdAt)}'
+                                '${m.failed ? ' · Not sent' : ''}',
+                                style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+              ),
+            ],
           );
         },
       ),

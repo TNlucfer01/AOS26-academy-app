@@ -12,6 +12,7 @@ import '../../../utils/money.dart';
 import '../../core/action_outcome.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/search_box.dart';
 import '../view_models/competition_viewmodel.dart';
 import 'competition_tile.dart';
 
@@ -77,9 +78,24 @@ class CompetitionScreen extends StatelessWidget {
                           key: Key('competition-no-entries'),
                           style: AppText.secondary,
                         )
-                      else
-                        for (final r in entries.registrations)
-                          _EntryRow(registration: r, competition: entries.competition, viewModel: viewModel),
+                      else ...[
+                        SearchBox(
+                          fieldKey: const Key('competition-entries-search'),
+                          clearKey: const Key('competition-entries-search-clear'),
+                          hintText: 'Search name or roll no',
+                          value: viewModel.searchQuery,
+                          padding: const EdgeInsets.only(bottom: AppSizes.space2),
+                          onChanged: viewModel.search,
+                        ),
+                        if (viewModel.registrations.isEmpty)
+                          NoSearchMatches(
+                            query: viewModel.searchQuery.trim(),
+                            onClear: () => viewModel.search(''),
+                          )
+                        else
+                          for (final r in viewModel.registrations)
+                            _EntryRow(registration: r, competition: entries.competition, viewModel: viewModel),
+                      ],
                       const SizedBox(height: AppSizes.space8),
                     ],
                   ),

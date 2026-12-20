@@ -1,6 +1,6 @@
 // AOS26: A-08 Student page (ticket #10). Reloads when the student changes
 // (edit, level change, login) through the students repository. Send login
-// again and Delete (#11).
+// again and Delete (#11). Archive and Unarchive (#92, AD-21).
 
 import 'package:flutter/foundation.dart';
 
@@ -15,6 +15,8 @@ class StudentPageViewModel extends ChangeNotifier {
   StudentPageViewModel({required StudentsRepository studentsRepository, required this.studentId})
       : _students = studentsRepository {
     sendLoginAgain = Command0<StudentLogin>(() => _students.sendLoginAgain(studentId));
+    archive = Command0<StudentDetail>(() => _students.archiveStudent(studentId));
+    unarchive = Command0<StudentDetail>(() => _students.unarchiveStudent(studentId));
     delete = Command1<void, String>((typed) => _students.deleteStudent(studentId, confirmName: typed));
     // After a delete the page is gone: don't ask for it again.
     load = ScreenLoader<StudentPage>(
@@ -29,6 +31,10 @@ class StudentPageViewModel extends ChangeNotifier {
 
   late final ScreenLoader<StudentPage> load;
   late final Command0<StudentLogin> sendLoginAgain;
+
+  /// Archive / Unarchive (#92). The page reloads through the repository.
+  late final Command0<StudentDetail> archive;
+  late final Command0<StudentDetail> unarchive;
 
   /// Delete, with the name the academy typed.
   late final Command1<void, String> delete;

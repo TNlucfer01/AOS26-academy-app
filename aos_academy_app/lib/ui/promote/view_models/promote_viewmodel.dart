@@ -13,9 +13,11 @@ import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
+import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
+import '../../core/search_query.dart';
 
-class PromoteViewModel extends ChangeNotifier {
+class PromoteViewModel extends ChangeNotifier with SearchQuery {
   PromoteViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
     load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students);
     promote = Command1<List<Promoted>, String>(_promote);
@@ -39,14 +41,29 @@ class PromoteViewModel extends ChangeNotifier {
 
   bool get loaded => load.loaded;
   String? get loadError => load.errorMessage;
-  List<PromoteStudent> get students => load.value?.students ?? const [];
+  List<PromoteStudent> get _allStudents => load.value?.students ?? const [];
+  List<PromoteStudent> get students => [
+        for (final s in _allStudents)
+          if (matchesStudentQuery(s.name, s.rollNo, searchQuery)) s,
+      ];
   List<PromoteTest> get tests => load.value?.tests ?? const [];
+
+  List<PromoteTest> get testsNewestFirst {
+    final list = [...tests];
+    list.sort((a, b) {
+      if (a.sentAt == null && b.sentAt == null) return 0;
+      if (a.sentAt == null) return 1;
+      if (b.sentAt == null) return -1;
+      return b.sentAt!.compareTo(a.sentAt!);
+    });
+    return list;
+  }
 
   final Set<int> _ticked = {};
 
-  /// The ticked students, by id, in list order.
+  /// The ticked students, by id, in list order (including any hidden by search).
   List<PromoteStudent> get ticked => [
-        for (final s in students)
+        for (final s in _allStudents)
           if (_ticked.contains(s.id)) s,
       ];
 
@@ -75,6 +92,8 @@ class PromoteViewModel extends ChangeNotifier {
     if (!next.remove(assessmentId)) next.add(assessmentId);
     _apply(_filter.copyWith(assessmentIds: next));
   }
+
+  void setTests(Set<int> assessmentIds) => _apply(_filter.copyWith(assessmentIds: Set.unmodifiable(assessmentIds)));
 
   void clearFilters() => _apply(const PromoteFilter());
 
