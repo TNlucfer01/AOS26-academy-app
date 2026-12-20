@@ -38,6 +38,8 @@ class PromoteStudent {
     required this.canPromote,
     this.rollNo,
     this.averageAccuracy,
+    this.averageScore,
+    this.averageOutOf,
   });
 
   final int id;
@@ -48,6 +50,11 @@ class PromoteStudent {
 
   /// Average accuracy % over the tests counted, or null with no tests.
   final double? averageAccuracy;
+
+  /// Average marks out of the paper over the same tests (A-13 "46/50"), or
+  /// null when the server can't find the papers (or is older).
+  final double? averageScore;
+  final double? averageOutOf;
   final int tests;
 
   /// False at Level 8, the top level.
@@ -62,6 +69,8 @@ class PromoteStudent {
       level: level,
       levelName: json['levelName'] as String? ?? levelNameOf(level),
       averageAccuracy: (json['averageAccuracy'] as num?)?.toDouble(),
+      averageScore: (json['averageScore'] as num?)?.toDouble(),
+      averageOutOf: (json['averageOutOf'] as num?)?.toDouble(),
       tests: (json['tests'] as num?)?.toInt() ?? 0,
       canPromote: json['canPromote'] as bool? ?? true,
     );

@@ -15,13 +15,23 @@ import '../../core/ui/snackbar.dart';
 import '../view_models/promote_viewmodel.dart';
 import 'promote_dialog.dart';
 
-/// "80% average over 2 tests", or "No tests yet".
+/// "Average 46/50 over 2 tests" (A-13), out of the paper. When the server
+/// sends no marks out of the paper, "80% average over 2 tests". With no tests,
+/// "No tests yet".
 String marksWords(PromoteStudent s) {
   final avg = s.averageAccuracy;
   if (avg == null || s.tests == 0) return 'No tests yet';
-  final shown = avg == avg.roundToDouble() ? avg.toStringAsFixed(0) : avg.toStringAsFixed(1);
-  return '$shown% average over ${plural(s.tests, 'test')}';
+  final over = plural(s.tests, 'test');
+  final score = s.averageScore;
+  final outOf = s.averageOutOf;
+  if (score != null && outOf != null && outOf > 0) {
+    return 'Average ${_mark(score)}/${_mark(outOf)} over $over';
+  }
+  return '${_mark(avg)}% average over $over';
 }
+
+/// 46 or 42.5: whole numbers without a decimal, others to one place.
+String _mark(double n) => n == n.roundToDouble() ? n.toStringAsFixed(0) : n.toStringAsFixed(1);
 
 /// "Asha promoted to Level 3." or "3 students promoted."
 String promotedWords(List<Promoted> promoted) => promoted.length == 1
