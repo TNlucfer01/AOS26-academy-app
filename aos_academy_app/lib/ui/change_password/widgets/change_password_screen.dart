@@ -40,7 +40,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (widget.viewModel.save.completed && mounted) Navigator.of(context).pop(true);
   }
 
-  void _save() => widget.viewModel.save.execute((current: _current.text, next: _next.text, repeat: _repeat.text));
+  void _save() => widget.viewModel.submit((current: _current.text, next: _next.text, repeat: _repeat.text));
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSizes.space6),
           child: ListenableBuilder(
-            listenable: viewModel.save,
+            listenable: Listenable.merge([viewModel, viewModel.save]),
             builder: (context, _) {
               final error = viewModel.error;
               return AutofillGroup(

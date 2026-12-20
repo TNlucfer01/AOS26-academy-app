@@ -139,13 +139,11 @@ class _DetailsState extends State<_Details> {
           key: const Key('new-minutes'),
           controller: _minutes,
           keyboardType: TextInputType.number,
-          onChanged: (v) {
-            final n = int.tryParse(v.trim());
-            if (n != null) vm.timeLimitMinutes = n;
-          },
+          // Blank or non-numbers count as 0, so Next stays off until the box holds a positive number.
+          onChanged: (v) => vm.timeLimitMinutes = int.tryParse(v.trim()) ?? 0,
           decoration: InputDecoration(
             labelText: 'Time limit for everyone (minutes)',
-            errorText: vm.fieldError('timeLimitMinutes'),
+            errorText: vm.timeLimitMinutes > 0 ? vm.fieldError('timeLimitMinutes') : 'Enter a number of minutes above 0',
           ),
         ),
         const SizedBox(height: AppSizes.space3),

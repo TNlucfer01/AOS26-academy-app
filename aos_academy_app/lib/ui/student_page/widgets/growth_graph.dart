@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student_page.dart';
+import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 
 class GrowthGraph extends StatelessWidget {
@@ -14,23 +15,113 @@ class GrowthGraph extends StatelessWidget {
 
   final List<StudentResult> results;
 
+  static const _shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  String _shortDate(DateTime moment) {
+    final ist = toIst(moment);
+    return '${ist.day} ${_shortMonths[ist.month - 1]}';
+  }
+
+  String _timeLabel(int seconds) {
+    if (seconds <= 0) return '0m';
+    final mins = seconds / 60;
+    return mins == mins.roundToDouble() ? '${mins.toStringAsFixed(0)}m' : '${mins.toStringAsFixed(1)}m';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final maxSeconds = results.isEmpty
+        ? 60
+        : math.max(60, results.map((r) => r.timeTakenSeconds ?? 0).fold(0, math.max));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
           height: 160,
-          child: CustomPaint(key: const Key('growth-graph'), painter: _GrowthPainter(results)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('100%', style: AppText.secondary.copyWith(fontSize: 11)),
+                  Text('50%', style: AppText.secondary.copyWith(fontSize: 11)),
+                  Text('0%', style: AppText.secondary.copyWith(fontSize: 11)),
+                ],
+              ),
+              const SizedBox(width: AppSizes.space2),
+              Expanded(
+                child: CustomPaint(
+                  key: const Key('growth-graph'),
+                  painter: _GrowthPainter(results, maxSeconds: maxSeconds),
+                ),
+              ),
+              const SizedBox(width: AppSizes.space2),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_timeLabel(maxSeconds), style: AppText.secondary.copyWith(fontSize: 11)),
+                  Text(_timeLabel((maxSeconds / 2).round()), style: AppText.secondary.copyWith(fontSize: 11)),
+                  Text('0m', style: AppText.secondary.copyWith(fontSize: 11)),
+                ],
+              ),
+            ],
+          ),
         ),
+        if (results.isNotEmpty) ...[
+          const SizedBox(height: AppSizes.space1),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 36),
+            child: _DateAxis(
+              results: results,
+              formatDate: _shortDate,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSizes.space2),
         const Wrap(
           spacing: AppSizes.space4,
           children: [
-            _Legend(color: AppColors.bgBrand, label: 'Accuracy'),
-            _Legend(color: AppColors.bgAccent, label: 'Time taken'),
+            _Legend(color: AppColors.bgBrand, label: 'Accuracy (%)'),
+            _Legend(color: AppColors.bgAccent, label: 'Time taken (min)'),
           ],
         ),
+      ],
+    );
+  }
+}
+
+class _DateAxis extends StatelessWidget {
+  const _DateAxis({required this.results, required this.formatDate});
+
+  final List<StudentResult> results;
+  final String Function(DateTime) formatDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppText.secondary.copyWith(fontSize: 11);
+    if (results.length == 1) {
+      return Center(child: Text(formatDate(results.first.takenAt), style: style));
+    }
+    if (results.length == 2) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(formatDate(results.first.takenAt), style: style),
+          Text(formatDate(results.last.takenAt), style: style),
+        ],
+      );
+    }
+    final mid = results[results.length ~/ 2];
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(formatDate(results.first.takenAt), style: style),
+        Text(formatDate(mid.takenAt), style: style),
+        Text(formatDate(results.last.takenAt), style: style),
       ],
     );
   }
@@ -56,9 +147,10 @@ class _Legend extends StatelessWidget {
 }
 
 class _GrowthPainter extends CustomPainter {
-  _GrowthPainter(this.results);
+  _GrowthPainter(this.results, {required this.maxSeconds});
 
   final List<StudentResult> results;
+  final int maxSeconds;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -71,7 +163,6 @@ class _GrowthPainter extends CustomPainter {
     }
     if (results.isEmpty) return;
 
-    final maxSeconds = math.max(60, results.map((r) => r.timeTakenSeconds ?? 0).fold(0, math.max));
     double x(int i) => results.length == 1 ? size.width / 2 : size.width * i / (results.length - 1);
 
     void line(List<double?> values, Color color) {

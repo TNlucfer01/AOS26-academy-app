@@ -8,6 +8,7 @@ import '../../core/ui/busy_label.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/snackbar.dart';
+import '../../core/ui/warning_box.dart';
 import '../view_models/add_student_viewmodel.dart';
 
 class AddStudentScreen extends StatefulWidget {
@@ -27,20 +28,30 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   final _whatsapp = TextEditingController();
   final _email = TextEditingController();
   int? _level;
+  bool? _whatsappSameAsPhone;
+  bool get _sameAsPhone => _whatsappSameAsPhone ?? false;
 
   @override
   void initState() {
     super.initState();
     widget.viewModel.save.addListener(_onSaved);
+    _phone.addListener(_syncWhatsapp);
   }
 
   @override
   void dispose() {
     widget.viewModel.save.removeListener(_onSaved);
+    _phone.removeListener(_syncWhatsapp);
     for (final c in [_name, _father, _mother, _phone, _whatsapp, _email]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  void _syncWhatsapp() {
+    if (_sameAsPhone && _whatsapp.text != _phone.text) {
+      _whatsapp.text = _phone.text;
+    }
   }
 
   Future<void> _onSaved() async {
@@ -57,29 +68,37 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
   void _save({required bool approve}) {
     final level = _level;
-    widget.viewModel.save.execute((
-      student: NewStudent(
+    widget.viewModel.submit(
+      NewStudent(
         name: _name.text,
         fatherName: _father.text,
         motherName: _mother.text,
         parentPhone: _phone.text,
         whatsapp: _whatsapp.text,
         email: _email.text,
-        level: level ?? -1, // no level chosen: the server says so on the field
+        level: level ?? -1, // no level chosen: submit flags it on the field
       ),
       approve: approve,
-    ));
+    );
   }
 
-  Widget _field(String key, String label, TextEditingController c, String field, {TextInputType? type}) {
+  Widget _field(
+    String key,
+    String label,
+    TextEditingController c,
+    String field, {
+    TextInputType? type,
+    bool readOnly = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSizes.space4),
       child: TextField(
         key: Key('add-$key'),
         controller: c,
         keyboardType: type,
+        readOnly: readOnly,
         textInputAction: TextInputAction.next,
-        decoration: InputDecoration(labelText: label, errorText: widget.viewModel.fieldError(field)),
+        decoration: InputDecoration(labelText: '$label *', errorText: widget.viewModel.fieldError(field)),
       ),
     );
   }
@@ -91,29 +110,59 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       appBar: AppBar(title: const Text('Add student')),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: viewModel.save,
+          listenable: Listenable.merge([viewModel, viewModel.save]),
           builder: (context, _) {
             final refusal = viewModel.refusal;
             final running = viewModel.save.running;
             return ListView(
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
+                const Text('Fields marked * are required.', style: AppText.secondary),
+                const SizedBox(height: AppSizes.space3),
                 _field('name', "Student's name", _name, 'name'),
                 _field('father', "Father's name", _father, 'fatherName'),
                 _field('mother', "Mother's name", _mother, 'motherName'),
                 _field('phone', 'Parent phone', _phone, 'parentPhone', type: TextInputType.phone),
-                _field('whatsapp', 'WhatsApp', _whatsapp, 'whatsapp', type: TextInputType.phone),
+                CheckboxListTile(
+                  key: const Key('add-whatsapp-same-as-phone'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: const Text('WhatsApp same as phone'),
+                  value: _sameAsPhone,
+                  onChanged: (checked) {
+                    setState(() {
+                      _whatsappSameAsPhone = checked ?? false;
+                      _syncWhatsapp();
+                    });
+                  },
+                ),
+                _field(
+                  'whatsapp',
+                  'WhatsApp',
+                  _whatsapp,
+                  'whatsapp',
+                  type: TextInputType.phone,
+                  readOnly: _sameAsPhone,
+                ),
                 _field('email', 'Parent email', _email, 'email', type: TextInputType.emailAddress),
                 DropdownButtonFormField<int>(
                   key: const Key('add-level'),
                   initialValue: _level,
-                  decoration: InputDecoration(labelText: 'Level', errorText: viewModel.fieldError('level')),
+                  decoration: InputDecoration(labelText: 'Level *', errorText: viewModel.fieldError('level')),
                   items: [
                     for (final l in AddStudentViewModel.levels) DropdownMenuItem(value: l.value, child: Text(l.name)),
                   ],
                   onChanged: (l) => setState(() => _level = l),
                 ),
-                const SizedBox(height: AppSizes.space6),
+                const SizedBox(height: AppSizes.space4),
+                const WarningBox(
+                  key: Key('add-place-notice'),
+                  child: Text(
+                    'Save for later keeps the student waiting approval, and still uses one of your student places.',
+                    style: AppText.body,
+                  ),
+                ),
+                const SizedBox(height: AppSizes.space4),
                 if (refusal != null) ...[
                   RefusalPanel(refusal: refusal),
                   const SizedBox(height: AppSizes.space4),
@@ -130,11 +179,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   child: running && !viewModel.lastWasApprove
                       ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Text('Save for later'),
-                ),
-                const SizedBox(height: AppSizes.space2),
-                const Text(
-                  'Save for later keeps the student waiting approval. It still uses one of your student places.',
-                  style: AppText.secondary,
                 ),
               ],
             );
