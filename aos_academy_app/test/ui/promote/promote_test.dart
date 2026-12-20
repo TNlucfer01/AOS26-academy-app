@@ -37,7 +37,7 @@ void main() {
   testWidgets("each student shows with their level and marks; waiting students don't show", (tester) async {
     await openPromote(tester);
 
-    expect(find.text('Level 1 · 85% average over 2 tests'), findsOneWidget, reason: 'Anu: 80 and 90');
+    expect(find.text('Level 1 · Average 42.5/50 over 2 tests'), findsOneWidget, reason: 'Anu: 40/50 and 45/50');
     expect(find.text('Level 2 · No tests yet'), findsOneWidget, reason: 'Anitha');
     expect(find.byKey(const Key('promote-student-12')), findsNothing, reason: 'Kavin is waiting approval');
     expect(find.text('Arun'), findsNothing, reason: "another academy's student");
@@ -93,7 +93,7 @@ void main() {
     expect(find.text('2 students promoted.'), findsOneWidget);
     expect(services.api.promotes.single.studentIds, [11, 13]);
     expect(services.api.promotes.single.reason, 'Term 1 results');
-    expect(find.text('Level 2 · 85% average over 2 tests'), findsOneWidget, reason: 'the list reloaded');
+    expect(find.text('Level 2 · Average 42.5/50 over 2 tests'), findsOneWidget, reason: 'the list reloaded');
     expect(find.text('Level 3 · No tests yet'), findsOneWidget);
     expect(find.byKey(const Key('promote-bar')), findsNothing, reason: 'the ticks are cleared');
     final anu = services.api.students.firstWhere((s) => s.student.id == 11);

@@ -48,11 +48,16 @@ mixin _FakePromote on _FakeApiBase {
         final s = row.student;
         if (row.academyId != a.id || s.status != StudentStatus.active) continue;
         if (level != null && s.level != level) continue;
-        final marks = [
+        final counted = [
           for (final r in row.results)
-            if (r.accuracyPercent != null && (testIds.isEmpty || testIds.contains(r.assessmentId))) r.accuracyPercent!,
+            if (r.accuracyPercent != null && (testIds.isEmpty || testIds.contains(r.assessmentId))) r,
         ];
+        final marks = [for (final r in counted) r.accuracyPercent!];
         final avg = marks.isEmpty ? null : marks.reduce((x, y) => x + y) / marks.length;
+        // Marks out of the paper over the same tests; a test with no paper is left out (A-13).
+        final papers = [for (final r in counted) if (r.score != null && r.outOf > 0) r];
+        double? mean(num Function(StudentResult r) pick) =>
+            papers.isEmpty ? null : papers.map(pick).reduce((x, y) => x + y) / papers.length;
         if (minAccuracy != null && (avg == null || avg < minAccuracy)) continue;
         rows.add({
           'id': s.id,
@@ -61,6 +66,8 @@ mixin _FakePromote on _FakeApiBase {
           'level': s.level,
           'levelName': s.levelName,
           'averageAccuracy': avg,
+          'averageScore': mean((r) => r.score!),
+          'averageOutOf': mean((r) => r.outOf),
           'tests': marks.length,
           'canPromote': s.level < 8,
         });
