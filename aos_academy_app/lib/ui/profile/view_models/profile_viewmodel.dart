@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/services/api/api_exception.dart';
-import '../../../data/services/external_link_service.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
@@ -15,17 +14,13 @@ import '../../../utils/whatsapp.dart';
 import '../../core/command_api_error.dart';
 
 class ProfileViewModel extends ChangeNotifier {
-  ProfileViewModel({
-    required AuthRepository authRepository,
-    required this._links,
-  }) : _auth = authRepository {
+  ProfileViewModel({required AuthRepository authRepository}) : _auth = authRepository {
     load = ScreenLoader<AcademyProfile>(_auth.getProfile);
     logout = Command0<void>(_auth.logout);
     openHelp = Command0<void>(_openHelp);
   }
 
   final AuthRepository _auth;
-  final ExternalLinkService _links;
 
   late final ScreenLoader<AcademyProfile> load;
   late final Command0<void> logout;
@@ -50,7 +45,7 @@ class ProfileViewModel extends ChangeNotifier {
         message: "Markitech's WhatsApp number isn't set yet.",
       ));
     }
-    await _links.open(link);
+    await _auth.openLink(link);
     return const Result.ok(null);
   }
 

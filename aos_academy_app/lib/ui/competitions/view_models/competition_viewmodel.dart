@@ -41,10 +41,6 @@ class CompetitionViewModel extends ChangeNotifier {
   /// This academy's unpaid entries, the ones Pay can choose from.
   List<Registration> get unpaid => entries?.unpaid ?? const [];
 
-  /// Why the last action failed, in the server's words (for example, after
-  /// registration closes).
-  String? actionError(Command<Object?> command) => command.errorMessage;
-
   CompetitionEntries? get entries => load.value;
 
   String? get loadError => load.errorMessage;

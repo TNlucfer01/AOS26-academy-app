@@ -13,7 +13,7 @@ import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/snackbar.dart';
-import '../../change_level/widgets/change_level_sheet.dart';
+import '../../change_level/show_change_level.dart';
 import '../view_models/students_viewmodel.dart';
 
 class StudentsScreen extends StatelessWidget {
@@ -101,7 +101,7 @@ class _SelectionBar extends StatelessWidget {
 }
 
 Future<void> _changeLevel(BuildContext context, StudentsViewModel viewModel) async {
-  final changed = await showChangeLevel(context, viewModel.changeLevelForSelected());
+  final changed = await showChangeLevel(context, studentIds: viewModel.selected.toList()..sort());
   if (changed == null || !context.mounted) return;
   viewModel.clearSelection();
   showMessage(context, levelChangedWords(changed));

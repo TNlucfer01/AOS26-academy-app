@@ -1,11 +1,14 @@
 // AOS26: widget tests for paying for entries, Waiting for payment / Paid,
 // move slot and withdraw (ticket #15), against the fake API client (seam 2).
 
+import 'package:aos_academy_app/domain/models/competition.dart';
+import 'package:aos_academy_app/domain/models/payment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
+import '../../../testing/models/fake_competitions.dart';
 import '../../../testing/models/fake_students.dart';
 
 void main() {
@@ -82,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pay-confirm')));
     await pumpWaiting(tester);
-    services.api.settlePayment(500, state: 'failed');
+    services.api.settlePayment(500, state: PaymentState.failed);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(find.text('This payment was cancelled. Nothing was taken for it.'), findsOneWidget);
@@ -123,21 +126,30 @@ void main() {
     expect(find.byKey(const Key('entry-2')), findsNothing);
   });
 
-  testWidgets('after registration closes, move and withdraw explain why not', (tester) async {
-    services.api.competitions.first.status = 'marked';
+  testWidgets('after registration closes, move and withdraw are not offered', (tester) async {
+    services.api.competitions.first.status = CompetitionStatus.marked;
     await openCompetition(tester, 1);
     expect(find.byKey(const Key('competition-pay')), findsNothing);
-
-    await entryMenu(tester, 2, 'entry-withdraw');
-    await tester.tap(find.byKey(const Key('withdraw-confirm')));
-    await tester.pumpAndSettle();
-    expect(find.text("Registration has closed, so entries can't be withdrawn now."), findsOneWidget);
-
-    await entryMenu(tester, 2, 'entry-move');
-    await tester.tap(find.byKey(const Key('move-to-14')));
-    await tester.pumpAndSettle();
-    expect(find.text("Registration has closed, so the slot can't be changed now."), findsOneWidget);
+    expect(find.byKey(const Key('entry-menu-2')), findsNothing);
     expect(find.byKey(const Key('entry-2')), findsOneWidget);
+  });
+
+  testWidgets('single-slot competition hides Move slot but keeps Withdraw for unpaid entries', (tester) async {
+    final first = services.api.competitions.first;
+    services.api.competitions[0] = FakeCompetition(
+      id: first.id,
+      name: first.name,
+      feePerStudentPaise: first.feePerStudentPaise,
+      seats: first.seats,
+      fromHour: 9,
+      toHour: 10,
+      examOpensAt: first.examOpensAt,
+    );
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('entry-menu-2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('entry-move-2')), findsNothing);
+    expect(find.byKey(const Key('entry-withdraw-2')), findsOneWidget);
   });
 
   testWidgets('Register and pay goes straight to the payment for the new entries', (tester) async {

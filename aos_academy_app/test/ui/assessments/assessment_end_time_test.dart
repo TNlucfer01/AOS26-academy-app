@@ -2,6 +2,7 @@
 // #19), against the fake API client (seam 2). The fake's clock stands in for
 // the server's, so a test can move time past the end.
 
+import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/utils/dates.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,7 +63,7 @@ void main() {
     await tester.tap(find.text('Keep open'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Running · ends'), findsOneWidget);
-    expect(services.api.assessments.firstWhere((a) => a.id == 10).status, 'sent');
+    expect(services.api.assessments.firstWhere((a) => a.id == 10).status, AssessmentStatus.sent);
   });
 
   testWidgets('Change moves the end time while it is running', (tester) async {

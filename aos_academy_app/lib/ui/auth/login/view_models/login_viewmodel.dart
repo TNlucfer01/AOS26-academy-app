@@ -1,24 +1,24 @@
 // AOS26: A-01 Login (AD-1, AD-4). The server decides every answer; the view
 // model only checks for empty fields first and keeps the last answer.
 
+import 'package:flutter/foundation.dart';
+
 import '../../../../data/repositories/auth/auth_repository.dart';
 import '../../../../data/services/api/api_exception.dart';
-import '../../../../data/services/external_link_service.dart';
 import '../../../../utils/command.dart';
 import '../../../core/command_api_error.dart';
 import '../../../../utils/result.dart';
+import '../../../../utils/text.dart';
 import '../../../../utils/whatsapp.dart';
 
 typedef Credentials = ({String email, String password});
 
-class LoginViewModel {
-  LoginViewModel({required AuthRepository authRepository, required this._links})
-      : _auth = authRepository {
+class LoginViewModel extends ChangeNotifier {
+  LoginViewModel({required AuthRepository authRepository}) : _auth = authRepository {
     login = Command1<void, Credentials>(_login);
   }
 
   final AuthRepository _auth;
-  final ExternalLinkService _links;
 
   late final Command1<void, Credentials> login;
 
@@ -39,7 +39,7 @@ class LoginViewModel {
     if (e.code == ApiErrorCodes.locked) {
       final seconds = (e.details['retryAfterSeconds'] as num?)?.toInt() ?? 15 * 60;
       final minutes = (seconds / 60).ceil();
-      return 'Too many tries. Try again in $minutes ${minutes == 1 ? 'minute' : 'minutes'}.';
+      return 'Too many tries. Try again in ${plural(minutes, 'minute')}.';
     }
     return e.message;
   }
@@ -60,6 +60,12 @@ class LoginViewModel {
 
   Future<void> openWhatsapp() async {
     final link = pausedWhatsappLink;
-    if (link != null) await _links.open(link);
+    if (link != null) await _auth.openLink(link);
+  }
+
+  @override
+  void dispose() {
+    login.dispose();
+    super.dispose();
   }
 }

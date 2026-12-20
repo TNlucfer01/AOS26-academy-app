@@ -63,4 +63,21 @@ void main() {
     expect(auth.status, AuthStatus.loggedOut);
     expect(tokens.token, isNull);
   });
+
+  test('api.session.notifyEnded logs out an active session and detaches on dispose', () async {
+    final auth = newRepository();
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    expect(auth.status, AuthStatus.loggedIn);
+
+    api.session.notifyEnded();
+    await Future<void>.delayed(Duration.zero);
+    expect(auth.status, AuthStatus.loggedOut);
+    expect(tokens.token, isNull);
+
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    auth.dispose();
+    api.session.notifyEnded();
+    await Future<void>.delayed(Duration.zero);
+    expect(auth.status, AuthStatus.loggedIn);
+  });
 }

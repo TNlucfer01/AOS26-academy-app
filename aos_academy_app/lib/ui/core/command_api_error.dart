@@ -5,6 +5,13 @@
 import '../../data/services/api/api_exception.dart';
 import '../../utils/command.dart';
 
+/// Plain UI display data for a server refusal with optional offered actions.
+typedef Refusal = ({String message, List<String> offers});
+
+extension ApiExceptionRefusal on ApiException {
+  Refusal get refusal => (message: message, offers: offers);
+}
+
 extension CommandApiError on Command<Object?> {
   /// The [ApiException] from the last failed run, or null.
   ApiException? get apiError => switch (error) {
@@ -24,5 +31,12 @@ extension CommandApiError on Command<Object?> {
   String? fieldError(String field) {
     final e = apiError;
     return e?.field == field ? e?.message : null;
+  }
+
+  /// Non-field [ApiException] as a [Refusal], or null.
+  Refusal? get refusal {
+    final e = apiError;
+    if (e == null || e.field != null) return null;
+    return e.refusal;
   }
 }

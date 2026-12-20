@@ -8,6 +8,7 @@ import '../../../domain/models/home_activity.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/format.dart';
 import '../../../utils/money.dart';
+import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 
 /// Where a Home item leads: the tab index in the shell (AD-2 order).
@@ -71,7 +72,7 @@ class HomeActivityView extends StatelessWidget {
                     leading: const Icon(Icons.payments_outlined),
                     title: Text(c.competitionName),
                     subtitle: Text(
-                      '${c.entries} unpaid ${c.entries == 1 ? 'entry' : 'entries'} · ${formatRupees(c.amountPaise)}',
+                      '${plural(c.entries, 'unpaid entry', 'unpaid entries')} · ${formatRupees(c.amountPaise)}',
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     // Opens that competition's entries (#13).
@@ -100,8 +101,7 @@ class HomeActivityView extends StatelessWidget {
                       child: Text(s.level == 0 ? 'P' : '${s.level}'),
                     ),
                     title: Text(s.name),
-                    subtitle: Text('${s.levelName} · ${_percent(s.averageAccuracy)} over ${s.tests} '
-                        '${s.tests == 1 ? 'test' : 'tests'}'),
+                    subtitle: Text('${s.levelName} · ${_percent(s.averageAccuracy)} over ${plural(s.tests, 'test')}'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).pushNamed(Routes.student(s.studentId)),
                   ),

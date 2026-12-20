@@ -2,6 +2,8 @@
 // student page) or many (press and hold on the Students list). The system
 // never promotes on its own (D-6).
 
+import 'package:flutter/foundation.dart';
+
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/level.dart';
@@ -11,7 +13,7 @@ import '../../../utils/result.dart';
 
 typedef LevelChangeRequest = ({int toLevel, String reason});
 
-class ChangeLevelViewModel {
+class ChangeLevelViewModel extends ChangeNotifier {
   ChangeLevelViewModel({required StudentsRepository studentsRepository, required this.studentIds, this.currentLevel})
       : _students = studentsRepository {
     save = Command1<int, LevelChangeRequest>(_save);
@@ -30,10 +32,7 @@ class ChangeLevelViewModel {
 
   ApiException? get error => save.apiError;
 
-  ({String message, List<String> offers})? get refusal {
-    final e = error;
-    return e != null && e.field == null ? (message: e.message, offers: e.offers) : null;
-  }
+  Refusal? get refusal => save.refusal;
 
   String? fieldError(String field) => save.fieldError(field);
 
@@ -45,5 +44,11 @@ class ChangeLevelViewModel {
       return const Result.failure(ApiException.invalid(field: 'reason', message: 'Say why the level changes.'));
     }
     return _students.changeLevel(studentIds, toLevel: r.toLevel, reason: r.reason.trim());
+  }
+
+  @override
+  void dispose() {
+    save.dispose();
+    super.dispose();
   }
 }

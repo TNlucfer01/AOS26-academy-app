@@ -10,6 +10,7 @@ import '../../../domain/models/competition.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../../utils/result.dart';
+import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/async_load_view.dart';
@@ -28,7 +29,7 @@ class RegisterStudentsScreen extends StatelessWidget {
     final saved = viewModel.register.result;
     if (saved is! Ok<RegisterResult>) return;
     final value = saved.value;
-    final who = value.count == 1 ? '1 student registered.' : '${value.count} students registered.';
+    final who = '${plural(value.count, 'student')} registered.';
     final navigator = Navigator.of(context);
     if (payNow && !value.free) {
       await viewModel.pay.execute(value.registrationIds);
@@ -181,7 +182,7 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = viewModel.count;
-    final students = count == 1 ? '1 student' : '$count students';
+    final students = plural(count, 'student');
     final cost = viewModel.free
         ? 'Free'
         : '${formatRupees(competition.feePerStudentPaise)} x $count = ${formatRupees(viewModel.totalPaise)}';

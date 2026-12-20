@@ -37,6 +37,13 @@ if ($widgetFiles) {
     $hits | ForEach-Object { Write-Host "$($_.Path):$($_.LineNumber): $($_.Line.Trim())" -ForegroundColor Red }
     throw 'Widget files must not import api_exception.dart.'
   }
+  $repoHits = $widgetFiles |
+    Where-Object { $_.Name -notin @('auth_gate.dart', 'after_login_check.dart') } |
+    ForEach-Object { Select-String -Path $_.FullName -Pattern 'data/repositories/' }
+  if ($repoHits) {
+    $repoHits | ForEach-Object { Write-Host "$($_.Path):$($_.LineNumber): $($_.Line.Trim())" -ForegroundColor Red }
+    throw 'Widget files must not import data/repositories/.'
+  }
 }
 
 Assert-NoMatch -Paths @('lib/ui') -Pattern 'Something went wrong\. Please try again\.' `

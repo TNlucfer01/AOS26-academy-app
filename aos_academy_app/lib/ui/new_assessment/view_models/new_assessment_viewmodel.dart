@@ -1,9 +1,7 @@
-// AOS26: A-11 New assessment (ticket #16), steps 1 to 3: details (name, one
-// time limit for everyone, default 10 minutes, end date and time), students
-// (level chips, credits left shown) and question counts per level,
-// prefilled from the level's usual mix, with types a level doesn't have
-// hidden (AD-10, AD-11). Save as draft. Step 4 reviews and sends (#17):
-// Send is off while credits left are fewer than the students picked.
+// AOS26: A-11 New assessment (ticket #16), steps 1 to 3: details, students,
+// and question counts per level. Step 4 reviews and sends (#17).
+// Step rules, credit math, and field-to-step mapping live in [AssessmentDraftForm];
+// this view model owns loading and the save/send commands.
 
 import 'package:flutter/foundation.dart';
 
@@ -12,9 +10,12 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
-import '../../core/command_api_error.dart';
-import '../../../utils/dates.dart';
 import '../../../utils/result.dart';
+import '../../../utils/screen_loader.dart';
+import '../../core/command_api_error.dart';
+import 'assessment_draft_form.dart';
+
+typedef LoadedDraft = ({AssessmentForm form, Assessment? saved});
 
 class NewAssessmentViewModel extends ChangeNotifier {
   NewAssessmentViewModel({
@@ -22,60 +23,56 @@ class NewAssessmentViewModel extends ChangeNotifier {
     this.assessmentId,
     DateTime Function()? clock,
   })  : _assessments = assessmentsRepository,
-        _clock = clock ?? DateTime.now {
-    load = Command0<void>(_load)..execute();
+        _draft = AssessmentDraftForm(clock: clock) {
+    load = ScreenLoader<LoadedDraft>(
+      _load,
+      onValue: (data) => _draft.applyLoaded(data.form, data.saved),
+    );
     saveDraft = Command0<Assessment>(_saveDraft);
     send = Command0<SendResult>(_send);
-    // Tomorrow at 8 pm, India time, until the academy picks another.
-    final tomorrow = toIst(_clock()).add(const Duration(days: 1));
-    _endsAt = fromIst(tomorrow, 20, 0);
   }
 
   final AssessmentsRepository _assessments;
-  final DateTime Function() _clock;
+  final AssessmentDraftForm _draft;
 
   /// Set when an existing draft is opened.
   int? assessmentId;
 
-  late final Command0<void> load;
+  late final ScreenLoader<LoadedDraft> load;
   late final Command0<Assessment> saveDraft;
 
   /// Saves the draft as it stands, then sends it (#17).
   late final Command0<SendResult> send;
 
-  AssessmentForm? _form;
-  AssessmentForm? get form => _form;
-
+  AssessmentForm? get form => _draft.form;
   String? get loadError => load.errorMessage;
 
   // ---- Steps ---------------------------------------------------------------
 
-  /// 0 details, 1 students, 2 questions, 3 review and Send.
-  int _step = 0;
-  int get step => _step;
-  static const stepCount = 4;
+  int get step => _draft.step;
+  static const stepCount = AssessmentDraftForm.stepCount;
 
   void back() {
-    if (_step > 0) {
-      _step--;
-      notifyListeners();
-    }
+    _draft.back();
+    notifyListeners();
   }
 
-  bool get canGoOn => switch (_step) {
-        0 => _name.trim().isNotEmpty,
-        1 => _picked.isNotEmpty,
-        2 => levels.every((l) => countsFor(l.level).total > 0),
-        _ => missingCredits == 0 && !send.running,
-      };
+  bool get canGoOn => _draft.canGoOn(sending: send.running);
+
+  void next() {
+    _draft.next(sending: send.running);
+    notifyListeners();
+  }
+
+  void goTo(int step) {
+    _draft.goTo(step);
+    notifyListeners();
+  }
 
   // ---- Step 4: review ------------------------------------------------------
 
-  /// Credits needed for Send: one per student.
-  int get creditsNeeded => _picked.length;
-
-  /// How many credits are missing, 0 when there are enough.
-  int get missingCredits => (creditsNeeded - creditsLeft).clamp(0, creditsNeeded);
+  int get creditsNeeded => _draft.creditsNeeded;
+  int get missingCredits => _draft.missingCredits;
 
   /// Remove students: back to step 2.
   void removeStudents() => goTo(1);
@@ -86,139 +83,59 @@ class NewAssessmentViewModel extends ChangeNotifier {
   ApiException? get visibleSendError => sendError?.code == ApiErrorCodes.creditsShort ? null : sendError;
 
   /// Non-field refusal from Save draft or Send, ready for RefusalPanel.
-  ({String message, List<String> offers})? get refusal {
-    final e = saveError ?? visibleSendError;
-    return e != null && e.field == null ? (message: e.message, offers: e.offers) : null;
-  }
-
-  Future<Result<SendResult>> _send() async {
-    final saved = await _saveDraft();
-    switch (saved) {
-      case Ok(:final value):
-        final result = await _assessments.send(value.id);
-        // The server counted differently (credits spent elsewhere meanwhile):
-        // go by its numbers.
-        if (result case Failure(error: final ApiException e) when e.code == ApiErrorCodes.creditsShort) {
-          _serverCreditsLeft = e.creditsHave;
-          notifyListeners();
-        } else if (result case Failure(error: final ApiException e) when e.field != null) {
-          // For example a level's bank ran short: show the step with the field.
-          _step = _stepOf(e.field!);
-          notifyListeners();
-        }
-        return result;
-      case Failure(:final error):
-        return Result.failure(error);
-    }
-  }
-
-  int? _serverCreditsLeft;
-
-  static int _stepOf(String field) =>
-      field.startsWith('countsByLevel') ? 2 : (field == 'studentIds' ? 1 : 0);
-
-  void next() {
-    if (!canGoOn || _step >= stepCount - 1) return;
-    _step++;
-    notifyListeners();
-  }
-
-  void goTo(int step) {
-    _step = step.clamp(0, stepCount - 1);
-    notifyListeners();
-  }
+  Refusal? get refusal => saveDraft.refusal ?? (sendError?.code == ApiErrorCodes.creditsShort ? null : send.refusal);
 
   // ---- Step 1: details -----------------------------------------------------
 
-  String _name = '';
-  String get name => _name;
+  String get name => _draft.name;
   set name(String value) {
-    _name = value;
+    _draft.name = value;
     notifyListeners();
   }
 
-  int? _timeLimit;
-  int get timeLimitMinutes => _timeLimit ?? _form?.defaultTimeLimitMinutes ?? 10;
+  int get timeLimitMinutes => _draft.timeLimitMinutes;
   set timeLimitMinutes(int value) {
-    _timeLimit = value;
+    _draft.timeLimitMinutes = value;
     notifyListeners();
   }
 
-  late DateTime _endsAt;
-  DateTime get endsAt => _endsAt;
+  DateTime get endsAt => _draft.endsAt;
   set endsAt(DateTime value) {
-    _endsAt = value;
+    _draft.endsAt = value;
     notifyListeners();
   }
 
   // ---- Step 2: students ----------------------------------------------------
 
-  final Set<int> _picked = {};
-  Set<int> get picked => Set.unmodifiable(_picked);
-
-  int? _levelFilter;
-  int? get levelFilter => _levelFilter;
-
-  List<LevelChoice> get levelChoices => _form?.levelChoices ?? const [];
+  Set<int> get picked => _draft.picked;
+  int? get levelFilter => _draft.levelFilter;
+  List<LevelChoice> get levelChoices => _draft.levelChoices;
+  List<AssessmentStudent> get students => _draft.students;
+  int get creditsLeft => _draft.creditsLeft;
 
   void chooseLevel(int level) {
-    _levelFilter = _levelFilter == level ? null : level;
+    _draft.chooseLevel(level);
     notifyListeners();
   }
-
-  List<AssessmentStudent> get students => [
-        for (final s in _form?.students ?? const <AssessmentStudent>[])
-          if (_levelFilter == null || s.level == _levelFilter) s,
-      ];
-
-  int get creditsLeft => _serverCreditsLeft ?? _form?.creditsLeft ?? 0;
 
   void toggle(int studentId) {
-    if (!_picked.remove(studentId)) _picked.add(studentId);
+    _draft.toggle(studentId);
     notifyListeners();
   }
 
-  /// Picks (or drops, when all are picked) every student under the chip.
   void toggleAllShown() {
-    final shown = students.map((s) => s.id).toSet();
-    if (shown.every(_picked.contains)) {
-      _picked.removeAll(shown);
-    } else {
-      _picked.addAll(shown);
-    }
+    _draft.toggleAllShown();
     notifyListeners();
   }
 
   // ---- Step 3: counts per level -------------------------------------------
 
-  /// The levels of the picked students, with how many students each.
-  List<({int level, String levelName, int students})> get levels {
-    final byLevel = <int, int>{};
-    for (final s in _form?.students ?? const <AssessmentStudent>[]) {
-      if (_picked.contains(s.id)) byLevel[s.level] = (byLevel[s.level] ?? 0) + 1;
-    }
-    final keys = byLevel.keys.toList()..sort();
-    return [
-      for (final l in keys)
-        (level: l, levelName: _form?.mixOf(l)?.levelName ?? (l == 0 ? 'Pre-level' : 'Level $l'), students: byLevel[l]!),
-    ];
-  }
-
-  final Map<int, QuestionCounts> _counts = {};
-
-  /// The types a level offers; the others have no box.
-  List<String> typesOf(int level) => _form?.mixOf(level)?.types ?? const [QuestionTypes.addSub];
-
-  /// The counts for a level: what the academy typed, or the usual mix.
-  QuestionCounts countsFor(int level) => _counts[level] ?? _form?.mixOf(level)?.usualMix ?? const QuestionCounts();
+  List<({int level, String levelName, int students})> get levels => _draft.levels;
+  List<String> typesOf(int level) => _draft.typesOf(level);
+  QuestionCounts countsFor(int level) => _draft.countsFor(level);
 
   void setCount(int level, String type, int value) {
-    final c = countsFor(level);
-    _counts[level] = switch (type) {
-      QuestionTypes.multiply => c.copyWith(multiply: value),
-      QuestionTypes.divide => c.copyWith(divide: value),
-      _ => c.copyWith(addSub: value),
-    };
+    _draft.setCount(level, type, value);
     saveDraft.clearResult();
     notifyListeners();
   }
@@ -230,48 +147,55 @@ class NewAssessmentViewModel extends ChangeNotifier {
   /// The server's words for one field (for example "countsByLevel.2.divide").
   String? fieldError(String field) => saveDraft.fieldError(field) ?? send.fieldError(field);
 
-  AssessmentDraft get draft => AssessmentDraft(
-        name: _name.trim(),
-        timeLimitMinutes: timeLimitMinutes,
-        endsAt: _endsAt,
-        studentIds: _picked.toList()..sort(),
-        countsByLevel: {for (final l in levels) l.level: countsFor(l.level)},
-      );
+  AssessmentDraft get draft => _draft.toDraft();
 
   Future<Result<Assessment>> _saveDraft() async {
     final result = await _assessments.saveDraft(draft, id: assessmentId);
     if (result case Ok(:final value)) {
       assessmentId = value.id;
     } else if (result case Failure(error: final ApiException e) when e.field != null) {
-      // Show the step the field is on.
-      final field = e.field!;
-      _step = _stepOf(field);
+      _draft.jumpToErrorField(e.field!);
     }
     return result;
   }
 
-  Future<Result<void>> _load() async {
+  Future<Result<SendResult>> _send() async {
+    final saved = await _saveDraft();
+    switch (saved) {
+      case Ok(:final value):
+        final result = await _assessments.send(value.id);
+        if (result case Failure(error: final ApiException e) when e.code == ApiErrorCodes.creditsShort) {
+          _draft.serverCreditsLeft = e.creditsHave;
+          notifyListeners();
+        } else if (result case Failure(error: final ApiException e) when e.field != null) {
+          _draft.jumpToErrorField(e.field!);
+          notifyListeners();
+        }
+        return result;
+      case Failure(:final error):
+        return Result.failure(error);
+    }
+  }
+
+  Future<Result<LoadedDraft>> _load() async {
     final form = await _assessments.getForm();
     if (form case Failure(:final error)) return Result.failure(error);
-    _form = (form as Ok<AssessmentForm>).value;
+    final loadedForm = (form as Ok<AssessmentForm>).value;
     if (assessmentId case final id?) {
       final saved = await _assessments.getAssessment(id);
-      switch (saved) {
-        case Ok(:final value):
-          _name = value.name;
-          _timeLimit = value.timeLimitMinutes;
-          if (value.endsAt != null) _endsAt = value.endsAt!;
-          _picked
-            ..clear()
-            ..addAll(value.students.map((s) => s.id));
-          _counts
-            ..clear()
-            ..addAll(value.countsByLevel);
-        case Failure(:final error):
-          return Result.failure(error);
-      }
+      return switch (saved) {
+        Ok(:final value) => Result.ok((form: loadedForm, saved: value)),
+        Failure(:final error) => Result.failure(error),
+      };
     }
-    notifyListeners();
-    return const Result.ok(null);
+    return Result.ok((form: loadedForm, saved: null));
+  }
+
+  @override
+  void dispose() {
+    load.dispose();
+    saveDraft.dispose();
+    send.dispose();
+    super.dispose();
   }
 }

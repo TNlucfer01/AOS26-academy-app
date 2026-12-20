@@ -44,7 +44,7 @@ Student fakeStudent(int id, String name, int level, {bool waiting = false}) => S
       name: name,
       level: level,
       levelName: levelNameOf(level),
-      status: waiting ? 'waiting_approval' : 'active',
+      status: waiting ? StudentStatus.waitingApproval : StudentStatus.active,
       statusWords: waiting ? 'Waiting approval' : 'Active',
       rollNo: 'R-$id',
     );

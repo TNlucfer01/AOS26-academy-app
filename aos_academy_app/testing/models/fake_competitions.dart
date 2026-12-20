@@ -7,7 +7,7 @@ class FakeCompetition {
   FakeCompetition({
     required this.id,
     required this.name,
-    this.status = 'registration_open',
+    this.status = CompetitionStatus.registrationOpen,
     this.feePerStudentPaise = 15000,
     this.seats = 10,
     this.fromHour = 9,
@@ -17,19 +17,19 @@ class FakeCompetition {
 
   final int id;
   final String name;
-  String status;
+  CompetitionStatus status;
   final int feePerStudentPaise;
   int seats;
   final int fromHour;
   final int toHour;
   final DateTime examOpensAt;
 
-  String get statusWords => const {
-        'registration_open': 'Registration',
-        'exam_live': 'Exam live',
-        'marked': 'Marked',
-        'results_released': 'Results out',
-      }[status]!;
+  String get statusWords => switch (status) {
+        CompetitionStatus.registrationOpen => 'Registration',
+        CompetitionStatus.examLive => 'Exam live',
+        CompetitionStatus.marked => 'Marked',
+        CompetitionStatus.resultsReleased => 'Results out',
+      };
 
   List<CompetitionSlot> get slots => [
         for (var h = fromHour; h < toHour; h++) CompetitionSlot(hour: h, label: slotLabel(h)),
@@ -78,8 +78,13 @@ class FakeRegistration {
 List<FakeCompetition> defaultFakeCompetitions() => [
       FakeCompetition(id: 1, name: 'Spring Cup'),
       FakeCompetition(id: 2, name: 'Free Practice Cup', feePerStudentPaise: 0, seats: 3),
-      FakeCompetition(id: 3, name: 'Autumn Cup', status: 'results_released', examOpensAt: DateTime.utc(2026, 10, 4, 3, 30)),
-      FakeCompetition(id: 4, name: 'Winter Cup', status: 'marked'),
+      FakeCompetition(
+        id: 3,
+        name: 'Autumn Cup',
+        status: CompetitionStatus.resultsReleased,
+        examOpensAt: DateTime.utc(2026, 10, 4, 3, 30),
+      ),
+      FakeCompetition(id: 4, name: 'Winter Cup', status: CompetitionStatus.marked),
     ];
 
 /// Sri Abacus (academy 1) has Anu paid and Anitha unpaid in the Spring Cup,

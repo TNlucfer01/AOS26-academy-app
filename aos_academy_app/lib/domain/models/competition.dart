@@ -227,10 +227,7 @@ class RegisterChoices {
         students: [
           for (final s in json['students'] as List<dynamic>) StudentToRegister.fromJson(s as Map<String, dynamic>),
         ],
-        levelChoices: [
-          for (final c in ((json['levelChoices'] as List?) ?? const []).cast<Map<String, dynamic>>())
-            LevelChoice(value: (c['value'] as num).toInt(), words: c['words'] as String),
-        ],
+        levelChoices: LevelChoice.listFromJson(json['levelChoices']),
       );
 }
 

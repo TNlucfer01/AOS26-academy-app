@@ -77,4 +77,24 @@ abstract final class ApiErrorCodes {
 
   // Assessments (#17): details.needed, have, missing; offers remove_students, buy_addon
   static const creditsShort = 'CREDITS_SHORT';
+
+  // Shared backend validation, lookup, and state errors
+  static const notFound = 'NOT_FOUND';
+  static const invalid = 'INVALID';
+  static const serverError = 'SERVER_ERROR';
+  static const wrongPassword = 'WRONG_PASSWORD';
+  static const weakPassword = 'WEAK_PASSWORD';
+  static const samePassword = 'SAME_PASSWORD';
+  static const notDraft = 'NOT_DRAFT';
+  static const notRunning = 'NOT_RUNNING';
+  static const alreadyStarted = 'ALREADY_STARTED';
+  static const levelWithoutQuestions = 'LEVEL_WITHOUT_QUESTIONS';
+  static const notOpen = 'NOT_OPEN';
+  static const closed = 'CLOSED';
+  static const razorpayNotSetUp = 'RAZORPAY_NOT_SET_UP';
+  static const invalidRegistrations = 'INVALID_REGISTRATIONS';
+  static const invalidSlot = 'INVALID_SLOT';
+  static const alreadyPaid = 'ALREADY_PAID';
+  static const nameMismatch = 'NAME_MISMATCH';
+  static const studentHasHistory = 'STUDENT_HAS_HISTORY';
 }

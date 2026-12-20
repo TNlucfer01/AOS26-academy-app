@@ -6,11 +6,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../routing/routes.dart';
+import '../command_api_error.dart' show Refusal;
 import '../themes/app_theme.dart';
 import 'warning_box.dart';
 
-/// Plain UI display data for a server refusal with optional offered actions.
-typedef Refusal = ({String message, List<String> offers});
+export '../command_api_error.dart' show Refusal;
 
 class RefusalPanel extends StatelessWidget {
   const RefusalPanel({

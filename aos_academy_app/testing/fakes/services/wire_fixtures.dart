@@ -1,0 +1,428 @@
+// AOS26: single source of truth for fake backend JSON response shapes.
+// Every builder here uses the domain enums' `.wire` values and is verified
+// against the corresponding model's `fromJson` in `test/testing/wire_fixtures_test.dart`.
+
+import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/domain/models/competition.dart';
+import 'package:aos_academy_app/domain/models/home_activity.dart';
+import 'package:aos_academy_app/domain/models/level.dart';
+import 'package:aos_academy_app/domain/models/payment.dart';
+import 'package:aos_academy_app/domain/models/student.dart';
+
+import '../../models/fake_academy.dart';
+import '../../models/fake_assessments.dart';
+import '../../models/fake_competitions.dart';
+import '../../models/fake_students.dart';
+
+abstract final class WireFixtures {
+  // ---- Auth, Home, Profile -------------------------------------------------
+
+  static Map<String, dynamic> academy(FakeAcademy a) => {
+        'id': a.id,
+        'name': a.name,
+        'email': a.email,
+        'standing': a.standing,
+        'standingWords': a.standing == 'expired' ? 'Expired' : 'Active',
+        'planEndsAt': a.planEndsAt.toUtc().toIso8601String(),
+      };
+
+  static Map<String, dynamic> login(String token, FakeAcademy a) => {
+        'token': token,
+        'academy': academy(a),
+      };
+
+  static Map<String, dynamic> homeSummary(FakeAcademy a) => {
+        'academyName': a.name,
+        'standing': a.standing,
+        'studentsUsed': a.studentsUsed,
+        'studentLimit': a.studentLimit,
+        'creditsLeft': a.creditsLeft,
+        'creditsTotal': a.creditsTotal,
+        'daysLeft': a.standing == 'expired' ? 0 : 30,
+        'planEndsAt': a.planEndsAt.toUtc().toIso8601String(),
+        'planWarning': a.standing == 'expired' ? null : a.planWarning,
+        'expiredMessage': a.standing == 'expired'
+            ? 'Your plan ended on 31 Jan 2027. Renew to add students and send assessments again.'
+            : null,
+      };
+
+  static Map<String, dynamic> homeActivity(HomeActivity activity) => {
+        'needsYou': {
+          'waitingApproval': [
+            for (final s in activity.waitingApproval)
+              {'id': s.id, 'name': s.name, 'level': s.level, 'levelName': s.levelName},
+          ],
+          'unpaidEntries': [
+            for (final c in activity.unpaidEntries)
+              {
+                'competitionId': c.competitionId,
+                'competitionName': c.competitionName,
+                'entries': c.entries,
+                'amountPaise': c.amountPaise,
+              },
+          ],
+        },
+        if (activity.lastTest case final last?)
+          'lastTest': {
+            'id': last.id,
+            'name': last.name,
+            'sentAt': last.sentAt?.toUtc().toIso8601String(),
+            'levels': [
+              for (final l in last.levels)
+                {
+                  'level': l.level,
+                  'levelName': l.levelName,
+                  'took': l.took,
+                  'averageAccuracy': l.averageAccuracy,
+                },
+            ],
+          },
+        'topStudents': [
+          for (final s in activity.topStudents)
+            {
+              'level': s.level,
+              'levelName': s.levelName,
+              'studentId': s.studentId,
+              'name': s.name,
+              'averageAccuracy': s.averageAccuracy,
+              'tests': s.tests,
+            },
+        ],
+        'recentAssessments': [
+          for (final t in activity.recentAssessments)
+            {
+              'id': t.id,
+              'name': t.name,
+              'statusWords': t.statusWords,
+              'running': t.running,
+              'assigned': t.assigned,
+              'took': t.took,
+              'averageScore': t.averageScore,
+            },
+        ],
+      };
+
+  static Map<String, dynamic> profile(FakeAcademy a, {String? markitechWhatsapp}) => {
+        'profile': {
+          'id': a.id,
+          'name': a.name,
+          'ownerName': a.ownerName,
+          'phone': a.phone,
+          'whatsapp': a.whatsapp,
+          'email': a.email,
+          'address': a.address,
+          'loginEmail': a.email,
+        },
+        'markitechWhatsapp': markitechWhatsapp,
+      };
+
+  // ---- Students ------------------------------------------------------------
+
+  static Map<String, dynamic> student(Student s) => {
+        'id': s.id,
+        'name': s.name,
+        'level': s.level,
+        'levelName': s.levelName,
+        'status': s.status.wire,
+        'statusWords': s.statusWords,
+        'rollNo': s.rollNo,
+      };
+
+  static Map<String, dynamic> studentList(
+    List<Student> students, {
+    List<StatusChoice> statusChoices = studentStatusChoices,
+    List<LevelChoice>? levels,
+  }) =>
+      {
+        'students': [for (final s in students) student(s)],
+        'total': students.length,
+        'statusChoices': [for (final c in statusChoices) {'value': c.value, 'words': c.words}],
+        'levelChoices': [for (final c in (levels ?? levelChoices)) {'value': c.value, 'words': c.words}],
+      };
+
+  static Map<String, dynamic> studentDetail(FakeStudent row) => {
+        ...student(row.student),
+        'fatherName': row.fatherName,
+        'motherName': row.motherName,
+        'parentPhone': row.parentPhone,
+        'whatsapp': row.whatsapp,
+        'email': row.email,
+        'username': 'AB${10000 + row.student.id}',
+        'hasLogin': !row.student.waitingApproval,
+      };
+
+  static Map<String, dynamic> studentLogin(String username, String password, {String email = 'parent@test.local'}) => {
+        'username': username,
+        'password': password,
+        'sent': [
+          {'channel': 'email', 'to': email, 'status': 'sent'},
+        ],
+      };
+
+  static Map<String, dynamic> savedStudent(Student s, {String? username, String? password}) => {
+        'student': student(s),
+        if (username != null && password != null) 'login': studentLogin(username, password),
+      };
+
+  static Map<String, dynamic> studentPage(FakeStudent row) => {
+        'student': studentDetail(row),
+        'results': [
+          for (final r in row.results)
+            {
+              'assessmentId': r.assessmentId,
+              'name': r.name,
+              'takenAt': r.takenAt.toUtc().toIso8601String(),
+              'levelName': r.levelName,
+              'score': r.score,
+              'outOf': r.outOf,
+              'accuracyPercent': r.accuracyPercent,
+              'timeTakenSeconds': r.timeTakenSeconds,
+              'autoSubmitted': r.autoSubmitted,
+            },
+        ],
+        'certificates': [
+          for (final c in row.certificates)
+            {
+              'id': c.id,
+              'title': c.title,
+              'levelName': c.levelName,
+              'rankInLevel': c.rankInLevel,
+              'fileUrl': c.fileUrl,
+              'createdAt': c.createdAt.toUtc().toIso8601String(),
+            },
+        ],
+        'levelHistory': [
+          for (final h in row.levelHistory)
+            {
+              'fromLevelName': h.fromLevelName,
+              'toLevelName': h.toLevelName,
+              'note': h.note,
+              'changedAt': h.changedAt.toUtc().toIso8601String(),
+            },
+        ],
+        'canDelete': {'ok': row.deleteBlockedReason == null, 'reason': row.deleteBlockedReason},
+      };
+
+  // ---- Competitions & Payments ---------------------------------------------
+
+  static Map<String, dynamic> competition(
+    FakeCompetition c, {
+    required int seatsLeft,
+    required int myCount,
+    required int myPaidCount,
+  }) =>
+      {
+        'id': c.id,
+        'name': c.name,
+        'examOpensAt': c.examOpensAt.toUtc().toIso8601String(),
+        'slots': [
+          for (final s in c.slots) {'hour': s.hour, 'label': s.label},
+        ],
+        'feePerStudentPaise': c.feePerStudentPaise,
+        'seats': c.seats,
+        'seatsLeft': seatsLeft,
+        'status': c.status.wire,
+        'statusWords': c.statusWords,
+        'canRegister': c.status == CompetitionStatus.registrationOpen,
+        'myCount': myCount,
+        'myPaidCount': myPaidCount,
+      };
+
+  static Map<String, dynamic> registration(FakeRegistration r) => {
+        'id': r.id,
+        'studentId': r.studentId,
+        'studentName': r.studentName,
+        'rollNo': 'R-${r.studentId}',
+        'levelName': levelNameOf(r.level),
+        'slot': r.slot,
+        'slotLabel': slotLabel(r.slot),
+        'paid': r.paid,
+        'paidWords': r.paid ? 'Paid' : 'Not paid',
+      };
+
+  static Map<String, dynamic> competitionEntries(
+    Map<String, dynamic> competitionMap,
+    List<FakeRegistration> mine, {
+    String? unpaidNote,
+  }) =>
+      {
+        'competition': competitionMap,
+        'registrations': [for (final r in mine) registration(r)],
+        'unpaidNote': unpaidNote,
+      };
+
+  static Map<String, dynamic> registerResult({
+    required List<int> registrationIds,
+    required bool free,
+    required int totalPaise,
+    String? unpaidNote,
+  }) =>
+      {
+        'registrations': [for (final id in registrationIds) {'id': id}],
+        'free': free,
+        'totalPaise': totalPaise,
+        'unpaidNote': unpaidNote,
+      };
+
+  static Map<String, dynamic> registerChoices(
+    Map<String, dynamic> competitionMap,
+    List<({Student student, bool registered})> students,
+  ) =>
+      {
+        'competition': competitionMap,
+        'students': [
+          for (final item in students)
+            {
+              'id': item.student.id,
+              'name': item.student.name,
+              'rollNo': item.student.rollNo,
+              'level': item.student.level,
+              'levelName': item.student.levelName,
+              'registered': item.registered,
+            },
+        ],
+        'levelChoices': [
+          for (final l in allLevels) {'value': l, 'words': levelNameOf(l)},
+        ],
+      };
+
+  static Map<String, dynamic> payLink(int paymentId, String url, int amountPaise) => {
+        'paymentId': paymentId,
+        'url': url,
+        'amountPaise': amountPaise,
+      };
+
+  static Map<String, dynamic> payment({
+    required int id,
+    required int amountPaise,
+    required int competitionId,
+    required PaymentState state,
+  }) =>
+      {
+        'id': id,
+        'amountPaise': amountPaise,
+        'competitionId': competitionId,
+        'state': state.wire,
+        'stateWords': switch (state) {
+          PaymentState.waiting => 'Waiting for payment',
+          PaymentState.paid => 'Paid',
+          PaymentState.needsLook => 'Paid. Markitech will check this payment and contact you.',
+          PaymentState.failed => 'This payment was cancelled. Nothing was taken for it.',
+        },
+        'done': state != PaymentState.waiting,
+      };
+
+  // ---- Assessments ---------------------------------------------------------
+
+  static Map<String, dynamic> assessmentStudent(Student s) => {
+        'id': s.id,
+        'name': s.name,
+        'level': s.level,
+        'levelName': s.levelName,
+      };
+
+  static Map<String, dynamic> assessmentForm({
+    required int creditsLeft,
+    required List<Student> students,
+    required List<LevelMix> levels,
+  }) =>
+      {
+        'creditsLeft': creditsLeft,
+        'students': [for (final s in students) assessmentStudent(s)],
+        'levels': [
+          for (final l in levels)
+            {
+              'level': l.level,
+              'levelName': l.levelName,
+              'types': l.types,
+              'usualMix': l.usualMix.toJson(),
+            },
+        ],
+        'levelChoices': [
+          for (final l in allLevels) {'value': l, 'words': levelNameOf(l)},
+        ],
+      };
+
+  static Map<String, dynamic> assessment(
+    FakeAssessment a, {
+    required List<Student> pickedStudents,
+    required List<int> levels,
+    bool full = false,
+  }) =>
+      {
+        'id': a.id,
+        'name': a.name,
+        'status': a.status.wire,
+        'statusWords': a.statusWords,
+        'timeLimitMinutes': a.timeLimitMinutes,
+        'levels': levels,
+        'levelNames': [for (final l in levels) levelNameOf(l)],
+        'endsAt': a.endsAt?.toUtc().toIso8601String(),
+        'studentCount': a.studentIds.length,
+        'tookCount': a.tookCount,
+        if (full) ...{
+          'countsByLevel': {for (final e in a.countsByLevel.entries) '${e.key}': e.value.toJson()},
+          'students': [for (final s in pickedStudents) assessmentStudent(s)],
+        },
+      };
+
+  static Map<String, dynamic> sendResult(Map<String, dynamic> assessmentMap, int creditsHeld) => {
+        'assessment': assessmentMap,
+        'creditsHeld': creditsHeld,
+        'messages': {'sent': creditsHeld},
+      };
+
+  static Map<String, dynamic> assessmentResults(
+    FakeAssessment t,
+    List<Student> picked,
+  ) {
+    final took = picked.where((s) => t.results.containsKey(s.id)).toList();
+    final levels = {for (final s in took) s.level}.toList()..sort();
+    final groups = <Map<String, dynamic>>[];
+    for (final l in levels) {
+      final rows = took.where((s) => s.level == l).toList()
+        ..sort((a, b) {
+          final x = t.results[a.id]!, y = t.results[b.id]!;
+          return y.score != x.score ? y.score - x.score : x.seconds - y.seconds;
+        });
+      groups.add({
+        'level': l,
+        'levelName': levelNameOf(l),
+        'rows': [
+          for (final (i, s) in rows.indexed)
+            {
+              'rank': i + 1,
+              'studentId': s.id,
+              'name': s.name,
+              'marksWords': '${t.results[s.id]!.score}/${t.results[s.id]!.outOf}',
+              'timeTakenSeconds': t.results[s.id]!.seconds,
+            },
+        ],
+      });
+    }
+    final scores = [for (final s in took) t.results[s.id]!.score];
+    return {
+      'assessment': {
+        'id': t.id,
+        'name': t.name,
+        'status': t.status.wire,
+        'statusWords': t.statusWords,
+        'endsAt': t.endsAt?.toUtc().toIso8601String(),
+      },
+      'took': took.length,
+      'assigned': picked.length,
+      'average': scores.isEmpty ? null : scores.reduce((a, b) => a + b) / scores.length,
+      'levels': groups,
+      'notTaken': [
+        for (final s in picked)
+          if (!t.results.containsKey(s.id))
+            {
+              'studentId': s.id,
+              'name': s.name,
+              'levelName': s.levelName,
+              'started': t.started.containsKey(s.id),
+            },
+      ],
+    };
+  }
+}

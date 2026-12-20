@@ -3,19 +3,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/result.dart';
+import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../view_models/change_level_viewmodel.dart';
-
-/// Opens the sheet. Returns how many students changed, or null if closed.
-Future<int?> showChangeLevel(BuildContext context, ChangeLevelViewModel viewModel) {
-  return showModalBottomSheet<int>(
-    context: context,
-    isScrollControlled: true,
-    builder: (_) => ChangeLevelSheet(viewModel: viewModel),
-  );
-}
 
 /// The words after a change: "Level changed." or "Level changed for 3 students."
 String levelChangedWords(int changed) => changed == 1 ? 'Level changed.' : 'Level changed for $changed students.';
@@ -71,7 +63,7 @@ class _ChangeLevelSheetState extends State<ChangeLevelSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(count == 1 ? 'Change level' : 'Change level for $count students', style: AppText.heading),
+              Text(count == 1 ? 'Change level' : 'Change level for ${plural(count, 'student')}', style: AppText.heading),
               const SizedBox(height: AppSizes.space4),
               DropdownButtonFormField<int>(
                 key: const Key('change-level-to'),

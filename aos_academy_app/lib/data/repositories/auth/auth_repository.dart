@@ -51,4 +51,7 @@ abstract class AuthRepository extends ChangeNotifier {
 
   /// Fetches the academy's full profile details (#5).
   Future<Result<AcademyProfile>> getProfile();
+
+  /// Opens an external link (such as WhatsApp help) outside the app.
+  Future<void> openLink(Uri url);
 }

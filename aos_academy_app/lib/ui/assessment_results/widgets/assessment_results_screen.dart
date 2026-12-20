@@ -7,7 +7,8 @@ import '../../../domain/models/assessment.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
-import '../../../utils/result.dart';
+import '../../../utils/text.dart';
+import '../../core/action_outcome.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
@@ -21,14 +22,10 @@ class AssessmentResultsScreen extends StatelessWidget {
   final AssessmentResultsViewModel viewModel;
 
   Future<void> _remind(BuildContext context) async {
-    await viewModel.remind.execute();
-    if (!context.mounted) return;
-    final n = viewModel.remind.result;
-    showMessage(
+    await runAndReport(
       context,
-      n is Ok<int>
-          ? 'Reminder sent to the parents of ${n.value == 1 ? '1 student' : '${n.value} students'}.'
-          : viewModel.errorOf(viewModel.remind),
+      viewModel.remind,
+      success: (n) => 'Reminder sent to the parents of ${plural(n, 'student')}.',
     );
   }
 
@@ -51,50 +48,40 @@ class AssessmentResultsScreen extends StatelessWidget {
       ),
     );
     if (sure != true || !context.mounted) return;
-    await viewModel.close.execute();
-    if (!context.mounted) return;
-    final n = viewModel.close.result;
-    showMessage(
+    await runAndReport(
       context,
-      n is Ok<int>
-          ? 'Closed. ${n.value == 1 ? '1 credit' : '${n.value} credits'} came back.'
-          : viewModel.errorOf(viewModel.close),
+      viewModel.close,
+      success: (n) => 'Closed. ${plural(n, 'credit')} came back.',
     );
   }
 
   Future<void> _moveEnd(BuildContext context, AssessmentResults r) async {
     final next = await pickIstDateTime(context, r.endsAt ?? DateTime.now());
     if (next == null || !context.mounted) return;
-    await viewModel.moveEnd.execute(next);
-    if (!context.mounted) return;
-    final moved = viewModel.moveEnd.result;
-    showMessage(
+    await runAndReport1(
       context,
-      moved is Ok<DateTime> ? 'Now ends ${formatDayTime(moved.value)}.' : viewModel.errorOf(viewModel.moveEnd),
+      viewModel.moveEnd,
+      next,
+      success: (moved) => 'Now ends ${formatDayTime(moved)}.',
     );
   }
 
   Future<void> _add(BuildContext context, AssessmentResults r) async {
-    await viewModel.loadChoices.execute();
-    if (!context.mounted) return;
-    final choices = viewModel.loadChoices.result;
-    if (choices is! Ok<AddChoices>) return showMessage(context, viewModel.errorOf(viewModel.loadChoices));
-    if (choices.value.students.isEmpty) {
+    final choices = await runAndReport(context, viewModel.loadChoices);
+    if (choices == null || !context.mounted) return;
+    if (choices.students.isEmpty) {
       return showMessage(context, 'Everyone in its levels is already in ${r.name}.');
     }
     final picked = await showDialog<List<int>>(
       context: context,
-      builder: (context) => _AddStudentsDialog(name: r.name, choices: choices.value),
+      builder: (context) => _AddStudentsDialog(name: r.name, choices: choices),
     );
     if (picked == null || picked.isEmpty || !context.mounted) return;
-    await viewModel.addStudents.execute(picked);
-    if (!context.mounted) return;
-    final n = viewModel.addStudents.result;
-    showMessage(
+    await runAndReport1(
       context,
-      n is Ok<int>
-          ? 'Added ${n.value == 1 ? '1 student' : '${n.value} students'}. Their parents have been sent the test.'
-          : viewModel.errorOf(viewModel.addStudents),
+      viewModel.addStudents,
+      picked,
+      success: (n) => 'Added ${plural(n, 'student')}. Their parents have been sent the test.',
     );
   }
 
@@ -115,14 +102,11 @@ class AssessmentResultsScreen extends StatelessWidget {
       ),
     );
     if (sure != true || !context.mounted) return;
-    await viewModel.removeStudent.execute(n.studentId);
-    if (!context.mounted) return;
-    final back = viewModel.removeStudent.result;
-    showMessage(
+    await runAndReport1(
       context,
-      back is Ok<int>
-          ? 'Removed ${n.name}. ${back.value == 1 ? '1 credit' : '${back.value} credits'} came back.'
-          : viewModel.errorOf(viewModel.removeStudent),
+      viewModel.removeStudent,
+      n.studentId,
+      success: (back) => 'Removed ${n.name}. ${plural(back, 'credit')} came back.',
     );
   }
 
@@ -156,7 +140,7 @@ class AssessmentResultsScreen extends StatelessWidget {
           body: r == null
               ? AsyncLoadView(
                   running: viewModel.load.running,
-                  error: viewModel.errorOf(viewModel.load),
+                  error: viewModel.loadError,
                   retryKey: const Key('results-retry'),
                   onRetry: viewModel.load.execute,
                 )
@@ -300,7 +284,7 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
         FilledButton(
           key: const Key('add-confirm'),
           onPressed: n == 0 ? null : () => Navigator.of(context).pop(_picked.toList()),
-          child: Text(n == 1 ? 'Add 1 student' : 'Add $n students'),
+          child: Text('Add ${plural(n, 'student')}'),
         ),
       ],
     );

@@ -3,6 +3,21 @@
 
 import 'level.dart';
 
+/// Approval state of a student as reported by the backend.
+enum StudentStatus {
+  waitingApproval('waiting_approval'),
+  active('active');
+
+  const StudentStatus(this.wire);
+  final String wire;
+
+  static StudentStatus fromWire(String value) => switch (value) {
+        'waiting_approval' => StudentStatus.waitingApproval,
+        'active' => StudentStatus.active,
+        _ => throw FormatException('Unknown student status: $value'),
+      };
+}
+
 class Student {
   const Student({
     required this.id,
@@ -25,20 +40,20 @@ class Student {
   String get levelName => _levelName ?? levelNameOf(level);
 
   /// waiting_approval | active
-  final String status;
+  final StudentStatus status;
 
   /// The server's words for the status (D-74).
   final String statusWords;
   final String? rollNo;
 
-  bool get waitingApproval => status == 'waiting_approval';
+  bool get waitingApproval => status == StudentStatus.waitingApproval;
 
   factory Student.fromJson(Map<String, dynamic> json) => Student(
         id: (json['id'] as num).toInt(),
         name: json['name'] as String,
         level: (json['level'] as num).toInt(),
         levelName: json['levelName'] as String?,
-        status: json['status'] as String,
+        status: StudentStatus.fromWire(json['status'] as String),
         statusWords: json['statusWords'] as String? ?? json['status'] as String,
         rollNo: json['rollNo'] as String?,
       );
@@ -58,6 +73,13 @@ class LevelChoice {
 
   final int value;
   final String words;
+
+  factory LevelChoice.fromJson(Map<String, dynamic> json) =>
+      LevelChoice(value: (json['value'] as num).toInt(), words: json['words'] as String);
+
+  static List<LevelChoice> listFromJson(Object? raw) => [
+        for (final c in ((raw as List?) ?? const []).cast<Map<String, dynamic>>()) LevelChoice.fromJson(c),
+      ];
 }
 
 class StudentList {
@@ -82,10 +104,7 @@ class StudentList {
           for (final c in ((json['statusChoices'] as List?) ?? const []).cast<Map<String, dynamic>>())
             StatusChoice(value: c['value'] as String, words: c['words'] as String),
         ],
-        levelChoices: [
-          for (final c in ((json['levelChoices'] as List?) ?? const []).cast<Map<String, dynamic>>())
-            LevelChoice(value: (c['value'] as num).toInt(), words: c['words'] as String),
-        ],
+        levelChoices: LevelChoice.listFromJson(json['levelChoices']),
       );
 }
 

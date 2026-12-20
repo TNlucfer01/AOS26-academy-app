@@ -1,6 +1,8 @@
 // AOS26: Change password, from Profile (ticket #5). Needs the current
 // password; the server logs out every other phone and this one stays in.
 
+import 'package:flutter/foundation.dart';
+
 import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../utils/command.dart';
@@ -9,7 +11,7 @@ import '../../../utils/result.dart';
 
 typedef PasswordChange = ({String current, String next, String repeat});
 
-class ChangePasswordViewModel {
+class ChangePasswordViewModel extends ChangeNotifier {
   ChangePasswordViewModel({required AuthRepository authRepository}) : _auth = authRepository {
     save = Command1<void, PasswordChange>(_save);
   }
@@ -34,5 +36,11 @@ class ChangePasswordViewModel {
     }
     // Length and "not the same as now" are checked by the server, in its words.
     return _auth.changePassword(currentPassword: c.current, newPassword: c.next);
+  }
+
+  @override
+  void dispose() {
+    save.dispose();
+    super.dispose();
   }
 }
