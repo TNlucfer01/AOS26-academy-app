@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/search_box.dart';
 import '../view_models/competitions_viewmodel.dart';
 import 'competition_tile.dart';
 
@@ -29,53 +30,70 @@ class CompetitionsScreen extends StatelessWidget {
           );
         }
         final list = viewModel.competitions;
-        return RefreshIndicator(
-          onRefresh: viewModel.load.execute,
-          child: list.isEmpty
-              ? ListView(
-                  children: const [
-                    SizedBox(height: AppSizes.space8),
-                    Center(
-                      child: Text(
-                        'No competitions are open right now.',
-                        key: Key('competitions-empty'),
-                        style: AppText.secondary,
-                      ),
-                    ),
-                  ],
-                )
-              : ListView.separated(
-                  itemCount: list.length,
-                  separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (context, i) {
-                    final c = list[i];
-                    final mine = myEntriesWords(c);
-                    return ListTile(
-                      key: Key('competition-${c.id}'),
-                      title: Text(c.name, style: AppText.label),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(competitionFacts(c), style: AppText.secondary),
-                          if (mine != null)
-                            Text(
-                              mine,
-                              key: Key('competition-mine-${c.id}'),
-                              style: AppText.secondary.copyWith(
-                                color: c.myUnpaidCount > 0 ? AppColors.textWarning : AppColors.textBrand,
+        final query = viewModel.searchQuery.trim();
+        return Column(
+          children: [
+            SearchBox(
+              fieldKey: const Key('competitions-search'),
+              clearKey: const Key('competitions-search-clear'),
+              hintText: 'Search competition',
+              value: viewModel.searchQuery,
+              onChanged: viewModel.search,
+            ),
+            const Divider(),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: viewModel.load.execute,
+                child: list.isEmpty
+                    ? (query.isNotEmpty
+                        ? NoSearchMatches(query: query, onClear: () => viewModel.search(''))
+                        : ListView(
+                            children: const [
+                              SizedBox(height: AppSizes.space8),
+                              Center(
+                                child: Text(
+                                  'No competitions are open right now.',
+                                  key: Key('competitions-empty'),
+                                  style: AppText.secondary,
+                                ),
                               ),
+                            ],
+                          ))
+                    : ListView.separated(
+                        itemCount: list.length,
+                        separatorBuilder: (_, _) => const Divider(),
+                        itemBuilder: (context, i) {
+                          final c = list[i];
+                          final mine = myEntriesWords(c);
+                          return ListTile(
+                            key: Key('competition-${c.id}'),
+                            title: Text(c.name, style: AppText.label),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(competitionFacts(c), style: AppText.secondary),
+                                if (mine != null)
+                                  Text(
+                                    mine,
+                                    key: Key('competition-mine-${c.id}'),
+                                    style: AppText.secondary.copyWith(
+                                      color: c.myUnpaidCount > 0 ? AppColors.textWarning : AppColors.textBrand,
+                                    ),
+                                  ),
+                              ],
                             ),
-                        ],
+                            trailing: Chip(
+                              key: Key('competition-status-${c.id}'),
+                              label: Text(c.statusWords),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            onTap: () => Navigator.of(context).pushNamed(Routes.competition(c.id)),
+                          );
+                        },
                       ),
-                      trailing: Chip(
-                        key: Key('competition-status-${c.id}'),
-                        label: Text(c.statusWords),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      onTap: () => Navigator.of(context).pushNamed(Routes.competition(c.id)),
-                    );
-                  },
-                ),
+              ),
+            ),
+          ],
         );
       },
     );

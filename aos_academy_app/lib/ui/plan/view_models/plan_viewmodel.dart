@@ -18,11 +18,29 @@ class PlanViewModel extends ChangeNotifier {
 
   late final ScreenLoader<PlanPage> load;
 
+  String _paymentQuery = '';
+  String get paymentQuery => _paymentQuery;
+
+  void searchPayments(String text) {
+    if (text == _paymentQuery) return;
+    _paymentQuery = text;
+    notifyListeners();
+  }
+
   bool get loaded => load.loaded;
   String? get loadError => load.errorMessage;
   PlanSummary? get plan => load.value?.plan;
   List<CreditChange> get creditHistory => load.value?.creditHistory ?? const [];
-  List<PlanPayment> get payments => load.value?.payments ?? const [];
+  List<PlanPayment> get allPayments => load.value?.payments ?? const [];
+  List<PlanPayment> get payments {
+    final all = allPayments;
+    final needle = _paymentQuery.trim().toLowerCase();
+    if (needle.isEmpty) return all;
+    return [
+      for (final p in all)
+        if (p.description.toLowerCase().contains(needle)) p,
+    ];
+  }
 
   @override
   void dispose() {

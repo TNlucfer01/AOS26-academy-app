@@ -21,7 +21,25 @@ class CompetitionsViewModel extends ChangeNotifier {
 
   late final ScreenLoader<List<Competition>> load;
 
-  List<Competition> get competitions => load.value ?? const [];
+  String _searchQuery = '';
+  String get searchQuery => _searchQuery;
+
+  void search(String text) {
+    if (text == _searchQuery) return;
+    _searchQuery = text;
+    notifyListeners();
+  }
+
+  List<Competition> get competitions {
+    final all = load.value ?? const [];
+    final needle = _searchQuery.trim().toLowerCase();
+    if (needle.isEmpty) return all;
+    return [
+      for (final c in all)
+        if (c.name.toLowerCase().contains(needle)) c,
+    ];
+  }
+
   bool get loaded => load.loaded;
 
   String? get loadError => load.errorMessage;
