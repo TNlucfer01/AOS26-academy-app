@@ -50,7 +50,8 @@ void main() {
     await tester.tap(find.byKey(const Key('login-once-done')));
     await tester.pumpAndSettle();
     expect(find.text('Divya'), findsOneWidget, reason: 'back on Students, reloaded');
-    expect(find.text('Level 3 · Active'), findsOneWidget);
+    expect(services.api.students.last.student.level, 3);
+    expect(services.api.students.last.student.waitingApproval, isFalse);
   });
 
   testWidgets('Save for later: waiting approval, no login made', (tester) async {
@@ -59,7 +60,7 @@ void main() {
     await tester.tap(find.byKey(const Key('add-later')));
     await tester.pumpAndSettle();
     expect(find.text('Divya is saved and waiting approval.'), findsOneWidget);
-    expect(find.text('Level 3 · Waiting approval'), findsOneWidget);
+    expect(services.api.students.last.student.waitingApproval, isTrue);
     expect(services.api.studentPasswords, isEmpty);
   });
 

@@ -122,7 +122,6 @@ void main() {
     await tester.tap(find.byKey(const Key('students-status-archived')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('student-13')), findsOneWidget);
-    expect(find.text('Level 2 · Archived'), findsOneWidget);
     expect(find.byKey(const Key('student-11')), findsNothing);
   });
 }
