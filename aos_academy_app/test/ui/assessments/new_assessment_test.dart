@@ -172,4 +172,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Level 5 has no divide questions.'), findsOneWidget);
   });
+
+  testWidgets('step 2 search filters by name or roll no and keeps ticks', (tester) async {
+    await openAssessments(tester);
+    await tester.tap(find.byKey(const Key('assessments-new')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('new-name')), 'Search check');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('new-next')));
+    await tester.pumpAndSettle();
+
+    // Tick student 13 (Anitha, R-13).
+    await tester.tap(find.byKey(const Key('new-student-13')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 picked'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('new-search')), 'R-16');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('new-student-13')), findsNothing);
+    expect(find.byKey(const Key('new-student-16')), findsOneWidget);
+    expect(find.textContaining('1 picked'), findsOneWidget, reason: 'tick survives search');
+
+    await tester.tap(find.byKey(const Key('new-search-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('new-student-13')), findsOneWidget);
+    expect(find.textContaining('1 picked'), findsOneWidget);
+  });
 }

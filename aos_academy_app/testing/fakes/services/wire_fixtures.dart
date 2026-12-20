@@ -326,6 +326,7 @@ abstract final class WireFixtures {
   static Map<String, dynamic> assessmentStudent(Student s) => {
         'id': s.id,
         'name': s.name,
+        'rollNo': s.rollNo,
         'level': s.level,
         'levelName': s.levelName,
       };

@@ -11,6 +11,7 @@ import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../view_models/promote_viewmodel.dart';
 import 'promote_dialog.dart';
@@ -70,8 +71,15 @@ class _Filters extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SearchBox(
+          fieldKey: const Key('promote-search'),
+          clearKey: const Key('promote-search-clear'),
+          hintText: 'Search name or roll no',
+          value: viewModel.searchQuery,
+          onChanged: viewModel.search,
+        ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space2, 0),
+          padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space2, 0),
           child: Row(
             children: [
               Expanded(
@@ -145,6 +153,10 @@ class _Body extends StatelessWidget {
     }
     final students = viewModel.students;
     if (students.isEmpty) {
+      final query = viewModel.searchQuery.trim();
+      if (query.isNotEmpty) {
+        return NoSearchMatches(query: query, onClear: () => viewModel.search(''));
+      }
       return Center(
         child: Text(
           viewModel.filter.isEmpty ? 'No students yet.' : 'No students match.',

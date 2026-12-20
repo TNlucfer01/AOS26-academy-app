@@ -14,6 +14,7 @@ import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
+import '../../core/ui/search_box.dart';
 
 class PromoteViewModel extends ChangeNotifier {
   PromoteViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
@@ -37,16 +38,29 @@ class PromoteViewModel extends ChangeNotifier {
   PromoteFilter _filter = const PromoteFilter();
   PromoteFilter get filter => _filter;
 
+  String _searchQuery = '';
+  String get searchQuery => _searchQuery;
+
+  void search(String text) {
+    if (text == _searchQuery) return;
+    _searchQuery = text;
+    notifyListeners();
+  }
+
   bool get loaded => load.loaded;
   String? get loadError => load.errorMessage;
-  List<PromoteStudent> get students => load.value?.students ?? const [];
+  List<PromoteStudent> get _allStudents => load.value?.students ?? const [];
+  List<PromoteStudent> get students => [
+        for (final s in _allStudents)
+          if (matchesStudentQuery(s.name, s.rollNo, _searchQuery)) s,
+      ];
   List<PromoteTest> get tests => load.value?.tests ?? const [];
 
   final Set<int> _ticked = {};
 
-  /// The ticked students, by id, in list order.
+  /// The ticked students, by id, in list order (including any hidden by search).
   List<PromoteStudent> get ticked => [
-        for (final s in students)
+        for (final s in _allStudents)
           if (_ticked.contains(s.id)) s,
       ];
 

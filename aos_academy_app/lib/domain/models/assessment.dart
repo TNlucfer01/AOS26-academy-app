@@ -65,16 +65,24 @@ class LevelMix {
 
 /// An active student the assessment can go to.
 class AssessmentStudent {
-  const AssessmentStudent({required this.id, required this.name, required this.level, required this.levelName});
+  const AssessmentStudent({
+    required this.id,
+    required this.name,
+    required this.level,
+    required this.levelName,
+    this.rollNo,
+  });
 
   final int id;
   final String name;
+  final String? rollNo;
   final int level;
   final String levelName;
 
   factory AssessmentStudent.fromJson(Map<String, dynamic> json) => AssessmentStudent(
         id: (json['id'] as num).toInt(),
         name: json['name'] as String,
+        rollNo: json['rollNo'] as String?,
         level: (json['level'] as num).toInt(),
         levelName: json['levelName'] as String,
       );

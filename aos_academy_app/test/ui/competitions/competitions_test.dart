@@ -86,4 +86,23 @@ void main() {
     // The list stays as it was; a failed refresh doesn't blank it.
     expect(find.byKey(const Key('competition-1')), findsOneWidget);
   });
+
+  testWidgets('competition registrations search filters by student name or roll no', (tester) async {
+    await openCompetitions(tester);
+    await tester.tap(find.byKey(const Key('competition-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('entry-1')), findsOneWidget);
+    expect(find.byKey(const Key('entry-2')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('competition-entries-search')), 'R-11');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('entry-1')), findsOneWidget);
+    expect(find.byKey(const Key('entry-2')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('competition-entries-search-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('entry-1')), findsOneWidget);
+    expect(find.byKey(const Key('entry-2')), findsOneWidget);
+  });
 }

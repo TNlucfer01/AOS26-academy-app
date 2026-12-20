@@ -11,6 +11,7 @@ import '../../../domain/models/payment.dart';
 import '../../../utils/command.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
+import '../../core/ui/search_box.dart';
 
 class CompetitionViewModel extends ChangeNotifier {
   CompetitionViewModel({
@@ -42,6 +43,20 @@ class CompetitionViewModel extends ChangeNotifier {
   List<Registration> get unpaid => entries?.unpaid ?? const [];
 
   CompetitionEntries? get entries => load.value;
+
+  String _searchQuery = '';
+  String get searchQuery => _searchQuery;
+
+  void search(String text) {
+    if (text == _searchQuery) return;
+    _searchQuery = text;
+    notifyListeners();
+  }
+
+  List<Registration> get registrations => [
+        for (final r in entries?.registrations ?? const <Registration>[])
+          if (matchesStudentQuery(r.studentName, r.rollNo, _searchQuery)) r,
+      ];
 
   String? get loadError => load.errorMessage;
 

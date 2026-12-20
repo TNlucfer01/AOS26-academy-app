@@ -14,6 +14,7 @@ import '../../core/ui/busy_label.dart';
 import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/new_assessment_viewmodel.dart';
@@ -202,6 +203,13 @@ class _Students extends StatelessWidget {
             vm.fieldError('studentIds')!,
             style: AppText.secondary.copyWith(color: AppColors.textDanger),
           ),
+        SearchBox(
+          fieldKey: const Key('new-search'),
+          clearKey: const Key('new-search-clear'),
+          hintText: 'Search name or roll no',
+          value: vm.searchQuery,
+          onChanged: vm.search,
+        ),
         LevelChipBar(
           choices: vm.levelChoices,
           selected: vm.levelFilter,
@@ -211,7 +219,9 @@ class _Students extends StatelessWidget {
         const Divider(),
         Expanded(
           child: students.isEmpty
-              ? const Center(child: Text('No active students at this level.', style: AppText.secondary))
+              ? (vm.searchQuery.trim().isNotEmpty
+                  ? NoSearchMatches(query: vm.searchQuery.trim(), onClear: () => vm.search(''))
+                  : const Center(child: Text('No active students at this level.', style: AppText.secondary)))
               : ListView.builder(
                   itemCount: students.length,
                   itemBuilder: (context, i) {

@@ -109,9 +109,16 @@ class NewAssessmentViewModel extends ChangeNotifier {
 
   Set<int> get picked => _draft.picked;
   int? get levelFilter => _draft.levelFilter;
+  String get searchQuery => _draft.searchQuery;
   List<LevelChoice> get levelChoices => _draft.levelChoices;
   List<AssessmentStudent> get students => _draft.students;
   int get creditsLeft => _draft.creditsLeft;
+
+  void search(String text) {
+    if (text == _draft.searchQuery) return;
+    _draft.searchQuery = text;
+    notifyListeners();
+  }
 
   void chooseLevel(int level) {
     _draft.chooseLevel(level);

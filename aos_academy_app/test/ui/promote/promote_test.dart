@@ -154,4 +154,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('family-messages-empty')), findsOneWidget);
   });
+
+  testWidgets('search filters by name or roll no and keeps ticks', (tester) async {
+    await openPromote(tester);
+
+    // Tick Anu (id 11, rollNo R-11).
+    await tester.tap(find.byKey(const Key('promote-student-11')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('promote-open')), findsOneWidget);
+    expect(find.text('1 ticked'), findsOneWidget);
+
+    // Search by another student's roll number so Anu is hidden.
+    await tester.enterText(find.byKey(const Key('promote-search')), 'R-13');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('promote-student-11')), findsNothing);
+    expect(find.byKey(const Key('promote-student-13')), findsOneWidget);
+    // Ticked bar stays visible because Anu is still ticked.
+    expect(find.text('1 ticked'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('promote-search-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('promote-student-11')), findsOneWidget);
+    expect(find.text('1 ticked'), findsOneWidget);
+  });
 }

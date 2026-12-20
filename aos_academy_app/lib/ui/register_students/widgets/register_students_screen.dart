@@ -15,6 +15,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../view_models/register_students_viewmodel.dart';
 
@@ -66,6 +67,13 @@ class RegisterStudentsScreen extends StatelessWidget {
               : Column(
                   children: [
                     _SlotForAll(viewModel: viewModel),
+                    SearchBox(
+                      fieldKey: const Key('register-search'),
+                      clearKey: const Key('register-search-clear'),
+                      hintText: 'Search name or roll no',
+                      value: viewModel.searchQuery,
+                      onChanged: viewModel.search,
+                    ),
                     _LevelChips(viewModel: viewModel),
                     const Divider(),
                     Expanded(child: _StudentList(viewModel: viewModel)),
@@ -131,6 +139,10 @@ class _StudentList extends StatelessWidget {
   Widget build(BuildContext context) {
     final students = viewModel.students;
     if (students.isEmpty) {
+      final query = viewModel.searchQuery.trim();
+      if (query.isNotEmpty) {
+        return NoSearchMatches(query: query, onClear: () => viewModel.search(''));
+      }
       return const Center(
         child: Text('No active students at this level.', key: Key('register-empty'), style: AppText.secondary),
       );

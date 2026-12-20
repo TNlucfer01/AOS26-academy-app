@@ -104,6 +104,14 @@ class _SearchBoxState extends State<SearchBox> {
   }
 }
 
+/// Matches a student (or registration) by name or roll number.
+bool matchesStudentQuery(String name, String? rollNo, String query) {
+  final needle = query.trim().toLowerCase();
+  if (needle.isEmpty) return true;
+  if (name.toLowerCase().contains(needle)) return true;
+  return rollNo != null && rollNo.toLowerCase().contains(needle);
+}
+
 /// Empty state when a search query matches nothing, with a Clear search button.
 class NoSearchMatches extends StatelessWidget {
   const NoSearchMatches({
