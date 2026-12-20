@@ -15,6 +15,7 @@ import '../../auth/login/view_models/login_viewmodel.dart';
 import '../../auth/login/widgets/login_screen.dart';
 import '../../core/ui/owned_viewmodel.dart';
 import '../../home/view_models/home_viewmodel.dart';
+import '../../promote/view_models/promote_viewmodel.dart';
 import '../../shell/view_models/shell_viewmodel.dart';
 import '../../students/view_models/students_viewmodel.dart';
 import '../../shell/widgets/app_shell.dart';
@@ -54,6 +55,9 @@ class AuthGate extends StatelessWidget {
             ChangeNotifierProvider(
               create: (context) => CompetitionsViewModel(competitionsRepository: context.read<CompetitionsRepository>()),
             ),
+            ChangeNotifierProvider(
+              create: (context) => PromoteViewModel(studentsRepository: context.read<StudentsRepository>()),
+            ),
           ],
           builder: (context, _) => AppShell(
             viewModel: context.read<ShellViewModel>(),
@@ -61,6 +65,7 @@ class AuthGate extends StatelessWidget {
             studentsViewModel: context.read<StudentsViewModel>(),
             assessmentsViewModel: context.read<AssessmentsViewModel>(),
             competitionsViewModel: context.read<CompetitionsViewModel>(),
+            promoteViewModel: context.read<PromoteViewModel>(),
           ),
         ),
       AuthStatus.offline => OwnedViewModel<OfflineViewModel>(

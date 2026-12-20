@@ -1,0 +1,160 @@
+// AOS26: Promote tab JSON routes for FakeApiClient (#21), with the same
+// rules as the server: marks are the average accuracy of the tests counted,
+// a student at Level 8 stops the whole promote, and an ended plan refuses.
+
+part of 'fake_api_client.dart';
+
+/// A message sent to a family, as the fake server keeps it.
+class FakeFamilyMessage {
+  FakeFamilyMessage({
+    required this.id,
+    required this.academyId,
+    required this.studentName,
+    required this.triggerWords,
+    this.channel = 'whatsapp',
+    this.recipient = '+919876543210',
+    this.status = 'sent',
+    DateTime? createdAt,
+  }) : createdAt = createdAt ?? DateTime.utc(2026, 12, 10, 5);
+
+  final int id;
+  final int academyId;
+  final String studentName;
+  final String triggerWords;
+  final String channel;
+  final String recipient;
+  final String status;
+  final DateTime createdAt;
+}
+
+mixin _FakePromote on _FakeApiBase {
+  /// The filters the Promote tab asked with, in order.
+  final List<Map<String, String>> promoteQueries = [];
+
+  /// Every Promote sent, in order.
+  final List<({List<int> studentIds, String reason})> promotes = [];
+
+  /// Messages sent to families, for every academy.
+  final List<FakeFamilyMessage> familyMessages = [];
+
+  http.Response? _routePromote(String method, String path, Map<String, String> query, Map<String, dynamic> body, FakeAcademy a) {
+    if (method == 'GET' && path == '/promote') {
+      promoteQueries.add(query);
+      final level = query['level'] == null ? null : int.tryParse(query['level']!);
+      final minAccuracy = query['minAccuracy'] == null ? null : num.tryParse(query['minAccuracy']!);
+      final testIds = (query['assessmentIds'] ?? '').split(',').where((v) => v.isNotEmpty).map(int.parse).toSet();
+      final rows = <Map<String, dynamic>>[];
+      for (final row in students) {
+        final s = row.student;
+        if (row.academyId != a.id || s.status != StudentStatus.active) continue;
+        if (level != null && s.level != level) continue;
+        final marks = [
+          for (final r in row.results)
+            if (r.accuracyPercent != null && (testIds.isEmpty || testIds.contains(r.assessmentId))) r.accuracyPercent!,
+        ];
+        final avg = marks.isEmpty ? null : marks.reduce((x, y) => x + y) / marks.length;
+        if (minAccuracy != null && (avg == null || avg < minAccuracy)) continue;
+        rows.add({
+          'id': s.id,
+          'name': s.name,
+          'rollNo': s.rollNo,
+          'level': s.level,
+          'levelName': s.levelName,
+          'averageAccuracy': avg,
+          'tests': marks.length,
+          'canPromote': s.level < 8,
+        });
+      }
+      return _jsonOk({
+        'data': rows,
+        'tests': [
+          for (final t in assessments)
+            if (t.academyId == a.id && t.status != AssessmentStatus.draft) {'id': t.id, 'name': t.name},
+        ],
+      });
+    }
+
+    if (method == 'POST' && path == '/promote') {
+      final studentIds = ((body['studentIds'] as List?) ?? const []).cast<num>().map((n) => n.toInt()).toList();
+      final reason = body['reason'] as String? ?? '';
+      if (studentIds.isEmpty) {
+        return _jsonError(400, ApiErrorCodes.required, 'Choose at least one student.', field: 'studentIds');
+      }
+      if (reason.trim().isEmpty) {
+        return _jsonError(400, ApiErrorCodes.required, 'Say why they are promoted.', field: 'reason');
+      }
+      if (a.standing == 'expired') return _notActive('promote students');
+      final rows = students.where((s) => s.academyId == a.id && studentIds.contains(s.student.id)).toList();
+      if (rows.length != studentIds.toSet().length) {
+        return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
+      }
+      final atTop = rows.where((r) => r.student.level >= 8).toList();
+      if (atTop.isNotEmpty) {
+        return _jsonError(
+          409,
+          'TOP_LEVEL',
+          '${atTop.map((r) => r.student.name).join(', ')} ${atTop.length == 1 ? 'is' : 'are'} already at Level 8, the top level.',
+          field: 'studentIds',
+        );
+      }
+      promotes.add((studentIds: studentIds, reason: reason));
+      final promoted = <Map<String, dynamic>>[];
+      for (final row in rows) {
+        final s = row.student;
+        final to = s.level + 1;
+        row.levelHistory.insert(
+          0,
+          LevelChange(fromLevelName: s.levelName, toLevelName: levelNameOf(to), changedAt: DateTime(2027, 1, 12), note: reason),
+        );
+        row.certificates = [
+          StudentCertificate(
+            id: 900 + s.id,
+            title: 'Promoted to ${levelNameOf(to)}',
+            levelName: levelNameOf(to),
+            createdAt: DateTime.utc(2027, 1, 12),
+          ),
+          ...row.certificates,
+        ];
+        row.student = Student(
+          id: s.id,
+          name: s.name,
+          level: to,
+          levelName: levelNameOf(to),
+          status: s.status,
+          statusWords: s.statusWords,
+          rollNo: s.rollNo,
+        );
+        promoted.add({
+          'id': s.id,
+          'name': s.name,
+          'fromLevel': s.level,
+          'toLevel': to,
+          'fromLevelName': s.levelName,
+          'toLevelName': levelNameOf(to),
+        });
+      }
+      return _jsonOk({'promoted': promoted});
+    }
+
+    if (method == 'GET' && path == '/promote/messages') {
+      return _jsonOk({
+        'data': [
+          for (final m in familyMessages)
+            if (m.academyId == a.id)
+              {
+                'id': m.id,
+                'studentId': 0,
+                'studentName': m.studentName,
+                'trigger': 'assessment_sent',
+                'triggerWords': m.triggerWords,
+                'channel': m.channel,
+                'recipient': m.recipient,
+                'status': m.status,
+                'createdAt': m.createdAt.toIso8601String(),
+              },
+        ],
+      });
+    }
+    return null;
+  }
+}

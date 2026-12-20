@@ -11,6 +11,9 @@ abstract final class Routes {
   static const plan = '/plan';
   static const addStudent = '/students/add';
 
+  /// Messages sent to the academy's families (#21), from the Promote tab.
+  static const familyMessages = '/promote/messages';
+
   /// A student's page, e.g. `/students/42`.
   static String student(int id) => '/students/$id';
 

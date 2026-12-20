@@ -1,0 +1,154 @@
+// AOS26: the Promote tab (ticket #21): students with their marks, the
+// filters, a promote and the log of messages sent to families. The system
+// never promotes on its own (D-6).
+
+import 'level.dart';
+
+/// Marks (the lowest average accuracy %), several tests and one level.
+class PromoteFilter {
+  const PromoteFilter({this.level, this.minAccuracy, this.assessmentIds = const {}});
+
+  final int? level;
+  final int? minAccuracy;
+  final Set<int> assessmentIds;
+
+  bool get isEmpty => level == null && minAccuracy == null && assessmentIds.isEmpty;
+
+  Map<String, String> toQuery() => {
+        if (level != null) 'level': '$level',
+        if (minAccuracy != null) 'minAccuracy': '$minAccuracy',
+        if (assessmentIds.isNotEmpty) 'assessmentIds': (assessmentIds.toList()..sort()).join(','),
+      };
+
+  PromoteFilter copyWith({int? Function()? level, int? Function()? minAccuracy, Set<int>? assessmentIds}) =>
+      PromoteFilter(
+        level: level == null ? this.level : level(),
+        minAccuracy: minAccuracy == null ? this.minAccuracy : minAccuracy(),
+        assessmentIds: assessmentIds ?? this.assessmentIds,
+      );
+}
+
+class PromoteStudent {
+  const PromoteStudent({
+    required this.id,
+    required this.name,
+    required this.level,
+    required this.levelName,
+    required this.tests,
+    required this.canPromote,
+    this.rollNo,
+    this.averageAccuracy,
+  });
+
+  final int id;
+  final String name;
+  final String? rollNo;
+  final int level;
+  final String levelName;
+
+  /// Average accuracy % over the tests counted, or null with no tests.
+  final double? averageAccuracy;
+  final int tests;
+
+  /// False at Level 8, the top level.
+  final bool canPromote;
+
+  factory PromoteStudent.fromJson(Map<String, dynamic> json) {
+    final level = (json['level'] as num).toInt();
+    return PromoteStudent(
+      id: (json['id'] as num).toInt(),
+      name: json['name'] as String,
+      rollNo: json['rollNo'] as String?,
+      level: level,
+      levelName: json['levelName'] as String? ?? levelNameOf(level),
+      averageAccuracy: (json['averageAccuracy'] as num?)?.toDouble(),
+      tests: (json['tests'] as num?)?.toInt() ?? 0,
+      canPromote: json['canPromote'] as bool? ?? true,
+    );
+  }
+}
+
+/// A test the Tests filter offers.
+class PromoteTest {
+  const PromoteTest({required this.id, required this.name});
+
+  final int id;
+  final String name;
+
+  factory PromoteTest.fromJson(Map<String, dynamic> json) =>
+      PromoteTest(id: (json['id'] as num).toInt(), name: json['name'] as String);
+}
+
+class PromoteList {
+  const PromoteList({required this.students, required this.tests});
+
+  final List<PromoteStudent> students;
+  final List<PromoteTest> tests;
+
+  factory PromoteList.fromJson(Map<String, dynamic> json) => PromoteList(
+        students: [
+          for (final s in json['data'] as List<dynamic>) PromoteStudent.fromJson(s as Map<String, dynamic>),
+        ],
+        tests: [
+          for (final t in (json['tests'] as List<dynamic>? ?? const [])) PromoteTest.fromJson(t as Map<String, dynamic>),
+        ],
+      );
+}
+
+/// One student after Promote: the old and the new level.
+class Promoted {
+  const Promoted({required this.id, required this.name, required this.fromLevelName, required this.toLevelName});
+
+  final int id;
+  final String name;
+  final String fromLevelName;
+  final String toLevelName;
+
+  factory Promoted.fromJson(Map<String, dynamic> json) => Promoted(
+        id: (json['id'] as num).toInt(),
+        name: json['name'] as String,
+        fromLevelName: json['fromLevelName'] as String,
+        toLevelName: json['toLevelName'] as String,
+      );
+}
+
+/// A message sent to a student's family (the notification log).
+class FamilyMessage {
+  const FamilyMessage({
+    required this.id,
+    required this.studentName,
+    required this.triggerWords,
+    required this.channel,
+    required this.recipient,
+    required this.status,
+    required this.createdAt,
+  });
+
+  final int id;
+  final String studentName;
+
+  /// The server's words for what the message was ("Assessment sent").
+  final String triggerWords;
+
+  /// email | whatsapp
+  final String channel;
+  final String recipient;
+
+  /// sending | sent | failed
+  final String status;
+  final DateTime createdAt;
+
+  bool get failed => status == 'failed';
+
+  String get channelWords => channel == 'whatsapp' ? 'WhatsApp' : 'Email';
+
+  factory FamilyMessage.fromJson(Map<String, dynamic> json) => FamilyMessage(
+        id: (json['id'] as num).toInt(),
+        studentName: json['studentName'] as String? ?? '',
+        triggerWords: json['triggerWords'] as String? ?? json['trigger'] as String,
+        channel: json['channel'] as String,
+        recipient: json['recipient'] as String? ?? '',
+        status: json['status'] as String,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+}

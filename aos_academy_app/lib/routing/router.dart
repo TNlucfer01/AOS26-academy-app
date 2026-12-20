@@ -27,6 +27,8 @@ import '../ui/competitions/widgets/competition_screen.dart';
 import '../ui/core/ui/owned_viewmodel.dart';
 import '../ui/edit_student/view_models/edit_student_viewmodel.dart';
 import '../ui/edit_student/widgets/edit_student_screen.dart';
+import '../ui/family_messages/view_models/family_messages_viewmodel.dart';
+import '../ui/family_messages/widgets/family_messages_screen.dart';
 import '../ui/new_assessment/view_models/new_assessment_viewmodel.dart';
 import '../ui/new_assessment/widgets/new_assessment_screen.dart';
 import '../ui/payment/view_models/payment_viewmodel.dart';
@@ -120,6 +122,13 @@ final List<_RouteEntry> _routes = [
     requiresLogin: false,
   ),
   _exactRoute<void>(Routes.plan, (_, _) => const PlanScreen()),
+  _exactRoute<void>(
+    Routes.familyMessages,
+    (context, _) => OwnedViewModel(
+      create: (c) => FamilyMessagesViewModel(studentsRepository: c.read<StudentsRepository>()),
+      builder: (vm) => FamilyMessagesScreen(viewModel: vm),
+    ),
+  ),
   _exactRoute<void>(
     Routes.addStudent,
     (context, _) => OwnedViewModel(

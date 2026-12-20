@@ -1,0 +1,217 @@
+// AOS26: the Promote tab (ticket #21): filters for marks, several tests and
+// one level, rows to tick, and Promote with a confirm dialog that lists the
+// ticked students and takes one reason. The log of messages sent to
+// families opens from here.
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../domain/models/promote.dart';
+import '../../../routing/routes.dart';
+import '../../../utils/text.dart';
+import '../../core/themes/app_theme.dart';
+import '../../core/ui/async_load_view.dart';
+import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/snackbar.dart';
+import '../view_models/promote_viewmodel.dart';
+import 'promote_dialog.dart';
+
+/// "80% average over 2 tests", or "No tests yet".
+String marksWords(PromoteStudent s) {
+  final avg = s.averageAccuracy;
+  if (avg == null || s.tests == 0) return 'No tests yet';
+  final shown = avg == avg.roundToDouble() ? avg.toStringAsFixed(0) : avg.toStringAsFixed(1);
+  return '$shown% average over ${plural(s.tests, 'test')}';
+}
+
+/// "Asha promoted to Level 3." or "3 students promoted."
+String promotedWords(List<Promoted> promoted) => promoted.length == 1
+    ? '${promoted.single.name} promoted to ${promoted.single.toLevelName}.'
+    : '${plural(promoted.length, 'student')} promoted.';
+
+class PromoteScreen extends StatelessWidget {
+  const PromoteScreen({super.key, required this.viewModel});
+
+  final PromoteViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([viewModel, viewModel.load]),
+      builder: (context, _) => Column(
+        children: [
+          _Filters(viewModel: viewModel),
+          const Divider(),
+          Expanded(child: _Body(viewModel: viewModel)),
+          if (viewModel.ticked.isNotEmpty) _PromoteBar(viewModel: viewModel),
+        ],
+      ),
+    );
+  }
+}
+
+class _Filters extends StatelessWidget {
+  const _Filters({required this.viewModel});
+
+  final PromoteViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = viewModel.filter;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space2, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<int?>(
+                  key: const Key('promote-marks'),
+                  initialValue: f.minAccuracy,
+                  decoration: const InputDecoration(labelText: 'Marks'),
+                  items: [
+                    const DropdownMenuItem<int?>(value: null, child: Text('Any marks')),
+                    for (final m in PromoteViewModel.marksChoices)
+                      DropdownMenuItem<int?>(value: m, child: Text('$m% or more')),
+                  ],
+                  onChanged: viewModel.chooseMarks,
+                ),
+              ),
+              const SizedBox(width: AppSizes.space2),
+              TextButton.icon(
+                key: const Key('promote-messages'),
+                onPressed: () => Navigator.of(context).pushNamed(Routes.familyMessages),
+                icon: const Icon(Icons.forum_outlined),
+                label: const Text('Messages'),
+              ),
+            ],
+          ),
+        ),
+        if (viewModel.tests.isNotEmpty)
+          SizedBox(
+            height: AppSizes.buttonHeight,
+            child: ListView(
+              key: const Key('promote-tests'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space1),
+              children: [
+                for (final t in viewModel.tests) ...[
+                  FilterChip(
+                    key: Key('promote-test-${t.id}'),
+                    label: Text(t.name),
+                    selected: f.assessmentIds.contains(t.id),
+                    onSelected: (_) => viewModel.toggleTest(t.id),
+                  ),
+                  const SizedBox(width: AppSizes.space2),
+                ],
+              ],
+            ),
+          ),
+        LevelChipBar(
+          choices: viewModel.levelChoices,
+          selected: f.level,
+          keyPrefix: 'promote-level',
+          onSelected: viewModel.chooseLevel,
+        ),
+      ],
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.viewModel});
+
+  final PromoteViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!viewModel.loaded) {
+      return AsyncLoadView(
+        running: viewModel.load.running,
+        error: viewModel.loadError,
+        retryKey: const Key('promote-retry'),
+        onRetry: viewModel.load.execute,
+      );
+    }
+    final students = viewModel.students;
+    if (students.isEmpty) {
+      return Center(
+        child: Text(
+          viewModel.filter.isEmpty ? 'No students yet.' : 'No students match.',
+          key: const Key('promote-empty'),
+          style: AppText.secondary,
+        ),
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: viewModel.load.execute,
+      child: ListView.separated(
+        itemCount: students.length,
+        separatorBuilder: (_, _) => const Divider(),
+        itemBuilder: (context, i) {
+          final s = students[i];
+          return CheckboxListTile(
+            key: Key('promote-student-${s.id}'),
+            value: viewModel.isTicked(s.id),
+            onChanged: s.canPromote ? (_) => viewModel.toggle(s) : null,
+            title: Text(s.name, style: AppText.label),
+            subtitle: Text(
+              s.canPromote ? '${s.levelName} · ${marksWords(s)}' : '${s.levelName}, the top level · ${marksWords(s)}',
+              style: AppText.secondary,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Shown while students are ticked: how many, and Promote.
+class _PromoteBar extends StatelessWidget {
+  const _PromoteBar({required this.viewModel});
+
+  final PromoteViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = viewModel.ticked.length;
+    return Material(
+      color: AppColors.bgSurface,
+      elevation: 4,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSizes.space2, AppSizes.space2, AppSizes.space4, AppSizes.space2),
+          child: Row(
+            key: const Key('promote-bar'),
+            children: [
+              IconButton(
+                key: const Key('promote-clear'),
+                tooltip: 'Untick all',
+                icon: const Icon(Icons.close),
+                onPressed: viewModel.clearTicks,
+              ),
+              Expanded(child: Text('$count ticked', style: AppText.label)),
+              FilledButton(
+                key: const Key('promote-open'),
+                // The theme makes buttons full width; inside a Row it must size to its text.
+                style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+                onPressed: () => _promote(context, viewModel),
+                child: const Text('Promote'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _promote(BuildContext context, PromoteViewModel viewModel) async {
+  final promoted = await showDialog<List<Promoted>>(
+    context: context,
+    builder: (_) => PromoteDialog(viewModel: viewModel),
+  );
+  if (promoted == null || !context.mounted) return;
+  showMessage(context, promotedWords(promoted));
+}

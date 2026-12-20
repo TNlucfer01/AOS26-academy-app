@@ -1,6 +1,7 @@
 // AOS26: the academy's students from the backend. The server narrows every
 // list to the logged-in academy (#2).
 
+import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
@@ -40,4 +41,14 @@ class StudentsRepositoryRemote extends StudentsRepository with NotifyOnOk {
   @override
   Future<Result<int>> changeLevel(List<int> studentIds, {required int toLevel, required String reason}) =>
       notifyOnOk(_api.changeLevel(studentIds, toLevel: toLevel, reason: reason));
+
+  @override
+  Future<Result<PromoteList>> getPromoteList(PromoteFilter filter) => _api.getPromoteList(filter);
+
+  @override
+  Future<Result<List<Promoted>>> promote(List<int> studentIds, {required String reason}) =>
+      notifyOnOk(_api.promote(studentIds, reason: reason));
+
+  @override
+  Future<Result<List<FamilyMessage>>> getFamilyMessages() => _api.getFamilyMessages();
 }
