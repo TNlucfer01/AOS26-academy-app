@@ -39,6 +39,8 @@ void main() {
     await logInAsSri(tester);
     await openProfile(tester);
 
+    await tester.scrollUntilVisible(find.byKey(const Key('profile-logout')), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();
     expect(find.text('Academy login'), findsOneWidget);

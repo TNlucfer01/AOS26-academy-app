@@ -72,11 +72,19 @@ mixin _FakePromote on _FakeApiBase {
           'canPromote': s.level < 8,
         });
       }
+      final academyTests = [
+        for (final t in assessments)
+          if (t.academyId == a.id && t.status != AssessmentStatus.draft) t,
+      ]..sort((x, y) => (y.endsAt ?? DateTime(0)).compareTo(x.endsAt ?? DateTime(0)));
       return _jsonOk({
         'data': rows,
         'tests': [
-          for (final t in assessments)
-            if (t.academyId == a.id && t.status != AssessmentStatus.draft) {'id': t.id, 'name': t.name},
+          for (final t in academyTests)
+            {
+              'id': t.id,
+              'name': t.name,
+              if (t.endsAt != null) 'sentAt': t.endsAt!.toUtc().toIso8601String(),
+            },
         ],
       });
     }

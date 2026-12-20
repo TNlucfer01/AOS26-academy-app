@@ -74,6 +74,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('profile-icon')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('profile-logout')), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();
 
@@ -110,6 +112,8 @@ void main() {
     expect(find.byKey(const Key('profile-icon')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('profile-icon')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('profile-logout')), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();

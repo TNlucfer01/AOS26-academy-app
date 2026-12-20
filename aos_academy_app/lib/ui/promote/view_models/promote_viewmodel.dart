@@ -56,6 +56,17 @@ class PromoteViewModel extends ChangeNotifier {
       ];
   List<PromoteTest> get tests => load.value?.tests ?? const [];
 
+  List<PromoteTest> get testsNewestFirst {
+    final list = [...tests];
+    list.sort((a, b) {
+      if (a.sentAt == null && b.sentAt == null) return 0;
+      if (a.sentAt == null) return 1;
+      if (b.sentAt == null) return -1;
+      return b.sentAt!.compareTo(a.sentAt!);
+    });
+    return list;
+  }
+
   final Set<int> _ticked = {};
 
   /// The ticked students, by id, in list order (including any hidden by search).
@@ -89,6 +100,8 @@ class PromoteViewModel extends ChangeNotifier {
     if (!next.remove(assessmentId)) next.add(assessmentId);
     _apply(_filter.copyWith(assessmentIds: next));
   }
+
+  void setTests(Set<int> assessmentIds) => _apply(_filter.copyWith(assessmentIds: Set.unmodifiable(assessmentIds)));
 
   void clearFilters() => _apply(const PromoteFilter());
 

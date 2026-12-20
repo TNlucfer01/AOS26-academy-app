@@ -1,12 +1,14 @@
 // AOS26: widget tests for the Promote tab (ticket #21) and the log of
 // messages sent to families, against the fake API (seam 2).
 
+import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
 import '../../../testing/fakes/services/fake_api_client.dart';
+import '../../../testing/models/fake_assessments.dart';
 import '../../../testing/models/fake_students.dart';
 
 void main() {
@@ -56,9 +58,13 @@ void main() {
     expect(find.text('Anu'), findsOneWidget);
     expect(find.text('Anitha'), findsNothing, reason: 'no tests, so no marks');
 
+    await tester.tap(find.byKey(const Key('promote-tests')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('promote-test-9')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('promote-test-10')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('promote-tests-done')));
     await tester.pumpAndSettle();
     expect(services.api.promoteQueries.last, {'minAccuracy': '80', 'assessmentIds': '9,10'});
 
@@ -131,28 +137,79 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget, reason: 'Renew opens Renew');
   });
 
-  testWidgets("Messages shows what was sent to this academy's families", (tester) async {
+  testWidgets("Messages sent opens from Profile with search; Promote has no log link", (tester) async {
     services.api.familyMessages.addAll([
       FakeFamilyMessage(id: 1, academyId: 1, studentName: 'Anu', triggerWords: 'Assessment sent'),
       FakeFamilyMessage(id: 2, academyId: 1, studentName: 'Anitha', triggerWords: 'Assessment reminder', status: 'failed'),
       FakeFamilyMessage(id: 3, academyId: 2, studentName: 'Arun', triggerWords: 'Assessment sent'),
     ]);
     await openPromote(tester);
-    await tester.tap(find.byKey(const Key('promote-messages')));
+    expect(find.byKey(const Key('promote-messages')), findsNothing);
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
+    await tester.pumpAndSettle();
+    await openProfile(tester);
+    await tester.tap(find.byKey(const Key('profile-messages')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Messages to families'), findsOneWidget);
+    expect(find.text('Messages sent'), findsOneWidget);
     expect(find.text('Assessment sent · Anu'), findsOneWidget);
     expect(find.text('Assessment reminder · Anitha'), findsOneWidget);
     expect(find.textContaining('Not sent'), findsOneWidget);
     expect(find.textContaining('Arun'), findsNothing, reason: "another academy's message");
+
+    await tester.enterText(find.byKey(const Key('family-messages-search')), 'Anitha');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.text('Assessment sent · Anu'), findsNothing);
+    expect(find.text('Assessment reminder · Anitha'), findsOneWidget);
   });
 
   testWidgets('with no messages yet the log says so', (tester) async {
-    await openPromote(tester);
-    await tester.tap(find.byKey(const Key('promote-messages')));
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await openProfile(tester);
+    await tester.tap(find.byKey(const Key('profile-messages')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('family-messages-empty')), findsOneWidget);
+  });
+
+  testWidgets('test picker searches by name and Last 3 tests picks newest three', (tester) async {
+    services.api.assessments.addAll([
+      FakeAssessment(
+        id: 11,
+        academyId: 1,
+        name: 'Monthly Nov',
+        status: AssessmentStatus.closed,
+        endsAt: DateTime.utc(2026, 11, 10, 14, 30),
+      ),
+      FakeAssessment(
+        id: 12,
+        academyId: 1,
+        name: 'Monthly Dec',
+        status: AssessmentStatus.closed,
+        endsAt: DateTime.utc(2026, 12, 20, 14, 30),
+      ),
+    ]);
+    await openPromote(tester);
+    await tester.tap(find.byKey(const Key('promote-tests')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('promote-tests-search')), 'Monthly');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('promote-test-12')), findsOneWidget);
+    expect(find.byKey(const Key('promote-test-11')), findsOneWidget);
+    expect(find.byKey(const Key('promote-test-9')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('promote-tests-search-clear')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('promote-tests-last3')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('promote-tests-done')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tests (3)'), findsOneWidget);
+    // Newest 3 are 10 (2027-01-18), 12 (2026-12-20), 9 (2026-12-10).
+    expect(services.api.promoteQueries.last['assessmentIds'], '9,10,12');
   });
 
   testWidgets('search filters by name or roll no and keeps ticks', (tester) async {

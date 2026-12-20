@@ -79,13 +79,17 @@ class PromoteStudent {
 
 /// A test the Tests filter offers.
 class PromoteTest {
-  const PromoteTest({required this.id, required this.name});
+  const PromoteTest({required this.id, required this.name, this.sentAt});
 
   final int id;
   final String name;
+  final DateTime? sentAt;
 
-  factory PromoteTest.fromJson(Map<String, dynamic> json) =>
-      PromoteTest(id: (json['id'] as num).toInt(), name: json['name'] as String);
+  factory PromoteTest.fromJson(Map<String, dynamic> json) => PromoteTest(
+        id: (json['id'] as num).toInt(),
+        name: json['name'] as String,
+        sentAt: json['sentAt'] == null ? null : DateTime.parse(json['sentAt'] as String),
+      );
 }
 
 class PromoteList {
