@@ -3,6 +3,7 @@
 // against the corresponding model's `fromJson` in `test/testing/wire_fixtures_test.dart`.
 
 import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/domain/models/attempt_review.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/domain/models/level.dart';
@@ -178,6 +179,7 @@ abstract final class WireFixtures {
         'results': [
           for (final r in row.results)
             {
+              'attemptId': r.attemptId,
               'assessmentId': r.assessmentId,
               'name': r.name,
               'takenAt': r.takenAt.toUtc().toIso8601String(),
@@ -402,6 +404,7 @@ abstract final class WireFixtures {
           for (final (i, s) in rows.indexed)
             {
               'rank': i + 1,
+              'attemptId': t.attemptIdFor(s.id),
               'studentId': s.id,
               'name': s.name,
               'marksWords': '${t.results[s.id]!.score}/${t.results[s.id]!.outOf}',
@@ -435,4 +438,51 @@ abstract final class WireFixtures {
       ],
     };
   }
+
+  /// The server's words for each question type (backend words.js QUESTION_TYPE_WORDS).
+  static const _typeWords = {'add_sub': 'Add/sub', 'multiply': 'Multiply', 'divide': 'Divide'};
+
+  /// GET /attempts/:id (#82, AD-22): the backend's attemptReview shape.
+  /// outOf is the paper's length and byType lists only the types on the
+  /// paper, in add_sub, multiply, divide order, as the server works them out.
+  static Map<String, dynamic> attemptReview(FakeAttemptReview r) => {
+        'attempt': {
+          'id': r.id,
+          'assessmentId': r.assessmentId,
+          'assessmentName': r.assessmentName,
+          'studentId': r.studentId,
+          'studentName': r.studentName,
+          'level': r.level,
+          'levelName': levelNameOf(r.level),
+          'autoSubmitted': r.autoSubmitted,
+          'score': r.score,
+          'outOf': r.questions.length,
+          'accuracyPercent': r.accuracyPercent,
+          'timeTakenSeconds': r.timeTakenSeconds,
+          'rank': r.rank,
+          'rankWords': r.rank == null ? null : 'Rank ${r.rank} in ${levelNameOf(r.level)}',
+        },
+        'byType': [
+          for (final type in _typeWords.keys)
+            if (r.questions.any((q) => q.type == type))
+              {
+                'type': type,
+                'typeWords': _typeWords[type],
+                'right': r.questions.where((q) => q.type == type && q.result == AttemptQuestionResult.right).length,
+                'total': r.questions.where((q) => q.type == type).length,
+              },
+        ],
+        'questions': [
+          for (final q in r.questions)
+            {
+              'position': q.position,
+              'type': q.type,
+              'numbers': q.numbers,
+              'rightAnswer': q.rightAnswer,
+              'answerGiven': q.answerGiven,
+              'result': q.result.wire,
+              'timeTakenMs': q.timeTakenMs,
+            },
+        ],
+      };
 }

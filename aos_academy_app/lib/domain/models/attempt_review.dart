@@ -1,37 +1,45 @@
-// AOS26: Attempt review (AD-22, #82): one assessment attempt question by
-// question, with totals by type and the slowest 3 marked.
+// AOS26: Attempt review (AD-22, #82): one handed-in assessment attempt
+// question by question, with totals by type. Matches the backend's
+// GET /api/academy/attempts/:id. The server decides right / wrong / skipped;
+// the app only words the sum and picks the slowest 3 (a view choice).
 
-enum AttemptQuestionStatus {
+/// Right, wrong or skipped, as the server decided it.
+enum AttemptQuestionResult {
   right('right'),
   wrong('wrong'),
   skipped('skipped');
 
-  const AttemptQuestionStatus(this.wire);
+  const AttemptQuestionResult(this.wire);
   final String wire;
 
-  static AttemptQuestionStatus fromWire(String? raw) => switch (raw) {
-        'right' => AttemptQuestionStatus.right,
-        'wrong' => AttemptQuestionStatus.wrong,
-        _ => AttemptQuestionStatus.skipped,
+  /// Anything else is shown as skipped, never as right.
+  static AttemptQuestionResult fromWire(String? raw) => switch (raw) {
+        'right' => AttemptQuestionResult.right,
+        'wrong' => AttemptQuestionResult.wrong,
+        _ => AttemptQuestionResult.skipped,
       };
 }
 
+/// "49", "0.75", "-8": whole numbers without ".0".
+String formatAnswerNumber(num n) => n == n.truncate() ? n.truncate().toString() : n.toString();
+
+/// Right out of total for one question type, with the server's words.
 class AttemptTypeSummary {
   const AttemptTypeSummary({
     required this.type,
-    required this.label,
+    required this.typeWords,
     required this.right,
     required this.total,
   });
 
   final String type;
-  final String label;
+  final String typeWords;
   final int right;
   final int total;
 
   factory AttemptTypeSummary.fromJson(Map<String, dynamic> json) => AttemptTypeSummary(
         type: json['type'] as String,
-        label: json['label'] as String,
+        typeWords: json['typeWords'] as String? ?? json['type'] as String,
         right: (json['right'] as num).toInt(),
         total: (json['total'] as num).toInt(),
       );
@@ -39,37 +47,50 @@ class AttemptTypeSummary {
 
 class AttemptQuestion {
   const AttemptQuestion({
-    required this.id,
     required this.position,
     required this.type,
-    required this.sum,
+    required this.numbers,
     required this.rightAnswer,
-    required this.status,
-    required this.timeTakenMs,
-    required this.slow,
+    required this.result,
     this.answerGiven,
+    this.timeTakenMs,
   });
 
-  final int id;
   final int position;
   final String type;
-  final String sum;
-  final String rightAnswer;
-  final String? answerGiven;
-  final AttemptQuestionStatus status;
-  final int timeTakenMs;
-  final bool slow;
+  final List<num> numbers;
+  final num rightAnswer;
+
+  /// Null when the student gave no answer.
+  final num? answerGiven;
+  final AttemptQuestionResult result;
+
+  /// Null when there is no answer row (the student never reached it).
+  final int? timeTakenMs;
+
+  /// The sum as the student saw it: add/sub numbers are signed, so
+  /// [45, 12, -8] reads "45 + 12 - 8"; multiply "34 × 7"; divide "96 ÷ 8".
+  String get sum {
+    if (numbers.isEmpty) return '';
+    if (type == 'multiply' || type == 'divide') {
+      final sign = type == 'multiply' ? '×' : '÷';
+      return numbers.map(formatAnswerNumber).join(' $sign ');
+    }
+    final out = StringBuffer(formatAnswerNumber(numbers.first));
+    for (final n in numbers.skip(1)) {
+      out.write(n < 0 ? ' - ${formatAnswerNumber(-n)}' : ' + ${formatAnswerNumber(n)}');
+    }
+    return out.toString();
+  }
 
   factory AttemptQuestion.fromJson(Map<String, dynamic> json) => AttemptQuestion(
-        id: (json['id'] as num).toInt(),
         position: (json['position'] as num).toInt(),
         type: json['type'] as String,
-        sum: json['sum'] as String,
-        rightAnswer: json['rightAnswer'] as String,
-        answerGiven: json['answerGiven'] as String?,
-        status: AttemptQuestionStatus.fromWire(json['status'] as String?),
-        timeTakenMs: (json['timeTakenMs'] as num?)?.toInt() ?? 0,
-        slow: json['slow'] as bool? ?? false,
+        numbers: [for (final n in (json['numbers'] as List<dynamic>?) ?? const []) n as num],
+        rightAnswer: json['rightAnswer'] as num,
+        answerGiven: json['answerGiven'] as num?,
+        result: AttemptQuestionResult.fromWire(json['result'] as String?),
+        timeTakenMs: (json['timeTakenMs'] as num?)?.toInt(),
       );
 }
 
@@ -82,14 +103,15 @@ class AttemptReview {
     required this.studentName,
     required this.level,
     required this.levelName,
-    required this.score,
     required this.outOf,
-    required this.rank,
-    required this.rankWords,
     required this.byType,
     required this.questions,
+    this.score,
     this.accuracyPercent,
     this.timeTakenSeconds,
+    this.rank,
+    this.rankWords,
+    this.autoSubmitted = false,
   });
 
   final int attemptId;
@@ -99,12 +121,15 @@ class AttemptReview {
   final String studentName;
   final int level;
   final String levelName;
-  final int score;
+  final int? score;
   final int outOf;
   final double? accuracyPercent;
   final int? timeTakenSeconds;
-  final int rank;
-  final String rankWords;
+  final int? rank;
+
+  /// "Rank 1 in Level 2", from the server; null when not ranked.
+  final String? rankWords;
+  final bool autoSubmitted;
   final List<AttemptTypeSummary> byType;
   final List<AttemptQuestion> questions;
 
@@ -118,12 +143,13 @@ class AttemptReview {
       studentName: attempt['studentName'] as String,
       level: (attempt['level'] as num).toInt(),
       levelName: attempt['levelName'] as String,
-      score: (attempt['score'] as num).toInt(),
+      score: (attempt['score'] as num?)?.toInt(),
       outOf: (attempt['outOf'] as num).toInt(),
       accuracyPercent: (attempt['accuracyPercent'] as num?)?.toDouble(),
       timeTakenSeconds: (attempt['timeTakenSeconds'] as num?)?.toInt(),
-      rank: (attempt['rank'] as num).toInt(),
-      rankWords: attempt['rankWords'] as String,
+      rank: (attempt['rank'] as num?)?.toInt(),
+      rankWords: attempt['rankWords'] as String?,
+      autoSubmitted: attempt['autoSubmitted'] as bool? ?? false,
       byType: [
         for (final t in (json['byType'] as List<dynamic>?) ?? const [])
           AttemptTypeSummary.fromJson(t as Map<String, dynamic>),
