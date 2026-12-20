@@ -89,6 +89,8 @@ void main() {
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
     await openProfile(tester);
+    await tester.scrollUntilVisible(find.byKey(const Key('profile-logout')), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();
 
