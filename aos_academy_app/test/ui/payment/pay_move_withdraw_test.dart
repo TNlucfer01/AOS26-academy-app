@@ -194,6 +194,9 @@ void main() {
     await tester.tap(find.byKey(const Key('register-student-14')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('register-pay')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 student · ₹150 in total.\nThe payment link opens next.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('register-pay-confirm')));
     await pumpWaiting(tester);
 
     expect(find.text('Waiting for payment'), findsOneWidget);

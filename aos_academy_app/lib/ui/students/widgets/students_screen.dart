@@ -203,9 +203,55 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// Approve a waiting student from its row (#9): the login shows once, or the
-/// server's refusal with its ways out.
+/// Approve a waiting student from its row (#9) after confirming: the login
+/// shows once, or the server's refusal with its ways out.
 Future<void> _approve(BuildContext context, StudentsViewModel viewModel, Student student) async {
+  final email = await viewModel.loginEmailOf(student.id);
+  if (!context.mounted) return;
+  final sendTo = switch (email) {
+    null => 'The login will be emailed to the parent email on file.',
+    '' => 'There is no parent email on file, so the login will not be sent. It shows once here for you to share.',
+    _ => 'The login will be emailed to $email.',
+  };
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      key: const Key('approve-confirm-dialog'),
+      title: Text('Approve ${student.name}?'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            student.rollNo != null && student.rollNo!.isNotEmpty
+                ? '${student.levelName} · Roll ${student.rollNo}'
+                : student.levelName,
+            style: AppText.label,
+          ),
+          const SizedBox(height: AppSizes.space2),
+          const Text(
+            'This will activate the student account and generate a one-time login password.',
+            style: AppText.body,
+          ),
+          const SizedBox(height: AppSizes.space2),
+          Text(sendTo, key: const Key('approve-send-to'), style: AppText.label),
+        ],
+      ),
+      actions: [
+        TextButton(
+          key: const Key('approve-cancel'),
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('approve-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Approve'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
   await viewModel.approve.execute(student.id);
   if (!context.mounted) return;
   switch (viewModel.approve.result) {

@@ -25,6 +25,29 @@ class RegisterStudentsScreen extends StatelessWidget {
   final RegisterStudentsViewModel viewModel;
 
   Future<void> _register(BuildContext context, {required bool payNow}) async {
+    if (payNow) {
+      // One last look at the count and total before seats are taken and the payment link opens.
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          key: const Key('register-pay-confirm-dialog'),
+          title: const Text('Register and pay?'),
+          content: Text(
+            '${plural(viewModel.count, 'student')} · ${formatRupees(viewModel.totalPaise)} in total.\n'
+            'The payment link opens next.',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+            FilledButton(
+              key: const Key('register-pay-confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text('Pay ${formatRupees(viewModel.totalPaise)}'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !context.mounted) return;
+    }
     await viewModel.register.execute();
     if (!context.mounted) return;
     final saved = viewModel.register.result;
@@ -234,7 +257,8 @@ class _Footer extends StatelessWidget {
                 onPressed: viewModel.canRegister && !viewModel.pay.running ? () => onRegister(true) : null,
                 child: BusyLabel(
                   busy: viewModel.register.running || viewModel.pay.running,
-                  label: 'Register and pay ${formatRupees(viewModel.totalPaise)}',
+                  // No "₹0" before anyone is picked.
+                  label: count == 0 ? 'Register and pay' : 'Register and pay ${formatRupees(viewModel.totalPaise)}',
                 ),
               ),
               const SizedBox(height: AppSizes.space2),

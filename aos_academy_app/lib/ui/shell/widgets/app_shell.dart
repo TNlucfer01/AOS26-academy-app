@@ -93,6 +93,11 @@ class AppShell extends StatelessWidget {
         bottomNavigationBar: NavigationBar(
           selectedIndex: viewModel.tabIndex,
           onDestinationSelected: viewModel.selectTab,
+          // Under 360 px five labels wrap into each other; the filled icon, pill and
+          // app bar title still name the tab, and a long press shows its label.
+          labelBehavior: MediaQuery.sizeOf(context).width < 360
+              ? NavigationDestinationLabelBehavior.alwaysHide
+              : NavigationDestinationLabelBehavior.alwaysShow,
           destinations: [
             for (final tab in appTabs)
               NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.selectedIcon), label: tab.label),

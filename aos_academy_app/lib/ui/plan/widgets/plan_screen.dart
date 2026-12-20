@@ -41,6 +41,7 @@ class PlanScreen extends StatelessWidget {
               running: viewModel.load.running,
               error: viewModel.loadError,
               retryKey: const Key('plan-retry'),
+              loadingMessage: 'Loading plan and payments...',
               onRetry: viewModel.load.execute,
             );
           }

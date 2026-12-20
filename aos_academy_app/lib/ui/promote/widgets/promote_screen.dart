@@ -127,6 +127,82 @@ class _Filters extends StatelessWidget {
           keyPrefix: 'promote-level',
           onSelected: viewModel.chooseLevel,
         ),
+        // Wraps onto more lines on narrow screens instead of clipping the last preset.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
+          child: Wrap(
+            spacing: AppSizes.space2,
+            children: [
+              if (!f.isEmpty)
+                ActionChip(
+                  key: const Key('promote-save-preset'),
+                  avatar: const Icon(Icons.bookmark_add_outlined, size: 16),
+                  label: const Text('Save preset'),
+                  onPressed: () => _savePreset(context, viewModel),
+                ),
+              for (final preset in viewModel.presets)
+                InputChip(
+                  key: Key('promote-preset-${preset.id}'),
+                  label: Text(preset.name),
+                  onPressed: () => viewModel.applyPreset(preset),
+                  onDeleted: preset.builtIn ? null : () => viewModel.deletePreset(preset.id),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Future<void> _savePreset(BuildContext context, PromoteViewModel viewModel) async {
+  final name = await showDialog<String>(
+    context: context,
+    builder: (context) => const _SavePresetDialog(),
+  );
+  if (name != null && name.trim().isNotEmpty) {
+    viewModel.saveCurrentPreset(name);
+  }
+}
+
+class _SavePresetDialog extends StatefulWidget {
+  const _SavePresetDialog();
+
+  @override
+  State<_SavePresetDialog> createState() => _SavePresetDialogState();
+}
+
+class _SavePresetDialogState extends State<_SavePresetDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      key: const Key('promote-save-preset-dialog'),
+      title: const Text('Save promotion preset'),
+      content: TextField(
+        key: const Key('promote-preset-name'),
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'Preset name', hintText: 'e.g. Level 2 honours'),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('promote-preset-cancel'),
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('promote-preset-save'),
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('Save'),
+        ),
       ],
     );
   }
@@ -161,20 +237,43 @@ class _Body extends StatelessWidget {
         ),
       );
     }
+    final eligible = viewModel.eligibleStudents;
     return RefreshIndicator(
       onRefresh: viewModel.load.execute,
-      child: ListView.separated(
-        itemCount: students.length,
-        separatorBuilder: (_, _) => const Divider(),
-        itemBuilder: (context, i) {
-          final s = students[i];
-          return CheckboxListTile(
-            key: Key('promote-student-${s.id}'),
-            value: viewModel.isTicked(s.id),
-            onChanged: s.canPromote ? (_) => viewModel.toggle(s) : null,
-            title: Text(s.name, style: AppText.label),
-          );
-        },
+      child: Column(
+        children: [
+          if (eligible.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space1),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text('${eligible.length} eligible', style: AppText.secondary),
+                  ),
+                  TextButton(
+                    key: const Key('promote-select-all'),
+                    onPressed: viewModel.toggleAllVisible,
+                    child: Text(viewModel.allVisibleTicked ? 'Deselect all' : 'Select all'),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: ListView.separated(
+              itemCount: students.length,
+              separatorBuilder: (_, _) => const Divider(),
+              itemBuilder: (context, i) {
+                final s = students[i];
+                return CheckboxListTile(
+                  key: Key('promote-student-${s.id}'),
+                  value: viewModel.isTicked(s.id),
+                  onChanged: s.canPromote ? (_) => viewModel.toggle(s) : null,
+                  title: Text(s.name, style: AppText.label),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

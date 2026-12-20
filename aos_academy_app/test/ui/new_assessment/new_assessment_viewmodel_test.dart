@@ -83,6 +83,12 @@ void main() {
     expect(form.canGoOn(), isFalse);
     form.name = 'Quiz';
     expect(form.canGoOn(), isTrue);
+    form.timeLimitMinutes = -1;
+    expect(form.canGoOn(), isFalse);
+    form.timeLimitMinutes = 0;
+    expect(form.canGoOn(), isFalse);
+    form.timeLimitMinutes = 15;
+    expect(form.canGoOn(), isTrue);
     form.next();
     expect(form.step, 1);
 

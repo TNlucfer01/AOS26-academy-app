@@ -22,21 +22,25 @@ class ChangePasswordViewModel extends ChangeNotifier {
 
   ApiException? get error => save.apiError;
 
-  /// The message for one field ('currentPassword', 'newPassword', 'repeat').
-  String? fieldError(String field) => save.fieldError(field);
+  Map<String, String> _local = {};
 
-  Future<Result<void>> _save(PasswordChange c) async {
-    if (c.current.isEmpty) {
-      return const Result.failure(
-        ApiException.invalid(field: 'currentPassword', message: 'Enter your current password.'),
-      );
-    }
-    if (c.next != c.repeat) {
-      return const Result.failure(ApiException.invalid(field: 'repeat', message: "The two passwords don't match."));
-    }
-    // Length and "not the same as now" are checked by the server, in its words.
-    return _auth.changePassword(currentPassword: c.current, newPassword: c.next);
+  /// The message for one field ('currentPassword', 'newPassword', 'repeat').
+  String? fieldError(String field) => _local[field] ?? save.fieldError(field);
+
+  /// Shows every local problem at once; only a clean form goes to the server.
+  void submit(PasswordChange c) {
+    _local = {
+      if (c.current.isEmpty) 'currentPassword': 'Enter your current password.',
+      if (c.next.isEmpty) 'newPassword': 'Enter a new password.',
+      if (c.next != c.repeat) 'repeat': "The two passwords don't match.",
+    };
+    notifyListeners();
+    if (_local.isEmpty) save.execute(c);
   }
+
+  // Length and "not the same as now" are checked by the server, in its words.
+  Future<Result<void>> _save(PasswordChange c) =>
+      _auth.changePassword(currentPassword: c.current, newPassword: c.next);
 
   @override
   void dispose() {
