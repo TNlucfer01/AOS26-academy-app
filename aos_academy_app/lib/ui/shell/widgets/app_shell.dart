@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../routing/routes.dart';
+import '../../core/themes/app_theme.dart';
 import '../../core/ui/expired_banner.dart';
 import '../../assessments/view_models/assessments_viewmodel.dart';
 import '../../assessments/widgets/assessments_screen.dart';
@@ -43,7 +44,9 @@ class AppShell extends StatelessWidget {
       listenable: viewModel,
       builder: (context, _) => Scaffold(
         appBar: AppBar(
-          title: Text(viewModel.onHome ? viewModel.academyName : appTabs[viewModel.tabIndex].label),
+          title: viewModel.onHome
+              ? _HomeTitle(name: viewModel.academyName, logo: viewModel.logo)
+              : Text(appTabs[viewModel.tabIndex].label),
           actions: [
             if (viewModel.onHome)
               IconButton(
@@ -84,6 +87,42 @@ class AppShell extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Home's header: the academy's logo, when it has one, beside its name (A-01).
+class _HomeTitle extends StatelessWidget {
+  const _HomeTitle({required this.name, required this.logo});
+
+  final String name;
+  final Uint8List? logo;
+
+  static const _logoSize = AppSizes.space8;
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = this.logo;
+    if (logo == null) return Text(name);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppSizes.radius),
+          child: Image.memory(
+            logo,
+            key: const Key('home-logo'),
+            width: _logoSize,
+            height: _logoSize,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            semanticLabel: '$name logo',
+            errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+          ),
+        ),
+        const SizedBox(width: AppSizes.space3),
+        Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
+      ],
     );
   }
 }

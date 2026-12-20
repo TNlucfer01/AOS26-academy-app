@@ -65,4 +65,46 @@ void main() {
     await _pumpMicrotasks();
     expect(api.homeCalls, before + 3);
   });
+
+  test('HomeRepository loads the logo once per login and forgets it on Log out', () async {
+    final api = FakeApiClient();
+    api.academies.first.logoUrl = 'data:image/png;base64,iVBORw0KGgo=';
+    final tokens = FakeTokenStorageService();
+    final links = FakeExternalLinkService();
+    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
+    final students = StudentsRepositoryRemote(apiClient: api);
+    final competitions = CompetitionsRepositoryRemote(apiClient: api, links: links);
+    final assessments = AssessmentsRepositoryRemote(apiClient: api);
+    final home = HomeRepositoryRemote(
+      apiClient: api,
+      authRepository: auth,
+      studentsRepository: students,
+      assessmentsRepository: assessments,
+      competitionsRepository: competitions,
+    );
+    addTearDown(() {
+      home.dispose();
+      assessments.dispose();
+      competitions.dispose();
+      students.dispose();
+      auth.dispose();
+    });
+
+    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await home.refresh();
+    await home.refresh();
+    await _pumpMicrotasks();
+    expect(home.logo, isNotNull);
+    expect(home.logo!.take(4), [0x89, 0x50, 0x4E, 0x47], reason: 'the data URL is decoded to the PNG bytes');
+    expect(api.logoCalls, 1);
+
+    await auth.logout();
+    await _pumpMicrotasks();
+    expect(home.logo, isNull);
+
+    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    await home.refresh();
+    await _pumpMicrotasks();
+    expect(api.logoCalls, 2, reason: 'a new login loads the logo again');
+  });
 }

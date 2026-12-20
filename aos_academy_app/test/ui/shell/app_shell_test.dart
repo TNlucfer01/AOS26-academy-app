@@ -8,6 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
 
+const _onePixelPng =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
 void main() {
   late FakeServices services;
 
@@ -25,6 +28,32 @@ void main() {
     expect(find.byKey(const Key('profile-icon')), findsOneWidget);
     expect(find.text('Sri Abacus'), findsOneWidget, reason: 'Home shows the academy name');
     expect(services.tokens.token, isNotNull, reason: 'the token is kept on the phone');
+  });
+
+  testWidgets('Home shows the academy logo beside the name when it has one', (tester) async {
+    services.api.academies.first.logoUrl = _onePixelPng;
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+
+    expect(find.byKey(const Key('home-logo')), findsOneWidget);
+    expect(find.text('Sri Abacus'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-logo')), findsNothing, reason: 'other tabs show their own title');
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-logo')), findsOneWidget);
+    expect(services.api.logoCalls, 1, reason: 'the logo loads once per login, not on every refresh');
+  });
+
+  testWidgets('Home shows the name alone when the academy has no logo', (tester) async {
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+
+    expect(find.byKey(const Key('home-logo')), findsNothing);
+    expect(find.text('Sri Abacus'), findsOneWidget);
   });
 
   testWidgets('each tab opens; the profile icon is on Home only', (tester) async {

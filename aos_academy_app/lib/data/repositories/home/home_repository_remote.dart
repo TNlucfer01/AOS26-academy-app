@@ -1,6 +1,8 @@
 // AOS26: Home's summary and activity from the backend, kept fresh when
 // students, assessments, or competitions change, and forgotten on Log out so
-// another academy never sees the last one's tiles.
+// another academy never sees the last one's tiles or logo.
+
+import 'dart:typed_data';
 
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
@@ -38,6 +40,8 @@ class HomeRepositoryRemote extends HomeRepository {
 
   HomeSummary? _summary;
   HomeActivity? _activity;
+  Uint8List? _logo;
+  bool _logoLoaded = false;
 
   @override
   HomeSummary? get summary => _summary;
@@ -46,7 +50,11 @@ class HomeRepositoryRemote extends HomeRepository {
   HomeActivity? get activity => _activity;
 
   @override
+  Uint8List? get logo => _logo;
+
+  @override
   Future<Result<HomeSummary>> refresh() async {
+    if (!_logoLoaded) _loadLogo();
     final results = await (_api.getHome(), _api.getHomeActivity()).wait;
     var changed = false;
     if (results.$1 case Ok(:final value)) {
@@ -71,14 +79,42 @@ class HomeRepositoryRemote extends HomeRepository {
     return result;
   }
 
+  Future<void> _loadLogo() async {
+    _logoLoaded = true;
+    final result = await _api.getLogo();
+    if (_auth.status != AuthStatus.loggedIn) return;
+    switch (result) {
+      case Ok(:final value):
+        final bytes = _decodeLogo(value);
+        if (bytes == null) return;
+        _logo = bytes;
+        notifyListeners();
+      case Failure():
+        // Try again on the next refresh; the header just shows the name.
+        _logoLoaded = false;
+    }
+  }
+
+  static Uint8List? _decodeLogo(String? url) {
+    if (url == null || url.isEmpty) return null;
+    try {
+      return UriData.parse(url).contentAsBytes();
+    } on FormatException {
+      return null;
+    }
+  }
+
   void _onPeerChanged() {
     if (_auth.status == AuthStatus.loggedIn) refresh();
   }
 
   void _onAuthChanged() {
-    if (_auth.status != AuthStatus.loggedIn && (_summary != null || _activity != null)) {
+    if (_auth.status == AuthStatus.loggedIn) return;
+    _logoLoaded = false;
+    if (_summary != null || _activity != null || _logo != null) {
       _summary = null;
       _activity = null;
+      _logo = null;
       notifyListeners();
     }
   }

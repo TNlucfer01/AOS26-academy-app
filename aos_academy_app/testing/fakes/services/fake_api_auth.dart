@@ -6,6 +6,7 @@ mixin _FakeAuth on _FakeApiBase {
   /// Emails a reset link was asked for, whether or not they exist.
   final List<String> resetRequests = [];
   int homeCalls = 0;
+  int logoCalls = 0;
 
   /// Set to make only the Home activity call fail (the tiles still load).
   bool activityFails = false;
@@ -80,6 +81,11 @@ mixin _FakeAuth on _FakeApiBase {
         return _jsonError(500, ApiErrorCodes.serverError, 'Something went wrong.');
       }
       return _jsonOk({'activity': WireFixtures.homeActivity(a.activity)});
+    }
+
+    if (method == 'GET' && path == '/profile/logo') {
+      logoCalls += 1;
+      return _jsonOk({'logoUrl': a.logoUrl});
     }
 
     if (method == 'GET' && path == '/profile') {

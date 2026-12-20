@@ -23,6 +23,9 @@ class ShellViewModel extends ChangeNotifier {
 
   String get academyName => _auth.academy?.name ?? 'Home';
 
+  /// The academy's logo for the Home header, or null to show the name alone.
+  Uint8List? get logo => _home.logo;
+
   /// The server's expired words, or null while the plan runs. Before Home has
   /// loaded, the login's own standing says whether it has ended.
   String? get expiredMessage {
