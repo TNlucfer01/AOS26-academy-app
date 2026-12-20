@@ -15,6 +15,7 @@ import '../../../domain/models/assessment.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../domain/models/payment.dart';
+import '../../../domain/models/plan.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/student.dart';
@@ -123,6 +124,9 @@ class ApiClient {
         '/promote/messages',
         (json) => [for (final m in json['data'] as List<dynamic>) FamilyMessage.fromJson(m as Map<String, dynamic>)],
       );
+
+  /// GET /api/academy/plan (#22): the plan, credit history and payments.
+  Future<Result<PlanPage>> getPlan() => _get('/plan', PlanPage.fromJson);
 
   /// GET /api/academy/competitions (#13).
   Future<Result<List<Competition>>> getCompetitions() => _get(

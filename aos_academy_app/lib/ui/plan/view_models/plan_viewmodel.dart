@@ -1,0 +1,32 @@
+// AOS26: A-15 Plan and payments (ticket #22): the package, end date,
+// students used and limit, credits left with their history, and the
+// payments. Renew (#23), Change package and add-ons (#24) start here.
+
+import 'package:flutter/foundation.dart';
+
+import '../../../data/repositories/plan/plan_repository.dart';
+import '../../../domain/models/plan.dart';
+import '../../../utils/screen_loader.dart';
+import '../../core/command_api_error.dart';
+
+class PlanViewModel extends ChangeNotifier {
+  PlanViewModel({required PlanRepository planRepository}) : _plan = planRepository {
+    load = ScreenLoader<PlanPage>(_plan.getPlan, reloadOn: _plan);
+  }
+
+  final PlanRepository _plan;
+
+  late final ScreenLoader<PlanPage> load;
+
+  bool get loaded => load.loaded;
+  String? get loadError => load.errorMessage;
+  PlanSummary? get plan => load.value?.plan;
+  List<CreditChange> get creditHistory => load.value?.creditHistory ?? const [];
+  List<PlanPayment> get payments => load.value?.payments ?? const [];
+
+  @override
+  void dispose() {
+    load.dispose();
+    super.dispose();
+  }
+}

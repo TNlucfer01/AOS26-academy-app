@@ -16,6 +16,8 @@ import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/competitions/competitions_repository_remote.dart';
 import '../data/repositories/home/home_repository.dart';
 import '../data/repositories/home/home_repository_remote.dart';
+import '../data/repositories/plan/plan_repository.dart';
+import '../data/repositories/plan/plan_repository_remote.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../data/repositories/students/students_repository_remote.dart';
 import '../data/services/api/api_client.dart';
@@ -49,6 +51,9 @@ List<SingleChildWidget> repositories() => [
       ),
       ChangeNotifierProvider<AssessmentsRepository>(
         create: (context) => AssessmentsRepositoryRemote(apiClient: context.read<ApiClient>()),
+      ),
+      ChangeNotifierProvider<PlanRepository>(
+        create: (context) => PlanRepositoryRemote(apiClient: context.read<ApiClient>()),
       ),
       ChangeNotifierProvider<HomeRepository>(
         create: (context) => HomeRepositoryRemote(

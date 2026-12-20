@@ -1,18 +1,187 @@
-// AOS26: Plan and payments (A-15). Renew on Home and on the expired banner
-// opens this; its content comes with tickets #22 to #24.
+// AOS26: A-15 Plan and payments (ticket #22), opened from Profile, from
+// Renew on Home and the expired banner, and from a refusal's ways out.
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/ui/tab_placeholder.dart';
+import '../../../domain/models/plan.dart';
+import '../../../utils/dates.dart';
+import '../../../utils/money.dart';
+import '../../core/themes/app_theme.dart';
+import '../../core/ui/async_load_view.dart';
+import '../../core/ui/warning_box.dart';
+import '../view_models/plan_viewmodel.dart';
+
+/// "+200" or "-1".
+String creditChangeWords(int change) => change > 0 ? '+$change' : '$change';
 
 class PlanScreen extends StatelessWidget {
-  const PlanScreen({super.key});
+  const PlanScreen({super.key, required this.viewModel});
+
+  final PlanViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Plan and payments')),
-      body: const TabPlaceholder(label: 'Plan and payments'),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([viewModel, viewModel.load]),
+        builder: (context, _) {
+          final plan = viewModel.plan;
+          if (plan == null) {
+            return AsyncLoadView(
+              running: viewModel.load.running,
+              error: viewModel.loadError,
+              retryKey: const Key('plan-retry'),
+              onRetry: viewModel.load.execute,
+            );
+          }
+          return RefreshIndicator(
+            onRefresh: viewModel.load.execute,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSizes.space4),
+              children: [
+                _PlanCard(plan: plan),
+                const SizedBox(height: AppSizes.space6),
+                const Text('Credit history', style: AppText.heading),
+                const SizedBox(height: AppSizes.space2),
+                if (viewModel.creditHistory.isEmpty)
+                  const Text('No credit changes yet.', key: Key('plan-credits-empty'), style: AppText.secondary)
+                else
+                  for (final h in viewModel.creditHistory) _CreditRow(change: h),
+                const SizedBox(height: AppSizes.space6),
+                const Text('Payments', style: AppText.heading),
+                const SizedBox(height: AppSizes.space2),
+                if (viewModel.payments.isEmpty)
+                  const Text('No payments yet.', key: Key('plan-payments-empty'), style: AppText.secondary)
+                else
+                  for (final p in viewModel.payments) _PaymentRow(payment: p),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({required this.plan});
+
+  final PlanSummary plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final ends = plan.planEndsAt;
+    final warning = plan.expiredMessage ?? plan.planWarning;
+    return Card(
+      key: const Key('plan-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSizes.space4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(plan.packageName ?? 'No package yet', key: const Key('plan-package'), style: AppText.heading),
+            const SizedBox(height: AppSizes.space1),
+            if (ends != null)
+              Text(
+                plan.expired ? 'Ended on ${formatDay(ends)}' : 'Ends on ${formatDay(ends)}',
+                key: const Key('plan-ends'),
+                style: AppText.secondary,
+              ),
+            const SizedBox(height: AppSizes.space4),
+            _Fact(
+              label: 'Students',
+              value: '${plan.studentsUsed} of ${plan.studentLimit}',
+              factKey: const Key('plan-students'),
+            ),
+            _Fact(
+              label: 'Credits left',
+              value: '${plan.creditsLeft} of ${plan.creditsTotal}',
+              factKey: const Key('plan-credits'),
+            ),
+            Text(
+              plan.creditsHeld > 0
+                  ? '${plan.creditsUsed} used, ${plan.creditsHeld} held by running assessments'
+                  : '${plan.creditsUsed} used',
+              key: const Key('plan-credits-used'),
+              style: AppText.secondary,
+            ),
+            if (warning != null) ...[
+              const SizedBox(height: AppSizes.space4),
+              WarningBox(
+                key: const Key('plan-warning'),
+                child: Text(warning, style: AppText.body.copyWith(color: AppColors.textWarningStrong)),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value, required this.factKey});
+
+  final String label;
+  final String value;
+  final Key factKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSizes.space2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: AppText.secondary)),
+          Text(value, key: factKey, style: AppText.label),
+        ],
+      ),
+    );
+  }
+}
+
+class _CreditRow extends StatelessWidget {
+  const _CreditRow({required this.change});
+
+  final CreditChange change;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      key: Key('plan-credit-${change.id}'),
+      contentPadding: EdgeInsets.zero,
+      title: Text(change.reasonText, style: AppText.body),
+      subtitle: Text('${formatDay(change.createdAt)} · ${change.balanceAfter} left', style: AppText.secondary),
+      trailing: Text(
+        creditChangeWords(change.change),
+        style: AppText.label.copyWith(color: change.change > 0 ? AppColors.textSuccess : AppColors.textSecondary),
+      ),
+    );
+  }
+}
+
+class _PaymentRow extends StatelessWidget {
+  const _PaymentRow({required this.payment});
+
+  final PlanPayment payment;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = payment.isPaid
+        ? AppColors.textSuccess
+        : payment.isPending
+            ? AppColors.textWarning
+            : AppColors.textDanger;
+    return ListTile(
+      key: Key('plan-payment-${payment.id}'),
+      contentPadding: EdgeInsets.zero,
+      title: Text(payment.description, style: AppText.body),
+      subtitle: Text(
+        '${formatDay(payment.paidAt ?? payment.createdAt)} · ${payment.statusWords}',
+        style: AppText.secondary.copyWith(color: color),
+      ),
+      trailing: Text(formatRupees(payment.amountPaise), style: AppText.label),
     );
   }
 }

@@ -36,6 +36,11 @@ class FakeAcademy {
   DateTime planEndsAt = DateTime.utc(2027, 1, 31);
   String? planWarning;
 
+  // Plan and payments (#22)
+  int packageId = 1;
+  String packageName = 'Standard';
+  int creditsHeld = 0;
+
   // Home activity (#7)
   HomeActivity activity = const HomeActivity();
 
