@@ -251,7 +251,7 @@ class SendResult {
   /// One credit per student, held until each takes it or it closes.
   final int creditsHeld;
 
-  /// Messages to parents that went (WhatsApp and email).
+  /// In-app messages to families that went (#98).
   final int messagesSent;
 
   factory SendResult.fromJson(Map<String, dynamic> json) => SendResult(

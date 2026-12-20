@@ -1,5 +1,6 @@
 // AOS26: Messages to families (ticket #21): what the server sent, to whom,
-// how and when, newest first.
+// how and when, newest first. An in-app message (#98) says Seen or Not seen
+// instead of an address.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +30,7 @@ class FamilyMessagesScreen extends StatelessWidget {
               onRetry: viewModel.load.execute,
             );
           }
-          if (viewModel.allMessages.isEmpty) {
+          if (viewModel.noneSent) {
             return const Center(
               child: Text('No messages sent yet.', key: Key('family-messages-empty'), style: AppText.secondary),
             );
@@ -62,7 +63,9 @@ class FamilyMessagesScreen extends StatelessWidget {
                               key: Key('family-message-${m.id}'),
                               title: Text('${m.triggerWords} · ${m.studentName}', style: AppText.label),
                               subtitle: Text(
-                                '${m.channelWords} to ${m.recipient} · ${formatDayTime(m.createdAt)}'
+                                // In-app: "In-app · Not seen"; Email/WhatsApp: "Email to x".
+                                '${m.seenWords != null ? '${m.channelWords} · ${m.seenWords}' : '${m.channelWords} to ${m.recipient}'}'
+                                ' · ${formatDayTime(m.createdAt)}'
                                 '${m.failed ? ' · Not sent' : ''}',
                                 style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
                               ),

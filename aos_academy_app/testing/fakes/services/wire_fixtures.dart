@@ -391,7 +391,8 @@ abstract final class WireFixtures {
   static Map<String, dynamic> sendResult(Map<String, dynamic> assessmentMap, int creditsHeld) => {
         'assessment': assessmentMap,
         'creditsHeld': creditsHeld,
-        'messages': {'sent': creditsHeld},
+        // Send goes in-app to every picked student (#98), so each one counts.
+        'messages': {'sent': creditsHeld, 'failed': 0},
       };
 
   static Map<String, dynamic> assessmentResults(
