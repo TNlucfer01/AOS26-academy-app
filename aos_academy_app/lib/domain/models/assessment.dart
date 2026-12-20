@@ -284,6 +284,7 @@ class ResultRow {
     required this.studentId,
     required this.name,
     required this.marksWords,
+    this.rollNo,
     this.timeTakenSeconds,
   });
 
@@ -294,6 +295,7 @@ class ResultRow {
   final int attemptId;
   final int studentId;
   final String name;
+  final String? rollNo;
 
   /// "46/50", from the server.
   final String marksWords;
@@ -304,6 +306,7 @@ class ResultRow {
         attemptId: (json['attemptId'] as num).toInt(),
         studentId: (json['studentId'] as num).toInt(),
         name: json['name'] as String,
+        rollNo: json['rollNo'] as String?,
         marksWords: json['marksWords'] as String,
         timeTakenSeconds: (json['timeTakenSeconds'] as num?)?.toInt(),
       );
@@ -324,10 +327,17 @@ class LevelResults {
 }
 
 class NotTaken {
-  const NotTaken({required this.studentId, required this.name, required this.levelName, this.started = false});
+  const NotTaken({
+    required this.studentId,
+    required this.name,
+    required this.levelName,
+    this.rollNo,
+    this.started = false,
+  });
 
   final int studentId;
   final String name;
+  final String? rollNo;
   final String levelName;
 
   /// Taking it now (#20): only those who haven't started can be removed.
@@ -336,12 +346,13 @@ class NotTaken {
   factory NotTaken.fromJson(Map<String, dynamic> json) => NotTaken(
         studentId: (json['studentId'] as num).toInt(),
         name: json['name'] as String,
+        rollNo: json['rollNo'] as String?,
         levelName: json['levelName'] as String,
         started: json['started'] as bool? ?? false,
       );
 }
 
-/// A-12 Assessment results (#18): by level, ranked, and Not taken yet.
+/// A-12 Assessment results (#18, #96): tiles, by level, ranked, and Not taken yet.
 class AssessmentResults {
   const AssessmentResults({
     required this.id,
@@ -352,6 +363,10 @@ class AssessmentResults {
     required this.assigned,
     this.endsAt,
     this.average,
+    this.averageWords,
+    this.best,
+    this.bestWords,
+    this.averageTimeSeconds,
     this.levels = const [],
     this.notTaken = const [],
   });
@@ -364,6 +379,10 @@ class AssessmentResults {
   final int took;
   final int assigned;
   final double? average;
+  final String? averageWords;
+  final int? best;
+  final String? bestWords;
+  final int? averageTimeSeconds;
   final List<LevelResults> levels;
   final List<NotTaken> notTaken;
 
@@ -386,6 +405,10 @@ class AssessmentResults {
       took: (json['took'] as num).toInt(),
       assigned: (json['assigned'] as num).toInt(),
       average: (json['average'] as num?)?.toDouble(),
+      averageWords: json['averageWords'] as String?,
+      best: (json['best'] as num?)?.toInt(),
+      bestWords: json['bestWords'] as String?,
+      averageTimeSeconds: (json['averageTimeSeconds'] as num?)?.toInt(),
       levels: [for (final l in json['levels'] as List<dynamic>) LevelResults.fromJson(l as Map<String, dynamic>)],
       notTaken: [for (final n in json['notTaken'] as List<dynamic>) NotTaken.fromJson(n as Map<String, dynamic>)],
     );

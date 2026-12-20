@@ -13,8 +13,9 @@ import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
+import '../../core/search_query.dart';
 
-class AssessmentResultsViewModel extends ChangeNotifier {
+class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   AssessmentResultsViewModel({required AssessmentsRepository assessmentsRepository, required this.assessmentId})
       : _assessments = assessmentsRepository {
     load = ScreenLoader<AssessmentResults>(
@@ -60,6 +61,25 @@ class AssessmentResultsViewModel extends ChangeNotifier {
   AssessmentResults? get results => load.value;
 
   String? get loadError => load.errorMessage;
+
+  List<LevelResults> get filteredLevels {
+    final all = results?.levels ?? const <LevelResults>[];
+    final q = searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return all;
+    return [
+      for (final level in all)
+        if (_matchingRows(level.rows, q) case final rows when rows.isNotEmpty)
+          LevelResults(level: level.level, levelName: level.levelName, rows: rows),
+    ];
+  }
+
+  bool get hasNoSearchMatches =>
+      searchQuery.trim().isNotEmpty && filteredLevels.isEmpty && (results?.levels.isNotEmpty ?? false);
+
+  static List<ResultRow> _matchingRows(List<ResultRow> rows, String q) => [
+        for (final row in rows)
+          if (row.name.toLowerCase().contains(q) || (row.rollNo?.toLowerCase().contains(q) ?? false)) row,
+      ];
 
   Future<Result<int>> _close() async => switch (await _assessments.close(assessmentId)) {
         Ok(:final value) => Result.ok(value.creditsReturned),
