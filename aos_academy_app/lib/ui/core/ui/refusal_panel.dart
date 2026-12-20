@@ -1,7 +1,9 @@
 // AOS26: a refusal from the server with its ways out (#9 onward): at the
 // student limit Buy add-on and Change package, with an ended plan Renew.
-// Each opens Plan and payments, where those actions live (#22 to #24).
-// A screen can handle an offer itself, like Remove students at Send (#17).
+// Each opens its own screen, as in the prototype (A-08 to A-06: Buy add-on,
+// Change package, Renew). An offer with no screen of its own opens Plan and
+// payments. A screen can handle an offer itself, like Remove students at
+// Send (#17).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +32,13 @@ class RefusalPanel extends StatelessWidget {
     'renew': 'Renew',
   };
 
+  /// The screen each offer opens.
+  static const _routes = {
+    'buy_addon': Routes.addons,
+    'change_package': Routes.changePackage,
+    'renew': Routes.renew,
+  };
+
   @override
   Widget build(BuildContext context) {
     final visibleOffers = [
@@ -51,7 +60,8 @@ class RefusalPanel extends StatelessWidget {
                 for (final offer in visibleOffers)
                   OutlinedButton(
                     key: Key('offer-$offer'),
-                    onPressed: handled[offer]?.onPressed ?? () => Navigator.of(context).pushNamed(Routes.plan),
+                    onPressed: handled[offer]?.onPressed ??
+                        () => Navigator.of(context).pushNamed(_routes[offer] ?? Routes.plan),
                     child: Text(handled[offer]?.label ?? _labels[offer]!),
                   ),
               ],

@@ -15,6 +15,10 @@ class CompetitionsRepositoryRemote extends CompetitionsRepository with NotifyOnO
   final ApiClient _api;
   final ExternalLinkService _links;
 
+  /// Links opened since the app started, by payment id. Not saved: after a
+  /// restart the Waiting screen keeps checking, without Open link again.
+  final Map<int, Uri> _paymentLinks = {};
+
   @override
   Future<Result<List<Competition>>> getCompetitions() => _api.getCompetitions();
 
@@ -37,6 +41,7 @@ class CompetitionsRepositoryRemote extends CompetitionsRepository with NotifyOnO
   Future<Result<PayLink>> payAndOpen(int competitionId, List<int> registrationIds) async {
     final result = await pay(competitionId, registrationIds);
     if (result case Ok(:final value)) {
+      rememberPaymentLink(value.paymentId, value.url);
       final opened = await _links.openOverApp(value.url);
       if (!opened) {
         return const Result.failure(
@@ -54,6 +59,21 @@ class CompetitionsRepositoryRemote extends CompetitionsRepository with NotifyOnO
   @override
   Future<Result<void>> withdraw(int competitionId, int registrationId) =>
       notifyOnOk(_api.withdrawEntry(competitionId, registrationId));
+
+  @override
+  void rememberPaymentLink(int paymentId, Uri url) => _paymentLinks[paymentId] = url;
+
+  @override
+  bool canReopenPaymentLink(int paymentId) => _paymentLinks.containsKey(paymentId);
+
+  @override
+  Future<Result<void>> reopenPaymentLink(int paymentId) async {
+    final url = _paymentLinks[paymentId];
+    if (url != null && await _links.openOverApp(url)) return const Result.ok(null);
+    return const Result.failure(
+      ApiException(status: 0, code: 'LINK_NOT_OPENED', message: "The payment page didn't open. Please try again."),
+    );
+  }
 
   @override
   Future<Result<AcademyPayment>> getPayment(int id) async {

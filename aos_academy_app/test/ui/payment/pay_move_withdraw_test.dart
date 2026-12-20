@@ -67,6 +67,40 @@ void main() {
     expect(find.byKey(const Key('competition-pay')), findsNothing);
   });
 
+  testWidgets('Open payment link again opens the same link; Pay later goes back to the competition', (tester) async {
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await pumpWaiting(tester);
+
+    // The Razorpay page was closed before paying: the link still waits.
+    await tester.tap(find.byKey(const Key('payment-reopen')));
+    await pumpWaiting(tester);
+    expect(services.links.openedOverApp.map((u) => u.toString()), ['https://rzp.io/i/fake500', 'https://rzp.io/i/fake500']);
+
+    await tester.tap(find.byKey(const Key('payment-later')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('competition-pay')), findsOneWidget, reason: 'back on the competition, still unpaid');
+  });
+
+  testWidgets('a cancelled payment goes back to the competition', (tester) async {
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await pumpWaiting(tester);
+
+    services.api.settlePayment(500, state: PaymentState.failed);
+    await tester.tap(find.byKey(const Key('payment-check')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('payment-reopen')), findsNothing, reason: 'a cancelled link cannot be paid');
+    expect(find.text('Back to competition'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('payment-done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('competition-pay')), findsOneWidget);
+  });
+
   testWidgets('Check now asks again without waiting', (tester) async {
     await openCompetition(tester, 1);
     await tester.tap(find.byKey(const Key('competition-pay')));

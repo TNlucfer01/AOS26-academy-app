@@ -2,6 +2,7 @@
 // client (seam 2).
 
 import 'package:aos_academy_app/domain/models/home_activity.dart';
+import 'package:aos_academy_app/ui/assessment_results/widgets/assessment_results_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,12 +34,40 @@ void main() {
     await tester.tap(find.byKey(const Key('needs-student-31')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('students-search')), findsOneWidget, reason: 'opens the Students tab');
+    expect(services.api.studentQueries.last.status, 'waiting_approval',
+        reason: 'showing only the students waiting approval, as in the prototype');
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('needs-competition-4')));
     await tester.pumpAndSettle();
     expect(find.text('Winter Cup'), findsWidgets, reason: "opens that competition's entries");
+  });
+
+  testWidgets("tapping the last test opens that test's results", (tester) async {
+    await openHome(tester);
+    await tester.tap(find.byKey(const Key('home-last-test')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AssessmentResultsScreen), findsOneWidget);
+  });
+
+  testWidgets('expired: Add student and New assessment show Renew plan / Not now at once', (tester) async {
+    services.api.academies.first.standing = 'expired';
+    await openHome(tester);
+
+    await tester.tap(find.byKey(const Key('home-add-student')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-ended-sheet')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('plan-ended-not-now')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-ended-sheet')), findsNothing);
+    expect(find.byKey(const Key('home-tile-students')), findsOneWidget, reason: 'still on Home');
+
+    await tester.tap(find.byKey(const Key('home-new-assessment')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('plan-ended-renew')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget);
   });
 
   testWidgets('the last test by level and the top student per level', (tester) async {

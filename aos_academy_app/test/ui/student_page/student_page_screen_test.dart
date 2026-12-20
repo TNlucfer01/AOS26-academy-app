@@ -1,6 +1,7 @@
 // AOS26: widget tests for A-08 Student page (ticket #10), run against the
 // fake API client (seam 2).
 
+import 'package:aos_academy_app/ui/assessment_results/widgets/assessment_results_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,6 +37,13 @@ void main() {
     expect(find.text('45 / 50'), findsOneWidget);
     expect(find.text('10:00 (time up)'), findsOneWidget);
     expect(find.text('09:00'), findsOneWidget);
+  });
+
+  testWidgets("a row of the marks table opens that test's results", (tester) async {
+    await openStudent(tester, 11);
+    await tester.tap(find.text('Weekly test 2'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AssessmentResultsScreen), findsOneWidget);
   });
 
   testWidgets('certificates show when there are any', (tester) async {

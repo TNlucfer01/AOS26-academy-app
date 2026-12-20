@@ -91,6 +91,14 @@ class StudentsViewModel extends ChangeNotifier {
         StudentFilter(search: _filter.search, level: _filter.level, status: status == _filter.status ? null : status),
       );
 
+  /// Shows only students waiting approval (Home's Needs you, A-07 · Waiting
+  /// approvals). Keeps the search, drops the level so none are hidden.
+  void showWaitingApproval() {
+    final waiting = StudentStatus.waitingApproval.wire;
+    if (_filter.status == waiting && _filter.level == null) return;
+    _apply(StudentFilter(search: _filter.search, status: waiting));
+  }
+
   void _apply(StudentFilter next) {
     _filter = next;
     notifyListeners();

@@ -13,12 +13,15 @@ import '../view_models/home_viewmodel.dart';
 import 'home_activity_view.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.viewModel, required this.onOpenTab});
+  const HomeScreen({super.key, required this.viewModel, required this.onOpenTab, this.onOpenWaiting});
 
   final HomeViewModel viewModel;
 
-  /// Opens another tab (Needs you and recent assessments lead there).
+  /// Opens another tab (the Students tile and Needs you lead there).
   final ValueChanged<int> onOpenTab;
+
+  /// Opens the Students tab showing only students waiting approval.
+  final VoidCallback? onOpenWaiting;
 
   @override
   Widget build(BuildContext context) {
@@ -43,9 +46,14 @@ class HomeScreen extends StatelessWidget {
                 _PlanWarning(message: summary.planWarning!),
                 const SizedBox(height: AppSizes.space4),
               ],
-              _Tiles(summary: summary),
+              _Tiles(summary: summary, onOpenTab: onOpenTab),
               if (viewModel.activity != null)
-                HomeActivityView(activity: viewModel.activity!, onOpenTab: onOpenTab),
+                HomeActivityView(
+                  activity: viewModel.activity!,
+                  onOpenTab: onOpenTab,
+                  onOpenWaiting: onOpenWaiting,
+                  planEnded: summary.isExpired,
+                ),
               const SizedBox(height: AppSizes.space6),
             ],
           ),
@@ -55,10 +63,13 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+/// The tiles open what they count, as in the prototype (A-03): Students the
+/// Students tab, Credits left and Plan ends Plan and payments.
 class _Tiles extends StatelessWidget {
-  const _Tiles({required this.summary});
+  const _Tiles({required this.summary, required this.onOpenTab});
 
   final HomeSummary summary;
+  final ValueChanged<int> onOpenTab;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +85,7 @@ class _Tiles extends StatelessWidget {
                 label: 'Students',
                 value: '${summary.studentsUsed} / ${summary.studentLimit}',
                 note: 'used of your limit',
+                onTap: () => onOpenTab(HomeTargets.students),
               ),
             ),
             const SizedBox(width: AppSizes.space3),
@@ -83,6 +95,7 @@ class _Tiles extends StatelessWidget {
                 label: 'Credits left',
                 value: '${summary.creditsLeft}',
                 note: 'of ${summary.creditsTotal}',
+                onTap: () => _openPlan(context),
               ),
             ),
           ],
@@ -93,34 +106,42 @@ class _Tiles extends StatelessWidget {
           label: summary.isExpired ? 'Plan ended' : 'Plan ends',
           value: ends == null ? 'No end date' : formatDay(ends),
           note: summary.isExpired ? 'Renew to keep working' : '${summary.daysLeft} days left',
+          onTap: () => _openPlan(context),
         ),
       ],
     );
   }
 }
 
+void _openPlan(BuildContext context) => Navigator.of(context).pushNamed(Routes.plan);
+
 class _Tile extends StatelessWidget {
-  const _Tile({super.key, required this.label, required this.value, required this.note});
+  const _Tile({super.key, required this.label, required this.value, required this.note, required this.onTap});
 
   final String label;
   final String value;
   final String note;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: AppText.secondary),
-            const SizedBox(height: AppSizes.space1),
-            Text(value, style: AppText.title),
-            const SizedBox(height: AppSizes.space1),
-            Text(note, style: AppText.secondary),
-          ],
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.space4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: AppText.secondary),
+              const SizedBox(height: AppSizes.space1),
+              Text(value, style: AppText.title),
+              const SizedBox(height: AppSizes.space1),
+              Text(note, style: AppText.secondary),
+            ],
+          ),
         ),
       ),
     );
@@ -145,7 +166,7 @@ class _PlanWarning extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: OutlinedButton(
               key: const Key('home-renew'),
-              onPressed: () => Navigator.of(context).pushNamed(Routes.plan),
+              onPressed: () => Navigator.of(context).pushNamed(Routes.renew),
               child: const Text('Renew'),
             ),
           ),

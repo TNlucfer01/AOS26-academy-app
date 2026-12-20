@@ -34,7 +34,7 @@ void main() {
     expect(find.text('Your plan ends in 3 days, on 31 Jan 2027.'), findsOneWidget);
     await tester.tap(find.byKey(const Key('home-renew')));
     await tester.pumpAndSettle();
-    expect(find.text('Plan and payments'), findsWidgets, reason: 'Renew opens Plan and payments');
+    expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget, reason: 'Renew opens Renew, as in the prototype');
   });
 
   testWidgets('expired: the banner with Renew shows on every tab', (tester) async {
@@ -51,7 +51,27 @@ void main() {
     }
     await tester.tap(find.byKey(const Key('expired-renew')));
     await tester.pumpAndSettle();
-    expect(find.text('Plan and payments'), findsWidgets);
+    expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget);
+  });
+
+  testWidgets('the Students tile opens the Students tab', (tester) async {
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.byKey(const Key('home-tile-students')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('students-search')), findsOneWidget);
+  });
+
+  testWidgets('Credits left and Plan ends open Plan and payments', (tester) async {
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    for (final tile in ['home-tile-credits', 'home-tile-plan']) {
+      await tester.tap(find.byKey(Key(tile)));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Plan and payments'), findsOneWidget, reason: '$tile opens the plan');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('no internet: Try again loads the tiles', (tester) async {
