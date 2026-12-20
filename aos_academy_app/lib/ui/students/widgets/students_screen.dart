@@ -12,6 +12,7 @@ import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../change_level/show_change_level.dart';
 import '../view_models/students_viewmodel.dart';
@@ -32,18 +33,15 @@ class StudentsScreen extends StatelessWidget {
           if (viewModel.selecting)
             _SelectionBar(viewModel: viewModel)
           else
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space2),
-            child: TextField(
-              key: const Key('students-search'),
+            SearchBox(
+              fieldKey: const Key('students-search'),
+              clearKey: const Key('students-search-clear'),
+              hintText: 'Search by name, phone or roll number',
+              value: viewModel.filter.search,
+              // StudentsViewModel already owns the 350 ms debounce timer.
+              delay: Duration.zero,
               onChanged: viewModel.search,
-              textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(
-                hintText: 'Search by name, phone or roll number',
-                prefixIcon: Icon(Icons.search),
-              ),
             ),
-          ),
           _Chips(viewModel: viewModel),
           const Divider(),
           Expanded(child: _Body(viewModel: viewModel)),

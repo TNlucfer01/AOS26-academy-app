@@ -8,6 +8,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/search_box.dart';
 import '../view_models/assessments_viewmodel.dart';
 
 class AssessmentsScreen extends StatelessWidget {
@@ -21,7 +22,19 @@ class AssessmentsScreen extends StatelessWidget {
       listenable: Listenable.merge([viewModel, viewModel.load]),
       builder: (context, _) => Stack(
         children: [
-          Positioned.fill(child: _Body(viewModel: viewModel)),
+          Column(
+            children: [
+              SearchBox(
+                fieldKey: const Key('assessments-search'),
+                clearKey: const Key('assessments-search-clear'),
+                hintText: 'Search test name',
+                value: viewModel.searchQuery,
+                onChanged: viewModel.search,
+              ),
+              const Divider(),
+              Expanded(child: _Body(viewModel: viewModel)),
+            ],
+          ),
           Positioned(
             right: AppSizes.space4,
             bottom: AppSizes.space4,
@@ -57,6 +70,14 @@ class _Body extends StatelessWidget {
     }
     final list = viewModel.assessments;
     if (list.isEmpty) {
+      final query = viewModel.searchQuery.trim();
+      if (query.isNotEmpty) {
+        return NoSearchMatches(
+          query: query,
+          clearKey: const Key('assessments-search-clear-empty'),
+          onClear: () => viewModel.search(''),
+        );
+      }
       return const Center(
         child: Text('No assessments yet.', key: Key('assessments-empty'), style: AppText.secondary),
       );

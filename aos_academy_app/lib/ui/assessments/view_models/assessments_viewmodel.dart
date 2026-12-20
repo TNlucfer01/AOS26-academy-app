@@ -20,10 +20,27 @@ class AssessmentsViewModel extends ChangeNotifier {
 
   late final ScreenLoader<List<Assessment>> load;
 
-  List<Assessment> get assessments => load.value ?? const [];
+  String _searchQuery = '';
+  String get searchQuery => _searchQuery;
+
+  List<Assessment> get allAssessments => load.value ?? const [];
+
+  List<Assessment> get assessments {
+    final all = allAssessments;
+    final needle = _searchQuery.trim().toLowerCase();
+    if (needle.isEmpty) return all;
+    return all.where((a) => a.name.toLowerCase().contains(needle)).toList(growable: false);
+  }
+
   bool get loaded => load.loaded;
 
   String? get loadError => load.errorMessage;
+
+  void search(String text) {
+    if (text == _searchQuery) return;
+    _searchQuery = text;
+    notifyListeners();
+  }
 
   @override
   void dispose() {
