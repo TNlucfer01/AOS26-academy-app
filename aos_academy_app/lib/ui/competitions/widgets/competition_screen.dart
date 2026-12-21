@@ -11,6 +11,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../core/action_outcome.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/competition_viewmodel.dart';
@@ -142,7 +143,15 @@ class _Details extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: Text(competitionFacts(c), key: const Key('competition-facts'), style: AppText.body)),
-                Chip(label: Text(c.statusWords), visualDensity: VisualDensity.compact),
+                const SizedBox(width: AppSizes.space2),
+                StatusBadge(
+                  words: c.statusWords,
+                  tone: c.status == CompetitionStatus.resultsReleased
+                      ? BadgeTone.success
+                      : c.status == CompetitionStatus.registrationOpen
+                      ? BadgeTone.brand
+                      : BadgeTone.neutral,
+                ),
               ],
             ),
             if (slots != null) ...[

@@ -7,6 +7,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/search_box.dart';
@@ -157,7 +158,15 @@ class _Header extends StatelessWidget {
                   style: AppText.secondary,
                 ),
               ),
-              Chip(label: Text(competition.statusWords), visualDensity: VisualDensity.compact),
+              const SizedBox(width: AppSizes.space2),
+                StatusBadge(
+                  words: competition.statusWords,
+                  tone: competition.status == CompetitionStatus.resultsReleased
+                      ? BadgeTone.success
+                      : competition.status == CompetitionStatus.registrationOpen
+                      ? BadgeTone.brand
+                      : BadgeTone.neutral,
+                ),
             ],
           ),
           if (competition.description != null && competition.description!.isNotEmpty) ...[

@@ -10,6 +10,7 @@ import '../../../utils/format.dart';
 import '../../../utils/money.dart';
 import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/info_row.dart';
 import '../../core/ui/plan_ended_sheet.dart';
 
 /// Where a Home item leads: the tab index in the shell (AD-2 order).
@@ -144,7 +145,7 @@ class HomeActivityView extends StatelessWidget {
                       '${t.took} of ${t.assigned} took it'
                       '${t.averageScore == null ? '' : ' · average ${formatNumber(t.averageScore!)}'}',
                     ),
-                    trailing: _StatusChip(words: t.statusWords, running: t.running),
+                    trailing: StatusBadge(words: t.statusWords, tone: t.running ? BadgeTone.brand : BadgeTone.neutral),
                     // Opens its results (#18).
                     onTap: () => Navigator.of(context).pushNamed(Routes.assessment(t.id)),
                   ),
@@ -168,25 +169,6 @@ class _SectionTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSizes.space6, bottom: AppSizes.space2),
       child: Text(text, style: AppText.heading),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.words, required this.running});
-
-  final String words;
-  final bool running;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.space2, vertical: AppSizes.space1),
-      decoration: BoxDecoration(
-        color: running ? AppColors.bgBrandMuted : AppColors.bgSubtle,
-        borderRadius: BorderRadius.circular(AppSizes.radius),
-      ),
-      child: Text(words, style: AppText.secondary.copyWith(color: running ? AppColors.textBrand : null)),
     );
   }
 }
