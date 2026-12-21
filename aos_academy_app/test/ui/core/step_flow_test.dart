@@ -95,7 +95,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const Key('new-next')));
       await tester.pumpAndSettle();
-      expect(find.text('New assessment  step 3/4'), findsOneWidget);
+      expect(find.text('New assessment · Step 3 of 4'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('flow-close')));
       await tester.pumpAndSettle();
@@ -118,7 +118,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('new-back')));
       await tester.pumpAndSettle();
-      expect(find.text('New assessment  step 2/4'), findsOneWidget);
+      expect(find.text('New assessment · Step 2 of 4'), findsOneWidget);
 
       await systemBack(tester);
       expect(find.text('New assessment · Step 1 of 4'), findsOneWidget);

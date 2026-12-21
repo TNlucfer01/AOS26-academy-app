@@ -73,7 +73,7 @@ void main() {
     await tester.tap(find.byKey(const Key('new-next')));
     await tester.pumpAndSettle();
 
-    expect(find.text('0 picked · 165 credits left'), findsOneWidget);
+    expect(find.text('0 selected · 165 credits left'), findsOneWidget);
     expect(find.byKey(const Key('new-student-12')), findsNothing, reason: 'Kavin is waiting approval');
     await tester.tap(find.byKey(const Key('new-level-dropdown')));
     await tester.pumpAndSettle();
@@ -82,7 +82,7 @@ void main() {
     expect(find.byKey(const Key('new-student-11')), findsNothing);
     await tester.tap(find.byKey(const Key('new-pick-all')));
     await tester.pump();
-    expect(find.text('1 picked · 165 credits left'), findsOneWidget);
+    expect(find.text('1 selected · 165 credits left'), findsOneWidget);
   });
 
   testWidgets('step 3 prefills each level from its usual mix and hides types a level lacks', (tester) async {
@@ -138,7 +138,7 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const Key('new-name'))).controller!.text, 'Weekly 14');
     await tester.tap(find.byKey(const Key('new-next')));
     await tester.pumpAndSettle();
-    expect(find.text('1 picked · 165 credits left'), findsOneWidget);
+    expect(find.text('1 selected · 165 credits left'), findsOneWidget);
     await tester.tap(find.byKey(const Key('new-next')));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byKey(const Key('new-count-2-addSub'))).controller!.text, '30');
