@@ -83,7 +83,9 @@ void main() {
   testWidgets('the level chip keeps one level, and ticks stay when it changes', (tester) async {
     await openRegister(tester, 1);
     await tick(tester, 15);
-    await tester.tap(find.byKey(const Key('register-level-2')));
+    await tester.tap(find.byKey(const Key('register-level-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('register-level-menu-2')).last);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('register-student-15')), findsNothing);
     expect(find.byKey(const Key('register-student-14')), findsOneWidget);

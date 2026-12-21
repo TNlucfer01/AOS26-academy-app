@@ -70,7 +70,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(services.api.promoteQueries.last, {'minAccuracy': '80', 'assessmentIds': '9,10'});
 
-    await tester.tap(find.byKey(const Key('promote-level-2')));
+    await tester.tap(find.byKey(const Key('promote-level-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('promote-level-menu-2')).last);
     await tester.pumpAndSettle();
     expect(services.api.promoteQueries.last, {'level': '2', 'minAccuracy': '80', 'assessmentIds': '9,10'});
     expect(find.text('No students match.'), findsOneWidget);

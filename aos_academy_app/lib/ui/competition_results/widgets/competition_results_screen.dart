@@ -97,15 +97,6 @@ class _Body extends StatelessWidget {
                 selected: viewModel.selectedLevel,
                 keyPrefix: 'competition-results-level',
                 onSelected: (level) => viewModel.selectLevel(level),
-                leading: [
-                  FilterChip(
-                    key: const Key('competition-results-level-all'),
-                    label: const Text('All'),
-                    selected: viewModel.selectedLevel == null,
-                    onSelected: (_) => viewModel.selectLevel(null),
-                  ),
-                  const SizedBox(width: AppSizes.space2),
-                ],
               ),
             const Divider(),
             if (groups.isEmpty && query.isNotEmpty)
