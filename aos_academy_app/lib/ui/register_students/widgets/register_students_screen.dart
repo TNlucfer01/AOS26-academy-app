@@ -17,6 +17,7 @@ import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
+import '../../core/ui/step_flow.dart';
 import '../view_models/register_students_viewmodel.dart';
 
 class RegisterStudentsScreen extends StatelessWidget {
@@ -78,8 +79,15 @@ class RegisterStudentsScreen extends StatelessWidget {
       listenable: Listenable.merge([viewModel, viewModel.load, viewModel.register, viewModel.pay]),
       builder: (context, _) {
         final competition = viewModel.competition;
-        return Scaffold(
-          appBar: AppBar(title: const Text('Register students')),
+        // #117: X leaves; picks not yet registered ask "Discard this draft?" first.
+        bool unsaved() => viewModel.count > 0 && !viewModel.register.completed;
+        return StepFlowBackGuard(
+          unsaved: unsaved,
+          child: Scaffold(
+          appBar: AppBar(
+            leading: StepFlowCloseButton(unsaved: unsaved),
+            title: const Text('Register students'),
+          ),
           body: competition == null
               ? AsyncLoadView(
                   running: viewModel.load.running,
@@ -107,6 +115,7 @@ class RegisterStudentsScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+          ),
         );
       },
     );

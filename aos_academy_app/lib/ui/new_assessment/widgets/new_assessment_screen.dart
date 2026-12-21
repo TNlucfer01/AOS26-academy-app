@@ -16,6 +16,7 @@ import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
+import '../../core/ui/step_flow.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/new_assessment_viewmodel.dart';
 
@@ -49,16 +50,15 @@ class NewAssessmentScreen extends StatelessWidget {
       builder: (context, _) {
         final form = viewModel.form;
         final step = viewModel.step;
-        return Scaffold(
+        // #117: X leaves the whole flow; Back (the button, or the phone's or
+        // browser's) goes one step back.
+        return StepFlowBackGuard(
+          unsaved: () => viewModel.hasUnsavedChanges,
+          hasEarlierStep: () => viewModel.step > 0,
+          onStepBack: viewModel.back,
+          child: Scaffold(
           appBar: AppBar(
-            leading: step > 0
-                ? IconButton(
-                    key: const Key('new-back'),
-                    tooltip: 'Back',
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: viewModel.back,
-                  )
-                : null,
+            leading: StepFlowCloseButton(unsaved: () => viewModel.hasUnsavedChanges),
             title: Text(
               'New assessment  step ${step + 1}/${NewAssessmentViewModel.stepCount}',
               key: const Key('new-step'),
@@ -88,6 +88,7 @@ class NewAssessmentScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+          ),
         );
       },
     );
@@ -419,6 +420,15 @@ class _Footer extends StatelessWidget {
             // A refusal with no field, like an ended plan: its words and Renew.
             if (refusal != null) ...[
               RefusalPanel(refusal: refusal),
+              const SizedBox(height: AppSizes.space2),
+            ],
+            if (vm.step > 0) ...[
+              // #117: the in-flow Back goes one step back; X in the app bar leaves.
+              OutlinedButton(
+                key: const Key('new-back'),
+                onPressed: busy ? null : vm.back,
+                child: const Text('Back'),
+              ),
               const SizedBox(height: AppSizes.space2),
             ],
             if (lastStep)

@@ -35,6 +35,16 @@ class NewAssessmentViewModel extends ChangeNotifier {
   final AssessmentsRepository _assessments;
   final AssessmentDraftForm _draft;
 
+  /// Something was changed since the draft was opened or last saved (#117):
+  /// leaving then asks "Discard this draft?" first.
+  bool _changed = false;
+  bool get hasUnsavedChanges => _changed;
+
+  void _edited() {
+    _changed = true;
+    saveDraft.clearResult();
+  }
+
   /// Set when an existing draft is opened.
   int? assessmentId;
 
@@ -90,18 +100,21 @@ class NewAssessmentViewModel extends ChangeNotifier {
   String get name => _draft.name;
   set name(String value) {
     _draft.name = value;
+    _changed = true;
     notifyListeners();
   }
 
   int get timeLimitMinutes => _draft.timeLimitMinutes;
   set timeLimitMinutes(int value) {
     _draft.timeLimitMinutes = value;
+    _changed = true;
     notifyListeners();
   }
 
   DateTime get endsAt => _draft.endsAt;
   set endsAt(DateTime value) {
     _draft.endsAt = value;
+    _changed = true;
     notifyListeners();
   }
 
@@ -127,11 +140,13 @@ class NewAssessmentViewModel extends ChangeNotifier {
 
   void toggle(int studentId) {
     _draft.toggle(studentId);
+    _changed = true;
     notifyListeners();
   }
 
   void toggleAllShown() {
     _draft.toggleAllShown();
+    _changed = true;
     notifyListeners();
   }
 
@@ -143,7 +158,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
 
   void setCount(int level, String type, int value) {
     _draft.setCount(level, type, value);
-    saveDraft.clearResult();
+    _edited();
     notifyListeners();
   }
 
@@ -160,6 +175,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
     final result = await _assessments.saveDraft(draft, id: assessmentId);
     if (result case Ok(:final value)) {
       assessmentId = value.id;
+      _changed = false;
     } else if (result case Failure(error: final ApiException e) when e.field != null) {
       _draft.jumpToErrorField(e.field!);
     }
