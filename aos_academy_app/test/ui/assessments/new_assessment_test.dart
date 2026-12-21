@@ -75,7 +75,9 @@ void main() {
 
     expect(find.text('0 picked · 165 credits left'), findsOneWidget);
     expect(find.byKey(const Key('new-student-12')), findsNothing, reason: 'Kavin is waiting approval');
-    await tester.tap(find.byKey(const Key('new-level-2')));
+    await tester.tap(find.byKey(const Key('new-level-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('new-level-menu-2')).last);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('new-student-11')), findsNothing);
     await tester.tap(find.byKey(const Key('new-pick-all')));
