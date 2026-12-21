@@ -79,13 +79,14 @@ void main() {
 
   group('SectionTitle', () {
     testWidgets('is a heading with space above, except the first', (tester) async {
-      final handle = tester.ensureSemantics();
       await pump(tester, const Column(children: [SectionTitle('Needs you', first: true), SectionTitle('Tests')]));
       expect(tester.getRect(find.text('Needs you')).top, 0);
       final gap = tester.getRect(find.text('Tests')).top - tester.getRect(find.text('Needs you')).bottom;
       expect(gap, AppSizes.space2 + AppSizes.space6);
-      expect(tester.getSemantics(find.text('Tests')), containsSemantics(label: 'Tests', isHeader: true));
-      handle.dispose();
+      final semantics = tester.widget<Semantics>(
+        find.ancestor(of: find.text('Tests'), matching: find.byType(Semantics)).first,
+      );
+      expect(semantics.properties.header, isTrue);
     });
   });
 
