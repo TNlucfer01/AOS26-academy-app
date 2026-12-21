@@ -38,7 +38,7 @@ class StudentsScreen extends StatelessWidget {
             SearchBox(
               fieldKey: const Key('students-search'),
               clearKey: const Key('students-search-clear'),
-              hintText: 'Search by name, phone or roll number',
+              hintText: 'Search name, phone or roll no',
               value: viewModel.filter.search,
               // StudentsViewModel already owns the 350 ms debounce timer.
               delay: Duration.zero,
@@ -79,11 +79,11 @@ class _SelectionBar extends StatelessWidget {
         children: [
           IconButton(
             key: const Key('students-selection-clear'),
-            tooltip: 'Stop picking',
+            tooltip: 'Clear selection',
             icon: const Icon(Icons.close),
             onPressed: viewModel.clearSelection,
           ),
-          Expanded(child: Text('$count picked', style: AppText.label)),
+          Expanded(child: Text('$count selected', style: AppText.label)),
           FilledButton(
             key: const Key('students-change-level'),
             // The theme makes buttons full width; inside a Row it must size to its text.

@@ -41,7 +41,7 @@ class AssessmentResultsScreen extends StatelessWidget {
           "Students who haven't started get their credit back. Anyone taking it now keeps their full minutes.",
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Keep open')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           FilledButton(
             key: const Key('close-confirm'),
             onPressed: () => Navigator.of(context).pop(true),
@@ -95,7 +95,7 @@ class AssessmentResultsScreen extends StatelessWidget {
         title: Text('Remove ${n.name}?'),
         content: Text("They won't take ${r.name}, and their credit comes back."),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Keep')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           FilledButton(
             key: const Key('remove-confirm'),
             onPressed: () => Navigator.of(context).pop(true),

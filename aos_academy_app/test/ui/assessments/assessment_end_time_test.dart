@@ -60,7 +60,7 @@ void main() {
     await openResults(tester, 10);
     await tester.tap(find.byKey(const Key('results-close')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep open'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Open · ends'), findsOneWidget);
     expect(services.api.assessments.firstWhere((a) => a.id == 10).status, AssessmentStatus.sent);

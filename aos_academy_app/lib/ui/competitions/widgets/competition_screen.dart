@@ -265,7 +265,7 @@ class _BulkMoveBar extends StatelessWidget {
           TextButton(
             key: const Key('competition-move-select-all'),
             onPressed: viewModel.selectAllMovable,
-            child: const Text('All'),
+            child: const Text('Select all'),
           ),
           const SizedBox(width: AppSizes.space1),
           FilledButton(
@@ -350,7 +350,7 @@ Future<void> _withdraw(BuildContext context, CompetitionViewModel viewModel, Reg
       title: Text('Withdraw ${r.studentName}?'),
       content: const Text('Their seat is given back.'),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Keep')),
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
         FilledButton(
           key: const Key('withdraw-confirm'),
           onPressed: () => Navigator.of(context).pop(true),

@@ -100,12 +100,12 @@ void main() {
     await openStudents(tester);
     await tester.longPress(find.byKey(const Key('student-11')));
     await tester.pumpAndSettle();
-    expect(find.text('1 picked'), findsOneWidget);
+    expect(find.text('1 selected'), findsOneWidget);
     expect(find.byKey(const Key('students-add')), findsNothing);
 
     await tester.tap(find.byKey(const Key('student-13')));
     await tester.pumpAndSettle();
-    expect(find.text('2 picked'), findsOneWidget, reason: 'a tap picks while picking');
+    expect(find.text('2 selected'), findsOneWidget, reason: 'a tap picks while picking');
 
     await tester.tap(find.byKey(const Key('students-change-level')));
     await tester.pumpAndSettle();

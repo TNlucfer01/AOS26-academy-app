@@ -60,7 +60,7 @@ class NewAssessmentScreen extends StatelessWidget {
           appBar: AppBar(
             leading: StepFlowCloseButton(unsaved: () => viewModel.hasUnsavedChanges),
             title: Text(
-              'New assessment  step ${step + 1}/${NewAssessmentViewModel.stepCount}',
+              'New assessment · Step ${step + 1} of ${NewAssessmentViewModel.stepCount}',
               key: const Key('new-step'),
             ),
           ),
@@ -184,7 +184,7 @@ class _Students extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${vm.picked.length} picked · ${vm.creditsLeft} credits left',
+                  '${vm.picked.length} selected · ${vm.creditsLeft} credits left',
                   key: const Key('new-picked'),
                   style: AppText.label,
                 ),
@@ -192,7 +192,7 @@ class _Students extends StatelessWidget {
               TextButton(
                 key: const Key('new-pick-all'),
                 onPressed: students.isEmpty ? null : vm.toggleAllShown,
-                child: const Text('Pick all shown'),
+                child: const Text('Select all shown'),
               ),
             ],
           ),
