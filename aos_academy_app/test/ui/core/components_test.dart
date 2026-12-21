@@ -25,6 +25,13 @@ Future<void> pump(WidgetTester tester, Widget child, {double width = 400}) => te
       ),
     );
 
+/// The colour a Text with no colour of its own is drawn in: the nearest
+/// DefaultTextStyle above it.
+Color textColour(WidgetTester tester, String text) => tester
+    .widget<DefaultTextStyle>(find.ancestor(of: find.text(text), matching: find.byType(DefaultTextStyle)).first)
+    .style
+    .color!;
+
 void main() {
   group('theme', () {
     test('headers are royal blue with white title and icons', () {
@@ -124,8 +131,7 @@ void main() {
           find.descendant(of: find.byKey(const Key('callout')), matching: find.byType(Container)).first,
         );
         expect((box.decoration! as BoxDecoration).color, c.background);
-        final text = tester.renderObject<RenderParagraph>(find.text('Heads up'));
-        expect(text.text.style?.color, c.text);
+        expect(textColour(tester, 'Heads up'), c.text);
         expect(contrast(c.text, c.background), greaterThanOrEqualTo(4.5));
         expect(tester.widget<Icon>(find.byIcon(Icons.info_outline)).color, c.text);
       });
@@ -162,10 +168,10 @@ void main() {
           ),
         ),
       );
-      final close = tester.renderObject<RenderParagraph>(find.text('Close')).text.style!.color!;
+      final close = textColour(tester, 'Close');
       expect(close, AppColors.textOnBrand);
       expect(contrast(close, AppColors.bgBrand), greaterThanOrEqualTo(4.5));
-      final busy = tester.renderObject<RenderParagraph>(find.text('Busy')).text.style!.color!;
+      final busy = textColour(tester, 'Busy');
       expect(busy.a, lessThan(1));
       expect(busy.r, AppColors.textOnBrand.r);
     });
