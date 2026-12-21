@@ -50,16 +50,12 @@ class StudentsScreen extends StatelessWidget {
             ],
           ),
           if (!viewModel.selecting)
-          Positioned(
-            right: AppSizes.space4,
-            bottom: AppSizes.space4,
-            child: ListFab(
-              key: const Key('students-add'),
-              heroTag: 'students-add',
-              onPressed: () => Navigator.of(context).pushNamed(Routes.addStudent),
-              icon: Icons.person_add_alt_1_outlined,
-              label: 'Add student',
-            ),
+          ListFab(
+            buttonKey: const Key('students-add'),
+            heroTag: 'students-add',
+            onPressed: () => Navigator.of(context).pushNamed(Routes.addStudent),
+            icon: Icons.person_add_alt_1_outlined,
+            label: 'Add student',
           ),
         ],
       ),

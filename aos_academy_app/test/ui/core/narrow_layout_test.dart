@@ -80,10 +80,12 @@ void main() {
     final bar = find.byKey(const Key('bottom-tabs'));
 
     for (final width in [280.0, 320.0, 375.0]) {
-      testWidgets('at ${width.toInt()} px the tab bar has no tooltips and nothing overflows', (tester) async {
+      testWidgets('at ${width.toInt()} px the tab bar shows no tooltips and nothing overflows', (tester) async {
         await openAt(tester, width, tab: 'Competitions');
         expect(tester.takeException(), isNull);
-        expect(find.descendant(of: bar, matching: find.byType(Tooltip)), findsNothing);
+        // An empty message makes Tooltip return its child: no overlay to lay out.
+        final tips = tester.widgetList<Tooltip>(find.descendant(of: bar, matching: find.byType(Tooltip)));
+        expect(tips.where((t) => (t.message ?? '').isNotEmpty), isEmpty);
       });
     }
 

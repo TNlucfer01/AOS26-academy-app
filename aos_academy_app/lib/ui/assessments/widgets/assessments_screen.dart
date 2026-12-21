@@ -36,17 +36,13 @@ class AssessmentsScreen extends StatelessWidget {
               Expanded(child: _Body(viewModel: viewModel)),
             ],
           ),
-          Positioned(
-            right: AppSizes.space4,
-            bottom: AppSizes.space4,
-            child: ListFab(
-              // Every tab stays built, and Students has its own button: each needs its own tag.
-              heroTag: 'assessments-new',
-              key: const Key('assessments-new'),
-              onPressed: () => Navigator.of(context).pushNamed(Routes.newAssessment),
-              icon: Icons.add,
-              label: 'New assessment',
-            ),
+          // Every tab stays built, and Students has its own button: each needs its own tag.
+          ListFab(
+            buttonKey: const Key('assessments-new'),
+            heroTag: 'assessments-new',
+            onPressed: () => Navigator.of(context).pushNamed(Routes.newAssessment),
+            icon: Icons.add,
+            label: 'New assessment',
           ),
         ],
       ),
