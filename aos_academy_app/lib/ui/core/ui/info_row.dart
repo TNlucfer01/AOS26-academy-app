@@ -21,7 +21,7 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = switch (tone) {
-      BadgeTone.brand => (AppColors.bgBrandMuted, AppColors.textBrand),
+      BadgeTone.brand => (AppColors.bgBrandMuted, AppColors.textBrandStrong),
       BadgeTone.success => (AppColors.bgSuccessSubtle, AppColors.textSuccess),
       BadgeTone.warning => (AppColors.bgWarningSubtle, AppColors.textWarning),
       BadgeTone.neutral => (AppColors.bgSubtle, AppColors.textSecondary),
