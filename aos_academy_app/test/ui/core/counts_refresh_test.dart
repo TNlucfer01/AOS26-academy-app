@@ -1,0 +1,119 @@
+// AOS26: counts stay right on every screen after an action, with no
+// pull-to-refresh (#115), run against the fake API client (seam 2). Each
+// test does the action on one screen and checks that every other screen
+// showing the count read it again: Home's tiles and Needs you, the Students
+// title, the Competitions list and the Plan page.
+
+import 'package:aos_academy_app/data/repositories/plan/plan_repository.dart';
+import 'package:aos_academy_app/ui/shell/widgets/app_shell.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../../testing/actions.dart';
+import '../../../testing/app.dart';
+import '../../../testing/models/fake_students.dart';
+
+void main() {
+  late FakeServices services;
+  late int planReloads;
+
+  setUp(() {
+    services = FakeServices();
+    services.api.students.add(FakeStudent(1, fakeStudent(14, 'Bala', 2)));
+    planReloads = 0;
+  });
+
+  Future<void> start(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(500, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    // The Plan page reloads whenever its repository says so.
+    tester.element(find.byType(AppShell)).read<PlanRepository>().addListener(() => planReloads++);
+  }
+
+  Future<void> openTab(WidgetTester tester, String tab) async {
+    await tester.tap(find.widgetWithText(NavigationDestination, tab));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Approve: Home, the Students title and the plan all read again', (tester) async {
+    await start(tester);
+    await openTab(tester, 'Students');
+    final home = services.api.homeCalls;
+    final lists = services.api.studentQueries.length;
+
+    await tester.tap(find.byKey(const Key('student-approve-12'))); // Kavin, waiting
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('approve-confirm')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('login-once-done')));
+    await tester.pumpAndSettle();
+
+    expect(services.api.homeCalls, greaterThan(home), reason: 'Home waiting approval and students used');
+    expect(services.api.studentQueries.length, greaterThan(lists), reason: 'the Students title count');
+    expect(planReloads, greaterThan(0), reason: 'plan seats used');
+  });
+
+  testWidgets('Archive: Home, the Students title and the plan all read again', (tester) async {
+    await start(tester);
+    await openTab(tester, 'Students');
+    await tester.tap(find.byKey(const Key('student-13')));
+    await tester.pumpAndSettle();
+    final home = services.api.homeCalls;
+    final lists = services.api.studentQueries.length;
+
+    await tester.tap(find.byKey(const Key('student-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('student-archive')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('archive-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(services.api.homeCalls, greaterThan(home));
+    expect(services.api.studentQueries.length, greaterThan(lists));
+    expect(planReloads, greaterThan(0));
+  });
+
+  testWidgets('Send assessment: Home credits and the plan read again', (tester) async {
+    await start(tester);
+    await openTab(tester, 'Assessments');
+    final home = services.api.homeCalls;
+    await tester.tap(find.byKey(const Key('assessments-new')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('new-name')), 'Weekly 14');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('new-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('new-student-13')));
+    await tester.pump();
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const Key('new-next')));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byKey(const Key('new-send')));
+    await tester.pumpAndSettle();
+
+    expect(services.api.homeCalls, greaterThan(home), reason: 'Home credits');
+    expect(planReloads, greaterThan(0), reason: 'plan credits');
+  });
+
+  testWidgets('Register: Home unpaid entries and the Competitions list read again', (tester) async {
+    await start(tester);
+    await openTab(tester, 'Competitions');
+    final home = services.api.homeCalls;
+    final lists = services.api.competitionsListCalls;
+    await tester.tap(find.byKey(const Key('competition-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('competition-register')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('register-student-14')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('register-save')));
+    await tester.pumpAndSettle();
+
+    expect(services.api.homeCalls, greaterThan(home), reason: 'Home unpaid competition');
+    expect(services.api.competitionsListCalls, greaterThan(lists), reason: 'competition seats left');
+  });
+}

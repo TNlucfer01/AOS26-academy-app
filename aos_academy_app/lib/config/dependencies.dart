@@ -57,6 +57,8 @@ List<SingleChildWidget> repositories() => [
           apiClient: context.read<ApiClient>(),
           links: context.read<ExternalLinkService>(),
           competitionsRepository: context.read<CompetitionsRepository>(),
+          studentsRepository: context.read<StudentsRepository>(),
+          assessmentsRepository: context.read<AssessmentsRepository>(),
         ),
       ),
       ChangeNotifierProvider<HomeRepository>(
