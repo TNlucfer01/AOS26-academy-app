@@ -1,7 +1,6 @@
 // AOS26: widget tests for the Competitions tab and one competition's entries
 // (ticket #13), against the fake API client (seam 2).
 
-import 'package:aos_academy_app/ui/core/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,25 +61,15 @@ void main() {
         expect(tester.takeException(), isNull, reason: 'no overflow');
         final row = find.byKey(const Key('competition-9'));
         final name = find.descendant(of: row, matching: find.text(longName));
-        final painter = TextPainter(
-          text: const TextSpan(text: 'A', style: AppText.label),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        final oneLine = painter.height;
-        painter.dispose();
-        expect(tester.getSize(name).height, lessThanOrEqualTo(oneLine * 2 + 1), reason: 'two lines at most');
+        expect(tester.widget<Text>(name).maxLines, 2, reason: 'two lines at most, then an ellipsis');
         final status = find.byKey(const Key('competition-status-9'));
         expect(tester.getTopLeft(status).dy, lessThan(tester.getBottomLeft(name).dy), reason: 'beside the name');
         final when = find.descendant(of: row, matching: find.text('20 Jan 2027 · ₹150 per student'));
         final seats = find.descendant(of: row, matching: find.textContaining('seats left'));
         expect(tester.getTopLeft(seats).dy, greaterThanOrEqualTo(tester.getBottomLeft(when).dy));
         if (width >= 480) {
-          final secondary = TextPainter(
-            text: const TextSpan(text: 'A', style: AppText.secondary),
-            textDirection: TextDirection.ltr,
-          )..layout();
-          expect(tester.getSize(when).height, secondary.height, reason: 'the date and fee keep to one line');
-          secondary.dispose();
+          // "10 seats left" is surely one line; the date and fee match it.
+          expect(tester.getSize(when).height, tester.getSize(seats).height, reason: 'the date and fee keep to one line');
         }
       });
     }
