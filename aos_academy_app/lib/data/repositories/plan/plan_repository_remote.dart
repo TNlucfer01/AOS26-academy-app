@@ -1,7 +1,11 @@
 // AOS26: the academy's plan from the backend. The server reads only the
 // signed-in academy's plan (#2). A plan payment is followed on the shared
 // Waiting / Paid screen, which reads payments through CompetitionsRepository;
-// when one finishes there, the plan reloads too.
+// when one finishes there, the plan reloads too. The plan's students used and
+// credits change with students and assessments, so it reloads when those
+// change as well (#115).
+
+import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/payment.dart';
 import '../../../domain/models/plan.dart';
@@ -9,8 +13,10 @@ import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/api_exception.dart';
 import '../../services/external_link_service.dart';
+import '../assessments/assessments_repository.dart';
 import '../competitions/competitions_repository.dart';
 import '../notify_on_ok.dart';
+import '../students/students_repository.dart';
 import 'plan_repository.dart';
 
 class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
@@ -18,10 +24,20 @@ class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
     required ApiClient apiClient,
     required this._links,
     required CompetitionsRepository competitionsRepository,
+    StudentsRepository? studentsRepository,
+    AssessmentsRepository? assessmentsRepository,
   })  : _api = apiClient,
-        _payments = competitionsRepository {
+        _payments = competitionsRepository,
+        _peers = [?studentsRepository, ?assessmentsRepository] {
     _payments.addListener(notifyListeners);
+    for (final peer in _peers) {
+      peer.addListener(notifyListeners);
+    }
   }
+
+  /// Students and assessments: adding, approving, archiving or deleting a
+  /// student changes students used, and sending a test changes credits.
+  final List<ChangeNotifier> _peers;
 
   final ApiClient _api;
   final ExternalLinkService _links;
@@ -79,6 +95,9 @@ class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
   @override
   void dispose() {
     _payments.removeListener(notifyListeners);
+    for (final peer in _peers) {
+      peer.removeListener(notifyListeners);
+    }
     super.dispose();
   }
 }

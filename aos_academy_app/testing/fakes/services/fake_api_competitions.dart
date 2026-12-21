@@ -3,6 +3,9 @@
 part of 'fake_api_client.dart';
 
 mixin _FakeCompetitions on _FakeApiBase {
+  /// How many times the Competitions list was read (#115).
+  int competitionsListCalls = 0;
+
   static final _entriesPath = RegExp(r'^/competitions/(\d+)/registrations$');
   static final _resultsPath = RegExp(r'^/competitions/(\d+)/results$');
   static final _entryPath = RegExp(r'^/competitions/(\d+)/registrations/(\d+)$');
@@ -54,6 +57,7 @@ mixin _FakeCompetitions on _FakeApiBase {
 
   http.Response? _routeCompetitions(String method, String path, Map<String, dynamic> body, FakeAcademy a) {
     if (method == 'GET' && path == '/competitions') {
+      competitionsListCalls++;
       final shown = competitions.where(
         (c) =>
             c.status == CompetitionStatus.registrationOpen ||
