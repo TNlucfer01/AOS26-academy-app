@@ -51,19 +51,18 @@ void main() {
     expect(find.text('Kavin'), findsNothing);
     expect(find.text('Anu'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('students-level-2')));
+    await tester.tap(find.byKey(const Key('students-level-dropdown')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('students-level-2')));
+    await tester.tap(find.byKey(const Key('students-level-menu-2')).last);
     await tester.pumpAndSettle();
     expect(find.text('Anu'), findsNothing);
     expect(find.text('Anitha'), findsOneWidget);
     expect(services.api.studentQueries.last.level, 2);
     expect(services.api.studentQueries.last.status, 'active');
 
-    // The chip row scrolls sideways; bring the chip back into view first.
-    await tester.ensureVisible(find.byKey(const Key('students-level-2')));
+    await tester.tap(find.byKey(const Key('students-level-dropdown')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('students-level-2'))); // tap again: all levels
+    await tester.tap(find.byKey(const Key('students-level-menu-all')).last); // tap All levels
     await tester.pumpAndSettle();
     expect(find.text('Anu'), findsOneWidget);
   });
@@ -87,8 +86,10 @@ void main() {
 
   testWidgets('no match says so', (tester) async {
     await openStudents(tester);
-    expect(find.widgetWithText(FilterChip, 'Pre-level'), findsOneWidget, reason: 'level chips from the server');
-    await tester.tap(find.byKey(const Key('students-level-0')));
+    await tester.tap(find.byKey(const Key('students-level-dropdown')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pre-level'), findsOneWidget, reason: 'level choices from the server');
+    await tester.tap(find.byKey(const Key('students-level-menu-0')).last);
     await tester.pumpAndSettle();
     expect(find.text('No students match.'), findsOneWidget);
   });

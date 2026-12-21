@@ -53,12 +53,16 @@ void main() {
 
     await openAutumnCupResults(tester);
 
-    await tester.tap(find.byKey(const Key('competition-results-level-2')));
+    await tester.tap(find.byKey(const Key('competition-results-level-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('competition-results-level-menu-2')).last);
     await tester.pumpAndSettle();
     expect(find.text('Anu'), findsNothing);
     expect(find.text('Anitha'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('competition-results-level-all')));
+    await tester.tap(find.byKey(const Key('competition-results-level-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('competition-results-level-menu-all')).last);
     await tester.pumpAndSettle();
     expect(find.text('Anu'), findsOneWidget);
 
