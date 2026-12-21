@@ -9,6 +9,12 @@ String formatDay(DateTime moment) {
   return '${ist.day} ${_months[ist.month - 1]} ${ist.year}';
 }
 
+/// "19 Dec", the day and month in India time (UTC+05:30).
+String formatDayMonth(DateTime moment) {
+  final ist = toIst(moment);
+  return '${ist.day} ${_months[ist.month - 1]}';
+}
+
 /// "Dec", the short month name in India time (UTC+05:30).
 String formatMonth(DateTime moment) => _months[toIst(moment).month - 1];
 

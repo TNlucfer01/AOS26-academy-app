@@ -19,6 +19,7 @@ class FakeFamilyMessage {
     this.about,
     this.status = 'sent',
     this.seenAt,
+    this.error,
     DateTime? createdAt,
   })  : recipient = recipient ?? (channel == 'in_app' ? 'Student app' : '+919876543210'),
         createdAt = createdAt ?? DateTime.utc(2026, 12, 10, 5);
@@ -34,6 +35,7 @@ class FakeFamilyMessage {
   final String? about;
   final String status;
   DateTime? seenAt;
+  final String? error;
   final DateTime createdAt;
 }
 
@@ -187,6 +189,7 @@ mixin _FakePromote on _FakeApiBase {
                 'recipient': m.recipient,
                 'about': m.about,
                 'status': m.status,
+                'error': m.error,
                 'seenAt': m.seenAt?.toUtc().toIso8601String(),
                 'seenWords': m.channel == 'in_app' ? (m.seenAt == null ? 'Not seen' : 'Seen') : null,
                 'createdAt': m.createdAt.toUtc().toIso8601String(),

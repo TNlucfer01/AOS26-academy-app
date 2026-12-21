@@ -45,7 +45,7 @@ void main() {
     expect(find.byKey(const Key('login-once')), findsOneWidget);
     final id = services.api.students.last.student.id;
     expect(find.text(services.api.studentPasswords[id]!), findsOneWidget);
-    expect(find.text('Sent: Email to parent@test.local'), findsOneWidget);
+    expect(find.text('Email · parent@test.local · Sent'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('login-once-done')));
     await tester.pumpAndSettle();

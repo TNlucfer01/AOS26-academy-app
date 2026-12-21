@@ -62,12 +62,17 @@ class FamilyMessagesScreen extends StatelessWidget {
                             return ListTile(
                               key: Key('family-message-${m.id}'),
                               title: Text('${m.triggerWords} · ${m.studentName}', style: AppText.label),
-                              subtitle: Text(
-                                // In-app: "In-app · Not seen"; Email/WhatsApp: "Email to x".
-                                '${m.seenWords != null ? '${m.channelWords} · ${m.seenWords}' : '${m.channelWords} to ${m.recipient}'}'
-                                ' · ${formatDayTime(m.createdAt)}'
-                                '${m.failed ? ' · Not sent' : ''}',
-                                style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
+                              // Channel · destination · result, then when (#116).
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    m.deliveryWords,
+                                    key: Key('family-message-delivery-${m.id}'),
+                                    style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
+                                  ),
+                                  Text(formatDayTime(m.createdAt), style: AppText.secondary),
+                                ],
                               ),
                             );
                           },
