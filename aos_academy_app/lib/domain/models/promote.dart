@@ -2,6 +2,7 @@
 // filters, a promote and the log of messages sent to families. The system
 // never promotes on its own (D-6).
 
+import 'delivery.dart';
 import 'level.dart';
 
 /// Marks (the lowest average accuracy %), several tests and one level.
@@ -139,6 +140,7 @@ class FamilyMessage {
     this.about,
     this.seenAt,
     this.seenWords,
+    this.error,
   });
 
   final int id;
@@ -165,14 +167,23 @@ class FamilyMessage {
 
   /// sending | sent | failed
   final String status;
+
+  /// Why it wasn't sent, in the server's words, or null.
+  final String? error;
   final DateTime createdAt;
 
   bool get failed => status == 'failed';
 
-  /// "In-app · Seen", "In-app · Not seen", or "Email · Sent" / "Not sent".
-  String get deliveryWords => seenWords != null
-      ? '$channelWords · $seenWords'
-      : '$channelWords · ${failed ? 'Not sent' : (status == 'sending' ? 'Sending' : 'Sent')}';
+  /// Channel · destination · result (#116), e.g. "Email · a@b.com · Sent" or
+  /// "In-app · Seen 19 Dec". The same words as the student page and the login view.
+  String get deliveryWords => deliveryLine(
+        channel: channel,
+        channelWords: channelWords,
+        to: channel == 'in_app' ? null : recipient,
+        status: status,
+        error: error,
+        seenAt: seenAt,
+      );
 
   factory FamilyMessage.fromJson(Map<String, dynamic> json) => FamilyMessage(
         id: (json['id'] as num).toInt(),
@@ -185,6 +196,7 @@ class FamilyMessage {
         status: json['status'] as String,
         seenAt: json['seenAt'] == null ? null : DateTime.parse(json['seenAt'] as String),
         seenWords: json['seenWords'] as String?,
+        error: json['error'] as String?,
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
 }

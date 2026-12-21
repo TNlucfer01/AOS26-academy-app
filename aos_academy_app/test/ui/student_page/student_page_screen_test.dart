@@ -92,7 +92,7 @@ void main() {
     expect(find.text('Pre-level · Rank 2 · 12 Dec 2026'), findsOneWidget);
   });
 
-  testWidgets('Messages sent lists this family\'s messages with Seen/Not seen and Email · Sent', (tester) async {
+  testWidgets('Messages sent lists this family\'s messages with Seen/Not seen and where an email went', (tester) async {
     services.api.familyMessages.addAll([
       FakeFamilyMessage(
         id: 1,
@@ -144,7 +144,7 @@ void main() {
     expect(find.text('Login details'), findsOneWidget);
     expect(find.textContaining('In-app · Seen'), findsOneWidget);
     expect(find.textContaining('In-app · Not seen'), findsOneWidget);
-    expect(find.textContaining('Email · Sent'), findsOneWidget);
+    expect(find.textContaining('Email · anu@test.local · Sent'), findsOneWidget);
   });
 
   testWidgets('a student with no tests says so, with no graph or certificates', (tester) async {

@@ -36,11 +36,12 @@ class LoginOnceView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSizes.space3),
+        // The same words as Messages sent (#116).
         for (final line in login.sentTo)
-          if (line.contains('not sent'))
-            Text(line, style: AppText.secondary.copyWith(color: AppColors.textWarning))
-          else
-            Text('Sent: $line', style: AppText.secondary),
+          Text(
+            line,
+            style: line.contains('Not sent') ? AppText.secondary.copyWith(color: AppColors.textWarning) : AppText.secondary,
+          ),
         const SizedBox(height: AppSizes.space2),
         const Text(
           "This password shows only now. If it's lost, send a new login from the student's page.",

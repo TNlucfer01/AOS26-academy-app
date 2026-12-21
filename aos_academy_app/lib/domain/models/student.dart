@@ -1,6 +1,7 @@
 // AOS26: a student of the logged-in academy, as the Students list shows it
 // (A-06, ticket #8).
 
+import 'delivery.dart';
 import 'level.dart';
 
 /// Approval state of a student as reported by the backend.
@@ -182,7 +183,7 @@ class StudentLogin {
   final String username;
   final String password;
 
-  /// Where it was sent and how it went, e.g. "Email to a@b.com".
+  /// Where it was sent and how it went, e.g. "Email · a@b.com · Sent".
   final List<String> sentTo;
 
   factory StudentLogin.fromJson(Map<String, dynamic> json) => StudentLogin(
@@ -193,20 +194,15 @@ class StudentLogin {
         ],
       );
 
+  /// The same words as Messages sent (#116): "Email · a@b.com · Sent".
   static String _formatDelivery(Map<String, dynamic> s) {
-    final channel = s['channel'] == 'whatsapp' ? 'WhatsApp' : 'Email';
     final rawTo = s['to'] ?? s['recipient'] ?? s['email'] ?? s['destination'];
-    final to = rawTo is String ? rawTo.trim() : '';
-    final status = s['status'] as String?;
-    final error = (s['error'] as String?)?.trim();
-    if (to.isEmpty) {
-      final reason = (error != null && error.isNotEmpty) ? error : 'no address on file';
-      return '$channel (not sent: $reason)';
-    }
-    if (status == 'failed') {
-      return '$channel to $to (not sent: ${error?.isNotEmpty == true ? error : 'failed'})';
-    }
-    return '$channel to $to';
+    return deliveryLine(
+      channel: s['channel'] as String? ?? 'email',
+      to: rawTo is String ? rawTo : null,
+      status: s['status'] as String?,
+      error: s['error'] as String?,
+    );
   }
 }
 

@@ -20,7 +20,7 @@ void main() {
       ],
     });
     expect(login.sentTo.single, isNot(contains('null')));
-    expect(login.sentTo.single, contains('not sent'));
+    expect(login.sentTo.single, contains('Not sent'));
 
     await tester.pumpWidget(
       MaterialApp(
@@ -30,7 +30,7 @@ void main() {
       ),
     );
     expect(find.textContaining('null'), findsNothing);
-    expect(find.text('Email (not sent: no address on file)'), findsOneWidget);
+    expect(find.text('Email · Not sent: no address on file'), findsOneWidget);
   });
 
   testWidgets('LevelChipBar dropdown selects a level', (tester) async {
