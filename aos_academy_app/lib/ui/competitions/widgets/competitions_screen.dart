@@ -6,17 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/competition.dart';
 import '../../../routing/routes.dart';
-import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
-import '../../core/ui/list_row.dart';
+import '../../core/ui/info_row.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/competitions_viewmodel.dart';
 import 'competition_tile.dart';
-
-/// Below this width a competition's date, cost and status each get a line
-/// (UX review, 21 Dec 2026: at 375 px they were squeezed beside the status).
-const competitionNarrowRowWidth = 440.0;
 
 class CompetitionsScreen extends StatelessWidget {
   const CompetitionsScreen({super.key, required this.viewModel});
@@ -77,39 +72,30 @@ class CompetitionsScreen extends StatelessWidget {
                         itemBuilder: (context, i) {
                           final c = list[i];
                           final mine = myEntriesWords(c);
-                          final mineText = mine == null
-                              ? null
-                              : Text(
+                          return InfoRow(
+                            key: Key('competition-${c.id}'),
+                            title: c.name,
+                            badge: StatusBadge(
+                              key: Key('competition-status-${c.id}'),
+                              words: c.statusWords,
+                              tone: switch (c.status) {
+                                CompetitionStatus.registrationOpen => BadgeTone.brand,
+                                CompetitionStatus.resultsReleased => BadgeTone.success,
+                                _ => BadgeTone.neutral,
+                              },
+                            ),
+                            lines: [
+                              Text(competitionWhen(c), style: AppText.secondary),
+                              Text(competitionSeats(c), style: AppText.secondary),
+                              if (mine != null)
+                                Text(
                                   mine,
                                   key: Key('competition-mine-${c.id}'),
                                   style: AppText.secondary.copyWith(
                                     color: c.myUnpaidCount > 0 ? AppColors.textWarning : AppColors.textBrand,
                                   ),
-                                );
-                          return ListRow(
-                            key: Key('competition-${c.id}'),
-                            narrowWidth: competitionNarrowRowWidth,
-                            title: c.name,
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(competitionFacts(c), style: AppText.secondary),
-                                ?mineText,
-                              ],
-                            ),
-                            narrowSubtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(formatDayShortTime(c.examOpensAt), style: AppText.secondary),
-                                Text(competitionCost(c), style: AppText.secondary),
-                                ?mineText,
-                              ],
-                            ),
-                            action: Chip(
-                              key: Key('competition-status-${c.id}'),
-                              label: Text(c.statusWords),
-                              visualDensity: VisualDensity.compact,
-                            ),
+                                ),
+                            ],
                             onTap: () => Navigator.of(context).pushNamed(
                               c.status == CompetitionStatus.resultsReleased
                                   ? Routes.competitionResults(c.id)

@@ -17,26 +17,6 @@ import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
 import '../../core/search_query.dart';
 
-class PromotionPreset {
-  const PromotionPreset({
-    required this.id,
-    required this.name,
-    this.minAccuracy,
-    this.lastTestsCount,
-    this.assessmentIds = const {},
-    this.level,
-    this.builtIn = false,
-  });
-
-  final String id;
-  final String name;
-  final int? minAccuracy;
-  final int? lastTestsCount;
-  final Set<int> assessmentIds;
-  final int? level;
-  final bool builtIn;
-}
-
 class PromoteViewModel extends ChangeNotifier with SearchQuery {
   PromoteViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
     load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students);
@@ -81,33 +61,6 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
 
   final Set<int> _ticked = {};
 
-  List<PromotionPreset>? _customPresets;
-  List<PromotionPreset> get _customPresetsList => _customPresets ??= [];
-
-  List<PromotionPreset> get presets => [
-        ..._customPresetsList,
-        const PromotionPreset(
-          id: 'builtin-80-3',
-          name: '80%+ · Last 3 tests',
-          minAccuracy: 80,
-          lastTestsCount: 3,
-          builtIn: true,
-        ),
-        const PromotionPreset(
-          id: 'builtin-90-3',
-          name: '90%+ · Last 3 tests',
-          minAccuracy: 90,
-          lastTestsCount: 3,
-          builtIn: true,
-        ),
-        const PromotionPreset(
-          id: 'builtin-70-all',
-          name: '70%+ · All tests',
-          minAccuracy: 70,
-          builtIn: true,
-        ),
-      ];
-
   /// The ticked students, by id, in list order (including any hidden by search).
   List<PromoteStudent> get ticked => [
         for (final s in _allStudents)
@@ -150,39 +103,6 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
   void clearTicks() {
     if (_ticked.isEmpty) return;
     _ticked.clear();
-    notifyListeners();
-  }
-
-  void applyPreset(PromotionPreset preset) {
-    final testIds = preset.lastTestsCount != null
-        ? {for (final t in testsNewestFirst.take(preset.lastTestsCount!)) t.id}
-        : preset.assessmentIds;
-    _apply(
-      PromoteFilter(
-        minAccuracy: preset.minAccuracy,
-        assessmentIds: Set.unmodifiable(testIds),
-        level: preset.level,
-      ),
-    );
-  }
-
-  void saveCurrentPreset(String name) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) return;
-    _customPresetsList.add(
-      PromotionPreset(
-        id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
-        name: trimmed,
-        minAccuracy: _filter.minAccuracy,
-        assessmentIds: Set.unmodifiable(_filter.assessmentIds),
-        level: _filter.level,
-      ),
-    );
-    notifyListeners();
-  }
-
-  void deletePreset(String id) {
-    _customPresetsList.removeWhere((p) => p.id == id);
     notifyListeners();
   }
 

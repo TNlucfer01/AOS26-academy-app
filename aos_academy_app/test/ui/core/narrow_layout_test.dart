@@ -117,13 +117,13 @@ void main() {
 
     testWidgets('under 400 px the floating button keeps to its icon; wider it has its words', (tester) async {
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
       await openAt(tester, 375, tab: 'Students');
       expect(find.text('Add student'), findsNothing);
       expect(find.bySemanticsLabel('Add student'), findsOneWidget);
       await tester.binding.setSurfaceSize(const Size(600, 900));
       await tester.pumpAndSettle();
       expect(find.text('Add student'), findsOneWidget);
+      semantics.dispose();
     });
   });
 

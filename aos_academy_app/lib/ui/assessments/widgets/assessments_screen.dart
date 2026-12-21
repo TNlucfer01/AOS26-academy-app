@@ -8,6 +8,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/info_row.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/assessments_viewmodel.dart';
@@ -99,20 +100,23 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = assessment;
-    final facts = [
-      a.draft ? '${a.studentCount} students' : 'Took ${a.tookCount} of ${a.studentCount}',
-      if (a.endsAt != null) 'Ends ${formatDayTime(a.endsAt!)}',
-    ].join(' · ');
-    return ListTile(
+    final took = a.draft ? '${a.studentCount} students' : 'Took ${a.tookCount} of ${a.studentCount}';
+    return InfoRow(
       key: Key('assessment-${a.id}'),
-      title: Text(a.name, style: AppText.label),
-      subtitle: Text(facts, style: AppText.secondary),
-      trailing: Chip(
+      title: a.name,
+      badge: StatusBadge(
         key: Key('assessment-status-${a.id}'),
-        label: Text(a.statusWords),
-        visualDensity: VisualDensity.compact,
-        backgroundColor: a.running ? AppColors.bgBrandSubtle : null,
+        words: a.statusWords,
+        tone: a.running
+            ? BadgeTone.brand
+            : a.draft
+            ? BadgeTone.warning
+            : BadgeTone.neutral,
       ),
+      lines: [
+        Text(took, style: AppText.secondary),
+        if (a.endsAt != null) Text('Ends ${formatDayTime(a.endsAt!)}', style: AppText.secondary),
+      ],
       // A draft opens the New assessment steps again; a sent one its results (#18).
       onTap: () => Navigator.of(context).pushNamed(a.draft ? Routes.draftAssessment(a.id) : Routes.assessment(a.id)),
     );

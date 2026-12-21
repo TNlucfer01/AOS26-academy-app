@@ -20,3 +20,10 @@ String? myEntriesWords(Competition c) {
   final students = c.myCount == 1 ? '1 of your students' : '${c.myCount} of your students';
   return c.myUnpaidCount == 0 ? students : '$students, ${c.myUnpaidCount} not paid';
 }
+
+/// "20 Jan 2027 · ₹150 per student", the list row's first fact line.
+String competitionWhen(Competition c) =>
+    '${formatDay(c.examOpensAt)} · ${c.free ? 'Free' : '${formatRupees(c.feePerStudentPaise)} per student'}';
+
+/// "7 seats left", the list row's second fact line.
+String competitionSeats(Competition c) => '${plural(c.seatsLeft, 'seat')} left';

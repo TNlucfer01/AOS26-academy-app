@@ -1,6 +1,7 @@
 // AOS26: widget tests for the Competitions tab and one competition's entries
 // (ticket #13), against the fake API client (seam 2).
 
+import 'package:aos_academy_app/ui/core/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,14 +33,16 @@ void main() {
     expect(find.byKey(const Key('competition-3')), findsOneWidget, reason: 'Sri Abacus has Anu in the Autumn Cup');
     expect(find.byKey(const Key('competition-4')), findsNothing, reason: 'only another academy is in the Winter Cup');
 
-    expect(find.text('20 Jan 2027 · ₹150 per student · 7 seats left'), findsOneWidget);
-    expect(find.text('20 Jan 2027 · Free · 3 seats left'), findsOneWidget);
+    expect(find.text('20 Jan 2027 · ₹150 per student'), findsWidgets);
+    expect(find.text('7 seats left'), findsOneWidget);
+    expect(find.text('20 Jan 2027 · Free'), findsOneWidget);
+    expect(find.text('3 seats left'), findsOneWidget);
     expect(find.text('2 of your students, 1 not paid'), findsOneWidget);
     expect(find.text('Registration'), findsNWidgets(2));
     expect(find.text('Results out'), findsOneWidget);
   });
 
-  group('narrow rows (#114)', () {
+  group('roomy rows (#114, owner review 21 Dec 2026)', () {
     const longName = 'Tamil Nadu State Open Abacus and Mental Arithmetic Championship 2027';
 
     Future<void> openAt(WidgetTester tester, double width) async {
@@ -52,40 +55,35 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('at 280 px the name keeps to one line, the date has its own line and the status sits under',
-        (tester) async {
-      await openAt(tester, 280);
-      expect(tester.takeException(), isNull, reason: 'no overflow');
-      final name = find.text(longName);
-      final status = find.byKey(const Key('competition-status-9'));
-      expect(tester.getSize(name).height, tester.getSize(find.text('Spring Cup')).height, reason: 'one line');
-      expect(find.text('20 Jan, 9 am'), findsNWidgets(3), reason: 'Spring, Free Practice and this one');
-      expect(tester.getTopLeft(status).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
-      expect(
-        tester.getSize(status).width,
-        greaterThan(tester.getSize(find.descendant(of: status, matching: find.text('Registration'))).width),
-      );
-    });
-
-    for (final width in [375.0, 390.0]) {
-      testWidgets('at ${width.toInt()} px the date, cost and status each get their own line', (tester) async {
+    for (final width in [280.0, 375.0, 480.0]) {
+      testWidgets('at ${width.toInt()} px: name in two lines at most, badge beside it, facts each on a line',
+          (tester) async {
         await openAt(tester, width);
         expect(tester.takeException(), isNull, reason: 'no overflow');
-        final name = find.text(longName);
-        expect(tester.getSize(name).height, tester.getSize(find.text('Spring Cup')).height, reason: 'one line');
-        expect(find.text('20 Jan, 9 am'), findsNWidgets(3));
+        final row = find.byKey(const Key('competition-9'));
+        final name = find.descendant(of: row, matching: find.text(longName));
+        final painter = TextPainter(
+          text: const TextSpan(text: 'A', style: AppText.label),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final oneLine = painter.height;
+        painter.dispose();
+        expect(tester.getSize(name).height, lessThanOrEqualTo(oneLine * 2 + 1), reason: 'two lines at most');
         final status = find.byKey(const Key('competition-status-9'));
-        expect(tester.getTopLeft(status).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
+        expect(tester.getTopLeft(status).dy, lessThan(tester.getBottomLeft(name).dy), reason: 'beside the name');
+        final when = find.descendant(of: row, matching: find.text('20 Jan 2027 · ₹150 per student'));
+        final seats = find.descendant(of: row, matching: find.textContaining('seats left'));
+        expect(tester.getTopLeft(seats).dy, greaterThanOrEqualTo(tester.getBottomLeft(when).dy));
+        if (width >= 480) {
+          final secondary = TextPainter(
+            text: const TextSpan(text: 'A', style: AppText.secondary),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          expect(tester.getSize(when).height, secondary.height, reason: 'the date and fee keep to one line');
+          secondary.dispose();
+        }
       });
     }
-
-    testWidgets('at 480 px the status stays beside the name and facts stay on one line', (tester) async {
-      await openAt(tester, 480);
-      expect(tester.takeException(), isNull, reason: 'no overflow');
-      expect(find.text('20 Jan, 9 am'), findsNothing);
-      final status = find.byKey(const Key('competition-status-9'));
-      expect(tester.getTopLeft(status).dy, lessThan(tester.getBottomLeft(find.text(longName)).dy));
-    });
   });
 
   testWidgets("a competition shows only this academy's entries, paid or not, with the slot", (tester) async {
