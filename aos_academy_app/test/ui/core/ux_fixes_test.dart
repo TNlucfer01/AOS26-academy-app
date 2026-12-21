@@ -83,7 +83,7 @@ void main() {
     expect(whatsappField.controller?.text, '9876543210');
   });
 
-  testWidgets('PromoteScreen Select all and presets work', (tester) async {
+  testWidgets('PromoteScreen Select all works and shows no preset chips', (tester) async {
     final services = FakeServices();
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
@@ -98,24 +98,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('promote-bar')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('promote-preset-builtin-80-3')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('promote-save-preset')), findsOneWidget);
-
-    // Opening Save preset and pressing Cancel must not dispose controller mid-animation.
-    await tester.tap(find.byKey(const Key('promote-save-preset')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('promote-preset-cancel')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('promote-save-preset-dialog')), findsNothing);
-
-    // Saving a custom preset adds it to the preset strip.
-    await tester.tap(find.byKey(const Key('promote-save-preset')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('promote-preset-name')), 'My Preset');
-    await tester.tap(find.byKey(const Key('promote-preset-save')));
-    await tester.pumpAndSettle();
-    expect(find.text('My Preset'), findsOneWidget);
+    // The preset chips are gone (owner's call, 21 Dec 2026): only search,
+    // Marks, Tests and Level filter the list.
+    expect(find.textContaining('Last 3 tests'), findsNothing);
+    expect(find.byKey(const Key('promote-save-preset')), findsNothing);
   });
 
   testWidgets('CompetitionScreen bulk Move slots moves all selected registrations', (tester) async {

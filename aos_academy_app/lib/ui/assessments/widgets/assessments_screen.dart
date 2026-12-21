@@ -8,6 +8,8 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/info_row.dart';
+import '../../core/ui/list_fab.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/assessments_viewmodel.dart';
 
@@ -35,17 +37,13 @@ class AssessmentsScreen extends StatelessWidget {
               Expanded(child: _Body(viewModel: viewModel)),
             ],
           ),
-          Positioned(
-            right: AppSizes.space4,
-            bottom: AppSizes.space4,
-            child: FloatingActionButton.extended(
-              // Every tab stays built, and Students has its own button: each needs its own tag.
-              heroTag: 'assessments-new',
-              key: const Key('assessments-new'),
-              onPressed: () => Navigator.of(context).pushNamed(Routes.newAssessment),
-              icon: const Icon(Icons.add),
-              label: const Text('New assessment'),
-            ),
+          // Every tab stays built, and Students has its own button: each needs its own tag.
+          ListFab(
+            buttonKey: const Key('assessments-new'),
+            heroTag: 'assessments-new',
+            onPressed: () => Navigator.of(context).pushNamed(Routes.newAssessment),
+            icon: Icons.add,
+            label: 'New assessment',
           ),
         ],
       ),
@@ -85,7 +83,7 @@ class _Body extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: viewModel.load.execute,
       child: ListView.separated(
-        padding: const EdgeInsets.only(bottom: 88), // room for New assessment
+        padding: EdgeInsets.only(bottom: listFabRoom(context)), // room for New assessment
         itemCount: list.length,
         separatorBuilder: (_, _) => const Divider(),
         itemBuilder: (context, i) => _Row(assessment: list[i]),
@@ -102,20 +100,23 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = assessment;
-    final facts = [
-      a.draft ? '${a.studentCount} students' : 'Took ${a.tookCount} of ${a.studentCount}',
-      if (a.endsAt != null) 'Ends ${formatDayTime(a.endsAt!)}',
-    ].join(' · ');
-    return ListTile(
+    final took = a.draft ? '${a.studentCount} students' : 'Took ${a.tookCount} of ${a.studentCount}';
+    return InfoRow(
       key: Key('assessment-${a.id}'),
-      title: Text(a.name, style: AppText.label),
-      subtitle: Text(facts, style: AppText.secondary),
-      trailing: Chip(
+      title: a.name,
+      badge: StatusBadge(
         key: Key('assessment-status-${a.id}'),
-        label: Text(a.statusWords),
-        visualDensity: VisualDensity.compact,
-        backgroundColor: a.running ? AppColors.bgBrandSubtle : null,
+        words: a.statusWords,
+        tone: a.running
+            ? BadgeTone.brand
+            : a.draft
+            ? BadgeTone.warning
+            : BadgeTone.neutral,
       ),
+      lines: [
+        Text(took, style: AppText.secondary),
+        if (a.endsAt != null) Text('Ends ${formatDayTime(a.endsAt!)}', style: AppText.secondary),
+      ],
       // A draft opens the New assessment steps again; a sent one its results (#18).
       onTap: () => Navigator.of(context).pushNamed(a.draft ? Routes.draftAssessment(a.id) : Routes.assessment(a.id)),
     );

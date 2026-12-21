@@ -10,6 +10,7 @@ import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/list_fab.dart';
 import '../../core/ui/list_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
@@ -49,15 +50,12 @@ class StudentsScreen extends StatelessWidget {
             ],
           ),
           if (!viewModel.selecting)
-          Positioned(
-            right: AppSizes.space4,
-            bottom: AppSizes.space4,
-            child: FloatingActionButton.extended(
-              key: const Key('students-add'),
-              onPressed: () => Navigator.of(context).pushNamed(Routes.addStudent),
-              icon: const Icon(Icons.person_add_alt_1_outlined),
-              label: const Text('Add student'),
-            ),
+          ListFab(
+            buttonKey: const Key('students-add'),
+            heroTag: 'students-add',
+            onPressed: () => Navigator.of(context).pushNamed(Routes.addStudent),
+            icon: Icons.person_add_alt_1_outlined,
+            label: 'Add student',
           ),
         ],
       ),
@@ -171,7 +169,7 @@ class _Body extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: viewModel.load.execute,
       child: ListView.separated(
-        padding: const EdgeInsets.only(bottom: 88), // room for Add student
+        padding: EdgeInsets.only(bottom: listFabRoom(context)), // room for Add student
         itemCount: students.length,
         separatorBuilder: (_, _) => const Divider(),
         itemBuilder: (context, i) {

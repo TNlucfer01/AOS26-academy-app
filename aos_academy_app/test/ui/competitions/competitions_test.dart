@@ -32,14 +32,16 @@ void main() {
     expect(find.byKey(const Key('competition-3')), findsOneWidget, reason: 'Sri Abacus has Anu in the Autumn Cup');
     expect(find.byKey(const Key('competition-4')), findsNothing, reason: 'only another academy is in the Winter Cup');
 
-    expect(find.text('20 Jan 2027 · ₹150 per student · 7 seats left'), findsOneWidget);
-    expect(find.text('20 Jan 2027 · Free · 3 seats left'), findsOneWidget);
+    expect(find.text('20 Jan 2027 · ₹150 per student'), findsWidgets);
+    expect(find.text('7 seats left'), findsOneWidget);
+    expect(find.text('20 Jan 2027 · Free'), findsOneWidget);
+    expect(find.text('3 seats left'), findsOneWidget);
     expect(find.text('2 of your students, 1 not paid'), findsOneWidget);
     expect(find.text('Registration'), findsNWidgets(2));
     expect(find.text('Results out'), findsOneWidget);
   });
 
-  group('narrow rows (#114)', () {
+  group('roomy rows (#114, owner review 21 Dec 2026)', () {
     const longName = 'Tamil Nadu State Open Abacus and Mental Arithmetic Championship 2027';
 
     Future<void> openAt(WidgetTester tester, double width) async {
@@ -52,28 +54,25 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('at 280 px the name keeps to one line, the date has its own line and the status sits under',
-        (tester) async {
-      await openAt(tester, 280);
-      expect(tester.takeException(), isNull, reason: 'no overflow');
-      final name = find.text(longName);
-      final status = find.byKey(const Key('competition-status-9'));
-      expect(tester.getSize(name).height, tester.getSize(find.text('Spring Cup')).height, reason: 'one line');
-      expect(find.text('20 Jan, 9 am'), findsNWidgets(3), reason: 'Spring, Free Practice and this one');
-      expect(tester.getTopLeft(status).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
-      expect(
-        tester.getSize(status).width,
-        greaterThan(tester.getSize(find.descendant(of: status, matching: find.text('Registration'))).width),
-      );
-    });
-
-    testWidgets('at 390 px the status stays beside the name and facts stay on one line', (tester) async {
-      await openAt(tester, 390);
-      expect(tester.takeException(), isNull, reason: 'no overflow');
-      expect(find.text('20 Jan, 9 am'), findsNothing);
-      final status = find.byKey(const Key('competition-status-9'));
-      expect(tester.getTopLeft(status).dy, lessThan(tester.getBottomLeft(find.text(longName)).dy));
-    });
+    for (final width in [280.0, 375.0, 480.0]) {
+      testWidgets('at ${width.toInt()} px: name in two lines at most, badge beside it, facts each on a line',
+          (tester) async {
+        await openAt(tester, width);
+        expect(tester.takeException(), isNull, reason: 'no overflow');
+        final row = find.byKey(const Key('competition-9'));
+        final name = find.descendant(of: row, matching: find.text(longName));
+        expect(tester.widget<Text>(name).maxLines, 2, reason: 'two lines at most, then an ellipsis');
+        final status = find.byKey(const Key('competition-status-9'));
+        expect(tester.getTopLeft(status).dy, lessThan(tester.getBottomLeft(name).dy), reason: 'beside the name');
+        final when = find.descendant(of: row, matching: find.text('20 Jan 2027 · ₹150 per student'));
+        final seats = find.descendant(of: row, matching: find.textContaining('seats left'));
+        expect(tester.getTopLeft(seats).dy, greaterThanOrEqualTo(tester.getBottomLeft(when).dy));
+        if (width >= 480) {
+          // "10 seats left" is surely one line; the date and fee match it.
+          expect(tester.getSize(when).height, tester.getSize(seats).height, reason: 'the date and fee keep to one line');
+        }
+      });
+    }
   });
 
   testWidgets("a competition shows only this academy's entries, paid or not, with the slot", (tester) async {
