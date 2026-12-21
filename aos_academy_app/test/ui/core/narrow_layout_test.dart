@@ -1,12 +1,10 @@
 // AOS26: narrow-screen fixes from the UX review of 21 Dec 2026: bottom tab
 // labels keep to one line (shrinking together, or hiding), the bar has no
-// tooltips to trip a resize, the floating button leaves room under the last
-// row and keeps to its icon on narrow screens, and the level chips turn into
-// one labelled menu button instead of being cut to "Lev".
+// tooltips to trip a resize, and the floating button leaves room under the
+// last row and keeps to its icon on narrow screens. (Levels are one dropdown
+// now, so no level chip can be cut to "Lev".)
 
-import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/ui/assessments/widgets/assessments_screen.dart';
-import 'package:aos_academy_app/ui/core/ui/level_chip_bar.dart';
 import 'package:aos_academy_app/ui/shell/widgets/app_tab.dart';
 import 'package:aos_academy_app/ui/shell/widgets/nav_label_fit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -124,57 +122,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Add student'), findsOneWidget);
       semantics.dispose();
-    });
-  });
-
-  group('LevelChipBar', () {
-    const choices = [
-      LevelChoice(value: 0, words: 'Pre-level'),
-      LevelChoice(value: 1, words: 'Level 1'),
-      LevelChoice(value: 2, words: 'Level 2'),
-      LevelChoice(value: 8, words: 'Level 8'),
-    ];
-
-    Future<void> pumpBar(WidgetTester tester, double width, int? selected, ValueChanged<int> onSelected) =>
-        tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Align(
-                alignment: Alignment.topLeft,
-                child: SizedBox(
-                  width: width,
-                  child: LevelChipBar(
-                    choices: choices,
-                    selected: selected,
-                    keyPrefix: 'lv',
-                    onSelected: onSelected,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-
-    testWidgets('under 400 px no level chip is cut: one menu button names the chosen level', (tester) async {
-      int? picked;
-      await pumpBar(tester, 375, null, (v) => picked = v);
-      expect(find.byType(FilterChip), findsNothing);
-      expect(find.text('All levels'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('lv-dropdown')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('lv-menu-0')));
-      await tester.pumpAndSettle();
-      expect(picked, 0);
-
-      await pumpBar(tester, 375, 0, (_) {});
-      expect(tester.widget<Text>(find.byKey(const Key('lv-chosen'))).data, 'Pre-level');
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('from 400 px the chips show as before', (tester) async {
-      await pumpBar(tester, 600, null, (_) {});
-      expect(find.byKey(const Key('lv-1')), findsOneWidget);
-      expect(find.byKey(const Key('lv-chosen')), findsNothing);
     });
   });
 }
