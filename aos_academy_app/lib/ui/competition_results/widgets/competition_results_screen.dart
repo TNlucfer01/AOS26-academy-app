@@ -11,6 +11,7 @@ import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/search_box.dart';
+import '../../core/ui/stat_tile.dart';
 import '../view_models/competition_results_viewmodel.dart';
 
 class CompetitionResultsScreen extends StatelessWidget {
@@ -179,42 +180,13 @@ class _SummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space3),
-      child: Row(
-        children: [
-          _SummaryTile(label: 'Entered', value: '${summary.totalEntries}'),
-          const SizedBox(width: AppSizes.space2),
-          _SummaryTile(label: 'Sat', value: '${summary.satCount}'),
-          const SizedBox(width: AppSizes.space2),
-          _SummaryTile(label: 'Absent', value: '${summary.absentCount}'),
-          const SizedBox(width: AppSizes.space2),
-          _SummaryTile(label: 'Top rank', value: summary.topRank == null ? '-' : '#${summary.topRank}'),
+      child: StatTileRow(
+        tiles: [
+          StatTile(label: 'Entered', value: '${summary.totalEntries}'),
+          StatTile(label: 'Sat', value: '${summary.satCount}'),
+          StatTile(label: 'Absent', value: '${summary.absentCount}'),
+          StatTile(label: 'Top rank', value: summary.topRank == null ? '-' : '#${summary.topRank}'),
         ],
-      ),
-    );
-  }
-}
-
-class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSizes.space2, horizontal: AppSizes.space2),
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.borderDefault),
-          borderRadius: BorderRadius.circular(AppSizes.radius),
-        ),
-        child: Column(
-          children: [
-            Text(value, style: AppText.title),
-            Text(label, style: AppText.secondary),
-          ],
-        ),
       ),
     );
   }

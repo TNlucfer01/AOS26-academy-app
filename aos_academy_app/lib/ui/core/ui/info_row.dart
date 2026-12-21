@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../themes/app_theme.dart';
 
 /// How a status badge is coloured.
-enum BadgeTone { brand, success, warning, neutral }
+enum BadgeTone { brand, accent, success, warning, danger, neutral }
 
 /// A small status label, quieter than a button so it isn't mistaken for one.
 class StatusBadge extends StatelessWidget {
@@ -22,12 +22,14 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (background, foreground) = switch (tone) {
       BadgeTone.brand => (AppColors.bgBrandMuted, AppColors.textBrandStrong),
-      BadgeTone.success => (AppColors.bgSuccessSubtle, AppColors.textSuccess),
-      BadgeTone.warning => (AppColors.bgWarningSubtle, AppColors.textWarning),
+      BadgeTone.accent => (AppColors.bgAccentMuted, AppColors.textAccentStrong),
+      BadgeTone.success => (AppColors.bgSuccessMuted, AppColors.textSuccess),
+      BadgeTone.warning => (AppColors.bgWarningMuted, AppColors.textWarningStrong),
+      BadgeTone.danger => (AppColors.bgDangerMuted, AppColors.textDangerStrong),
       BadgeTone.neutral => (AppColors.bgSubtle, AppColors.textSecondary),
     };
     return DecoratedBox(
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppSizes.space3)),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppSizes.radiusPill)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSizes.space2, vertical: AppSizes.space1 / 2),
         child: Text(

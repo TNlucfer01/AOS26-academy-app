@@ -15,9 +15,14 @@ import '../../change_level/show_change_level.dart';
 import '../../core/action_outcome.dart';
 import '../../core/command_api_error.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/callout.dart';
+import '../../core/ui/info_row.dart';
 import '../../core/ui/login_once_view.dart';
+import '../../core/ui/section_title.dart';
 import '../../core/ui/snackbar.dart';
+import '../../core/ui/stat_tile.dart';
 import '../view_models/student_page_viewmodel.dart';
 import 'growth_graph.dart';
 
@@ -82,22 +87,16 @@ class StudentPageScreen extends StatelessWidget {
                       const SizedBox(height: AppSizes.space3),
                       _SummaryTiles(results: page.results),
                       if (page.results.isNotEmpty) ...[
-                        const _Title('Growth'),
-                        Card(
-                          margin: EdgeInsets.zero,
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppSizes.space4),
-                            child: GrowthGraph(results: page.results),
-                          ),
-                        ),
+                        const SectionTitle('Growth'),
+                        AppCard(child: GrowthGraph(results: page.results)),
                       ],
-                      const _Title('Tests'),
+                      const SectionTitle('Tests'),
                       _TestsList(results: page.results),
                       if (page.levelHistory.isNotEmpty || page.certificates.isNotEmpty) ...[
-                        const _Title('Level history'),
+                        const SectionTitle('Level history'),
                         _LevelHistoryList(levelHistory: page.levelHistory, certificates: page.certificates),
                       ],
-                      const _Title('Messages sent'),
+                      const SectionTitle('Messages sent'),
                       _MessagesList(messages: viewModel.messages, error: viewModel.messagesError),
                       const SizedBox(height: AppSizes.space8),
                     ],
@@ -116,33 +115,13 @@ class _ArchivedBanner extends StatelessWidget {
   final DateTime at;
 
   @override
-  Widget build(BuildContext context) => Container(
-        key: const Key('student-archived-banner'),
-        margin: const EdgeInsets.only(bottom: AppSizes.space4),
-        padding: const EdgeInsets.all(AppSizes.space3),
-        decoration: BoxDecoration(
-          color: AppColors.bgWarningSubtle,
-          borderRadius: BorderRadius.circular(AppSizes.radius),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.archive_outlined, color: AppColors.textWarning),
-            const SizedBox(width: AppSizes.space2),
-            Expanded(child: Text('Archived on ${formatDay(at)}', style: AppText.label)),
-          ],
-        ),
-      );
-}
-
-class _Title extends StatelessWidget {
-  const _Title(this.text);
-
-  final String text;
-
-  @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: AppSizes.space6, bottom: AppSizes.space2),
-        child: Text(text, style: AppText.heading),
+        padding: const EdgeInsets.only(bottom: AppSizes.space4),
+        child: Callout(
+          key: const Key('student-archived-banner'),
+          icon: Icons.archive_outlined,
+          child: Text('Archived on ${formatDay(at)}', style: AppText.label),
+        ),
       );
 }
 
@@ -162,28 +141,25 @@ class _HeaderCard extends StatelessWidget {
     final phone = _firstNonEmpty(detail.parentPhone, detail.whatsapp);
     final contact = [?parent, ?phone].join(' · ');
 
-    return Card(
+    return AppCard(
       key: const Key('student-details'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(s.name, style: AppText.title)),
-                Text(s.levelName, style: AppText.label.copyWith(color: AppColors.textBrand)),
-              ],
-            ),
-            const SizedBox(height: AppSizes.space1),
-            Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
-            if (contact.isNotEmpty) ...[
-              const SizedBox(height: AppSizes.space1),
-              Text(contact, style: AppText.secondary),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(s.name, style: AppText.title)),
+              const SizedBox(width: AppSizes.space2),
+              StatusBadge(words: s.levelName, tone: BadgeTone.brand),
             ],
+          ),
+          const SizedBox(height: AppSizes.space1),
+          Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
+          if (contact.isNotEmpty) ...[
+            const SizedBox(height: AppSizes.space1),
+            Text(contact, style: AppText.secondary),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -218,28 +194,9 @@ class _SummaryTiles extends StatelessWidget {
       (_avgAccuracy(), 'acc.'),
       (results.isEmpty ? '—' : formatMonth(results.last.takenAt), 'last'),
     ];
-    return Row(
+    return StatTileRow(
       key: const Key('student-tiles'),
-      children: [
-        for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: AppSizes.space2),
-          Expanded(
-            child: Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSizes.space3, horizontal: AppSizes.space2),
-                child: Column(
-                  children: [
-                    Text(tiles[i].$1, style: AppText.heading, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: AppSizes.space1),
-                    Text(tiles[i].$2, style: AppText.secondary),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
+      tiles: [for (final (value, label) in tiles) StatTile(value: value, label: label)],
     );
   }
 }
