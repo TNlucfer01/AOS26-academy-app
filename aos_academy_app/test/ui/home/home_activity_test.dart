@@ -94,7 +94,7 @@ void main() {
     await tester.tap(find.byKey(const Key('home-new-assessment')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('new-name')), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byKey(const Key('flow-close'))); // #117: X leaves the flow
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('home-add-student')));

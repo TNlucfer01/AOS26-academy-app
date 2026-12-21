@@ -61,7 +61,8 @@ void main() {
       await refreshOn(tester, Routes.registerStudents(1));
       expect(find.text('Register students'), findsOneWidget);
 
-      await tester.pageBack();
+      await tester.tap(find.byKey(const Key('flow-close'))); // #117: X leaves the flow
+
       await tester.pumpAndSettle();
       expect(find.text('Spring Cup'), findsOneWidget);
       expect(find.byKey(const Key('competition-facts')), findsOneWidget);
