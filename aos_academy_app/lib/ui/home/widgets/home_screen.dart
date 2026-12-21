@@ -7,6 +7,7 @@ import '../../../domain/models/home_summary.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/home_viewmodel.dart';
@@ -125,24 +126,17 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: AppText.secondary),
-              const SizedBox(height: AppSizes.space1),
-              Text(value, style: AppText.title),
-              const SizedBox(height: AppSizes.space1),
-              Text(note, style: AppText.secondary),
-            ],
-          ),
-        ),
+    return AppCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppText.secondary),
+          const SizedBox(height: AppSizes.space1),
+          Text(value, style: AppText.title.copyWith(color: AppColors.textBrand)),
+          const SizedBox(height: AppSizes.space1),
+          Text(note, style: AppText.secondary),
+        ],
       ),
     );
   }
