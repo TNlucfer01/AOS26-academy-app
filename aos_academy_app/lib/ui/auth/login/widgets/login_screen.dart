@@ -54,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text('Abacus Online', style: AppText.title, textAlign: TextAlign.center),
+                        Text('Abacus Online', style: AppText.title.copyWith(color: AppColors.textBrand), textAlign: TextAlign.center),
                         const SizedBox(height: AppSizes.space1),
                         const Text('Academy login', style: AppText.secondary, textAlign: TextAlign.center),
                         const SizedBox(height: AppSizes.space8),

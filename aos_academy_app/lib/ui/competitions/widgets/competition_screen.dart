@@ -11,6 +11,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../core/action_outcome.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/app_card.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/search_box.dart';
@@ -133,39 +134,35 @@ class _Details extends StatelessWidget {
     final slots = c.slots.isEmpty
         ? null
         : '${c.slots.first.label.split('–').first} to ${c.slots.last.label.split('–').last}, one hour each';
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(competitionFacts(c), key: const Key('competition-facts'), style: AppText.body)),
-                const SizedBox(width: AppSizes.space2),
-                StatusBadge(
-                  words: c.statusWords,
-                  tone: c.status == CompetitionStatus.resultsReleased
-                      ? BadgeTone.success
-                      : c.status == CompetitionStatus.registrationOpen
-                      ? BadgeTone.brand
-                      : BadgeTone.neutral,
-                ),
-              ],
-            ),
-            if (slots != null) ...[
-              const SizedBox(height: AppSizes.space2),
-              Text('Slots: $slots', key: const Key('competition-slots'), style: AppText.secondary),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(competitionFacts(c), key: const Key('competition-facts'), style: AppText.body)),
+              const SizedBox(width: AppSizes.space2),
+              StatusBadge(
+                words: c.statusWords,
+                tone: c.status == CompetitionStatus.resultsReleased
+                    ? BadgeTone.success
+                    : c.status == CompetitionStatus.registrationOpen
+                    ? BadgeTone.brand
+                    : BadgeTone.neutral,
+              ),
             ],
-            const SizedBox(height: AppSizes.space1),
-            Text('${c.timeLimitMinutes} minutes per paper', style: AppText.secondary),
-            if (c.description != null && c.description!.trim().isNotEmpty) ...[
-              const SizedBox(height: AppSizes.space2),
-              Text(c.description!, style: AppText.body),
-            ],
+          ),
+          if (slots != null) ...[
+            const SizedBox(height: AppSizes.space2),
+            Text('Slots: $slots', key: const Key('competition-slots'), style: AppText.secondary),
           ],
-        ),
+          const SizedBox(height: AppSizes.space1),
+          Text('${c.timeLimitMinutes} minutes per paper', style: AppText.secondary),
+          if (c.description != null && c.description!.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSizes.space2),
+            Text(c.description!, style: AppText.body),
+          ],
+        ],
       ),
     );
   }
@@ -252,8 +249,9 @@ class _BulkMoveBar extends StatelessWidget {
       key: const Key('competition-move-bar'),
       padding: const EdgeInsets.symmetric(horizontal: AppSizes.space2, vertical: AppSizes.space1),
       decoration: BoxDecoration(
-        color: AppColors.bgSubtle,
-        borderRadius: BorderRadius.circular(AppSizes.radius),
+        color: AppColors.bgBrandSubtle,
+        border: Border.all(color: AppColors.bgBrandMuted),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
       ),
       child: Row(
         children: [

@@ -16,6 +16,7 @@ import '../../core/ui/header_button.dart';
 import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
+import '../../core/ui/stat_tile.dart';
 import '../view_models/assessment_results_viewmodel.dart';
 
 class AssessmentResultsScreen extends StatelessWidget {
@@ -323,28 +324,8 @@ class _SummaryTiles extends StatelessWidget {
       ('results-tile-best', results.bestWords ?? '-', 'best'),
       ('results-tile-time', formatDuration(results.averageTimeSeconds), 'time'),
     ];
-    return Row(
-      children: [
-        for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: AppSizes.space2),
-          Expanded(
-            child: Card(
-              key: Key(tiles[i].$1),
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSizes.space3, horizontal: AppSizes.space2),
-                child: Column(
-                  children: [
-                    Text(tiles[i].$2, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: AppSizes.space1),
-                    Text(tiles[i].$3, style: AppText.secondary, maxLines: 1),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
+    return StatTileRow(
+      tiles: [for (final (key, value, label) in tiles) StatTile(key: Key(key), value: value, label: label)],
     );
   }
 }

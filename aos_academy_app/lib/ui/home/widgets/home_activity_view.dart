@@ -10,8 +10,10 @@ import '../../../utils/format.dart';
 import '../../../utils/money.dart';
 import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/app_card.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/plan_ended_sheet.dart';
+import '../../core/ui/section_title.dart';
 
 /// Where a Home item leads: the tab index in the shell (AD-2 order).
 abstract final class HomeTargets {
@@ -71,16 +73,16 @@ class HomeActivityView extends StatelessWidget {
           ],
         ),
         if (activity.needsYou) ...[
-          const _SectionTitle('Needs you'),
-          Card(
+          const SectionTitle('Needs you'),
+          AppCard(
             key: const Key('home-needs-you'),
-            margin: EdgeInsets.zero,
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 for (final s in activity.waitingApproval)
                   ListTile(
                     key: Key('needs-student-${s.id}'),
-                    leading: const Icon(Icons.how_to_reg_outlined),
+                    leading: const Icon(Icons.how_to_reg_outlined, color: AppColors.textWarning),
                     title: Text(s.name),
                     subtitle: Text('${s.levelName} · Waiting approval'),
                     trailing: const Icon(Icons.chevron_right),
@@ -89,7 +91,7 @@ class HomeActivityView extends StatelessWidget {
                 for (final c in activity.unpaidEntries)
                   ListTile(
                     key: Key('needs-competition-${c.competitionId}'),
-                    leading: const Icon(Icons.payments_outlined),
+                    leading: const Icon(Icons.payments_outlined, color: AppColors.textWarning),
                     title: Text(c.competitionName),
                     subtitle: Text(
                       '${plural(c.entries, 'unpaid entry', 'unpaid entries')} · ${formatRupees(c.amountPaise)}',
@@ -103,21 +105,21 @@ class HomeActivityView extends StatelessWidget {
           ),
         ],
         if (activity.lastTest != null) ...[
-          const _SectionTitle('Last test'),
+          const SectionTitle('Last test'),
           _LastTestGraph(test: activity.lastTest!),
         ],
         if (activity.topStudents.isNotEmpty) ...[
-          const _SectionTitle('Top student in each level'),
-          Card(
-            margin: EdgeInsets.zero,
+          const SectionTitle('Top student in each level'),
+          AppCard(
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 for (final s in activity.topStudents)
                   ListTile(
                     key: Key('top-level-${s.level}'),
                     leading: CircleAvatar(
-                      backgroundColor: AppColors.bgAccentSubtle,
-                      foregroundColor: AppColors.textAccent,
+                      backgroundColor: AppColors.bgAccentMuted,
+                      foregroundColor: AppColors.textAccentStrong,
                       child: Text(s.level == 0 ? 'P' : '${s.level}'),
                     ),
                     title: Text(s.name),
@@ -129,12 +131,12 @@ class HomeActivityView extends StatelessWidget {
             ),
           ),
         ],
-        const _SectionTitle('Recent assessments'),
+        const SectionTitle('Recent assessments'),
         if (activity.recentAssessments.isEmpty)
           const Text('No assessments sent yet.', style: AppText.secondary)
         else
-          Card(
-            margin: EdgeInsets.zero,
+          AppCard(
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 for (final t in activity.recentAssessments)
@@ -159,20 +161,6 @@ class HomeActivityView extends StatelessWidget {
 
 String _percent(double? value) => value == null ? 'no results' : '${formatNumber(value)}%';
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSizes.space6, bottom: AppSizes.space2),
-      child: Text(text, style: AppText.heading),
-    );
-  }
-}
-
 /// A simple bar per level: average accuracy out of 100.
 class _LastTestGraph extends StatelessWidget {
   const _LastTestGraph({required this.test});
@@ -181,54 +169,47 @@ class _LastTestGraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return AppCard(
       key: const Key('home-last-test'),
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
       // Opens that test's results (A-03 to A-12).
-      child: InkWell(
-        onTap: () => Navigator.of(context).pushNamed(Routes.assessment(test.id)),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(test.name, style: AppText.label),
-              const SizedBox(height: AppSizes.space1),
-              const Text('Average accuracy by level', style: AppText.secondary),
-              const SizedBox(height: AppSizes.space3),
-              for (final l in test.levels)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSizes.space2),
-                  child: Row(
-                    children: [
-                      SizedBox(width: 72, child: Text(l.levelName, style: AppText.secondary)),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppSizes.radius),
-                          child: LinearProgressIndicator(
-                            value: (l.averageAccuracy ?? 0) / 100,
-                            minHeight: AppSizes.space3,
-                            backgroundColor: AppColors.bgSubtle,
-                            color: AppColors.bgBrand,
-                          ),
-                        ),
+      onTap: () => Navigator.of(context).pushNamed(Routes.assessment(test.id)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(test.name, style: AppText.label),
+          const SizedBox(height: AppSizes.space1),
+          const Text('Average accuracy by level', style: AppText.secondary),
+          const SizedBox(height: AppSizes.space3),
+          for (final l in test.levels)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSizes.space2),
+              child: Row(
+                children: [
+                  SizedBox(width: 72, child: Text(l.levelName, style: AppText.secondary)),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppSizes.radius),
+                      child: LinearProgressIndicator(
+                        value: (l.averageAccuracy ?? 0) / 100,
+                        minHeight: AppSizes.space3,
+                        backgroundColor: AppColors.bgBrandMuted,
+                        color: AppColors.bgBrand,
                       ),
-                      const SizedBox(width: AppSizes.space2),
-                      SizedBox(
-                        width: 96,
-                        child: Text(
-                          '${_percent(l.averageAccuracy)} · ${l.took}',
-                          style: AppText.secondary,
-                          textAlign: TextAlign.end,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-            ],
-          ),
-        ),
+                  const SizedBox(width: AppSizes.space2),
+                  SizedBox(
+                    width: 96,
+                    child: Text(
+                      '${_percent(l.averageAccuracy)} · ${l.took}',
+                      style: AppText.secondary,
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
