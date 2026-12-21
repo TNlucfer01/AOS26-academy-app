@@ -1,4 +1,4 @@
-// AOS26: archive and unarchive a student (ticket #92, A-07, AD-21), run
+// AOS26: archive and unarchive a student (tickets #92 and #93, A-07, AD-21), run
 // against the fake API client (seam 2). The server decides and words every
 // refusal; the app shows the reason as it is.
 
@@ -41,7 +41,11 @@ void main() {
 
     expect(find.text('Archive Anitha?'), findsOneWidget);
     expect(
-      find.text("They can't log in, and one student place is freed. Their results and certificates are kept."),
+      find.text(
+        "They can't log in, and one student place is freed. This also takes them out of tests they "
+        "haven't started (the credit comes back) and withdraws unpaid competition entries. "
+        'Their results and certificates are kept.',
+      ),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('archive-confirm')));
@@ -102,14 +106,18 @@ void main() {
 
   testWidgets('a student who cannot be archived gets the server reason, not the dialog', (tester) async {
     services.api.students.firstWhere((s) => s.student.id == 13).archiveBlockedReason =
-        'Anitha has a test that is still running. You can archive them after it closes.';
+        'Anitha has a paid place in Winter Cup. You can archive them after its results are out.';
     await openStudent(tester, 13);
     await chooseFromMenu(tester, 'student-archive');
     expect(find.text('Archive Anitha?'), findsNothing);
+    expect(find.text("Can't archive Anitha yet"), findsOneWidget);
     expect(
-      find.text('Anitha has a test that is still running. You can archive them after it closes.'),
+      find.text('Anitha has a paid place in Winter Cup. You can archive them after its results are out.'),
       findsOneWidget,
     );
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(services.api.students.firstWhere((s) => s.student.id == 13).student.status.wire, 'active');
   });
 
   testWidgets('Students hides Archived students; the Archived chip shows them', (tester) async {
