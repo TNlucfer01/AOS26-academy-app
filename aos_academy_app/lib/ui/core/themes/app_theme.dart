@@ -141,6 +141,25 @@ abstract final class AppTheme {
       fontFamily: AppText.fontFamily,
       scaffoldBackgroundColor: AppColors.bgPage,
       dividerTheme: const DividerThemeData(color: AppColors.borderSubtle, thickness: 1, space: 1),
+      // Calmer lists (owner review, 21 Dec 2026): every list row gets the same
+      // clear padding and text styles, so no screen looks crowded.
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.symmetric(horizontal: AppSizes.space4),
+        minVerticalPadding: AppSizes.space3,
+        titleTextStyle: AppText.label,
+        subtitleTextStyle: AppText.secondary,
+        iconColor: AppColors.textSecondary,
+      ),
+      // Filter chips: quiet outlines that fill with Markitech blue when chosen.
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.bgSurface,
+        selectedColor: AppColors.bgBrandMuted,
+        side: const BorderSide(color: AppColors.borderSubtle),
+        shape: const StadiumBorder(),
+        labelStyle: AppText.secondary.copyWith(color: AppColors.textPrimary),
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space1),
+        checkmarkColor: AppColors.textBrand,
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.bgSurface,
         foregroundColor: AppColors.textPrimary,
