@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('light theme with Markitech blue, Inter, 8 px corners and 48 px buttons', () {
+  test('light theme with royal blue (Bright Markitech), Inter, 8 px corners and 48 px buttons', () {
     final theme = AppTheme.light();
     expect(theme.brightness, Brightness.light);
-    expect(theme.colorScheme.primary, const Color(0xFF1B4DB1));
+    expect(theme.colorScheme.primary, const Color(0xFF2563EB));
     expect(theme.textTheme.bodyMedium?.fontFamily, 'Inter');
     final style = theme.filledButtonTheme.style!;
     expect(style.minimumSize?.resolve({}), const Size.fromHeight(48));
