@@ -12,6 +12,7 @@ import '../../core/action_outcome.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/header_button.dart';
 import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
@@ -131,7 +132,7 @@ class AssessmentResultsScreen extends StatelessWidget {
             title: Text(r?.name ?? 'Assessment'),
             actions: [
               if (r != null && r.canClose)
-                TextButton(
+                HeaderButton(
                   key: const Key('results-close'),
                   onPressed: viewModel.changing ? null : () => _close(context, r),
                   child: BusyLabel(busy: viewModel.close.running, label: 'Close'),

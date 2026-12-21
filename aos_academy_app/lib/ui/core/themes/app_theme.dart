@@ -61,7 +61,7 @@ abstract final class AppTheme {
         subtitleTextStyle: AppText.secondary,
         iconColor: AppColors.textSecondary,
       ),
-      // Filter chips: quiet outlines that fill with Markitech blue when chosen.
+      // Filter chips: quiet outlines that fill with light royal blue when chosen.
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.bgSurface,
         selectedColor: AppColors.bgBrandMuted,
@@ -69,14 +69,26 @@ abstract final class AppTheme {
         shape: const StadiumBorder(),
         labelStyle: AppText.secondary.copyWith(color: AppColors.textPrimary),
         padding: const EdgeInsets.symmetric(horizontal: AppSizes.space1),
-        checkmarkColor: AppColors.textBrand,
+        checkmarkColor: AppColors.textBrandStrong,
       ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.bgSurface,
-        foregroundColor: AppColors.textPrimary,
+      // Page headers are royal blue with white title and icons (Bright
+      // Markitech). Word buttons in a header use HeaderButton.
+      appBarTheme: AppBarTheme(
+        backgroundColor: AppColors.bgBrand,
+        foregroundColor: AppColors.textOnBrand,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: AppText.heading,
+        titleTextStyle: AppText.heading.copyWith(color: AppColors.textOnBrand),
+        iconTheme: const IconThemeData(color: AppColors.textOnBrand),
+        actionsIconTheme: const IconThemeData(color: AppColors.textOnBrand),
+      ),
+      // Floating buttons (New assessment, Add student, Promote) stand out in
+      // warm amber with dark text.
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.bgAccent,
+        foregroundColor: AppColors.textOnAccent,
+        extendedTextStyle: AppText.label,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -117,7 +129,7 @@ abstract final class AppTheme {
         color: AppColors.bgSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.radius),
+          borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
           side: const BorderSide(color: AppColors.borderSubtle),
         ),
       ),
