@@ -377,21 +377,28 @@ class _MessagesList extends StatelessWidget {
 
 enum _Action { edit, level, login, archive, unarchive, delete }
 
-/// Shows the server's refusal as it is, with one OK.
-Future<void> _showRefusal(BuildContext context, String reason, Key key) => showDialog<void>(
+/// Shows the server's refusal as it is, with one OK, under [title] if given.
+Future<void> _showRefusal(BuildContext context, String reason, Key key, {String? title}) => showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
+        title: title == null ? null : Text(title),
         content: Text(reason, key: key, style: AppText.body),
         actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
       ),
     );
 
-/// Archive (#92, A-07): refused with the server's reason when something is
-/// in progress, otherwise confirmed in the A-07 dialog.
+/// Archive (#92, #93, A-07): refused with the server's reason while they hold
+/// a paid competition place whose results aren't out; otherwise confirmed in
+/// the A-07 dialog, which says what else the archive does.
 Future<void> _archive(BuildContext context, StudentPageViewModel viewModel, StudentPage page) async {
   final name = page.detail.student.name;
   if (!page.canArchive.ok) {
-    await _showRefusal(context, page.canArchive.reason ?? '', const Key('archive-blocked'));
+    await _showRefusal(
+      context,
+      page.canArchive.reason ?? '',
+      const Key('archive-blocked'),
+      title: "Can't archive $name yet",
+    );
     return;
   }
   final sure = await showDialog<bool>(
@@ -399,7 +406,10 @@ Future<void> _archive(BuildContext context, StudentPageViewModel viewModel, Stud
     builder: (context) => AlertDialog(
       title: Text('Archive $name?'),
       content: const Text(
-        "They can't log in, and one student place is freed. Their results and certificates are kept.",
+        "They can't log in, and one student place is freed. This also takes them out of tests they "
+        "haven't started (the credit comes back) and withdraws unpaid competition entries. "
+        'Their results and certificates are kept.',
+        key: Key('archive-explain'),
         style: AppText.body,
       ),
       actions: [
