@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student.dart';
 import '../themes/app_theme.dart';
+import 'app_card.dart';
 
 class LoginOnceView extends StatelessWidget {
   const LoginOnceView({super.key, required this.studentName, required this.login});
@@ -21,9 +22,8 @@ class LoginOnceView extends StatelessWidget {
       children: [
         Text("$studentName's login", style: AppText.heading),
         const SizedBox(height: AppSizes.space3),
-        Container(
-          padding: const EdgeInsets.all(AppSizes.space4),
-          decoration: BoxDecoration(color: AppColors.bgSubtle, borderRadius: BorderRadius.circular(AppSizes.radius)),
+        AppCard(
+          color: AppColors.bgBrandSubtle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

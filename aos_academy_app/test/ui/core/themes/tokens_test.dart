@@ -1,21 +1,11 @@
 // AOS26: the Bright Markitech tokens (owner pick, 21 Dec 2026). Every text
 // colour must be readable (WCAG AA, 4.5:1) on each background it sits on.
 
-import 'dart:math' as math;
-
 import 'package:aos_academy_app/ui/core/themes/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-double _channel(double c) => c <= 0.03928 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
-
-double _luminance(Color c) => 0.2126 * _channel(c.r) + 0.7152 * _channel(c.g) + 0.0722 * _channel(c.b);
-
-double contrast(Color a, Color b) {
-  final la = _luminance(a);
-  final lb = _luminance(b);
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
-}
+import 'contrast.dart';
 
 void main() {
   test('the picked colours: royal blue, warm amber, green, soft blue-white', () {

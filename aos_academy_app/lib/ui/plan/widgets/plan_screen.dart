@@ -8,6 +8,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
@@ -116,48 +117,45 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ends = plan.planEndsAt;
     final warning = plan.expiredMessage ?? plan.planWarning;
-    return Card(
+    return AppCard(
       key: const Key('plan-card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(plan.packageName ?? 'No package yet', key: const Key('plan-package'), style: AppText.heading),
-            const SizedBox(height: AppSizes.space1),
-            if (ends != null)
-              Text(
-                plan.expired ? 'Ended on ${formatDay(ends)}' : 'Ends on ${formatDay(ends)}',
-                key: const Key('plan-ends'),
-                style: AppText.secondary,
-              ),
-            const SizedBox(height: AppSizes.space4),
-            _Fact(
-              label: 'Students',
-              value: '${plan.studentsUsed} of ${plan.studentLimit}',
-              factKey: const Key('plan-students'),
-            ),
-            _Fact(
-              label: 'Credits left',
-              value: '${plan.creditsLeft} of ${plan.creditsTotal}',
-              factKey: const Key('plan-credits'),
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(plan.packageName ?? 'No package yet', key: const Key('plan-package'), style: AppText.heading),
+          const SizedBox(height: AppSizes.space1),
+          if (ends != null)
             Text(
-              plan.creditsHeld > 0
-                  ? '${plan.creditsUsed} used, ${plan.creditsHeld} held by running assessments'
-                  : '${plan.creditsUsed} used',
-              key: const Key('plan-credits-used'),
+              plan.expired ? 'Ended on ${formatDay(ends)}' : 'Ends on ${formatDay(ends)}',
+              key: const Key('plan-ends'),
               style: AppText.secondary,
             ),
-            if (warning != null) ...[
-              const SizedBox(height: AppSizes.space4),
-              WarningBox(
-                key: const Key('plan-warning'),
-                child: Text(warning, style: AppText.body.copyWith(color: AppColors.textWarningStrong)),
-              ),
-            ],
+          const SizedBox(height: AppSizes.space4),
+          _Fact(
+            label: 'Students',
+            value: '${plan.studentsUsed} of ${plan.studentLimit}',
+            factKey: const Key('plan-students'),
+          ),
+          _Fact(
+            label: 'Credits left',
+            value: '${plan.creditsLeft} of ${plan.creditsTotal}',
+            factKey: const Key('plan-credits'),
+          ),
+          Text(
+            plan.creditsHeld > 0
+                ? '${plan.creditsUsed} used, ${plan.creditsHeld} held by running assessments'
+                : '${plan.creditsUsed} used',
+            key: const Key('plan-credits-used'),
+            style: AppText.secondary,
+          ),
+          if (warning != null) ...[
+            const SizedBox(height: AppSizes.space4),
+            WarningBox(
+              key: const Key('plan-warning'),
+              child: Text(warning, style: AppText.body.copyWith(color: AppColors.textWarningStrong)),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/snackbar.dart';
 import '../view_models/profile_viewmodel.dart';
@@ -42,7 +43,8 @@ class ProfileScreen extends StatelessWidget {
                   onRetry: viewModel.load.execute,
                 ),
               const SizedBox(height: AppSizes.space6),
-              Card(
+              AppCard(
+                padding: EdgeInsets.zero,
                 child: Column(
                   children: [
                     ListTile(
