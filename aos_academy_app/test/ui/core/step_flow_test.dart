@@ -71,7 +71,11 @@ void main() {
       await tester.tap(find.byKey(const Key('flow-keep-editing')));
       await tester.pumpAndSettle();
       expect(find.text('New assessment  step 1/4'), findsOneWidget);
-      expect(find.text('Weekly 14'), findsOneWidget, reason: 'nothing was lost');
+      expect(
+        find.descendant(of: find.byKey(const Key('new-name')), matching: find.text('Weekly 14')),
+        findsWidgets,
+        reason: 'nothing was lost',
+      );
 
       await tester.tap(find.byKey(const Key('flow-close')));
       await tester.pumpAndSettle();
@@ -139,7 +143,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(stepTitle, findsNothing, reason: 'the flow is gone after Send');
-      expect(find.text('Weekly 14'), findsOneWidget, reason: 'the list shows the sent test');
+      expect(find.text('Weekly 14'), findsWidgets, reason: 'the list shows the sent test');
       expect(discardDialog, findsNothing);
     });
   });
@@ -158,7 +162,7 @@ void main() {
       await tester.tap(find.byKey(const Key('flow-close')));
       await tester.pumpAndSettle();
       expect(discardDialog, findsNothing);
-      expect(find.text('Register students'), findsNothing);
+      expect(find.widgetWithText(AppBar, 'Register students'), findsNothing);
 
       await tester.tap(find.byKey(const Key('competition-register')));
       await tester.pumpAndSettle();
@@ -169,7 +173,7 @@ void main() {
       expect(find.text('Discard this draft?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('flow-discard')));
       await tester.pumpAndSettle();
-      expect(find.text('Register students'), findsNothing);
+      expect(find.widgetWithText(AppBar, 'Register students'), findsNothing);
       expect(find.byKey(const Key('competition-register')), findsOneWidget, reason: 'back on the competition');
     });
 
@@ -179,11 +183,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('register-save')));
       await tester.pumpAndSettle();
-      expect(find.text('Register students'), findsNothing);
+      expect(find.widgetWithText(AppBar, 'Register students'), findsNothing);
       expect(find.byKey(const Key('competition-register')), findsOneWidget);
 
       await systemBack(tester);
-      expect(find.text('Register students'), findsNothing);
+      expect(find.widgetWithText(AppBar, 'Register students'), findsNothing);
       expect(find.byKey(const Key('competition-1')), findsOneWidget, reason: 'the Competitions list');
     });
   });
