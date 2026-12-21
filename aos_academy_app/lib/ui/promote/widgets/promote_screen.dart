@@ -177,7 +177,7 @@ class _Body extends StatelessWidget {
                   TextButton(
                     key: const Key('promote-select-all'),
                     onPressed: viewModel.toggleAllVisible,
-                    child: Text(viewModel.allVisibleTicked ? 'Deselect all' : 'Select all'),
+                    child: Text(viewModel.allVisibleTicked ? 'Clear all' : 'Select all'),
                   ),
                 ],
               ),
@@ -224,11 +224,11 @@ class _PromoteBar extends StatelessWidget {
             children: [
               IconButton(
                 key: const Key('promote-clear'),
-                tooltip: 'Untick all',
+                tooltip: 'Clear selection',
                 icon: const Icon(Icons.close),
                 onPressed: viewModel.clearTicks,
               ),
-              Expanded(child: Text('$count ticked', style: AppText.label)),
+              Expanded(child: Text('$count selected', style: AppText.label)),
               FilledButton(
                 key: const Key('promote-open'),
                 // The theme makes buttons full width; inside a Row it must size to its text.

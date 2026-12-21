@@ -58,7 +58,7 @@ void main() {
     await openAssessments(tester);
     await tester.tap(find.byKey(const Key('assessments-new')));
     await tester.pumpAndSettle();
-    expect(find.text('New assessment  step 1/4'), findsOneWidget);
+    expect(find.text('New assessment · Step 1 of 4'), findsOneWidget);
     expect(tester.widget<TextField>(find.byKey(const Key('new-minutes'))).controller!.text, '10');
     expect(find.textContaining(', 8:00 pm'), findsOneWidget, reason: 'tomorrow at 8 pm by default');
     expect(tester.widget<FilledButton>(find.byKey(const Key('new-next'))).onPressed, isNull);
@@ -187,17 +187,17 @@ void main() {
     // Tick student 13 (Anitha, R-13).
     await tester.tap(find.byKey(const Key('new-student-13')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('1 picked'), findsOneWidget);
+    expect(find.textContaining('1 selected'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('new-search')), 'R-16');
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('new-student-13')), findsNothing);
     expect(find.byKey(const Key('new-student-16')), findsOneWidget);
-    expect(find.textContaining('1 picked'), findsOneWidget, reason: 'tick survives search');
+    expect(find.textContaining('1 selected'), findsOneWidget, reason: 'tick survives search');
 
     await tester.tap(find.byKey(const Key('new-search-clear')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('new-student-13')), findsOneWidget);
-    expect(find.textContaining('1 picked'), findsOneWidget);
+    expect(find.textContaining('1 selected'), findsOneWidget);
   });
 }

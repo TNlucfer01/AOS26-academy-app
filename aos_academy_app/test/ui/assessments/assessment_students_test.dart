@@ -119,7 +119,7 @@ void main() {
     await openResults(tester);
     await tester.tap(find.byKey(const Key('remove-13')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Anitha · Level 2'), findsOneWidget);
     expect(services.api.assessments.firstWhere((a) => a.id == 10).studentIds, contains(13));
