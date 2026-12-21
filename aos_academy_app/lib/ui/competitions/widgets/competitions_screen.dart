@@ -14,6 +14,10 @@ import '../../core/ui/search_box.dart';
 import '../view_models/competitions_viewmodel.dart';
 import 'competition_tile.dart';
 
+/// Below this width a competition's date, cost and status each get a line
+/// (UX review, 21 Dec 2026: at 375 px they were squeezed beside the status).
+const competitionNarrowRowWidth = 440.0;
+
 class CompetitionsScreen extends StatelessWidget {
   const CompetitionsScreen({super.key, required this.viewModel});
 
@@ -84,6 +88,7 @@ class CompetitionsScreen extends StatelessWidget {
                                 );
                           return ListRow(
                             key: Key('competition-${c.id}'),
+                            narrowWidth: competitionNarrowRowWidth,
                             title: c.name,
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

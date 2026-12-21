@@ -67,8 +67,20 @@ void main() {
       );
     });
 
-    testWidgets('at 390 px the status stays beside the name and facts stay on one line', (tester) async {
-      await openAt(tester, 390);
+    for (final width in [375.0, 390.0]) {
+      testWidgets('at ${width.toInt()} px the date, cost and status each get their own line', (tester) async {
+        await openAt(tester, width);
+        expect(tester.takeException(), isNull, reason: 'no overflow');
+        final name = find.text(longName);
+        expect(tester.getSize(name).height, tester.getSize(find.text('Spring Cup')).height, reason: 'one line');
+        expect(find.text('20 Jan, 9 am'), findsNWidgets(3));
+        final status = find.byKey(const Key('competition-status-9'));
+        expect(tester.getTopLeft(status).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
+      });
+    }
+
+    testWidgets('at 480 px the status stays beside the name and facts stay on one line', (tester) async {
+      await openAt(tester, 480);
       expect(tester.takeException(), isNull, reason: 'no overflow');
       expect(find.text('20 Jan, 9 am'), findsNothing);
       final status = find.byKey(const Key('competition-status-9'));

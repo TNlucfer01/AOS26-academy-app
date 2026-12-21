@@ -22,6 +22,7 @@ import '../../students/view_models/students_viewmodel.dart';
 import '../../students/widgets/students_screen.dart';
 import '../view_models/shell_viewmodel.dart';
 import 'app_tab.dart';
+import 'nav_label_fit.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({
@@ -90,20 +91,58 @@ class AppShell extends StatelessWidget {
             ),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: viewModel.tabIndex,
-          onDestinationSelected: viewModel.selectTab,
-          // Under 360 px five labels wrap into each other; the filled icon, pill and
-          // app bar title still name the tab, and a long press shows its label.
-          labelBehavior: MediaQuery.sizeOf(context).width < 360
-              ? NavigationDestinationLabelBehavior.alwaysHide
-              : NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: [
-            for (final tab in appTabs)
-              NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.selectedIcon), label: tab.label),
-          ],
-        ),
+        bottomNavigationBar: _BottomTabs(viewModel: viewModel),
       ),
+    );
+  }
+}
+
+/// The five tabs (AD-2). Labels keep to one line and shrink together to
+/// fit (nav_label_fit.dart); on the narrowest screens they hide. No tab has a
+/// tooltip: a label that shows needs none, and a hidden one is named by the
+/// app bar title. That also keeps the bar free of tooltip overlays while the
+/// window is resized (the RawTooltip layout assertion at 280 px).
+class _BottomTabs extends StatelessWidget {
+  const _BottomTabs({required this.viewModel});
+
+  final ShellViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final style =
+        Theme.of(context).navigationBarTheme.labelTextStyle?.resolve({WidgetState.selected}) ?? AppText.label;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fit = fitNavLabels(
+          width: constraints.maxWidth,
+          labels: [for (final tab in appTabs) tab.label],
+          style: style,
+          textScaler: media.textScaler,
+          textDirection: Directionality.of(context),
+        );
+        final ownSize = media.textScaler.scale(style.fontSize ?? 12) / (style.fontSize ?? 12);
+        return MediaQuery(
+          data: media.copyWith(textScaler: TextScaler.linear(ownSize * fit.scale)),
+          child: NavigationBar(
+            key: const Key('bottom-tabs'),
+            selectedIndex: viewModel.tabIndex,
+            onDestinationSelected: viewModel.selectTab,
+            labelBehavior: fit.show
+                ? NavigationDestinationLabelBehavior.alwaysShow
+                : NavigationDestinationLabelBehavior.alwaysHide,
+            destinations: [
+              for (final tab in appTabs)
+                NavigationDestination(
+                  icon: Icon(tab.icon),
+                  selectedIcon: Icon(tab.selectedIcon),
+                  label: tab.label,
+                  tooltip: '',
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

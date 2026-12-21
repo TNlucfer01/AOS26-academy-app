@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../themes/app_theme.dart';
 
-/// Below this width the action goes under the name.
-const _narrowRowWidth = 360.0;
+/// Below this width the action goes under the name, unless a list asks for
+/// another width ([ListRow.narrowWidth]).
+const defaultNarrowRowWidth = 360.0;
 
 class ListRow extends StatelessWidget {
   const ListRow({
@@ -21,7 +22,12 @@ class ListRow extends StatelessWidget {
     this.selected = false,
     this.onTap,
     this.onLongPress,
+    this.narrowWidth = defaultNarrowRowWidth,
   });
+
+  /// Below this row width the narrow layout is used. Competitions use a wider
+  /// one: their facts and status chip are longer (UX review, 21 Dec 2026).
+  final double narrowWidth;
 
   final String title;
   final Widget? subtitle;
@@ -43,7 +49,7 @@ class ListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     // The row's own width, not the screen's, so split screen counts too.
     return LayoutBuilder(
-      builder: (context, constraints) => constraints.maxWidth < _narrowRowWidth ? _narrow() : _wide(),
+      builder: (context, constraints) => constraints.maxWidth < narrowWidth ? _narrow() : _wide(),
     );
   }
 

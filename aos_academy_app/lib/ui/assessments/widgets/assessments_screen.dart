@@ -8,6 +8,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/list_fab.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/assessments_viewmodel.dart';
 
@@ -38,13 +39,13 @@ class AssessmentsScreen extends StatelessWidget {
           Positioned(
             right: AppSizes.space4,
             bottom: AppSizes.space4,
-            child: FloatingActionButton.extended(
+            child: ListFab(
               // Every tab stays built, and Students has its own button: each needs its own tag.
               heroTag: 'assessments-new',
               key: const Key('assessments-new'),
               onPressed: () => Navigator.of(context).pushNamed(Routes.newAssessment),
-              icon: const Icon(Icons.add),
-              label: const Text('New assessment'),
+              icon: Icons.add,
+              label: 'New assessment',
             ),
           ),
         ],
@@ -85,7 +86,7 @@ class _Body extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: viewModel.load.execute,
       child: ListView.separated(
-        padding: const EdgeInsets.only(bottom: 88), // room for New assessment
+        padding: EdgeInsets.only(bottom: listFabRoom(context)), // room for New assessment
         itemCount: list.length,
         separatorBuilder: (_, _) => const Divider(),
         itemBuilder: (context, i) => _Row(assessment: list[i]),
