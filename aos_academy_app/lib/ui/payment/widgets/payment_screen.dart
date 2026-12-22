@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/empty_state.dart';
 import '../view_models/payment_viewmodel.dart';
 
 class PaymentScreen extends StatelessWidget {
@@ -24,25 +25,40 @@ class PaymentScreen extends StatelessWidget {
           body: Padding(
             padding: const EdgeInsets.all(AppSizes.space6),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (payment != null)
-                  Text(formatRupees(payment.amountPaise), textAlign: TextAlign.center, style: AppText.title),
-                const SizedBox(height: AppSizes.space4),
                 if (viewModel.waiting) ...[
-                  const Center(child: CircularProgressIndicator()),
-                  const SizedBox(height: AppSizes.space4),
-                  Text(
-                    payment?.stateWords ?? 'Waiting for payment',
-                    key: const Key('payment-state'),
-                    textAlign: TextAlign.center,
-                    style: AppText.heading,
+                  // As in the redesign (#134): an amber circle, what to do, and
+                  // the live state with the amount under it.
+                  const Center(
+                    child: CircleIcon(
+                      icon: Icons.hourglass_top_outlined,
+                      background: Palette.amber100,
+                      color: Palette.amber700,
+                    ),
                   ),
-                  const SizedBox(height: AppSizes.space2),
-                  const Text(
-                    'Finish paying on the Razorpay page. This updates by itself once the payment reaches us.',
+                  const SizedBox(height: 14),
+                  Text(
+                    'Finish paying on Razorpay',
                     textAlign: TextAlign.center,
-                    style: AppText.secondary,
+                    style: AppText.title.copyWith(fontSize: 20),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'This page updates by itself once the payment reaches us. It usually takes under a minute.',
+                    textAlign: TextAlign.center,
+                    style: AppText.secondary.copyWith(fontSize: 15, height: 1.45),
+                  ),
+                  const SizedBox(height: AppSizes.space3),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                      const SizedBox(width: AppSizes.space2),
+                      Text(payment?.stateWords ?? 'Waiting for payment', key: const Key('payment-state'), style: AppText.label),
+                      if (payment != null) Text(' · ${formatRupees(payment.amountPaise)}', style: AppText.secondary),
+                    ],
                   ),
                   if (viewModel.checkError != null) ...[
                     const SizedBox(height: AppSizes.space2),
@@ -53,12 +69,12 @@ class PaymentScreen extends StatelessWidget {
                       style: AppText.secondary.copyWith(color: AppColors.textDanger),
                     ),
                   ],
-                  const SizedBox(height: AppSizes.space4),
+                  const SizedBox(height: AppSizes.space5),
                   if (viewModel.canReopen) ...[
                     FilledButton(
                       key: const Key('payment-reopen'),
                       onPressed: viewModel.reopen.running ? null : viewModel.reopen.execute,
-                      child: const Text('Open payment link again'),
+                      child: const Text('Open payment page again'),
                     ),
                     if (viewModel.reopenError != null) ...[
                       const SizedBox(height: AppSizes.space2),
@@ -95,8 +111,10 @@ class PaymentScreen extends StatelessWidget {
                     payment.stateWords,
                     key: const Key('payment-state'),
                     textAlign: TextAlign.center,
-                    style: AppText.heading,
+                    style: AppText.title.copyWith(fontSize: 20),
                   ),
+                  const SizedBox(height: AppSizes.space1),
+                  Text(formatRupees(payment.amountPaise), textAlign: TextAlign.center, style: AppText.secondary),
                   const SizedBox(height: AppSizes.space6),
                   FilledButton(
                     key: const Key('payment-done'),

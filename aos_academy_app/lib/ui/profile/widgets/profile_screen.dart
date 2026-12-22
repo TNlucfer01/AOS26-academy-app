@@ -118,7 +118,7 @@ class _Details extends StatelessWidget {
     ];
     final words = profile.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     final initials = words.take(2).map((w) => w[0].toUpperCase()).join();
-    final contact = [profile.email, profile.phone].whereType<String>().where((v) => v.isNotEmpty).join(' · ');
+    final contact = [profile.email, profile.phone].where((v) => v.isNotEmpty).join(' · ');
     // As in the redesign (#134): the academy's initials, name and contact,
     // with the other details the server keeps under them.
     return AppCard(
