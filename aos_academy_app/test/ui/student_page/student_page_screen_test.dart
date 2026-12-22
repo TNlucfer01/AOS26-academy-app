@@ -48,13 +48,15 @@ void main() {
     expect(find.text('Dec'), findsOneWidget);
     expect(find.text('last'), findsOneWidget);
 
-    // Growth graph & Tests
-    expect(find.byKey(const Key('growth-graph')), findsOneWidget);
+    // Tests is the first tab; Growth shows the graph
     expect(find.byKey(const Key('student-tests')), findsOneWidget);
     expect(find.text('Weekly test 2'), findsOneWidget);
     expect(find.text('10 Dec 2026 · Level 1 · 45/50 · 10:00 (time up)'), findsOneWidget);
     expect(find.text('Weekly test 1'), findsOneWidget);
     expect(find.text('10 Nov 2026 · Pre-level · 40/50 · 09:00'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-growth')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('growth-graph')), findsOneWidget);
   });
 
   testWidgets('tapping a test row opens Attempt review', (tester) async {

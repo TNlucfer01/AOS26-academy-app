@@ -144,12 +144,7 @@ class _HeaderCard extends StatelessWidget {
               decoration: const BoxDecoration(color: AppColors.bgBrandMuted, shape: BoxShape.circle),
               child: Text(
                 initials,
-                style: const TextStyle(
-                  fontFamily: AppText.fontFamily,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Palette.blue700,
-                ),
+                style: AppText.title.copyWith(color: Palette.blue700),
               ),
             ),
           ),
@@ -158,7 +153,7 @@ class _HeaderCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(s.name, style: AppText.title.copyWith(fontSize: 20)),
+                Text(s.name, style: AppText.title),
                 Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
                 if (contact.isNotEmpty) Text(contact, style: AppText.secondary),
               ],
@@ -525,7 +520,7 @@ class _ActionTiles extends StatelessWidget {
                       Text(
                         label,
                         textAlign: TextAlign.center,
-                        style: AppText.label.copyWith(fontSize: 13, color: Palette.blue700),
+                        style: AppText.caption.copyWith(color: Palette.blue700),
                       ),
                     ],
                   ),
@@ -607,9 +602,7 @@ class _SectionsState extends State<_Sections> {
                           child: Center(
                             child: Text(
                               tabs[i],
-                              style: AppText.label.copyWith(
-                                fontSize: 14,
-                                color: _tab == i ? AppColors.textPrimary : AppColors.textSecondary,
+                              style: AppText.secondary.copyWith(fontWeight: FontWeight.w600, color: _tab == i ? AppColors.textPrimary : AppColors.textSecondary,
                               ),
                             ),
                           ),
