@@ -81,7 +81,7 @@ class HomeActivityView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              const Expanded(child: Semantics(header: true, child: Text('Last test', style: AppText.heading))),
+              Expanded(child: Semantics(header: true, child: const Text('Last test', style: AppText.heading))),
               TextButton(
                 key: const Key('home-last-test-see'),
                 onPressed: () => Navigator.of(context).pushNamed(Routes.assessment(last.id)),
