@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
-import '../../core/ui/empty_state.dart';
 import '../view_models/payment_viewmodel.dart';
 
 class PaymentScreen extends StatelessWidget {
@@ -31,11 +30,14 @@ class PaymentScreen extends StatelessWidget {
                 if (viewModel.waiting) ...[
                   // As in the redesign (#134): an amber circle, what to do, and
                   // the live state with the amount under it.
-                  const Center(
-                    child: CircleIcon(
-                      icon: Icons.hourglass_top_outlined,
-                      background: Palette.amber100,
-                      color: Palette.amber700,
+                  Center(
+                    child: ExcludeSemantics(
+                      child: Container(
+                        width: 88,
+                        height: 88,
+                        decoration: const BoxDecoration(color: Palette.amber100, shape: BoxShape.circle),
+                        child: const Icon(Icons.hourglass_top_outlined, size: 40, color: Palette.amber700),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),
