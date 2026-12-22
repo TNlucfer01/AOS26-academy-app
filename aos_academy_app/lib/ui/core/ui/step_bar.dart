@@ -1,5 +1,6 @@
-// AOS26: the step bar under a step flow's app bar (#133): one numbered part
-// per step, filled up to the step you are on, with the step names.
+// AOS26: the step bar under a step flow's app bar (#133), as in the
+// redesign: a numbered circle and a name for each step. Steps done show a
+// tick, the step you are on is filled blue, later steps are outlined.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -15,46 +16,86 @@ class StepBar extends StatelessWidget implements PreferredSizeWidget {
   final int current;
 
   @override
-  Size get preferredSize => const Size.fromHeight(AppSizes.space8 + AppSizes.space4);
+  Size get preferredSize => const Size.fromHeight(76);
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: 'Step ${current + 1} of ${names.length}, ${names[current]}',
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space2),
+      child: Container(
+        key: Key('step-current-${current + 1}'),
+        height: preferredSize.height,
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space2, vertical: AppSizes.space3),
+        decoration: const BoxDecoration(
+          color: AppColors.bgSurface,
+          border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
+        ),
         child: Row(
           children: [
-            for (var i = 0; i < names.length; i++) ...[
-              if (i > 0) const SizedBox(width: AppSizes.space2),
+            for (var i = 0; i < names.length; i++)
               Expanded(
                 child: Column(
                   key: Key('step-bar-$i'),
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      height: AppSizes.space1,
-                      decoration: BoxDecoration(
-                        color: i <= current ? AppColors.bgBrand : AppColors.bgBrandMuted,
-                        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-                      ),
-                    ),
+                    _Circle(number: i + 1, done: i < current, here: i == current),
                     const SizedBox(height: AppSizes.space1),
                     Text(
-                      '${i + 1} ${names[i]}',
+                      names[i],
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: i == current ? AppText.label : AppText.secondary,
+                      style: TextStyle(
+                        fontFamily: AppText.fontFamily,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: i == current
+                            ? AppColors.textPrimary
+                            : i < current
+                            ? AppColors.textSecondary
+                            : Palette.slate500,
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Circle extends StatelessWidget {
+  const _Circle({required this.number, required this.done, required this.here});
+
+  final int number;
+  final bool done;
+  final bool here;
+
+  @override
+  Widget build(BuildContext context) {
+    final filled = done || here;
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: filled ? AppColors.bgBrand : null,
+        border: filled ? null : Border.all(color: Palette.slate300),
+      ),
+      child: done
+          ? const Icon(Icons.check, size: 16, color: AppColors.textOnBrand)
+          : Text(
+              '$number',
+              style: TextStyle(
+                fontFamily: AppText.fontFamily,
+                fontSize: 14,
+                fontWeight: here ? FontWeight.w700 : FontWeight.w600,
+                color: here ? AppColors.textOnBrand : Palette.slate500,
+              ),
+            ),
     );
   }
 }

@@ -58,8 +58,8 @@ void main() {
     await openAssessments(tester);
     await tester.tap(find.byKey(const Key('assessments-new')));
     await tester.pumpAndSettle();
-    expect(find.text('New assessment · Step 1 of 4'), findsOneWidget);
-    expect(find.text('1 Details'), findsOneWidget, reason: 'the step bar names each step (#133)');
+    expect(find.byKey(const Key('step-current-1')), findsOneWidget);
+    expect(find.text('Questions'), findsOneWidget, reason: 'the step bar names each step (#133)');
     expect(tester.widget<TextField>(find.byKey(const Key('new-minutes'))).controller!.text, '10');
     expect(find.textContaining(', 8:00 pm'), findsOneWidget, reason: 'tomorrow at 8 pm by default');
     expect(tester.widget<FilledButton>(find.byKey(const Key('new-next'))).onPressed, isNull);

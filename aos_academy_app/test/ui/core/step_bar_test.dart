@@ -17,21 +17,22 @@ Widget _host(int current, {double scale = 1}) => MediaQuery(
       ),
     );
 
-Color _fill(WidgetTester tester, int i) {
+Color? _fill(WidgetTester tester, int i) {
   final box = tester.widget<Container>(
     find.descendant(of: find.byKey(Key('step-bar-$i')), matching: find.byType(Container)).first,
   );
-  return (box.decoration! as BoxDecoration).color!;
+  return (box.decoration! as BoxDecoration).color;
 }
 
 void main() {
   testWidgets('names every step and fills up to the one you are on', (tester) async {
     await tester.pumpWidget(_host(1));
-    expect(find.text('1 Details'), findsOneWidget);
-    expect(find.text('4 Review'), findsOneWidget);
-    expect(_fill(tester, 0), AppColors.bgBrand);
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.text('Review'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget, reason: 'step 1 is done');
+    expect(find.text('2'), findsOneWidget, reason: 'the step you are on shows its number');
     expect(_fill(tester, 1), AppColors.bgBrand);
-    expect(_fill(tester, 2), AppColors.bgBrandMuted);
+    expect(_fill(tester, 2), isNull, reason: 'later steps are outlined');
   });
 
   testWidgets('a screen reader hears the step as one sentence', (tester) async {
