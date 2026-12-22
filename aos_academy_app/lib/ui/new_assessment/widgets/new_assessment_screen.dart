@@ -18,6 +18,7 @@ import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/step_flow.dart';
 import '../../core/ui/warning_box.dart';
+import '../../core/ui/step_bar.dart';
 import '../view_models/new_assessment_viewmodel.dart';
 
 class NewAssessmentScreen extends StatelessWidget {
@@ -63,6 +64,7 @@ class NewAssessmentScreen extends StatelessWidget {
               'New assessment · Step ${step + 1} of ${NewAssessmentViewModel.stepCount}',
               key: const Key('new-step'),
             ),
+            bottom: StepBar(names: const ['Details', 'Students', 'Questions', 'Review'], current: step),
           ),
           body: form == null
               ? AsyncLoadView(

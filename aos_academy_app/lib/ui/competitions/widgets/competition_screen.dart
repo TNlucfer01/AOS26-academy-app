@@ -280,26 +280,52 @@ class _BulkMoveBar extends StatelessWidget {
   }
 }
 
+/// A slot picker as a bottom sheet (#133): many choices read better there
+/// than in a dialog. Returns the hour picked, or null when closed.
+Future<int?> _pickSlot(
+  BuildContext context, {
+  required Key sheetKey,
+  required String title,
+  required List<CompetitionSlot> slots,
+  required String keyPrefix,
+}) {
+  return showModalBottomSheet<int>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: ListView(
+        key: sheetKey,
+        shrinkWrap: true,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space2),
+            child: Text(title, style: AppText.heading),
+          ),
+          for (final s in slots)
+            ListTile(
+              key: Key('$keyPrefix-${s.hour}'),
+              title: Text(s.label),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).pop(s.hour),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 Future<void> _moveSelectedSlots(
   BuildContext context,
   CompetitionViewModel viewModel,
   Competition competition,
 ) async {
   final ids = viewModel.selectedForMove.toList();
-  final hour = await showDialog<int>(
-    context: context,
-    builder: (context) => SimpleDialog(
-      key: const Key('bulk-move-slot-dialog'),
-      title: Text('Move ${ids.length} ${ids.length == 1 ? 'student' : 'students'} to'),
-      children: [
-        for (final s in competition.slots)
-          SimpleDialogOption(
-            key: Key('bulk-move-to-${s.hour}'),
-            onPressed: () => Navigator.of(context).pop(s.hour),
-            child: Text(s.label),
-          ),
-      ],
-    ),
+  final hour = await _pickSlot(
+    context,
+    sheetKey: const Key('bulk-move-slot-dialog'),
+    title: 'Move ${ids.length} ${ids.length == 1 ? 'student' : 'students'} to',
+    slots: competition.slots,
+    keyPrefix: 'bulk-move-to',
   );
   if (hour == null || !context.mounted) return;
   await runAndReport1(
@@ -318,21 +344,12 @@ Future<void> _moveSlot(
   Competition competition,
   Registration r,
 ) async {
-  final hour = await showDialog<int>(
-    context: context,
-    builder: (context) => SimpleDialog(
-      key: const Key('move-slot-dialog'),
-      title: Text('Move ${r.studentName} to'),
-      children: [
-        for (final s in competition.slots)
-          if (s.hour != r.slot)
-            SimpleDialogOption(
-              key: Key('move-to-${s.hour}'),
-              onPressed: () => Navigator.of(context).pop(s.hour),
-              child: Text(s.label),
-            ),
-      ],
-    ),
+  final hour = await _pickSlot(
+    context,
+    sheetKey: const Key('move-slot-dialog'),
+    title: 'Move ${r.studentName} to',
+    slots: [for (final s in competition.slots) if (s.hour != r.slot) s],
+    keyPrefix: 'move-to',
   );
   if (hour == null || !context.mounted) return;
   await runAndReport1(
