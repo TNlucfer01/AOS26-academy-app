@@ -8,6 +8,7 @@ import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/search_box.dart';
+import '../../core/ui/empty_state.dart';
 import '../view_models/family_messages_viewmodel.dart';
 
 class FamilyMessagesScreen extends StatelessWidget {
@@ -31,8 +32,10 @@ class FamilyMessagesScreen extends StatelessWidget {
             );
           }
           if (viewModel.noneSent) {
-            return const Center(
-              child: Text('No messages sent yet.', key: Key('family-messages-empty'), style: AppText.secondary),
+            return const EmptyState(
+              titleKey: Key('family-messages-empty'),
+              title: 'No messages yet',
+              body: 'Results, level changes and logins sent to families show here.',
             );
           }
           final messages = viewModel.messages;

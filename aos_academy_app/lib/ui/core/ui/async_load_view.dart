@@ -77,11 +77,15 @@ class _AsyncLoadViewState extends State<AsyncLoadView> {
     if (widget.running) {
       return Padding(
         padding: const EdgeInsets.all(AppSizes.space6),
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: Column(
+            key: const Key('async-load-skeleton'),
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const CircularProgressIndicator(),
+              // Rows shaped like the list that is coming (#131), not a spinner.
+              for (var i = 0; i < 4; i++) const _SkeletonRow(),
               const SizedBox(height: AppSizes.space3),
               Text(
                 _slow ? widget.slowMessage : widget.loadingMessage,
@@ -102,6 +106,27 @@ class _AsyncLoadViewState extends State<AsyncLoadView> {
         ),
       );
     }
+    if (widget.error == offlineErrorMessage) {
+      return Padding(
+        padding: const EdgeInsets.all(AppSizes.space6),
+        child: Center(
+          child: Column(
+            key: const Key('async-load-offline'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(Icons.wifi_off_outlined, size: AppSizes.space8, color: AppColors.textSecondary),
+              const SizedBox(height: AppSizes.space3),
+              const Text("You're offline", style: AppText.heading, textAlign: TextAlign.center),
+              const SizedBox(height: AppSizes.space2),
+              const Text('Check your internet, then try again.', style: AppText.secondary, textAlign: TextAlign.center),
+              const SizedBox(height: AppSizes.space6),
+              FilledButton(key: widget.retryKey, onPressed: widget.onRetry, child: const Text('Try again')),
+            ],
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.all(AppSizes.space6),
       child: Center(
@@ -109,6 +134,44 @@ class _AsyncLoadViewState extends State<AsyncLoadView> {
           message: widget.error ?? defaultErrorMessage,
           retryKey: widget.retryKey,
           onRetry: widget.onRetry,
+        ),
+      ),
+    );
+  }
+}
+
+/// One grey placeholder row: a round avatar and two lines of text.
+class _SkeletonRow extends StatelessWidget {
+  const _SkeletonRow();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget bar(double widthFactor) => FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          widthFactor: widthFactor,
+          child: Container(
+            height: AppSizes.space3,
+            decoration: BoxDecoration(color: AppColors.bgSubtle, borderRadius: BorderRadius.circular(AppSizes.radius)),
+          ),
+        );
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSizes.space3),
+        child: Row(
+          children: [
+            Container(
+              width: AppSizes.space8,
+              height: AppSizes.space8,
+              decoration: const BoxDecoration(color: AppColors.bgSubtle, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: AppSizes.space3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [bar(0.6), const SizedBox(height: AppSizes.space2), bar(0.4)],
+              ),
+            ),
+          ],
         ),
       ),
     );

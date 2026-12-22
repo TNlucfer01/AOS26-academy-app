@@ -11,6 +11,7 @@ import '../../core/ui/async_load_view.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/search_box.dart';
+import '../../core/ui/empty_state.dart';
 import '../view_models/assessments_viewmodel.dart';
 
 class AssessmentsScreen extends StatelessWidget {
@@ -76,8 +77,13 @@ class _Body extends StatelessWidget {
           onClear: () => viewModel.search(''),
         );
       }
-      return const Center(
-        child: Text('No assessments yet.', key: Key('assessments-empty'), style: AppText.secondary),
+      return EmptyState(
+        titleKey: const Key('assessments-empty'),
+        title: 'No assessments yet',
+        body: 'Send a test to one level or a few students. Results come in as they finish.',
+        actionLabel: 'New assessment',
+        actionKey: const Key('assessments-empty-new'),
+        onAction: () => Navigator.of(context).pushNamed(Routes.newAssessment),
       );
     }
     return RefreshIndicator(

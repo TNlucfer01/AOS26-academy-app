@@ -10,6 +10,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/search_box.dart';
+import '../../core/ui/empty_state.dart';
 import '../view_models/competitions_viewmodel.dart';
 import 'competition_tile.dart';
 
@@ -54,17 +55,10 @@ class CompetitionsScreen extends StatelessWidget {
                               NoSearchMatches(query: query, onClear: () => viewModel.search('')),
                             ],
                           )
-                        : ListView(
-                            children: const [
-                              SizedBox(height: AppSizes.space8),
-                              Center(
-                                child: Text(
-                                  'No competitions are open right now.',
-                                  key: Key('competitions-empty'),
-                                  style: AppText.secondary,
-                                ),
-                              ),
-                            ],
+                        : const EmptyState(
+                            titleKey: Key('competitions-empty'),
+                            title: 'No competitions open',
+                            body: 'Markitech posts competitions here. You can register students once one opens.',
                           ))
                     : ListView.separated(
                         itemCount: list.length,

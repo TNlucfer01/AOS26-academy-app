@@ -16,6 +16,7 @@ import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
+import '../../core/ui/empty_state.dart';
 import '../../change_level/show_change_level.dart';
 import '../view_models/students_viewmodel.dart';
 
@@ -158,12 +159,18 @@ class _Body extends StatelessWidget {
     final students = viewModel.students;
     if (students.isEmpty) {
       final filtered = viewModel.filter.toQuery().isNotEmpty;
-      return Center(
-        child: Text(
-          filtered ? 'No students match.' : 'No students yet.',
-          key: const Key('students-empty'),
-          style: AppText.secondary,
-        ),
+      if (!filtered) {
+        return EmptyState(
+          titleKey: const Key('students-empty'),
+          title: 'No students yet',
+          body: 'Add your first student, then send them tests from Assessments.',
+          actionLabel: 'Add student',
+          actionKey: const Key('students-empty-add'),
+          onAction: () => Navigator.of(context).pushNamed(Routes.addStudent),
+        );
+      }
+      return const Center(
+        child: Text('No students match.', key: Key('students-empty'), style: AppText.secondary),
       );
     }
     return RefreshIndicator(
