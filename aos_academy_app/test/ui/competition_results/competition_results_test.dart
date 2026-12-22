@@ -39,11 +39,26 @@ void main() {
     expect(find.text('Absent'), findsNWidgets(2)); // summary label + Anitha's row
     expect(find.text('Top rank'), findsOneWidget);
 
-    expect(find.text('Anu'), findsOneWidget);
+    expect(find.text('Anu'), findsWidgets); // in the list, and in the top three when there are two or more
     expect(find.text('#1'), findsNWidgets(2)); // Top rank tile + Anu's rank
-    expect(find.text('94/100'), findsOneWidget);
+    expect(find.text('94/100'), findsWidgets);
     expect(find.text('06:50'), findsOneWidget);
     expect(find.text('Anitha'), findsOneWidget);
+  });
+
+  testWidgets('Share results with families opens WhatsApp with every student, level by level (#135)', (tester) async {
+    services.api.registrations.add(
+      FakeRegistration(id: 6, competitionId: 3, academyId: 1, studentId: 13, studentName: 'Anitha', level: 2, paid: true),
+    );
+    await openAutumnCupResults(tester);
+    await tester.tap(find.byKey(const Key('competition-results-share')));
+    await tester.pumpAndSettle();
+    final link = services.links.opened.last;
+    expect(link.host, 'wa.me');
+    final text = link.queryParameters['text']!;
+    expect(text, startsWith('Autumn Cup results · '));
+    expect(text, contains('#1 Anu: 94/100'));
+    expect(text, contains('Anitha: absent'));
   });
 
   testWidgets('filters by level chip and search box, and opens Student page on row tap', (tester) async {
@@ -64,7 +79,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('competition-results-level-menu-all')).last);
     await tester.pumpAndSettle();
-    expect(find.text('Anu'), findsOneWidget);
+    expect(find.text('Anu'), findsWidgets);
 
     await tester.enterText(find.byKey(const Key('competition-results-search')), 'Anu');
     await tester.pump(const Duration(milliseconds: 350));

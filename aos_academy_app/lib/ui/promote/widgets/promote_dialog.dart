@@ -11,7 +11,7 @@ import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/refusal_panel.dart';
-import '../view_models/promote_viewmodel.dart';
+import '../view_models/promote_source.dart';
 
 /// The level a student moves to.
 String nextLevelName(PromoteStudent s) => levelNameOf(s.level + 1);
@@ -19,7 +19,8 @@ String nextLevelName(PromoteStudent s) => levelNameOf(s.level + 1);
 class PromoteDialog extends StatefulWidget {
   const PromoteDialog({super.key, required this.viewModel});
 
-  final PromoteViewModel viewModel;
+  /// The Promote tab, or a set picked elsewhere (#136).
+  final PromoteSource viewModel;
 
   @override
   State<PromoteDialog> createState() => _PromoteDialogState();
@@ -59,7 +60,13 @@ class _PromoteDialogState extends State<PromoteDialog> {
         final studentsError = viewModel.fieldError('studentIds');
         return AlertDialog(
           key: const Key('promote-dialog'),
-          title: Text('Promote ${plural(_students.length, 'student')}?'),
+          // As in the redesign (#136): one level named in the title when they
+          // all move to the same one, and what happens next.
+          title: Text(
+            _students.map(nextLevelName).toSet().length == 1
+                ? 'Promote ${plural(_students.length, 'student')} to ${nextLevelName(_students.first)}?'
+                : 'Promote ${plural(_students.length, 'student')}?',
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -74,6 +81,8 @@ class _PromoteDialogState extends State<PromoteDialog> {
                       style: AppText.body,
                     ),
                   ),
+                const SizedBox(height: AppSizes.space1),
+                const Text('Each family gets a message in the Student app.', style: AppText.secondary),
                 const SizedBox(height: AppSizes.space2),
                 TextField(
                   key: const Key('promote-reason'),
@@ -104,7 +113,7 @@ class _PromoteDialogState extends State<PromoteDialog> {
               key: const Key('promote-confirm'),
               style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
               onPressed: viewModel.promote.running ? null : () => viewModel.promote.execute(_reason.text),
-              child: BusyLabel(busy: viewModel.promote.running, label: 'Promote'),
+              child: BusyLabel(busy: viewModel.promote.running, label: 'Promote ${_students.length}'),
             ),
           ],
         );

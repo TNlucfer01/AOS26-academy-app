@@ -13,6 +13,7 @@ import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/plan/plan_repository.dart';
 import '../data/repositories/students/students_repository.dart';
+import '../data/services/external_link_service.dart';
 import '../domain/models/competition.dart';
 import '../domain/models/student_page.dart';
 import '../ui/add_student/view_models/add_student_viewmodel.dart';
@@ -53,6 +54,8 @@ import '../ui/register_students/widgets/register_students_screen.dart';
 import '../ui/startup/widgets/after_login_check.dart';
 import '../ui/student_page/view_models/student_page_viewmodel.dart';
 import '../ui/student_page/widgets/student_page_screen.dart';
+import '../ui/promote/view_models/promote_viewmodel.dart';
+import '../ui/promote/widgets/promote_screen.dart';
 import 'routes.dart';
 
 typedef _RouteEntry = Route<dynamic>? Function(RouteSettings settings);
@@ -80,6 +83,7 @@ final List<_RouteEntry> _routes = [
       create: (c) => CompetitionResultsViewModel(
         competitionsRepository: c.read<CompetitionsRepository>(),
         competitionId: id,
+        links: c.read<ExternalLinkService>(),
       ),
       builder: (vm) => CompetitionResultsScreen(viewModel: vm),
     ),
@@ -114,6 +118,7 @@ final List<_RouteEntry> _routes = [
       create: (c) => AssessmentResultsViewModel(
         assessmentsRepository: c.read<AssessmentsRepository>(),
         assessmentId: id,
+        links: c.read<ExternalLinkService>(),
       ),
       builder: (vm) => AssessmentResultsScreen(viewModel: vm),
     ),
@@ -179,6 +184,13 @@ final List<_RouteEntry> _routes = [
     (context, _) => OwnedViewModel(
       create: (c) => AddonsViewModel(planRepository: c.read<PlanRepository>()),
       builder: (vm) => AddonsScreen(viewModel: vm),
+    ),
+  ),
+  _exactRoute<void>(
+    Routes.promote,
+    (context, _) => OwnedViewModel(
+      create: (c) => PromoteViewModel(studentsRepository: c.read<StudentsRepository>()),
+      builder: (vm) => Scaffold(appBar: AppBar(title: const Text('Promote')), body: PromoteScreen(viewModel: vm)),
     ),
   ),
   _exactRoute<void>(

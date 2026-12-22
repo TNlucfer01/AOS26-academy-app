@@ -13,6 +13,10 @@ import 'result.dart';
 /// Fallback message shown when a command fails with an unexpected error.
 const defaultErrorMessage = 'Something went wrong. Please try again.';
 
+/// What a command says when the server can't be reached at all. Screens show
+/// the offline look for it instead of a server error (#131).
+const offlineErrorMessage = "Can't reach Abacus Online. Check your internet and try again.";
+
 typedef CommandAction0<T> = Future<Result<T>> Function();
 typedef CommandAction1<T, A> = Future<Result<T>> Function(A argument);
 

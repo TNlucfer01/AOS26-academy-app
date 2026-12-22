@@ -67,7 +67,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   FilledButton(
                     key: const Key('forgot-send'),
                     onPressed: viewModel.send.running ? null : _send,
-                    child: BusyLabel(busy: viewModel.send.running, label: 'Send reset link'),
+                    child: BusyLabel(busy: viewModel.send.running, label: 'Send link'),
                   ),
                 ],
               );

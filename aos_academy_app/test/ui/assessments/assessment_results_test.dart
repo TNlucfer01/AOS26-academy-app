@@ -61,6 +61,15 @@ void main() {
     expect(find.text('19/20  07:40'), findsOneWidget);
   });
 
+  testWidgets('Share in the header opens WhatsApp with the results (#135)', (tester) async {
+    await openResults(tester, 10);
+    await tester.tap(find.byKey(const Key('results-share')));
+    await tester.pumpAndSettle();
+    final link = services.links.opened.last;
+    expect(link.host, 'wa.me');
+    expect(link.queryParameters['text'], contains(' results'));
+  });
+
   testWidgets('search box filters results by name or roll no and shows No matches with Clear', (tester) async {
     await openResults(tester, 10);
 
@@ -125,13 +134,13 @@ void main() {
     expect(find.byKey(const Key('results-remind')), findsNothing);
   });
 
-  testWidgets("Home's recent assessment opens its results", (tester) async {
-    services.api.academies.first.activity = busyHomeActivity; // lists Weekly test 7 (id 10)
+  testWidgets("Home's last test opens its results", (tester) async {
+    services.api.academies.first.activity = busyHomeActivity; // last test is Weekly test 6 (id 9)
     await tester.binding.setSurfaceSize(const Size(400, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await tester.tap(find.byKey(const Key('recent-10')));
+    await tester.tap(find.byKey(const Key('home-last-test')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('results-tile-took')), findsOneWidget);
   });

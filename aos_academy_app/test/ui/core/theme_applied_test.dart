@@ -36,4 +36,23 @@ void main() {
     ];
     expect(offenders, isEmpty);
   });
+
+  test('screens take text sizes from the theme, never a raw font size', () {
+    final offenders = [
+      for (final f in screenFiles())
+        if (RegExp(r'fontSize:\s*\d').hasMatch(f.readAsStringSync())) f.path,
+    ];
+    expect(offenders, isEmpty);
+  });
+
+  test('choosing several things is always "selected", never picked or ticked', () {
+    final offenders = <String>[];
+    for (final f in screenFiles()) {
+      for (final line in f.readAsLinesSync()) {
+        if (line.trimLeft().startsWith('//')) continue;
+        if (RegExp(r"'[^']*\s(picked|ticked)\b[^']*'").hasMatch(line)) offenders.add('${f.path}: ${line.trim()}');
+      }
+    }
+    expect(offenders, isEmpty);
+  });
 }

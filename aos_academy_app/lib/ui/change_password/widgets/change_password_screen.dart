@@ -102,7 +102,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     FilledButton(
                       key: const Key('change-save'),
                       onPressed: viewModel.save.running ? null : _save,
-                      child: BusyLabel(busy: viewModel.save.running, label: 'Save new password'),
+                      child: BusyLabel(busy: viewModel.save.running, label: 'Change password'),
                     ),
                   ],
                 ),

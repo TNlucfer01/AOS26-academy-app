@@ -8,9 +8,22 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../domain/models/promote.dart';
+import '../../../utils/dates.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
 import '../../core/search_query.dart';
+
+/// The date filter on Messages (#142).
+enum MessageDates {
+  any('Any date'),
+  today('Today'),
+  week('Last 7 days'),
+  month('Last 30 days');
+
+  const MessageDates(this.words);
+
+  final String words;
+}
 
 class FamilyMessagesViewModel extends ChangeNotifier with SearchQuery {
   FamilyMessagesViewModel({
@@ -28,11 +41,53 @@ class FamilyMessagesViewModel extends ChangeNotifier with SearchQuery {
   bool get loaded => load.loaded;
   String? get loadError => load.errorMessage;
 
-  /// The messages the server sent back for the current search.
-  List<FamilyMessage> get messages => load.value ?? const [];
+  /// The messages the server sent back for the current search, cut down by
+  /// the kind and date filters (#142).
+  List<FamilyMessage> get messages {
+    final all = load.value ?? const <FamilyMessage>[];
+    final since = _since(clock());
+    return [
+      for (final m in all)
+        if ((kind == null || m.triggerWords == kind) && (since == null || !toIst(m.createdAt).isBefore(since))) m,
+    ];
+  }
 
-  /// True when nothing has been sent at all (not just no search matches).
-  bool get noneSent => messages.isEmpty && searchQuery.trim().isEmpty;
+  /// Every kind of message loaded, for the "All kinds" filter.
+  List<String> get kinds => {for (final m in load.value ?? const <FamilyMessage>[]) m.triggerWords}.toList()..sort();
+
+  /// One kind ("Assessment sent"), or null for all kinds.
+  String? kind;
+
+  /// How far back to show: null for any date, else today, 7 or 30 days.
+  MessageDates dates = MessageDates.any;
+
+  /// The time now, so tests can fix it.
+  DateTime Function() clock = DateTime.now;
+
+  void chooseKind(String? value) {
+    kind = value;
+    notifyListeners();
+  }
+
+  void chooseDates(MessageDates value) {
+    dates = value;
+    notifyListeners();
+  }
+
+  /// The start of the window, in India time like the rest of the app.
+  DateTime? _since(DateTime now) {
+    final n = toIst(now);
+    final today = DateTime.utc(n.year, n.month, n.day);
+    return switch (dates) {
+      MessageDates.any => null,
+      MessageDates.today => today,
+      MessageDates.week => today.subtract(const Duration(days: 6)),
+      MessageDates.month => today.subtract(const Duration(days: 29)),
+    };
+  }
+
+  /// True when nothing has been sent at all (not just no matches).
+  bool get noneSent => (load.value ?? const []).isEmpty && searchQuery.trim().isEmpty;
 
   Timer? _debounce;
 

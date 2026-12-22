@@ -18,7 +18,7 @@ void main() {
 
   testWidgets('logs in and shows the 5 tabs and the profile icon', (tester) async {
     await pumpAcademyApp(tester, services);
-    expect(find.text('Academy login'), findsOneWidget);
+    expect(find.text('Log in to your academy'), findsOneWidget);
 
     await logIn(tester, 'SRI@abacus.test', 'right password');
 
@@ -99,7 +99,10 @@ void main() {
     expect(find.byKey(const Key('students-search')), findsOneWidget);
     expect(find.byKey(const Key('profile-icon')), findsNothing);
 
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Promote'));
+    // Promote opens from Students now; Messages has the fifth tab (#142).
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shell-promote')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('promote-marks')), findsOneWidget);
   });
@@ -117,7 +120,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();
-    expect(find.text('Academy login'), findsOneWidget);
+    expect(find.text('Log in to your academy'), findsOneWidget);
     expect(find.text('Profile'), findsNothing, reason: 'the profile screen closes on Log out');
     expect(services.tokens.token, isNull);
   });
@@ -128,7 +131,7 @@ void main() {
     services.api.endAllSessions(); // e.g. Markitech sent a new password
 
     await reopenAcademyApp(tester, services);
-    expect(find.text('Academy login'), findsOneWidget);
+    expect(find.text('Log in to your academy'), findsOneWidget);
     expect(services.tokens.token, isNull);
   });
 

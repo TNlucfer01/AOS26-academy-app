@@ -149,6 +149,13 @@ abstract final class AppText {
     fontSize: 15,
     fontWeight: FontWeight.w600,
   );
+  /// Small chart labels, such as a graph's 0% to 100% axis.
+  static const axis = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
   static const caption = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12,

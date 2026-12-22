@@ -70,7 +70,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('flow-keep-editing')));
       await tester.pumpAndSettle();
-      expect(find.text('New assessment  step 1/4'), findsOneWidget);
+      expect(find.byKey(const Key('step-current-1')), findsOneWidget);
       expect(
         find.descendant(of: find.byKey(const Key('new-name')), matching: find.text('Weekly 14')),
         findsWidgets,
@@ -95,7 +95,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const Key('new-next')));
       await tester.pumpAndSettle();
-      expect(find.text('New assessment  step 3/4'), findsOneWidget);
+      expect(find.byKey(const Key('step-current-3')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('flow-close')));
       await tester.pumpAndSettle();
@@ -118,10 +118,10 @@ void main() {
 
       await tester.tap(find.byKey(const Key('new-back')));
       await tester.pumpAndSettle();
-      expect(find.text('New assessment  step 2/4'), findsOneWidget);
+      expect(find.byKey(const Key('step-current-2')), findsOneWidget);
 
       await systemBack(tester);
-      expect(find.text('New assessment  step 1/4'), findsOneWidget);
+      expect(find.byKey(const Key('step-current-1')), findsOneWidget);
 
       await systemBack(tester);
       expect(find.text('Discard this draft?'), findsOneWidget, reason: 'step 1: Back leaves, as X does');

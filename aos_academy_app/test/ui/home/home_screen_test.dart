@@ -20,7 +20,7 @@ void main() {
         findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('home-tile-credits')), matching: find.text('165')),
         findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('home-tile-plan')), matching: find.text('31 Jan 2027')),
+    expect(find.descendant(of: find.byKey(const Key('home-tile-plan')), matching: find.text('ends 31 Jan')),
         findsOneWidget);
     expect(find.byKey(const Key('home-plan-warning')), findsNothing);
     expect(find.byKey(const Key('expired-banner')), findsNothing);
@@ -44,7 +44,7 @@ void main() {
 
     expect(find.byKey(const Key('expired-banner')), findsOneWidget);
     expect(find.textContaining('Your plan ended on 31 Jan 2027.'), findsOneWidget);
-    for (final tab in ['Students', 'Assessments', 'Competitions', 'Promote']) {
+    for (final tab in ['Students', 'Assessments', 'Competitions', 'Messages']) {
       await tester.tap(find.widgetWithText(NavigationDestination, tab));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('expired-banner')), findsOneWidget, reason: 'banner on $tab');

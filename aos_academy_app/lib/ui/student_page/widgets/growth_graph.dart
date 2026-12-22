@@ -46,9 +46,9 @@ class GrowthGraph extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('100%', style: AppText.secondary.copyWith(fontSize: 11)),
-                  Text('50%', style: AppText.secondary.copyWith(fontSize: 11)),
-                  Text('0%', style: AppText.secondary.copyWith(fontSize: 11)),
+                  Text('100%', style: AppText.axis),
+                  Text('50%', style: AppText.axis),
+                  Text('0%', style: AppText.axis),
                 ],
               ),
               const SizedBox(width: AppSizes.space2),
@@ -63,9 +63,9 @@ class GrowthGraph extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_timeLabel(maxSeconds), style: AppText.secondary.copyWith(fontSize: 11)),
-                  Text(_timeLabel((maxSeconds / 2).round()), style: AppText.secondary.copyWith(fontSize: 11)),
-                  Text('0m', style: AppText.secondary.copyWith(fontSize: 11)),
+                  Text(_timeLabel(maxSeconds), style: AppText.axis),
+                  Text(_timeLabel((maxSeconds / 2).round()), style: AppText.axis),
+                  Text('0m', style: AppText.axis),
                 ],
               ),
             ],
@@ -102,7 +102,7 @@ class _DateAxis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppText.secondary.copyWith(fontSize: 11);
+    final style = AppText.axis;
     if (results.length == 1) {
       return Center(child: Text(formatDate(results.first.takenAt), style: style));
     }

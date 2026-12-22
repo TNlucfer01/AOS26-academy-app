@@ -1,6 +1,8 @@
 // AOS26: an error in the backend's shared format:
 // { error: { code, message, field, ...extra facts } }.
 
+import '../../../utils/command.dart';
+
 class ApiException implements Exception {
   const ApiException({
     required this.status,
@@ -20,7 +22,7 @@ class ApiException implements Exception {
   const ApiException.offline()
       : status = 0,
         code = ApiErrorCodes.offline,
-        message = "Can't reach Abacus Online. Check your internet and try again.",
+        message = offlineErrorMessage,
         field = null,
         details = const {};
 

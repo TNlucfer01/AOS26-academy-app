@@ -25,7 +25,10 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Promote'));
+    // Promote opens from Students now; Messages has the fifth tab (#142).
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shell-promote')));
     await tester.pumpAndSettle();
   }
 
@@ -82,7 +85,7 @@ void main() {
     await openPromote(tester);
     await tick(tester, 11);
     await tick(tester, 13);
-    expect(find.text('2 ticked'), findsOneWidget);
+    expect(find.text('2 selected'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('promote-open')));
     await tester.pumpAndSettle();
@@ -119,7 +122,7 @@ void main() {
     await tester.tap(find.byKey(const Key('promote-cancel')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('promote-dialog')), findsNothing);
-    expect(find.text('1 ticked'), findsOneWidget);
+    expect(find.text('1 selected'), findsOneWidget);
     expect(services.api.promotes, isEmpty);
   });
 
@@ -142,7 +145,7 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget, reason: 'Renew opens Renew');
   });
 
-  testWidgets("Messages sent opens from Profile with search; Promote has no log link", (tester) async {
+  testWidgets('Messages is the fifth tab, with search, kind and date filters (#142)', (tester) async {
     services.api.familyMessages.addAll([
       FakeFamilyMessage(id: 1, academyId: 1, studentName: 'Anu', triggerWords: 'Assessment sent'),
       FakeFamilyMessage(id: 2, academyId: 1, studentName: 'Anitha', triggerWords: 'Assessment reminder', status: 'failed'),
@@ -150,30 +153,39 @@ void main() {
     ]);
     await openPromote(tester);
     expect(find.byKey(const Key('promote-messages')), findsNothing);
-
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
-    await tester.pumpAndSettle();
-    await openProfile(tester);
-    await tester.tap(find.byKey(const Key('profile-messages')));
+    await tester.pageBack();
     await tester.pumpAndSettle();
 
-    expect(find.text('Messages sent'), findsOneWidget);
-    expect(find.text('Assessment sent · Anu'), findsOneWidget);
-    expect(find.text('Assessment reminder · Anitha'), findsOneWidget);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Messages'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('family-message-1')), findsOneWidget);
+    expect(find.byKey(const Key('family-message-2')), findsOneWidget);
+    expect(find.text('Assessment sent'), findsOneWidget, reason: 'the kind as a badge');
     expect(find.textContaining('Not sent'), findsOneWidget);
     expect(find.textContaining('Arun'), findsNothing, reason: "another academy's message");
 
+    await tester.tap(find.byKey(const Key('family-messages-kind')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Assessment reminder').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('family-message-1')), findsNothing);
+    expect(find.byKey(const Key('family-message-2')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('family-messages-kind')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All kinds').last);
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('family-messages-search')), 'Anitha');
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
-    expect(find.text('Assessment sent · Anu'), findsNothing);
-    expect(find.text('Assessment reminder · Anitha'), findsOneWidget);
+    expect(find.byKey(const Key('family-message-1')), findsNothing);
+    expect(find.byKey(const Key('family-message-2')), findsOneWidget);
   });
 
   testWidgets('with no messages yet the log says so', (tester) async {
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await openProfile(tester);
-    await tester.tap(find.byKey(const Key('profile-messages')));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Messages'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('family-messages-empty')), findsOneWidget);
   });
@@ -224,7 +236,7 @@ void main() {
     await tester.tap(find.byKey(const Key('promote-student-11')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('promote-open')), findsOneWidget);
-    expect(find.text('1 ticked'), findsOneWidget);
+    expect(find.text('1 selected'), findsOneWidget);
 
     // Search by another student's roll number so Anu is hidden.
     await tester.enterText(find.byKey(const Key('promote-search')), 'R-13');
@@ -232,11 +244,11 @@ void main() {
     expect(find.byKey(const Key('promote-student-11')), findsNothing);
     expect(find.byKey(const Key('promote-student-13')), findsOneWidget);
     // Ticked bar stays visible because Anu is still ticked.
-    expect(find.text('1 ticked'), findsOneWidget);
+    expect(find.text('1 selected'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('promote-search-clear')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('promote-student-11')), findsOneWidget);
-    expect(find.text('1 ticked'), findsOneWidget);
+    expect(find.text('1 selected'), findsOneWidget);
   });
 }

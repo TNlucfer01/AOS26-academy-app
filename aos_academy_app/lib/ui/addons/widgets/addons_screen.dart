@@ -63,17 +63,49 @@ class AddonsScreen extends StatelessWidget {
                   style: AppText.secondary),
               const SizedBox(height: AppSizes.space4),
               for (final a in addons)
-                ListTile(
-                  key: Key('addon-${a.id}'),
-                  selected: a.id == picked?.id,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(a.id == picked?.id ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-                  title: Text('${a.name} · ${formatRupees(a.amountPaise)}', style: AppText.label),
-                  subtitle: Text(
-                    '${addonGivesWords(a)} · ${formatRupees(a.baseAmountPaise)} + ${formatRupees(a.gstPaise)} GST',
-                    style: AppText.secondary,
+                // One card per add-on, the picked one outlined in blue (#134).
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSizes.space3),
+                  child: Material(
+                    color: a.id == picked?.id ? AppColors.bgBrandSubtle : AppColors.bgSurface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+                      side: BorderSide(
+                        color: a.id == picked?.id ? AppColors.bgBrand : AppColors.borderSubtle,
+                        width: a.id == picked?.id ? 2 : 1,
+                      ),
+                    ),
+                    child: InkWell(
+                      key: Key('addon-${a.id}'),
+                      customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
+                      onTap: () => viewModel.pick(a),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: 14),
+                        child: Row(
+                          children: [
+                            Icon(
+                              a.id == picked?.id ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                              color: a.id == picked?.id ? AppColors.bgBrand : Palette.slate400,
+                            ),
+                            const SizedBox(width: AppSizes.space3),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('${a.name} · ${formatRupees(a.amountPaise)}', style: AppText.label),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${addonGivesWords(a)} · ${formatRupees(a.baseAmountPaise)} + ${formatRupees(a.gstPaise)} GST',
+                                    style: AppText.secondary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  onTap: () => viewModel.pick(a),
                 ),
               if (refusal != null) ...[
                 const SizedBox(height: AppSizes.space4),
@@ -89,6 +121,8 @@ class AddonsScreen extends StatelessWidget {
               const SizedBox(height: AppSizes.space6),
               FilledButton(
                 key: const Key('addons-pay'),
+                // Paying is the amber main action, as on Renew.
+                style: FilledButton.styleFrom(backgroundColor: AppColors.bgAccent, foregroundColor: AppColors.textPrimary),
                 onPressed: picked == null || viewModel.buy.running || viewModel.load.running ? null : () => _buy(context),
                 child: BusyLabel(
                   busy: viewModel.buy.running,

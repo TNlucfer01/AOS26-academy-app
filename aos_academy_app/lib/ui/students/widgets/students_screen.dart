@@ -15,8 +15,9 @@ import '../../core/ui/list_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/search_box.dart';
-import '../../core/ui/snackbar.dart';
+import '../../core/ui/empty_state.dart';
 import '../../change_level/show_change_level.dart';
+import '../../promote/show_quick_promote.dart';
 import '../view_models/students_viewmodel.dart';
 
 class StudentsScreen extends StatelessWidget {
@@ -38,7 +39,7 @@ class StudentsScreen extends StatelessWidget {
             SearchBox(
               fieldKey: const Key('students-search'),
               clearKey: const Key('students-search-clear'),
-              hintText: 'Search by name, phone or roll number',
+              hintText: 'Search name, phone or roll no',
               value: viewModel.filter.search,
               // StudentsViewModel already owns the 350 ms debounce timer.
               delay: Duration.zero,
@@ -46,6 +47,12 @@ class StudentsScreen extends StatelessWidget {
             ),
           _Chips(viewModel: viewModel),
           const Divider(),
+          if (viewModel.loaded && !viewModel.load.running && viewModel.loadError != null)
+            RefreshErrorBanner(
+              message: "Couldn't refresh students. Showing the list from before.",
+              retryKey: const Key('students-refresh-retry'),
+              onRetry: viewModel.load.execute,
+            ),
           Expanded(child: _Body(viewModel: viewModel)),
             ],
           ),
@@ -79,15 +86,29 @@ class _SelectionBar extends StatelessWidget {
         children: [
           IconButton(
             key: const Key('students-selection-clear'),
-            tooltip: 'Stop picking',
+            tooltip: 'Clear selection',
             icon: const Icon(Icons.close),
             onPressed: viewModel.clearSelection,
           ),
-          Expanded(child: Text('$count picked', style: AppText.label)),
+          Expanded(child: Text('$count selected', style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          // Promote moves each picked student up one level (#136).
+          OutlinedButton(
+            key: const Key('students-promote'),
+            // The theme makes buttons full width; inside a Row it must size to its text.
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, AppSizes.buttonHeight),
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
+            ),
+            onPressed: () => _promote(context, viewModel),
+            child: const Text('Promote'),
+          ),
+          const SizedBox(width: AppSizes.space2),
           FilledButton(
             key: const Key('students-change-level'),
-            // The theme makes buttons full width; inside a Row it must size to its text.
-            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, AppSizes.buttonHeight),
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
+            ),
             onPressed: () => _changeLevel(context, viewModel),
             child: const Text('Change level'),
           ),
@@ -97,11 +118,25 @@ class _SelectionBar extends StatelessWidget {
   }
 }
 
+Future<void> _promote(BuildContext context, StudentsViewModel viewModel) async {
+  final picked = [
+    for (final s in viewModel.students)
+      if (viewModel.selected.contains(s.id))
+        promoteStudentOf(id: s.id, name: s.name, level: s.level, levelName: s.levelName),
+  ];
+  final moved = await showQuickPromote(context, picked);
+  if (moved != null && context.mounted) viewModel.clearSelection();
+}
+
 Future<void> _changeLevel(BuildContext context, StudentsViewModel viewModel) async {
+  final before = {
+    for (final s in viewModel.students)
+      if (viewModel.selected.contains(s.id)) s.id: s.level,
+  };
   final changed = await showChangeLevel(context, studentIds: viewModel.selected.toList()..sort());
   if (changed == null || !context.mounted) return;
   viewModel.clearSelection();
-  showMessage(context, levelChangedWords(changed));
+  showLevelChanged(context, changed, before);
 }
 
 class _Chips extends StatelessWidget {
@@ -158,12 +193,20 @@ class _Body extends StatelessWidget {
     final students = viewModel.students;
     if (students.isEmpty) {
       final filtered = viewModel.filter.toQuery().isNotEmpty;
-      return Center(
-        child: Text(
-          filtered ? 'No students match.' : 'No students yet.',
-          key: const Key('students-empty'),
-          style: AppText.secondary,
-        ),
+      if (!filtered) {
+        return EmptyState(
+          titleKey: const Key('students-empty'),
+          icon: Icons.groups_outlined,
+          actionIcon: Icons.person_add_alt_1_outlined,
+          title: 'No students yet',
+          body: 'Add your first student, then send them tests from Assessments.',
+          actionLabel: 'Add student',
+          actionKey: const Key('students-empty-add'),
+          onAction: () => Navigator.of(context).pushNamed(Routes.addStudent),
+        );
+      }
+      return const Center(
+        child: Text('No students match.', key: Key('students-empty'), style: AppText.secondary),
       );
     }
     return RefreshIndicator(
