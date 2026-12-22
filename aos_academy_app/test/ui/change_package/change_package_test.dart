@@ -89,7 +89,7 @@ void main() {
       expect(textOf(tester, 'plan-package'), 'Pro');
       expect(textOf(tester, 'plan-students'), '12 of 200');
       expect(textOf(tester, 'plan-credits'), '465 of 500');
-      expect(textOf(tester, 'plan-ends'), startsWith('Ends on 31 Jan 2027'), reason: 'the end date stays');
+      expect(textOf(tester, 'plan-ends'), startsWith('Ends 31 Jan 2027'), reason: 'the end date stays');
     });
 
     testWidgets('changing down with nothing to pay happens at once', (tester) async {

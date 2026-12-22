@@ -31,10 +31,11 @@ void main() {
 
     expect(find.text('Plan and payments'), findsOneWidget);
     expect(textOf(tester, 'plan-package'), 'Standard');
-    expect(textOf(tester, 'plan-ends'), startsWith('Ends on 31 Jan 2027 · '));
+    expect(textOf(tester, 'plan-ends'), startsWith('Ends 31 Jan 2027 · '));
     expect(textOf(tester, 'plan-ends'), endsWith(' left'), reason: 'days left show beside the date (#134)');
     expect(find.byKey(const Key('plan-students-bar')), findsOneWidget, reason: 'usage bars (#134)');
     expect(find.byKey(const Key('plan-credits-bar')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('plan-status')), matching: find.text('Active')), findsOneWidget);
     expect(textOf(tester, 'plan-students'), '12 of 50');
     expect(textOf(tester, 'plan-credits'), '165 of 200');
     expect(textOf(tester, 'plan-credits-used'), '30 used, 5 held by running assessments');
@@ -61,11 +62,11 @@ void main() {
     expect(find.text('+200'), findsOneWidget);
 
     expect(find.text('Renew · Standard'), findsOneWidget);
-    expect(find.text('₹1,180'), findsOneWidget);
-    expect(find.text('1 Dec 2026 · Paid'), findsOneWidget);
+    expect(find.text('1 Dec 2026 · ₹1,180'), findsOneWidget);
+    expect(find.text('Paid'), findsWidgets, reason: 'the status is a badge (#134)');
     expect(find.text('Add-on · +500 credits'), findsOneWidget);
-    expect(find.text('₹590'), findsOneWidget);
-    expect(find.text('12 Dec 2026 · Waiting for payment'), findsOneWidget);
+    expect(find.text('12 Dec 2026 · ₹590'), findsOneWidget);
+    expect(find.text('Waiting for payment'), findsOneWidget);
   });
 
   testWidgets('another academy sees only its own plan and payments', (tester) async {

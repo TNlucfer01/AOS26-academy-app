@@ -11,6 +11,7 @@ import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/info_row.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/warning_box.dart';
@@ -54,30 +55,34 @@ class PlanScreen extends StatelessWidget {
               children: [
                 _PlanCard(plan: plan),
                 const SizedBox(height: AppSizes.space4),
-                FilledButton(
-                  key: const Key('plan-renew'),
-                  onPressed: () => Navigator.of(context).pushNamed(Routes.renew),
-                  child: const Text('Renew'),
+                // Renew and Buy add-on side by side, Change package as a link (#134).
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('plan-renew'),
+                        onPressed: () => Navigator.of(context).pushNamed(Routes.renew),
+                        child: const Text('Renew'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSizes.space2),
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('plan-addons'),
+                        onPressed: () => Navigator.of(context).pushNamed(Routes.addons),
+                        child: const Text('Buy add-on'),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSizes.space2),
-                OutlinedButton(
-                  key: const Key('plan-change-package'),
-                  onPressed: () => _changePackage(context),
-                  child: const Text('Change package'),
+                const SizedBox(height: AppSizes.space1),
+                Center(
+                  child: TextButton(
+                    key: const Key('plan-change-package'),
+                    onPressed: () => _changePackage(context),
+                    child: const Text('Change package'),
+                  ),
                 ),
-                const SizedBox(height: AppSizes.space2),
-                OutlinedButton(
-                  key: const Key('plan-addons'),
-                  onPressed: () => Navigator.of(context).pushNamed(Routes.addons),
-                  child: const Text('Buy add-on'),
-                ),
-                const SizedBox(height: AppSizes.space6),
-                const Text('Credit history', style: AppText.heading),
-                const SizedBox(height: AppSizes.space2),
-                if (viewModel.creditHistory.isEmpty)
-                  const Text('No credit changes yet.', key: Key('plan-credits-empty'), style: AppText.secondary)
-                else
-                  for (final h in viewModel.creditHistory) _CreditRow(change: h),
                 const SizedBox(height: AppSizes.space6),
                 const Text('Payments', style: AppText.heading),
                 const SizedBox(height: AppSizes.space2),
@@ -100,6 +105,13 @@ class PlanScreen extends StatelessWidget {
                   else
                     for (final p in viewModel.payments) _PaymentRow(payment: p),
                 ],
+                const SizedBox(height: AppSizes.space6),
+                const Text('Credit history', style: AppText.heading),
+                const SizedBox(height: AppSizes.space2),
+                if (viewModel.creditHistory.isEmpty)
+                  const Text('No credit changes yet.', key: Key('plan-credits-empty'), style: AppText.secondary)
+                else
+                  for (final h in viewModel.creditHistory) _CreditRow(change: h),
               ],
             ),
           );
@@ -123,16 +135,37 @@ class _PlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(plan.packageName ?? 'No package yet', key: const Key('plan-package'), style: AppText.heading),
-          const SizedBox(height: AppSizes.space1),
-          if (ends != null)
-            Text(
-              plan.expired
-                  ? 'Ended on ${formatDay(ends)}'
-                  : 'Ends on ${formatDay(ends)} · ${plural(plan.daysLeft, 'day')} left',
-              key: const Key('plan-ends'),
-              style: AppText.secondary,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      plan.packageName ?? 'No package yet',
+                      key: const Key('plan-package'),
+                      style: AppText.title.copyWith(fontSize: 20),
+                    ),
+                    if (ends != null)
+                      Text(
+                        plan.expired
+                            ? 'Ended on ${formatDay(ends)}'
+                            : 'Ends ${formatDay(ends)} · ${plural(plan.daysLeft, 'day')} left',
+                        key: const Key('plan-ends'),
+                        style: AppText.secondary,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSizes.space2),
+              StatusBadge(
+                key: const Key('plan-status'),
+                words: plan.expired ? 'Ended' : 'Active',
+                tone: plan.expired ? BadgeTone.danger : BadgeTone.success,
+              ),
+            ],
+          ),
           const SizedBox(height: AppSizes.space4),
           _Fact(
             label: 'Students',
@@ -195,13 +228,13 @@ class _Fact extends StatelessWidget {
             ],
           ),
           if (u != null && t != null && t > 0) ...[
-            const SizedBox(height: AppSizes.space1),
+            const SizedBox(height: 6),
             ClipRRect(
               borderRadius: BorderRadius.circular(AppSizes.radiusPill),
               child: LinearProgressIndicator(
                 key: Key('${(factKey as ValueKey<String>).value}-bar'),
                 value: (u / t).clamp(0, 1).toDouble(),
-                minHeight: AppSizes.space2,
+                minHeight: 10,
                 backgroundColor: AppColors.bgBrandMuted,
                 color: AppColors.bgBrand,
                 semanticsLabel: label,
@@ -242,20 +275,22 @@ class _PaymentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = payment.isPaid
-        ? AppColors.textSuccess
+    // As in the redesign: what it was for, the date and amount under it, and
+    // the status as a badge (#134).
+    final tone = payment.isPaid
+        ? BadgeTone.success
         : payment.isPending
-            ? AppColors.textWarning
-            : AppColors.textDanger;
+            ? BadgeTone.warning
+            : BadgeTone.danger;
     return ListTile(
       key: Key('plan-payment-${payment.id}'),
       contentPadding: EdgeInsets.zero,
-      title: Text(payment.description, style: AppText.body),
+      title: Text(payment.description, style: AppText.label),
       subtitle: Text(
-        '${formatDay(payment.paidAt ?? payment.createdAt)} · ${payment.statusWords}',
-        style: AppText.secondary.copyWith(color: color),
+        '${formatDay(payment.paidAt ?? payment.createdAt)} · ${formatRupees(payment.amountPaise)}',
+        style: AppText.secondary,
       ),
-      trailing: Text(formatRupees(payment.amountPaise), style: AppText.label),
+      trailing: StatusBadge(words: payment.statusWords, tone: tone),
     );
   }
 }
