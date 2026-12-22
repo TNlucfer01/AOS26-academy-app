@@ -60,7 +60,7 @@ class RenewScreen extends StatelessWidget {
               Text(
                 '${quote.packageName} package. Prices include 18% GST.',
                 key: const Key('renew-package'),
-                style: AppText.secondary.copyWith(fontSize: 15, height: 1.45),
+                style: AppText.body.copyWith(color: AppColors.textSecondary, height: 1.45),
               ),
               const SizedBox(height: AppSizes.space3),
               for (final o in quote.options)

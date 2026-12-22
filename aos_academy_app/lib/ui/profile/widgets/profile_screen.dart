@@ -136,12 +136,7 @@ class _Details extends StatelessWidget {
                   decoration: BoxDecoration(color: AppColors.bgBrandMuted, borderRadius: BorderRadius.circular(16)),
                   child: Text(
                     initials,
-                    style: const TextStyle(
-                      fontFamily: AppText.fontFamily,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: Palette.blue700,
-                    ),
+                    style: AppText.title.copyWith(color: Palette.blue700),
                   ),
                 ),
               ),
@@ -155,7 +150,7 @@ class _Details extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       'To change these, contact Markitech.',
-                      style: AppText.secondary.copyWith(fontSize: 13, color: AppColors.textMuted),
+                      style: AppText.caption.copyWith(fontWeight: FontWeight.w400, color: AppColors.textMuted),
                     ),
                   ],
                 ),

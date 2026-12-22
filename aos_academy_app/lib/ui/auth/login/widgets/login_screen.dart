@@ -65,14 +65,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 color: AppColors.bgBrand,
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'AO',
-                                style: TextStyle(
-                                  fontFamily: AppText.fontFamily,
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textOnBrand,
-                                ),
+                                style: AppText.title.copyWith(color: AppColors.textOnBrand),
                               ),
                             ),
                           ),
@@ -80,13 +75,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: AppSizes.space4),
                         Text(
                           'Abacus Online',
-                          style: AppText.title.copyWith(color: AppColors.textBrand, fontSize: 26),
+                          style: AppText.title.copyWith(color: AppColors.textBrand),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: AppSizes.space1),
                         Text(
                           'Log in to your academy',
-                          style: AppText.secondary.copyWith(fontSize: 15),
+                          style: AppText.body.copyWith(color: AppColors.textSecondary),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: AppSizes.space6),

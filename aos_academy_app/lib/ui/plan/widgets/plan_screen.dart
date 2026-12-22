@@ -145,7 +145,7 @@ class _PlanCard extends StatelessWidget {
                     Text(
                       plan.packageName ?? 'No package yet',
                       key: const Key('plan-package'),
-                      style: AppText.title.copyWith(fontSize: 20),
+                      style: AppText.title,
                     ),
                     if (ends != null)
                       Text(

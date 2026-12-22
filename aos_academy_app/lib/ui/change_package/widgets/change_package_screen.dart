@@ -136,7 +136,7 @@ class _PackageTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(value, style: AppText.heading.copyWith(fontWeight: FontWeight.w700)),
-            Text(label, style: AppText.secondary.copyWith(fontSize: 13)),
+            Text(label, style: AppText.caption.copyWith(fontWeight: FontWeight.w400, color: AppColors.textSecondary)),
           ],
         );
     return Padding(

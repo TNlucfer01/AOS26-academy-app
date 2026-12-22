@@ -44,13 +44,13 @@ class PaymentScreen extends StatelessWidget {
                   Text(
                     'Finish paying on Razorpay',
                     textAlign: TextAlign.center,
-                    style: AppText.title.copyWith(fontSize: 20),
+                    style: AppText.title,
                   ),
                   const SizedBox(height: 14),
                   Text(
                     'This page updates by itself once the payment reaches us. It usually takes under a minute.',
                     textAlign: TextAlign.center,
-                    style: AppText.secondary.copyWith(fontSize: 15, height: 1.45),
+                    style: AppText.body.copyWith(color: AppColors.textSecondary, height: 1.45),
                   ),
                   const SizedBox(height: AppSizes.space3),
                   Row(
@@ -113,7 +113,7 @@ class PaymentScreen extends StatelessWidget {
                     payment.stateWords,
                     key: const Key('payment-state'),
                     textAlign: TextAlign.center,
-                    style: AppText.title.copyWith(fontSize: 20),
+                    style: AppText.title,
                   ),
                   const SizedBox(height: AppSizes.space1),
                   Text(formatRupees(payment.amountPaise), textAlign: TextAlign.center, style: AppText.secondary),

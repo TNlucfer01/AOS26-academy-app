@@ -87,7 +87,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
               children: [
                 // As in the redesign (#134): who you are editing, and where the
                 // level is changed, above the fields.
-                Text('Edit ${d.student.name}', style: AppText.title.copyWith(fontSize: 20)),
+                Text('Edit ${d.student.name}', style: AppText.title),
                 const SizedBox(height: AppSizes.space1),
                 Text(
                   '${d.student.levelName}. To change the level, use Change level on '
