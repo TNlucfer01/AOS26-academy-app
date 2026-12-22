@@ -181,13 +181,6 @@ class _PlanCard extends StatelessWidget {
             used: plan.creditsLeft,
             total: plan.creditsTotal,
           ),
-          Text(
-            plan.creditsHeld > 0
-                ? '${plan.creditsUsed} used, ${plan.creditsHeld} held by running assessments'
-                : '${plan.creditsUsed} used',
-            key: const Key('plan-credits-used'),
-            style: AppText.secondary,
-          ),
           if (warning != null) ...[
             const SizedBox(height: AppSizes.space4),
             WarningBox(

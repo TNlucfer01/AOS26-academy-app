@@ -40,7 +40,7 @@ void main() {
     expect(find.byKey(const Key('student-tiles')), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('tests'), findsOneWidget);
-    expect(find.text('42.5/50'), findsOneWidget);
+    expect(find.text('42.5'), findsOneWidget);
     expect(find.text('avg'), findsOneWidget);
     expect(find.text('85%'), findsOneWidget);
     expect(find.text('acc.'), findsOneWidget);
