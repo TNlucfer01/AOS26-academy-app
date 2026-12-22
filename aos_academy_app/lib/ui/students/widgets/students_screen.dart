@@ -17,6 +17,7 @@ import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/empty_state.dart';
 import '../../change_level/show_change_level.dart';
+import '../../promote/show_quick_promote.dart';
 import '../view_models/students_viewmodel.dart';
 
 class StudentsScreen extends StatelessWidget {
@@ -89,11 +90,25 @@ class _SelectionBar extends StatelessWidget {
             icon: const Icon(Icons.close),
             onPressed: viewModel.clearSelection,
           ),
-          Expanded(child: Text('$count selected', style: AppText.label)),
+          Expanded(child: Text('$count selected', style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          // Promote moves each picked student up one level (#136).
+          OutlinedButton(
+            key: const Key('students-promote'),
+            // The theme makes buttons full width; inside a Row it must size to its text.
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, AppSizes.buttonHeight),
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
+            ),
+            onPressed: () => _promote(context, viewModel),
+            child: const Text('Promote'),
+          ),
+          const SizedBox(width: AppSizes.space2),
           FilledButton(
             key: const Key('students-change-level'),
-            // The theme makes buttons full width; inside a Row it must size to its text.
-            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, AppSizes.buttonHeight),
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
+            ),
             onPressed: () => _changeLevel(context, viewModel),
             child: const Text('Change level'),
           ),
@@ -101,6 +116,16 @@ class _SelectionBar extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _promote(BuildContext context, StudentsViewModel viewModel) async {
+  final picked = [
+    for (final s in viewModel.students)
+      if (viewModel.selected.contains(s.id))
+        promoteStudentOf(id: s.id, name: s.name, level: s.level, levelName: s.levelName),
+  ];
+  final moved = await showQuickPromote(context, picked);
+  if (moved != null && context.mounted) viewModel.clearSelection();
 }
 
 Future<void> _changeLevel(BuildContext context, StudentsViewModel viewModel) async {
