@@ -13,6 +13,7 @@ import '../../core/ui/empty_state.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/family_messages_viewmodel.dart';
+import 'message_detail_sheet.dart';
 
 class FamilyMessagesScreen extends StatelessWidget {
   const FamilyMessagesScreen({super.key, required this.viewModel, this.embedded = false});
@@ -168,9 +169,12 @@ class _MessageRow extends StatelessWidget {
                 ? BadgeTone.warning
                 : BadgeTone.brand;
     final about = m.about;
-    return Container(
-      key: Key('family-message-${m.id}'),
+    return Material(
       color: AppColors.bgSurface,
+      child: InkWell(
+      key: Key('family-message-${m.id}'),
+      onTap: () => showMessageDetail(context, m),
+      child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -194,6 +198,8 @@ class _MessageRow extends StatelessWidget {
             style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
           ),
         ],
+      ),
+      ),
       ),
     );
   }
