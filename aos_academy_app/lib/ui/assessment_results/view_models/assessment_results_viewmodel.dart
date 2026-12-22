@@ -20,9 +20,8 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   AssessmentResultsViewModel({
     required AssessmentsRepository assessmentsRepository,
     required this.assessmentId,
-    ExternalLinkService? links,
-  }) : _assessments = assessmentsRepository,
-       _links = links {
+    this._links,
+  }) : _assessments = assessmentsRepository {
     load = ScreenLoader<AssessmentResults>(
       () => _assessments.getResults(assessmentId),
       reloadOn: _assessments,

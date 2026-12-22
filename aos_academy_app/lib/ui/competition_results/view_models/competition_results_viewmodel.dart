@@ -22,9 +22,8 @@ class CompetitionResultsViewModel extends ChangeNotifier with SearchQuery {
   CompetitionResultsViewModel({
     required CompetitionsRepository competitionsRepository,
     required this.competitionId,
-    ExternalLinkService? links,
-  }) : _competitions = competitionsRepository,
-       _links = links {
+    this._links,
+  }) : _competitions = competitionsRepository {
     load = Command0(_load)..execute();
   }
 
