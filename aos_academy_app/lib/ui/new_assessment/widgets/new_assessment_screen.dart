@@ -18,6 +18,7 @@ import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/step_flow.dart';
 import '../../core/ui/warning_box.dart';
+import '../../core/ui/step_bar.dart';
 import '../view_models/new_assessment_viewmodel.dart';
 
 class NewAssessmentScreen extends StatelessWidget {
@@ -59,10 +60,8 @@ class NewAssessmentScreen extends StatelessWidget {
           child: Scaffold(
           appBar: AppBar(
             leading: StepFlowCloseButton(unsaved: () => viewModel.hasUnsavedChanges),
-            title: Text(
-              'New assessment · Step ${step + 1} of ${NewAssessmentViewModel.stepCount}',
-              key: const Key('new-step'),
-            ),
+            title: const Text('New assessment', key: Key('new-step')),
+            bottom: StepBar(names: newAssessmentSteps, current: step),
           ),
           body: form == null
               ? AsyncLoadView(
@@ -422,28 +421,36 @@ class _Footer extends StatelessWidget {
               RefusalPanel(refusal: refusal),
               const SizedBox(height: AppSizes.space2),
             ],
-            if (vm.step > 0) ...[
-              // #117: the in-flow Back goes one step back; X in the app bar leaves.
-              OutlinedButton(
-                key: const Key('new-back'),
-                onPressed: busy ? null : vm.back,
-                child: const Text('Back'),
-              ),
-              const SizedBox(height: AppSizes.space2),
-            ],
-            if (lastStep)
-              FilledButton(
-                key: const Key('new-send'),
-                // Off while credits are short (the review says how many).
-                onPressed: vm.canGoOn && !busy ? onSend : null,
-                child: BusyLabel(busy: vm.send.running, label: 'Send'),
-              )
-            else
-              FilledButton(
-                key: const Key('new-next'),
-                onPressed: vm.canGoOn ? vm.next : null,
-                child: Text(vm.step == 2 ? 'Next: review' : 'Next'),
-              ),
+            // Back and Next side by side, Next naming the step it opens (#133).
+            Row(
+              children: [
+                if (vm.step > 0) ...[
+                  // #117: the in-flow Back goes one step back; X in the app bar leaves.
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const Key('new-back'),
+                      onPressed: busy ? null : vm.back,
+                      child: const Text('Back'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.space2),
+                ],
+                Expanded(
+                  child: lastStep
+                      ? FilledButton(
+                          key: const Key('new-send'),
+                          // Off while credits are short (the review says how many).
+                          onPressed: vm.canGoOn && !busy ? onSend : null,
+                          child: BusyLabel(busy: vm.send.running, label: 'Send'),
+                        )
+                      : FilledButton(
+                          key: const Key('new-next'),
+                          onPressed: vm.canGoOn ? vm.next : null,
+                          child: Text('Next: ${newAssessmentSteps[vm.step + 1].toLowerCase()}', maxLines: 1),
+                        ),
+                ),
+              ],
+            ),
             if (vm.step >= 2) ...[
               const SizedBox(height: AppSizes.space2),
               OutlinedButton(
@@ -458,3 +465,6 @@ class _Footer extends StatelessWidget {
     );
   }
 }
+
+/// The New assessment steps, by name, for the step bar and the Next button.
+const newAssessmentSteps = ['Details', 'Students', 'Questions', 'Review'];
