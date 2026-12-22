@@ -152,7 +152,7 @@ class _PackageTile extends StatelessWidget {
             side: BorderSide(color: picked ? AppColors.bgBrand : AppColors.borderSubtle, width: picked ? 2 : 1),
           ),
           child: InkWell(
-            key: Key('change-package-${choice.id}'),
+            key: Key(choice.current ? 'change-package-current-card' : 'change-package-${choice.id}'),
             customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
             onTap: enabled ? onTap : null,
             child: Padding(

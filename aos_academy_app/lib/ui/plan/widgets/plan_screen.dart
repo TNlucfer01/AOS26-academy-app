@@ -229,7 +229,9 @@ class _Fact extends StatelessWidget {
           ),
           if (u != null && t != null && t > 0) ...[
             const SizedBox(height: 6),
-            ClipRRect(
+            // The words above already say it, so the bar stays quiet.
+            ExcludeSemantics(
+              child: ClipRRect(
               borderRadius: BorderRadius.circular(AppSizes.radiusPill),
               child: LinearProgressIndicator(
                 key: Key('${(factKey as ValueKey<String>).value}-bar'),
@@ -237,9 +239,8 @@ class _Fact extends StatelessWidget {
                 minHeight: 10,
                 backgroundColor: AppColors.bgBrandMuted,
                 color: AppColors.bgBrand,
-                semanticsLabel: label,
-                semanticsValue: value,
               ),
+            ),
             ),
           ],
         ],
