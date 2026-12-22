@@ -131,7 +131,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 const Text('Fields marked * are required.', style: AppText.secondary),
                 const SizedBox(height: AppSizes.space3),
                 _group('Student'),
-                _field('name', "Student's name", _name, 'name'),
+                _field('name', 'Full name', _name, 'name'),
                 DropdownButtonFormField<int>(
                   key: const Key('add-level'),
                   initialValue: _level,
@@ -151,7 +151,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   key: const Key('add-whatsapp-same-as-phone'),
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text('WhatsApp same as phone'),
+                  title: const Text('WhatsApp is the same number'),
                   value: _sameAsPhone,
                   onChanged: (checked) {
                     setState(() {

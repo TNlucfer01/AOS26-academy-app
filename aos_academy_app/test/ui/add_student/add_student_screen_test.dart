@@ -138,7 +138,7 @@ void main() {
     await openAdd(tester);
     await tester.tap(find.byKey(const Key('add-later')));
     await tester.pumpAndSettle();
-    expect(find.text("Student's name is required."), findsOneWidget);
+    expect(find.text('Full name is required.'), findsOneWidget);
     expect(find.text("Father's name is required."), findsOneWidget);
     expect(find.text('Fill this in.'), findsNothing); // the fake server's reply: never asked
   });

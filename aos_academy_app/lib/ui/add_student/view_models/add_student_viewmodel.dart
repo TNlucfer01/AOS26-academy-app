@@ -42,7 +42,7 @@ class AddStudentViewModel extends ChangeNotifier {
   void submit(NewStudent s, {required bool approve}) {
     _missing = {
       for (final (field, label, value) in [
-        ('name', "Student's name", s.name),
+        ('name', 'Full name', s.name),
         ('fatherName', "Father's name", s.fatherName),
         ('motherName', "Mother's name", s.motherName),
         ('parentPhone', 'Parent phone', s.parentPhone),
