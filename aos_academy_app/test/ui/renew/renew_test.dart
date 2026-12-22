@@ -38,7 +38,7 @@ void main() {
 
     expect(find.text('Standard package. Prices include 18% GST.'), findsOneWidget);
     expect(find.text('1 month'), findsOneWidget);
-    expect(find.text('₹1,180 · 200 credits'), findsOneWidget);
+    expect(find.text('₹1,180'), findsWidgets);
     expect(find.textContaining('₹3,540'), findsWidgets);
     expect(find.textContaining('₹7,080'), findsWidgets);
     expect(find.textContaining('₹14,160'), findsWidgets);

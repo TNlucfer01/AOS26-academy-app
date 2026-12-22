@@ -99,21 +99,9 @@ void main() {
     expect(find.byKey(const Key('plan-credits-empty')), findsOneWidget);
   });
 
-  testWidgets('payments search filters by description and shows No matches with Clear', (tester) async {
+  testWidgets('payments show without a search box, as in the design', (tester) async {
     await openPlan(tester);
     expect(find.text('Renew · Standard'), findsOneWidget);
-
-    await tester.enterText(find.byKey(const Key('plan-payments-search')), 'Standard');
-    await tester.pumpAndSettle(const Duration(milliseconds: 400));
-    expect(find.text('Renew · Standard'), findsOneWidget);
-
-    await tester.enterText(find.byKey(const Key('plan-payments-search')), 'Winter');
-    await tester.pumpAndSettle(const Duration(milliseconds: 400));
-    expect(find.text('Renew · Standard'), findsNothing);
-    expect(find.text('No matches for "Winter".'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(TextButton, 'Clear search'));
-    await tester.pumpAndSettle();
-    expect(find.text('Renew · Standard'), findsOneWidget);
+    expect(find.byKey(const Key('plan-payments-search')), findsNothing);
   });
 }
