@@ -43,10 +43,10 @@ void main() {
     testWidgets('each package shows its Quote for the days left; the end date stays', (tester) async {
       await open(tester, 'plan-change-package');
 
-      expect(find.text('You are on Standard.'), findsOneWidget);
+      expect(find.byKey(const Key('change-package-current')), findsNothing, reason: 'the card says Current');
       expect(find.text('The new limits start at once and your plan still ends on 31 Jan 2027.'), findsOneWidget);
       expect(
-        find.text('200 students · 500 credits a month\n₹1,180 (₹1,000 + ₹180 GST) · +300 credits for the days left'),
+        find.text('₹1,180 (₹1,000 + ₹180 GST) · +300 credits for the days left'),
         findsOneWidget,
       );
       expect(find.byKey(const Key('change-package-1')), findsNothing, reason: 'the current package is not offered');

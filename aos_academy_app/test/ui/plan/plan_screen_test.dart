@@ -38,7 +38,7 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('plan-status')), matching: find.text('Active')), findsOneWidget);
     expect(textOf(tester, 'plan-students'), '12 of 50');
     expect(textOf(tester, 'plan-credits'), '165 of 200');
-    expect(textOf(tester, 'plan-credits-used'), '30 used, 5 held by running assessments');
+    expect(find.byKey(const Key('plan-credits-used')), findsNothing, reason: 'the design has no used/held line');
     expect(find.byKey(const Key('plan-warning')), findsNothing);
   });
 
