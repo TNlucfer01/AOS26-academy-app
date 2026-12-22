@@ -159,7 +159,14 @@ mixin _FakeAssessments on _FakeApiBase {
       const order = {AssessmentStatus.sent: 0, AssessmentStatus.draft: 1, AssessmentStatus.closed: 2};
       final mine = assessments.where((x) => x.academyId == a.id).toList()
         ..sort((x, y) => order[x.status]!.compareTo(order[y.status]!));
-      return _jsonOk({'assessments': [for (final x in mine) _assessmentJson(x)]});
+      return _jsonOk({
+        'assessments': [for (final x in mine) _assessmentJson(x)],
+        if (sendAssessmentCounts)
+          'statusChoices': [
+            for (final (value, words) in [('sent', 'Running'), ('draft', 'Drafts'), ('closed', 'Closed')])
+              {'value': value, 'words': words, 'count': mine.where((x) => x.status.wire == value).length},
+          ],
+      });
     }
 
     if (method == 'GET' && path == '/assessments/new') {

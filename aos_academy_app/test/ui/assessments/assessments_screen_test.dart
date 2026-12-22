@@ -52,4 +52,37 @@ void main() {
     expect(find.text('Weekly 12'), findsOneWidget);
     expect(find.text('Weekly 13'), findsOneWidget);
   });
+
+  testWidgets('chips read Running, Drafts and Closed with the counts the server sends (#137)', (tester) async {
+    await openAssessments(tester);
+    expect(find.text('Running 1'), findsOneWidget);
+    expect(find.text('Drafts 0'), findsOneWidget);
+    expect(find.text('Closed 1'), findsOneWidget);
+  });
+
+  testWidgets('a chip filters the list and the counts stay put; tapping it again shows all (#137)', (tester) async {
+    await openAssessments(tester);
+    await tester.tap(find.byKey(const Key('assessments-status-closed')));
+    await tester.pumpAndSettle();
+    expect(find.text('Weekly 12'), findsOneWidget);
+    expect(find.text('Weekly 13'), findsNothing);
+    expect(find.text('Running 1'), findsOneWidget, reason: 'counts are for the whole academy');
+
+    await tester.tap(find.byKey(const Key('assessments-status-draft')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('assessments-chip-none')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('assessments-chip-none')));
+    await tester.pumpAndSettle();
+    expect(find.text('Weekly 12'), findsOneWidget);
+    expect(find.text('Weekly 13'), findsOneWidget);
+  });
+
+  testWidgets('an older server with no counts shows the chip words alone (#137)', (tester) async {
+    services.api.sendAssessmentCounts = false;
+    await openAssessments(tester);
+    expect(find.text('Running'), findsWidgets);
+    expect(find.text('Drafts'), findsOneWidget);
+    expect(find.text('Running 1'), findsNothing);
+  });
 }
