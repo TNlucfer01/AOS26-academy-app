@@ -116,6 +116,9 @@ abstract class _FakeApiBase extends ApiClient {
   /// Set to make every call fail as if the phone had no internet.
   bool offline = false;
 
+  /// False plays an older server that sends no Assessments chip counts (#137).
+  bool sendAssessmentCounts = true;
+
   /// External or relative files served by the fake HTTP transport (e.g. logo URLs).
   final Map<String, List<int>> hostedFiles = {};
 

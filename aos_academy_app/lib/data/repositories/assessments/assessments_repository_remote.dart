@@ -13,7 +13,7 @@ class AssessmentsRepositoryRemote extends AssessmentsRepository with NotifyOnOk 
   final ApiClient _api;
 
   @override
-  Future<Result<List<Assessment>>> getAssessments() => _api.getAssessments();
+  Future<Result<AssessmentList>> getAssessments() => _api.getAssessments();
 
   @override
   Future<Result<AssessmentForm>> getForm() => _api.getAssessmentForm();
