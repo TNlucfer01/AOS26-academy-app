@@ -16,8 +16,9 @@ import '../../../utils/screen_loader.dart';
 import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
 import '../../core/search_query.dart';
+import 'promote_source.dart';
 
-class PromoteViewModel extends ChangeNotifier with SearchQuery {
+class PromoteViewModel extends ChangeNotifier with SearchQuery implements PromoteSource {
   PromoteViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
     load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students);
     promote = Command1<List<Promoted>, String>(_promote);
@@ -28,6 +29,7 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
   late final ScreenLoader<PromoteList> load;
 
   /// Promote the ticked students with one reason.
+  @override
   late final Command1<List<Promoted>, String> promote;
 
   /// The marks the Marks filter offers: at least this average accuracy %.
@@ -62,6 +64,7 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
   final Set<int> _ticked = {};
 
   /// The ticked students, by id, in list order (including any hidden by search).
+  @override
   List<PromoteStudent> get ticked => [
         for (final s in _allStudents)
           if (_ticked.contains(s.id)) s,
@@ -129,7 +132,9 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
   }
 
   ApiException? get promoteError => promote.apiError;
+  @override
   Refusal? get refusal => promote.refusal;
+  @override
   String? fieldError(String field) => promote.fieldError(field);
 
   Future<Result<List<Promoted>>> _promote(String reason) async {
