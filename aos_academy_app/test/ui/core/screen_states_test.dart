@@ -1,5 +1,6 @@
 // AOS26: the shared loading, offline, error and empty looks (#131).
 
+import 'package:aos_academy_app/ui/core/themes/app_theme.dart';
 import 'package:aos_academy_app/ui/core/ui/async_load_view.dart';
 import 'package:aos_academy_app/ui/core/ui/empty_state.dart';
 import 'package:aos_academy_app/utils/command.dart';
@@ -66,5 +67,30 @@ void main() {
       child: _host(EmptyState(title: 'No students yet', body: 'Add your first student.', actionLabel: 'Add student', onAction: () {})),
     ));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a failed refresh keeps the rows and says so above them, with Retry', (tester) async {
+    var retried = false;
+    await tester.pumpWidget(_host(Column(children: [
+      RefreshErrorBanner(message: "Couldn't refresh students.", onRetry: () => retried = true, retryKey: const Key('r')),
+      const Text('Anu'),
+    ])));
+    expect(find.byKey(const Key('refresh-error')), findsOneWidget);
+    expect(find.text('Anu'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('r')));
+    expect(retried, isTrue);
+  });
+
+  testWidgets('the empty look has an icon circle and an amber main button', (tester) async {
+    await tester.pumpWidget(_host(EmptyState(
+      title: 'No assessments yet',
+      body: 'Send a test.',
+      actionLabel: 'New assessment',
+      actionKey: const Key('a'),
+      onAction: () {},
+    )));
+    expect(find.byType(CircleIcon), findsOneWidget);
+    final style = tester.widget<FilledButton>(find.byKey(const Key('a'))).style!;
+    expect(style.backgroundColor!.resolve({}), AppColors.bgAccent);
   });
 }

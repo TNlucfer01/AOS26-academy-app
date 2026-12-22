@@ -34,6 +34,7 @@ class FamilyMessagesScreen extends StatelessWidget {
           if (viewModel.noneSent) {
             return const EmptyState(
               titleKey: Key('family-messages-empty'),
+              icon: Icons.forum_outlined,
               title: 'No messages yet',
               body: 'Results, level changes and logins sent to families show here.',
             );

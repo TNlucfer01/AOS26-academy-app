@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/command.dart';
 import '../themes/app_theme.dart';
+import 'empty_state.dart';
 import 'error_message.dart';
 
 class AsyncLoadView extends StatefulWidget {
@@ -76,7 +77,7 @@ class _AsyncLoadViewState extends State<AsyncLoadView> {
   Widget build(BuildContext context) {
     if (widget.running) {
       return Padding(
-        padding: const EdgeInsets.all(AppSizes.space6),
+        padding: EdgeInsets.zero,
         child: Align(
           alignment: Alignment.topCenter,
           child: Column(
@@ -86,7 +87,7 @@ class _AsyncLoadViewState extends State<AsyncLoadView> {
             children: [
               // Rows shaped like the list that is coming (#131), not a spinner.
               for (var i = 0; i < 4; i++) const _SkeletonRow(),
-              const SizedBox(height: AppSizes.space3),
+              const SizedBox(height: AppSizes.space4),
               Text(
                 _slow ? widget.slowMessage : widget.loadingMessage,
                 key: Key(_slow ? 'async-load-slow' : 'async-load-message'),
@@ -115,12 +116,18 @@ class _AsyncLoadViewState extends State<AsyncLoadView> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.wifi_off_outlined, size: AppSizes.space8, color: AppColors.textSecondary),
+              const Center(
+                child: CircleIcon(icon: Icons.wifi_off_outlined, background: AppColors.bgSubtle, color: AppColors.textSecondary),
+              ),
               const SizedBox(height: AppSizes.space3),
-              const Text("You're offline", style: AppText.heading, textAlign: TextAlign.center),
-              const SizedBox(height: AppSizes.space2),
-              const Text('Check your internet, then try again.', style: AppText.secondary, textAlign: TextAlign.center),
-              const SizedBox(height: AppSizes.space6),
+              Text("You're offline", style: AppText.title.copyWith(fontSize: 20), textAlign: TextAlign.center),
+              const SizedBox(height: AppSizes.space3),
+              Text(
+                'Check your internet. What you saw last stays on screen. Tap Try again once you are back online.',
+                style: AppText.secondary.copyWith(fontSize: 15, height: 1.45),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSizes.space3),
               FilledButton(key: widget.retryKey, onPressed: widget.onRetry, child: const Text('Try again')),
             ],
           ),
@@ -140,37 +147,42 @@ class _AsyncLoadViewState extends State<AsyncLoadView> {
   }
 }
 
-/// One grey placeholder row: a round avatar and two lines of text.
+/// One grey placeholder row shaped like a list row: a name and a badge on
+/// the first line, a shorter line under it (as in the redesign's Loading).
 class _SkeletonRow extends StatelessWidget {
   const _SkeletonRow();
 
   @override
   Widget build(BuildContext context) {
-    Widget bar(double widthFactor) => FractionallySizedBox(
-          alignment: Alignment.centerLeft,
-          widthFactor: widthFactor,
-          child: Container(
-            height: AppSizes.space3,
-            decoration: BoxDecoration(color: AppColors.bgSubtle, borderRadius: BorderRadius.circular(AppSizes.radius)),
-          ),
-        );
+    Widget bar({double? widthFactor, double? width, double height = 14}) {
+      final box = Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(color: AppColors.borderSubtle, borderRadius: BorderRadius.circular(6)),
+      );
+      return widthFactor == null
+          ? box
+          : FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: widthFactor, child: box);
+    }
+
     return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSizes.space3),
-        child: Row(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: 14),
+        decoration: const BoxDecoration(
+          color: AppColors.bgSurface,
+          border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: AppSizes.space8,
-              height: AppSizes.space8,
-              decoration: const BoxDecoration(color: AppColors.bgSubtle, shape: BoxShape.circle),
+            Row(
+              children: [
+                Expanded(child: bar(widthFactor: 0.6)),
+                bar(width: 64),
+              ],
             ),
-            const SizedBox(width: AppSizes.space3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [bar(0.6), const SizedBox(height: AppSizes.space2), bar(0.4)],
-              ),
-            ),
+            const SizedBox(height: AppSizes.space2),
+            bar(widthFactor: 0.4, height: 12),
           ],
         ),
       ),

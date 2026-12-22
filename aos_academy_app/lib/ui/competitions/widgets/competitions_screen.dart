@@ -57,6 +57,7 @@ class CompetitionsScreen extends StatelessWidget {
                           )
                         : const EmptyState(
                             titleKey: Key('competitions-empty'),
+                            icon: Icons.emoji_events_outlined,
                             title: 'No competitions open',
                             body: 'Markitech posts competitions here. You can register students once one opens.',
                           ))

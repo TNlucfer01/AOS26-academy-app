@@ -35,10 +35,18 @@ class AssessmentsScreen extends StatelessWidget {
                 onChanged: viewModel.search,
               ),
               const Divider(),
+              if (viewModel.loaded && !viewModel.load.running && viewModel.loadError != null)
+                RefreshErrorBanner(
+                  message: "Couldn't refresh assessments. Showing the list from before.",
+                  retryKey: const Key('assessments-refresh-retry'),
+                  onRetry: viewModel.load.execute,
+                ),
               Expanded(child: _Body(viewModel: viewModel)),
             ],
           ),
           // Every tab stays built, and Students has its own button: each needs its own tag.
+          // The empty look has its own New assessment button, so the FAB waits.
+          if (!(viewModel.loaded && viewModel.assessments.isEmpty && viewModel.searchQuery.trim().isEmpty))
           ListFab(
             buttonKey: const Key('assessments-new'),
             heroTag: 'assessments-new',
@@ -81,6 +89,8 @@ class _Body extends StatelessWidget {
         titleKey: const Key('assessments-empty'),
         title: 'No assessments yet',
         body: 'Send a test to one level or a few students. Results come in as they finish.',
+        icon: Icons.assignment_outlined,
+        actionIcon: Icons.add_task,
         actionLabel: 'New assessment',
         actionKey: const Key('assessments-empty-new'),
         onAction: () => Navigator.of(context).pushNamed(Routes.newAssessment),
