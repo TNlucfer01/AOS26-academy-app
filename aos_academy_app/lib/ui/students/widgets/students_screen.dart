@@ -15,7 +15,6 @@ import '../../core/ui/list_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/search_box.dart';
-import '../../core/ui/snackbar.dart';
 import '../../core/ui/empty_state.dart';
 import '../../change_level/show_change_level.dart';
 import '../view_models/students_viewmodel.dart';
@@ -105,10 +104,14 @@ class _SelectionBar extends StatelessWidget {
 }
 
 Future<void> _changeLevel(BuildContext context, StudentsViewModel viewModel) async {
+  final before = {
+    for (final s in viewModel.students)
+      if (viewModel.selected.contains(s.id)) s.id: s.level,
+  };
   final changed = await showChangeLevel(context, studentIds: viewModel.selected.toList()..sort());
   if (changed == null || !context.mounted) return;
   viewModel.clearSelection();
-  showMessage(context, levelChangedWords(changed));
+  showLevelChanged(context, changed, before);
 }
 
 class _Chips extends StatelessWidget {

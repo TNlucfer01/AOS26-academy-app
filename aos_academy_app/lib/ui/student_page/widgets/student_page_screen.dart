@@ -397,12 +397,11 @@ Future<void> _unarchive(BuildContext context, StudentPageViewModel viewModel, St
 }
 
 Future<void> _changeLevel(BuildContext context, StudentPageViewModel viewModel) async {
-  final changed = await showChangeLevel(
-    context,
-    studentIds: [viewModel.studentId],
-    currentLevel: viewModel.page?.detail.student.level,
-  );
-  if (changed != null && context.mounted) showMessage(context, levelChangedWords(changed));
+  final before = viewModel.page?.detail.student.level;
+  final changed = await showChangeLevel(context, studentIds: [viewModel.studentId], currentLevel: before);
+  if (changed != null && context.mounted) {
+    showLevelChanged(context, changed, {viewModel.studentId: ?before});
+  }
 }
 
 Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewModel) async {
@@ -451,13 +450,13 @@ class _ConfirmDeleteState extends State<_ConfirmDelete> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text("This cannot be undone. Type the student's name to confirm.", style: AppText.body),
+          Text('This removes ${widget.name} and all their results for good. Type their name to confirm.', style: AppText.body),
           const SizedBox(height: AppSizes.space3),
           TextField(
             key: const Key('delete-name'),
             controller: _typed,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: widget.name),
+            decoration: InputDecoration(labelText: 'Name', hintText: widget.name),
           ),
         ],
       ),
@@ -467,7 +466,7 @@ class _ConfirmDeleteState extends State<_ConfirmDelete> {
           key: const Key('delete-confirm'),
           style: FilledButton.styleFrom(backgroundColor: AppColors.bgDanger),
           onPressed: ok ? () => Navigator.of(context).pop(_typed.text) : null,
-          child: const Text('Delete'),
+          child: const Text('Delete for good'),
         ),
       ],
     );
