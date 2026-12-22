@@ -137,11 +137,11 @@ void main() {
 
   testWidgets("another academy's activity never shows", (tester) async {
     await openHome(tester);
-    expect(find.text('Kavin'), findsOneWidget);
+    expect(find.text('Kavin is waiting for approval'), findsOneWidget);
     await openProfile(tester);
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();
     await logIn(tester, 'star@abacus.test', 'star password');
-    expect(find.text('Kavin'), findsNothing);
+    expect(find.textContaining('Kavin'), findsNothing);
   });
 }
