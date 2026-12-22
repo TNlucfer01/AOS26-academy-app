@@ -397,12 +397,11 @@ Future<void> _unarchive(BuildContext context, StudentPageViewModel viewModel, St
 }
 
 Future<void> _changeLevel(BuildContext context, StudentPageViewModel viewModel) async {
-  final changed = await showChangeLevel(
-    context,
-    studentIds: [viewModel.studentId],
-    currentLevel: viewModel.page?.detail.student.level,
-  );
-  if (changed != null && context.mounted) showMessage(context, levelChangedWords(changed));
+  final before = viewModel.page?.detail.student.level;
+  final changed = await showChangeLevel(context, studentIds: [viewModel.studentId], currentLevel: before);
+  if (changed != null && context.mounted) {
+    showLevelChanged(context, changed, {if (before != null) viewModel.studentId: before});
+  }
 }
 
 Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewModel) async {
