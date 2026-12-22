@@ -87,7 +87,7 @@ class _SummaryHeader extends StatelessWidget {
                     child: Text(
                       accText ?? '–',
                       key: const Key('attempt-review-accuracy'),
-                      style: AppText.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textBrand),
+                      style: AppText.heading.copyWith(fontWeight: FontWeight.w700, color: AppColors.textBrand),
                     ),
                   ),
                 ),
