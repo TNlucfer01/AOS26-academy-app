@@ -16,7 +16,8 @@ class StepBar extends StatelessWidget implements PreferredSizeWidget {
   final int current;
 
   @override
-  Size get preferredSize => const Size.fromHeight(76);
+  // Room for the names at large text sizes too (up to 2x).
+  Size get preferredSize => const Size.fromHeight(84);
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +26,7 @@ class StepBar extends StatelessWidget implements PreferredSizeWidget {
       excludeSemantics: true,
       child: Container(
         key: Key('step-current-${current + 1}'),
-        height: preferredSize.height,
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space2, vertical: AppSizes.space3),
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space2, vertical: AppSizes.space2),
         decoration: const BoxDecoration(
           color: AppColors.bgSurface,
           border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
@@ -37,7 +37,7 @@ class StepBar extends StatelessWidget implements PreferredSizeWidget {
               Expanded(
                 child: Column(
                   key: Key('step-bar-$i'),
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _Circle(number: i + 1, done: i < current, here: i == current),
                     const SizedBox(height: AppSizes.space1),
