@@ -36,6 +36,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('fields come in Student, Parents and Contact groups; Email says the login goes there (#134)', (tester) async {
+    await openAdd(tester);
+    for (final g in ['STUDENT', 'PARENTS', 'CONTACT']) {
+      expect(find.text(g), findsOneWidget);
+    }
+    final level = tester.getTopLeft(find.byKey(const Key('add-level'))).dy;
+    final father = tester.getTopLeft(find.byKey(const Key('add-father'))).dy;
+    expect(level, lessThan(father), reason: 'Level sits with the student, above the parents');
+    expect(find.text('The login is sent here.'), findsOneWidget);
+  });
+
   testWidgets('Add and send login: the password shows once, then the list has the student', (tester) async {
     await openAdd(tester);
     await fill(tester);

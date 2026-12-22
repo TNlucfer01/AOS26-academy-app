@@ -7,6 +7,7 @@ import '../../../domain/models/plan.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
+import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
@@ -126,7 +127,9 @@ class _PlanCard extends StatelessWidget {
           const SizedBox(height: AppSizes.space1),
           if (ends != null)
             Text(
-              plan.expired ? 'Ended on ${formatDay(ends)}' : 'Ends on ${formatDay(ends)}',
+              plan.expired
+                  ? 'Ended on ${formatDay(ends)}'
+                  : 'Ends on ${formatDay(ends)} · ${plural(plan.daysLeft, 'day')} left',
               key: const Key('plan-ends'),
               style: AppText.secondary,
             ),
@@ -135,11 +138,15 @@ class _PlanCard extends StatelessWidget {
             label: 'Students',
             value: '${plan.studentsUsed} of ${plan.studentLimit}',
             factKey: const Key('plan-students'),
+            used: plan.studentsUsed,
+            total: plan.studentLimit,
           ),
           _Fact(
             label: 'Credits left',
             value: '${plan.creditsLeft} of ${plan.creditsTotal}',
             factKey: const Key('plan-credits'),
+            used: plan.creditsLeft,
+            total: plan.creditsTotal,
           ),
           Text(
             plan.creditsHeld > 0
@@ -162,20 +169,46 @@ class _PlanCard extends StatelessWidget {
 }
 
 class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value, required this.factKey});
+  const _Fact({required this.label, required this.value, required this.factKey, this.used, this.total});
 
   final String label;
   final String value;
   final Key factKey;
 
+  /// With both, a bar under the fact shows [used] out of [total] (#134).
+  final int? used;
+  final int? total;
+
   @override
   Widget build(BuildContext context) {
+    final u = used;
+    final t = total;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSizes.space2),
-      child: Row(
+      padding: const EdgeInsets.only(bottom: AppSizes.space3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: Text(label, style: AppText.secondary)),
-          Text(value, key: factKey, style: AppText.label),
+          Row(
+            children: [
+              Expanded(child: Text(label, style: AppText.secondary)),
+              Text(value, key: factKey, style: AppText.label),
+            ],
+          ),
+          if (u != null && t != null && t > 0) ...[
+            const SizedBox(height: AppSizes.space1),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+              child: LinearProgressIndicator(
+                key: Key('${(factKey as ValueKey<String>).value}-bar'),
+                value: (u / t).clamp(0, 1).toDouble(),
+                minHeight: AppSizes.space2,
+                backgroundColor: AppColors.bgBrandMuted,
+                color: AppColors.bgBrand,
+                semanticsLabel: label,
+                semanticsValue: value,
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -31,7 +31,10 @@ void main() {
 
     expect(find.text('Plan and payments'), findsOneWidget);
     expect(textOf(tester, 'plan-package'), 'Standard');
-    expect(textOf(tester, 'plan-ends'), 'Ends on 31 Jan 2027');
+    expect(textOf(tester, 'plan-ends'), startsWith('Ends on 31 Jan 2027 · '));
+    expect(textOf(tester, 'plan-ends'), endsWith(' left'), reason: 'days left show beside the date (#134)');
+    expect(find.byKey(const Key('plan-students-bar')), findsOneWidget, reason: 'usage bars (#134)');
+    expect(find.byKey(const Key('plan-credits-bar')), findsOneWidget);
     expect(textOf(tester, 'plan-students'), '12 of 50');
     expect(textOf(tester, 'plan-credits'), '165 of 200');
     expect(textOf(tester, 'plan-credits-used'), '30 used, 5 held by running assessments');

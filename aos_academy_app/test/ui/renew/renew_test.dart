@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.byKey(const Key('payment-done')));
     await tester.pumpAndSettle();
     expect(find.text('Plan and payments'), findsOneWidget, reason: 'back on Plan and payments');
-    expect(find.text('Ends on 1 May 2027'), findsOneWidget, reason: 'the 30 days left carried over');
+    expect(find.textContaining('Ends on 1 May 2027'), findsOneWidget, reason: 'the 30 days left carried over');
     expect(find.text('600 of 600'), findsOneWidget, reason: "the new plan's credits");
     expect(find.text('10 Jan 2027 · Paid'), findsOneWidget, reason: 'the renewal in the payments list');
   });

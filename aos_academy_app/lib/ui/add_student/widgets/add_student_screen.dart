@@ -89,6 +89,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     String field, {
     TextInputType? type,
     bool readOnly = false,
+    String? helper,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSizes.space4),
@@ -98,10 +99,20 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         keyboardType: type,
         readOnly: readOnly,
         textInputAction: TextInputAction.next,
-        decoration: InputDecoration(labelText: '$label *', errorText: widget.viewModel.fieldError(field)),
+        decoration: InputDecoration(
+          labelText: '$label *',
+          helperText: helper,
+          errorText: widget.viewModel.fieldError(field),
+        ),
       ),
     );
   }
+
+  /// A small heading over a group of fields, as in the redesign (#134).
+  Widget _group(String words) => Padding(
+        padding: const EdgeInsets.only(top: AppSizes.space2, bottom: AppSizes.space3),
+        child: Semantics(header: true, child: Text(words.toUpperCase(), style: AppText.label)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -119,9 +130,22 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
               children: [
                 const Text('Fields marked * are required.', style: AppText.secondary),
                 const SizedBox(height: AppSizes.space3),
+                _group('Student'),
                 _field('name', "Student's name", _name, 'name'),
+                DropdownButtonFormField<int>(
+                  key: const Key('add-level'),
+                  initialValue: _level,
+                  decoration: InputDecoration(labelText: 'Level *', errorText: viewModel.fieldError('level')),
+                  items: [
+                    for (final l in AddStudentViewModel.levels) DropdownMenuItem(value: l.value, child: Text(l.name)),
+                  ],
+                  onChanged: (l) => setState(() => _level = l),
+                ),
+                const SizedBox(height: AppSizes.space4),
+                _group('Parents'),
                 _field('father', "Father's name", _father, 'fatherName'),
                 _field('mother', "Mother's name", _mother, 'motherName'),
+                _group('Contact'),
                 _field('phone', 'Parent phone', _phone, 'parentPhone', type: TextInputType.phone),
                 CheckboxListTile(
                   key: const Key('add-whatsapp-same-as-phone'),
@@ -144,15 +168,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   type: TextInputType.phone,
                   readOnly: _sameAsPhone,
                 ),
-                _field('email', 'Parent email', _email, 'email', type: TextInputType.emailAddress),
-                DropdownButtonFormField<int>(
-                  key: const Key('add-level'),
-                  initialValue: _level,
-                  decoration: InputDecoration(labelText: 'Level *', errorText: viewModel.fieldError('level')),
-                  items: [
-                    for (final l in AddStudentViewModel.levels) DropdownMenuItem(value: l.value, child: Text(l.name)),
-                  ],
-                  onChanged: (l) => setState(() => _level = l),
+                _field(
+                  'email',
+                  'Parent email',
+                  _email,
+                  'email',
+                  type: TextInputType.emailAddress,
+                  helper: 'The login is sent here.',
                 ),
                 const SizedBox(height: AppSizes.space4),
                 const WarningBox(
