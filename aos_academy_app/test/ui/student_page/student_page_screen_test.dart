@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
 import '../../../testing/fakes/services/fake_api_client.dart';
-import '../../../testing/models/fake_home_activity.dart';
 
 void main() {
   late FakeServices services;
@@ -168,17 +167,6 @@ void main() {
     await tester.tap(find.byKey(const Key('student-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('student-delete')), findsOneWidget);
-  });
-
-  testWidgets('opens from the top student on Home', (tester) async {
-    services.api.academies.first.activity = busyHomeActivity; // its top student is id 12
-    await tester.binding.setSurfaceSize(const Size(400, 2400));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await pumpAcademyApp(tester, services);
-    await logInAsSri(tester);
-    await tester.tap(find.byKey(const Key('top-level-1')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('student-details')), findsOneWidget);
   });
 
   group('browser refresh', () {

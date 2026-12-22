@@ -47,23 +47,25 @@ void main() {
     await openAttempt(tester, _asha());
 
     expect(find.text('Asha K. · Weekly 14'), findsOneWidget);
-    expect(find.text('1/3 · 50% · 8:12'), findsOneWidget);
-    expect(find.text('Rank 1 in Level 2'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget, reason: 'the accuracy in the ring (#144)');
+    expect(find.text('1 / 3'), findsOneWidget);
+    expect(find.text('Rank 1 in Level 2 · 8:12'), findsOneWidget);
     expect(find.text('Add/sub 1/1'), findsOneWidget);
     expect(find.text('Multiply 0/1'), findsOneWidget);
     expect(find.text('Divide 0/1'), findsOneWidget);
 
-    expect(find.text('45 + 12 - 8 = 49'), findsOneWidget);
-    expect(find.text('34 × 7 = 238'), findsOneWidget);
-    expect(find.text('96 ÷ 8 = 12'), findsOneWidget);
-    expect(find.text('answered 228 wrong  0:21'), findsOneWidget);
+    expect(find.textContaining('45 + 12 - 8 = 49'), findsOneWidget);
+    expect(find.textContaining('34 × 7 = 238'), findsOneWidget);
+    expect(find.textContaining('96 ÷ 8 = 12'), findsOneWidget);
+    expect(find.text('answered 228 · 0:21'), findsOneWidget);
+    expect(find.byIcon(Icons.cancel), findsWidgets, reason: 'wrong shows as a red cross');
   });
 
   testWidgets('a skipped question with no answer and no time says skipped, with no time', (tester) async {
     await openAttempt(tester, _asha());
 
     final row = find.byKey(const Key('attempt-q-31'));
-    expect(find.descendant(of: row, matching: find.text('skipped  —')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('skipped')), findsOneWidget);
   });
 
   testWidgets('Wrong and Skipped chips filter the list and show their counts', (tester) async {

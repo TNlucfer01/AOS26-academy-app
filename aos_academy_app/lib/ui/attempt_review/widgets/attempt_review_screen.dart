@@ -8,6 +8,7 @@ import '../../../domain/models/attempt_review.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/app_card.dart';
 import '../view_models/attempt_review_viewmodel.dart';
 
 /// "0:21"; no answer row means no time, shown as a dash.
@@ -60,33 +61,62 @@ class _SummaryHeader extends StatelessWidget {
     final acc = review.accuracyPercent;
     final accText = acc == null ? null : '${acc == acc.roundToDouble() ? acc.toStringAsFixed(0) : acc.toStringAsFixed(1)}%';
     final time = review.timeTakenSeconds;
-    final headline = [
-      '${review.score ?? 0}/${review.outOf}',
-      ?accText,
-      if (time != null) formatMinutesSeconds(time),
-    ].join(' · ');
+    final marks = '${review.score ?? 0} / ${review.outOf}';
+    final under = [?review.rankWords, if (time != null) formatMinutesSeconds(time)].join(' · ');
 
+    // As in the redesign (#144): the accuracy in a blue ring, the marks large,
+    // and the rank and time under them.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(headline, key: const Key('attempt-review-summary'), style: AppText.heading),
-          const SizedBox(height: AppSizes.space1),
-          if (review.rankWords case final rank?)
-            Text(rank, key: const Key('attempt-review-rank'), style: AppText.secondary),
-          if (review.byType.isNotEmpty) ...[
-            const SizedBox(height: AppSizes.space2),
-            Wrap(
-              spacing: AppSizes.space4,
-              runSpacing: AppSizes.space1,
+      padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space4, AppSizes.space4, AppSizes.space2),
+      child: AppCard(
+        key: const Key('attempt-review-summary'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                for (final t in review.byType)
-                  Text('${t.typeWords} ${t.right}/${t.total}', style: AppText.label),
+                Container(
+                  width: 84,
+                  height: 84,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.bgBrand, width: 8),
+                  ),
+                  child: FittedBox(
+                    child: Text(
+                      accText ?? '–',
+                      key: const Key('attempt-review-accuracy'),
+                      style: AppText.heading.copyWith(fontWeight: FontWeight.w700, color: AppColors.textBrand),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSizes.space4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(marks, key: const Key('attempt-review-marks'), style: AppText.title),
+                      if (under.isNotEmpty)
+                        Text(under, key: const Key('attempt-review-rank'), style: AppText.secondary),
+                    ],
+                  ),
+                ),
               ],
             ),
+            if (review.byType.isNotEmpty) ...[
+              const SizedBox(height: AppSizes.space3),
+              Wrap(
+                spacing: AppSizes.space4,
+                runSpacing: AppSizes.space1,
+                children: [
+                  for (final t in review.byType)
+                    Text('${t.typeWords} ${t.right}/${t.total}', style: AppText.label),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -143,10 +173,21 @@ class _QuestionList extends StatelessWidget {
         ),
       );
     }
-    return ListView.separated(
-      itemCount: questions.length,
-      separatorBuilder: (_, _) => const Divider(),
-      itemBuilder: (context, i) => _QuestionRow(question: questions[i], slow: viewModel.isSlow(questions[i])),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space2, AppSizes.space4, AppSizes.space6),
+      children: [
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var i = 0; i < questions.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                _QuestionRow(question: questions[i], slow: viewModel.isSlow(questions[i])),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -168,20 +209,26 @@ class _QuestionRow extends StatelessWidget {
       AttemptQuestionResult.skipped => AppColors.textWarning,
     };
     final given = q.answerGiven;
-    final answerText = q.result == AttemptQuestionResult.skipped || given == null
-        ? 'skipped'
-        : 'answered ${formatAnswerNumber(given)} ${q.result.wire}';
+    final skipped = q.result == AttemptQuestionResult.skipped || given == null;
+    final answerText = skipped ? 'skipped' : 'answered ${formatAnswerNumber(given)}';
+    final icon = switch (q.result) {
+      AttemptQuestionResult.right => Icons.check_circle,
+      AttemptQuestionResult.wrong => Icons.cancel,
+      AttemptQuestionResult.skipped => Icons.remove_circle_outline,
+    };
 
+    // "1. 48 + 37 = 85" over "answered 85 · 6 s", with right, wrong or
+    // skipped as a coloured icon on the right (#144).
     return ListTile(
       key: Key('attempt-q-${q.position}'),
-      leading: Text('${q.position}', style: AppText.secondary),
-      title: Text('${q.sum} = ${formatAnswerNumber(q.rightAnswer)}', style: AppText.label),
+      title: Text('${q.position}. ${q.sum} = ${formatAnswerNumber(q.rightAnswer)}', style: AppText.label),
+      trailing: Icon(icon, color: statusColor, semanticLabel: q.result.wire),
       subtitle: Row(
         children: [
           Flexible(
             child: Text(
-              '$answerText  ${_formatMs(q.timeTakenMs)}',
-              style: AppText.secondary.copyWith(color: statusColor),
+              skipped && q.timeTakenMs == null ? answerText : '$answerText · ${_formatMs(q.timeTakenMs)}',
+              style: AppText.secondary,
             ),
           ),
           if (slow) ...[

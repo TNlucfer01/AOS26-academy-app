@@ -15,6 +15,7 @@ import '../../core/ui/list_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/search_box.dart';
+import '../../core/ui/empty_state.dart';
 import '../../change_level/show_change_level.dart';
 import '../view_models/students_viewmodel.dart';
 
@@ -45,6 +46,12 @@ class StudentsScreen extends StatelessWidget {
             ),
           _Chips(viewModel: viewModel),
           const Divider(),
+          if (viewModel.loaded && !viewModel.load.running && viewModel.loadError != null)
+            RefreshErrorBanner(
+              message: "Couldn't refresh students. Showing the list from before.",
+              retryKey: const Key('students-refresh-retry'),
+              onRetry: viewModel.load.execute,
+            ),
           Expanded(child: _Body(viewModel: viewModel)),
             ],
           ),
@@ -161,12 +168,20 @@ class _Body extends StatelessWidget {
     final students = viewModel.students;
     if (students.isEmpty) {
       final filtered = viewModel.filter.toQuery().isNotEmpty;
-      return Center(
-        child: Text(
-          filtered ? 'No students match.' : 'No students yet.',
-          key: const Key('students-empty'),
-          style: AppText.secondary,
-        ),
+      if (!filtered) {
+        return EmptyState(
+          titleKey: const Key('students-empty'),
+          icon: Icons.groups_outlined,
+          actionIcon: Icons.person_add_alt_1_outlined,
+          title: 'No students yet',
+          body: 'Add your first student, then send them tests from Assessments.',
+          actionLabel: 'Add student',
+          actionKey: const Key('students-empty-add'),
+          onAction: () => Navigator.of(context).pushNamed(Routes.addStudent),
+        );
+      }
+      return const Center(
+        child: Text('No students match.', key: Key('students-empty'), style: AppText.secondary),
       );
     }
     return RefreshIndicator(

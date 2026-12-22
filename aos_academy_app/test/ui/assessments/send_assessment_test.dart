@@ -41,7 +41,7 @@ void main() {
 
   testWidgets('the review shows the test, the students and what Send holds', (tester) async {
     await toReview(tester, [13, 16]);
-    expect(find.text('New assessment · Step 4 of 4'), findsOneWidget);
+    expect(find.byKey(const Key('step-current-4')), findsOneWidget);
     expect(find.text('Weekly 14 · 10 min'), findsOneWidget);
     expect(find.text('2 students · Level 2, Level 5'), findsOneWidget);
     expect(find.text('Level 5: 100 questions'), findsOneWidget);
@@ -68,7 +68,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('review-remove-students')));
     await tester.pumpAndSettle();
-    expect(find.text('New assessment · Step 2 of 4'), findsOneWidget);
+    expect(find.byKey(const Key('step-current-2')), findsOneWidget);
     await tester.tap(find.byKey(const Key('new-student-16')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('new-next')));

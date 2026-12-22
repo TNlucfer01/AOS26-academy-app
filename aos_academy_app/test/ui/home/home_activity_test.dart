@@ -3,6 +3,7 @@
 
 import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/ui/assessment_results/widgets/assessment_results_screen.dart';
+import 'package:aos_academy_app/ui/home/widgets/home_activity_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,9 +28,11 @@ void main() {
 
   testWidgets('Needs you lists waiting students and unpaid entries, each tappable', (tester) async {
     await openHome(tester);
-    expect(find.text('Kavin'), findsOneWidget);
-    expect(find.text('Level 2 · Waiting approval'), findsOneWidget);
+    expect(find.text('2 things need you'), findsOneWidget);
+    expect(find.text('Kavin is waiting for approval'), findsOneWidget);
+    expect(find.byKey(const Key('needs-approve-31')), findsOneWidget);
     expect(find.text('3 unpaid entries · ₹750'), findsOneWidget);
+    expect(find.byKey(const Key('needs-pay-4')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('needs-student-31')));
     await tester.pumpAndSettle();
@@ -70,23 +73,39 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget);
   });
 
-  testWidgets('the last test by level and the top student per level', (tester) async {
+  testWidgets('the last test is one line: who took it and the weighted average (#130)', (tester) async {
     await openHome(tester);
-    expect(find.text('Weekly test 6'), findsWidgets);
-    expect(find.text('82.4% · 5'), findsOneWidget);
-    expect(find.text('71% · 3'), findsOneWidget);
-    expect(find.text('Anu'), findsOneWidget);
-    expect(find.text('Level 1 · 96.5% over 4 tests'), findsOneWidget);
+    final row = find.byKey(const Key('home-last-test'));
+    expect(find.descendant(of: row, matching: find.text('Weekly test 6')), findsOneWidget);
+    // (5 x 82.4 + 3 x 71) / 8 = 78.1, rounded; 8 were sent it (recent list).
+    expect(find.descendant(of: row, matching: find.text('8 of 8 took it · average 78%')), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing, reason: 'the per-level graph is gone');
   });
 
-  testWidgets('recent assessments: running first, took count, average and server words', (tester) async {
+  testWidgets('Home shows only what the redesign has: no top students or recent list (#130)', (tester) async {
     await openHome(tester);
-    final first = tester.getTopLeft(find.byKey(const Key('recent-10'))).dy;
-    final second = tester.getTopLeft(find.byKey(const Key('recent-9'))).dy;
-    expect(first, lessThan(second));
-    expect(find.text('2 of 8 took it · average 18.5'), findsOneWidget);
-    expect(find.text('Running'), findsOneWidget);
-    expect(find.text('Closed'), findsOneWidget);
+    expect(find.byKey(const Key('top-level-1')), findsNothing);
+    expect(find.byKey(const Key('recent-10')), findsNothing);
+    await tester.tap(find.byKey(const Key('home-last-test-see')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AssessmentResultsScreen), findsOneWidget, reason: 'See results opens the last test');
+  });
+
+  testWidgets('Needs you comes above the tiles (#130)', (tester) async {
+    await openHome(tester);
+    final needs = tester.getTopLeft(find.byKey(const Key('home-needs-you'))).dy;
+    final tiles = tester.getTopLeft(find.byKey(const Key('home-tile-students'))).dy;
+    expect(needs, lessThan(tiles));
+  });
+
+  test('lastTestAverage weights each level by how many took it, and skips empty levels', () {
+    const lastTest = LastTest(id: 1, name: 'T', levels: [
+      LevelResult(level: 1, took: 1, averageAccuracy: 100),
+      LevelResult(level: 2, took: 3, averageAccuracy: 60),
+      LevelResult(level: 3, took: 0),
+    ]);
+    expect(lastTestAverage(lastTest), 70);
+    expect(lastTestAverage(const LastTest(id: 2, name: 'U', levels: [])), isNull);
   });
 
   testWidgets('Add student opens Add student; New assessment opens its first step', (tester) async {
@@ -106,7 +125,7 @@ void main() {
     services.api.academies.first.activity = const HomeActivity();
     await openHome(tester);
     expect(find.byKey(const Key('home-needs-you')), findsNothing);
-    expect(find.text('No assessments sent yet.'), findsOneWidget);
+    expect(find.byKey(const Key('home-last-test')), findsNothing, reason: 'no test yet, so no Last test row');
   });
 
   testWidgets('if only the activity fails, the tiles still show', (tester) async {
@@ -118,11 +137,11 @@ void main() {
 
   testWidgets("another academy's activity never shows", (tester) async {
     await openHome(tester);
-    expect(find.text('Kavin'), findsOneWidget);
+    expect(find.text('Kavin is waiting for approval'), findsOneWidget);
     await openProfile(tester);
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();
     await logIn(tester, 'star@abacus.test', 'star password');
-    expect(find.text('Kavin'), findsNothing);
+    expect(find.textContaining('Kavin'), findsNothing);
   });
 }
