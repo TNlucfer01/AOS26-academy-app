@@ -17,4 +17,7 @@ abstract final class Environment {
     'AOS26_API_URL',
     defaultValue: 'http://10.0.2.2:4000',
   );
+
+  /// Markitech support WhatsApp number for login help, when configured.
+  static const markitechWhatsapp = String.fromEnvironment('AOS26_MARKITECH_WHATSAPP');
 }

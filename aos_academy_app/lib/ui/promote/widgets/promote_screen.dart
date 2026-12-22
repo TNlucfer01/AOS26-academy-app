@@ -245,10 +245,7 @@ class _PromoteBar extends StatelessWidget {
 }
 
 Future<void> _promote(BuildContext context, PromoteViewModel viewModel) async {
-  final promoted = await showDialog<List<Promoted>>(
-    context: context,
-    builder: (_) => PromoteDialog(viewModel: viewModel),
-  );
+  final promoted = await showPromoteSheet(context, viewModel: viewModel);
   if (promoted == null || !context.mounted) return;
   showMessage(context, promotedWords(promoted));
 }

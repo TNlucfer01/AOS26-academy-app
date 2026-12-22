@@ -48,21 +48,31 @@ class StudentsViewModel extends ChangeNotifier {
       };
 
   final Set<int> _selected = {};
+  bool _selecting = false;
 
   /// The rows picked for Change level (#12), by student id.
   Set<int> get selected => Set.unmodifiable(_selected);
 
   /// True while rows are being picked: a tap then picks or drops a row.
-  bool get selecting => _selected.isNotEmpty;
+  bool get selecting => _selecting || _selected.isNotEmpty;
+
+  /// Enters selection mode from the AppBar Select button.
+  void startSelecting() {
+    if (_selecting) return;
+    _selecting = true;
+    notifyListeners();
+  }
 
   /// Press and hold a row to start picking; tap more rows to add them.
   void toggleSelected(int studentId) {
+    _selecting = true;
     if (!_selected.remove(studentId)) _selected.add(studentId);
     notifyListeners();
   }
 
   void clearSelection() {
-    if (_selected.isEmpty) return;
+    if (!_selecting && _selected.isEmpty) return;
+    _selecting = false;
     _selected.clear();
     notifyListeners();
   }

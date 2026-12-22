@@ -113,9 +113,9 @@ void main() {
       expect((list.padding! as EdgeInsets).bottom, greaterThanOrEqualTo(fab.height + 2 * 16));
     });
 
-    testWidgets('under 400 px the floating button keeps to its icon; wider it has its words', (tester) async {
+    testWidgets('under 340 px the floating button keeps to its icon; wider it has its words', (tester) async {
       final semantics = tester.ensureSemantics();
-      await openAt(tester, 375, tab: 'Students');
+      await openAt(tester, 320, tab: 'Students');
       expect(find.text('Add student'), findsNothing);
       expect(find.bySemanticsLabel('Add student'), findsOneWidget);
       await tester.binding.setSurfaceSize(const Size(600, 900));

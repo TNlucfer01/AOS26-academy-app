@@ -49,6 +49,25 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
   /// The refusal from the last Register, in the server's words.
   ApiException? get registerError => register.apiError;
 
+  int _step = 0;
+
+  /// Current step in the 3-step flow: 0 = Level and slot, 1 = Students, 2 = Pay.
+  int get step => _step;
+
+  void nextStep() {
+    if (_step < 2) {
+      _step += 1;
+      notifyListeners();
+    }
+  }
+
+  void previousStep() {
+    if (_step > 0) {
+      _step -= 1;
+      notifyListeners();
+    }
+  }
+
   int? _level;
 
   /// The level chip that is on, or null for every level.
@@ -103,6 +122,12 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
   }
 
   int get count => _ticked.length;
+
+  /// All picked students across every level.
+  List<StudentToRegister> get selectedStudents => [
+        for (final s in _choices?.students ?? const <StudentToRegister>[])
+          if (_ticked.containsKey(s.id)) s,
+      ];
 
   /// Fee x count, in paise.
   int get totalPaise => competition?.feeTotal(count) ?? 0;

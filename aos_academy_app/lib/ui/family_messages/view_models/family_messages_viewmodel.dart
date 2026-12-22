@@ -52,6 +52,21 @@ class FamilyMessagesViewModel extends ChangeNotifier with SearchQuery {
     ];
   }
 
+  /// Messages grouped by each send (same kind, subject/about, and IST day),
+  /// matching the redesign.
+  List<List<FamilyMessage>> get groupedMessages {
+    final groups = <String, List<FamilyMessage>>{};
+    for (final m in messages) {
+      final d = toIst(m.createdAt);
+      final aboutKey = (m.about ?? m.subject ?? '').trim();
+      final key = aboutKey.isEmpty
+          ? 'single-${m.id}'
+          : '${m.triggerWords}|$aboutKey|${d.year}-${d.month}-${d.day}';
+      (groups[key] ??= []).add(m);
+    }
+    return groups.values.toList();
+  }
+
   /// Every kind of message loaded, for the "All kinds" filter.
   List<String> get kinds => {for (final m in load.value ?? const <FamilyMessage>[]) m.triggerWords}.toList()..sort();
 

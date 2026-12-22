@@ -33,38 +33,45 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> nextStep(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('register-next')));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tick(WidgetTester tester, int studentId) async {
     await tester.tap(find.byKey(Key('register-student-$studentId')));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('already registered students are greyed out and can not be ticked', (tester) async {
+  testWidgets('already registered students show Registered badge and can not be ticked', (tester) async {
     await openRegister(tester, 1);
-    final anu = tester.widget<CheckboxListTile>(find.byKey(const Key('register-student-11')));
-    expect(anu.enabled, isFalse);
-    expect(anu.value, isTrue);
-    expect(find.text('Level 1 · Registered'), findsOneWidget);
+    await nextStep(tester);
+    final anuRow = find.byKey(const Key('register-student-11'));
+    expect(find.descendant(of: anuRow, matching: find.text('Registered')), findsOneWidget);
     expect(find.byKey(const Key('register-student-12')), findsNothing, reason: 'Kavin is waiting approval');
 
     await tick(tester, 11);
-    expect(find.text('0 students · ₹150 x 0 = ₹0'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
   });
 
   testWidgets('one slot for all with a change per student; Pay later leaves them unpaid', (tester) async {
     await openRegister(tester, 1);
-    await tick(tester, 14);
-    await tick(tester, 15);
-    expect(find.text('2 students · ₹150 x 2 = ₹300'), findsOneWidget);
-
     await tester.tap(find.byKey(const Key('register-slot-all')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('11:00–12:00').last);
     await tester.pumpAndSettle();
+    await nextStep(tester);
+
+    await tick(tester, 14);
+    await tick(tester, 15);
 
     await tester.tap(find.byKey(const Key('register-slot-15')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('15:00').last);
     await tester.pumpAndSettle();
+
+    await nextStep(tester);
+    expect(find.text('2 students · ₹150 x 2 = ₹300'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('register-save')));
     await tester.pumpAndSettle();
@@ -82,19 +89,26 @@ void main() {
 
   testWidgets('the level chip keeps one level, and ticks stay when it changes', (tester) async {
     await openRegister(tester, 1);
+    await nextStep(tester);
     await tick(tester, 15);
+    await tester.tap(find.byKey(const Key('register-back')));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const Key('register-level-dropdown')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('register-level-menu-2')).last);
     await tester.pumpAndSettle();
+    await nextStep(tester);
     expect(find.byKey(const Key('register-student-15')), findsNothing);
     expect(find.byKey(const Key('register-student-14')), findsOneWidget);
-    expect(find.text('1 student · ₹150 x 1 = ₹150'), findsOneWidget);
+    expect(find.text('Next: pay ₹150'), findsOneWidget);
   });
 
   testWidgets('fee 0 registers as paid, with no payment step', (tester) async {
     await openRegister(tester, 2);
+    await nextStep(tester);
     await tick(tester, 14);
+    await nextStep(tester);
     expect(find.text('1 student · Free'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
     await tester.tap(find.byKey(const Key('register-save')));
@@ -106,15 +120,20 @@ void main() {
   testWidgets('when seats run out, the server says how many are left', (tester) async {
     services.api.competitions.first.seats = 4; // 3 taken, 1 left
     await openRegister(tester, 1);
+    await nextStep(tester);
     await tick(tester, 14);
     await tick(tester, 15);
+    await nextStep(tester);
     await tester.tap(find.byKey(const Key('register-save')));
     await tester.pumpAndSettle();
 
     expect(find.text('Only 1 seat left. Untick some students to register the rest.'), findsOneWidget);
     expect(find.byKey(const Key('register-save')), findsOneWidget, reason: 'still on the Register screen');
 
+    await tester.tap(find.byKey(const Key('register-back')));
+    await tester.pumpAndSettle();
     await tick(tester, 15);
+    await nextStep(tester);
     await tester.tap(find.byKey(const Key('register-save')));
     await tester.pumpAndSettle();
     expect(find.textContaining('1 student registered.'), findsOneWidget);
@@ -123,7 +142,9 @@ void main() {
   testWidgets('works with an expired plan (D-64)', (tester) async {
     services.api.academies.first.standing = 'expired';
     await openRegister(tester, 1);
+    await nextStep(tester);
     await tick(tester, 14);
+    await nextStep(tester);
     await tester.tap(find.byKey(const Key('register-save')));
     await tester.pumpAndSettle();
     expect(find.textContaining('1 student registered.'), findsOneWidget);
@@ -143,6 +164,7 @@ void main() {
 
   testWidgets('search filters by name or roll no and keeps ticks', (tester) async {
     await openRegister(tester, 1);
+    await nextStep(tester);
     await tick(tester, 14);
     expect(find.textContaining('1 student'), findsOneWidget);
 

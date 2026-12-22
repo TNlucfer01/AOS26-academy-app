@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/plan.dart';
 import '../../../routing/routes.dart';
+import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../../utils/result.dart';
 import '../../../utils/text.dart';
@@ -65,7 +66,14 @@ class RenewScreen extends StatelessWidget {
               const SizedBox(height: AppSizes.space3),
               for (final o in quote.options)
                 _OptionTile(option: o, picked: o.months == viewModel.months, onTap: () => viewModel.choose(o.months)),
-              if (quote.daysLeft > 0) ...[
+              if (chosen != null && chosen.startsAt != null && chosen.endsAt != null) ...[
+                const SizedBox(height: AppSizes.space2),
+                Text(
+                  'Your plan runs from ${formatDay(chosen.startsAt!)} to ${formatDay(chosen.endsAt!)}.',
+                  key: const Key('renew-dates'),
+                  style: AppText.secondary,
+                ),
+              ] else if (quote.daysLeft > 0) ...[
                 const SizedBox(height: AppSizes.space2),
                 Text(
                   'Your ${plural(quote.daysLeft, 'day')} left carry over to the new plan.',

@@ -99,12 +99,12 @@ void main() {
     expect(find.byKey(const Key('students-search')), findsOneWidget);
     expect(find.byKey(const Key('profile-icon')), findsNothing);
 
-    // Promote opens from Students now; Messages has the fifth tab (#142).
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
+    // Select opens multi-select mode on Students.
+    await tester.tap(find.byKey(const Key('shell-select')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('shell-promote')));
+    expect(find.byKey(const Key('students-selection')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('students-selection-clear')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('promote-marks')), findsOneWidget);
   });
 
   testWidgets('stays logged in when the app opens again, until Log out', (tester) async {

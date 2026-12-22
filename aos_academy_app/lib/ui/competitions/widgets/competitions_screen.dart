@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/competition.dart';
 import '../../../routing/routes.dart';
+import '../../../utils/dates.dart';
+import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/search_box.dart';
@@ -62,48 +65,153 @@ class CompetitionsScreen extends StatelessWidget {
                             body: 'Markitech posts competitions here. You can register students once one opens.',
                           ))
                     : ListView.separated(
+                        padding: const EdgeInsets.all(AppSizes.space4),
                         itemCount: list.length,
-                        separatorBuilder: (_, _) => const Divider(),
-                        itemBuilder: (context, i) {
-                          final c = list[i];
-                          final mine = myEntriesWords(c);
-                          return InfoRow(
-                            key: Key('competition-${c.id}'),
-                            title: c.name,
-                            badge: StatusBadge(
-                              key: Key('competition-status-${c.id}'),
-                              words: c.statusWords,
-                              tone: switch (c.status) {
-                                CompetitionStatus.registrationOpen => BadgeTone.brand,
-                                CompetitionStatus.resultsReleased => BadgeTone.success,
-                                _ => BadgeTone.neutral,
-                              },
-                            ),
-                            lines: [
-                              Text(competitionWhen(c), style: AppText.secondary),
-                              Text(competitionSeats(c), style: AppText.secondary),
-                              if (mine != null)
-                                Text(
-                                  mine,
-                                  key: Key('competition-mine-${c.id}'),
-                                  style: AppText.secondary.copyWith(
-                                    color: c.myUnpaidCount > 0 ? AppColors.textWarning : AppColors.textBrand,
-                                  ),
-                                ),
-                            ],
-                            onTap: () => Navigator.of(context).pushNamed(
-                              c.status == CompetitionStatus.resultsReleased
-                                  ? Routes.competitionResults(c.id)
-                                  : Routes.competition(c.id),
-                            ),
-                          );
-                        },
+                        separatorBuilder: (_, _) => const SizedBox(height: AppSizes.space3),
+                        itemBuilder: (context, i) => _CompetitionCard(competition: list[i]),
                       ),
               ),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+/// One competition card matching the proposed design (page 24): date box on
+/// the left, title + status pill, facts, and a soft blue Register students
+/// button when registration is open.
+class _CompetitionCard extends StatelessWidget {
+  const _CompetitionCard({required this.competition});
+
+  final Competition competition;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = competition;
+    final ist = toIst(c.examOpensAt);
+    final day = ist.day.toString().padLeft(2, '0');
+    final month = formatMonth(c.examOpensAt).toUpperCase();
+    final mine = myEntriesWords(c);
+    final isOpen = c.status == CompetitionStatus.registrationOpen;
+    return AppCard(
+      key: Key('competition-${c.id}'),
+      onTap: () => Navigator.of(context).pushNamed(
+        c.status == CompetitionStatus.resultsReleased
+            ? Routes.competitionResults(c.id)
+            : Routes.competition(c.id),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              width: 56,
+              padding: const EdgeInsets.symmetric(vertical: AppSizes.space2, horizontal: AppSizes.space1),
+              decoration: BoxDecoration(
+                color: AppColors.bgBrandSubtle,
+                borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    day,
+                    style: AppText.heading.copyWith(
+                      color: AppColors.textBrandStrong,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                    ),
+                  ),
+                  Text(
+                    month,
+                    style: AppText.caption.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSizes.space3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          c.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.label.copyWith(color: AppColors.textPrimary),
+                        ),
+                      ),
+                      const SizedBox(width: AppSizes.space1),
+                      Flexible(
+                        fit: FlexFit.loose,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.topRight,
+                          child: StatusBadge(
+                            key: Key('competition-status-${c.id}'),
+                            words: c.statusWords,
+                            tone: switch (c.status) {
+                              CompetitionStatus.registrationOpen => BadgeTone.brand,
+                              CompetitionStatus.resultsReleased => BadgeTone.success,
+                              _ => BadgeTone.neutral,
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSizes.space1),
+                  Text(
+                    isOpen
+                        ? competitionCost(c)
+                        : (c.free ? 'Free' : '${formatRupees(c.feePerStudentPaise)} per student'),
+                    style: AppText.secondary,
+                  ),
+                  if (mine != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      mine,
+                      key: Key('competition-mine-${c.id}'),
+                      style: AppText.secondary.copyWith(
+                        color: c.myUnpaidCount > 0 ? AppColors.textWarning : AppColors.textBrand,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                  if (isOpen && c.canRegister) ...[
+                    const SizedBox(height: AppSizes.space3),
+                    FilledButton(
+                      key: Key('competition-card-register-${c.id}'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.bgBrandMuted,
+                        foregroundColor: AppColors.textBrandStrong,
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
+                        elevation: 0,
+                      ),
+                      onPressed: () => Navigator.of(context).pushNamed(Routes.registerStudents(c.id)),
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Register students', maxLines: 1),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

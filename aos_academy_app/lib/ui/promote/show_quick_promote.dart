@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/students/students_repository.dart';
 import '../../domain/models/level.dart';
 import '../../domain/models/promote.dart';
+import '../core/themes/app_theme.dart';
 import '../core/ui/owned_viewmodel.dart';
 import '../core/ui/snackbar.dart';
 import 'view_models/quick_promote_viewmodel.dart';
@@ -28,12 +29,22 @@ PromoteStudent promoteStudentOf({required int id, required String name, required
     );
 
 /// Returns how many moved up, or null when closed.
-Future<int?> showQuickPromote(BuildContext context, List<PromoteStudent> students) async {
-  final promoted = await showDialog<List<Promoted>>(
+Future<int?> showQuickPromote(
+  BuildContext context,
+  List<PromoteStudent> students, {
+  String? initialReason,
+}) async {
+  final promoted = await showModalBottomSheet<List<Promoted>>(
     context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: AppColors.bgSurface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
     builder: (_) => OwnedViewModel<QuickPromoteViewModel>(
       create: (c) => QuickPromoteViewModel(studentsRepository: c.read<StudentsRepository>(), students: students),
-      builder: (vm) => PromoteDialog(viewModel: vm),
+      builder: (vm) => PromoteDialog(viewModel: vm, initialReason: initialReason),
     ),
   );
   if (promoted == null || !context.mounted) return null;

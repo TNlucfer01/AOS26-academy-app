@@ -108,7 +108,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('competition-register')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('register-next')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('register-student-14')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('register-next')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('register-save')));
     await tester.pumpAndSettle();
