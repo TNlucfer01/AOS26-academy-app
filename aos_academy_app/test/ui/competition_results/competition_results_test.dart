@@ -46,6 +46,21 @@ void main() {
     expect(find.text('Anitha'), findsOneWidget);
   });
 
+  testWidgets('Share results with families opens WhatsApp with every student, level by level (#135)', (tester) async {
+    services.api.registrations.add(
+      FakeRegistration(id: 6, competitionId: 3, academyId: 1, studentId: 13, studentName: 'Anitha', level: 2, paid: true),
+    );
+    await openAutumnCupResults(tester);
+    await tester.tap(find.byKey(const Key('competition-results-share')));
+    await tester.pumpAndSettle();
+    final link = services.links.opened.last;
+    expect(link.host, 'wa.me');
+    final text = link.queryParameters['text']!;
+    expect(text, startsWith('Autumn Cup results · '));
+    expect(text, contains('#1 Anu: 94/100'));
+    expect(text, contains('Anitha: absent'));
+  });
+
   testWidgets('filters by level chip and search box, and opens Student page on row tap', (tester) async {
     services.api.registrations.add(
       FakeRegistration(id: 6, competitionId: 3, academyId: 1, studentId: 13, studentName: 'Anitha', level: 2, paid: true),

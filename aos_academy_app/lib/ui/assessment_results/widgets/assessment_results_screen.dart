@@ -132,6 +132,16 @@ class AssessmentResultsScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(r?.name ?? 'Assessment'),
             actions: [
+              if (r != null && r.levels.any((l) => l.rows.isNotEmpty))
+                IconButton(
+                  key: const Key('results-share'),
+                  tooltip: 'Share results with families',
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: () async {
+                    final opened = await viewModel.share();
+                    if (!opened && context.mounted) showMessage(context, "WhatsApp didn't open. Is it on this phone?");
+                  },
+                ),
               if (r != null && r.canClose)
                 HeaderButton(
                   key: const Key('results-close'),

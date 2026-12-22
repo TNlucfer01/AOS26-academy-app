@@ -11,6 +11,7 @@ import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/search_box.dart';
+import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
 import '../view_models/competition_results_viewmodel.dart';
 
@@ -85,6 +86,18 @@ class _Body extends StatelessWidget {
             )
           else ...[
             _SummaryRow(summary: data.summary),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space2, AppSizes.space4, AppSizes.space3),
+              child: FilledButton.icon(
+                key: const Key('competition-results-share'),
+                onPressed: () async {
+                  final opened = await viewModel.share();
+                  if (!opened && context.mounted) showMessage(context, "WhatsApp didn't open. Is it on this phone?");
+                },
+                icon: const Icon(Icons.share_outlined),
+                label: const Text('Share results with families'),
+              ),
+            ),
             const Divider(),
             SearchBox(
               fieldKey: const Key('competition-results-search'),
