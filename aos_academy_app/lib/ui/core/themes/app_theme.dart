@@ -125,6 +125,12 @@ abstract final class AppTheme {
         errorBorder: border.copyWith(borderSide: const BorderSide(color: AppColors.textDanger)),
         labelStyle: AppText.secondary,
       ),
+      // Dialogs and sheets are white, as in the design, never tinted purple.
+      dialogTheme: const DialogThemeData(backgroundColor: AppColors.bgSurface, surfaceTintColor: Colors.transparent),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.bgSurface,
+        surfaceTintColor: Colors.transparent,
+      ),
       cardTheme: CardThemeData(
         color: AppColors.bgSurface,
         elevation: 0,
