@@ -47,13 +47,15 @@ void main() {
     expect(find.text('Dec'), findsOneWidget);
     expect(find.text('last'), findsOneWidget);
 
-    // Growth graph & Tests
-    expect(find.byKey(const Key('growth-graph')), findsOneWidget);
+    // Tests is the first tab; Growth shows the graph
     expect(find.byKey(const Key('student-tests')), findsOneWidget);
     expect(find.text('Weekly test 2'), findsOneWidget);
     expect(find.text('10 Dec 2026 · Level 1 · 45/50 · 10:00 (time up)'), findsOneWidget);
     expect(find.text('Weekly test 1'), findsOneWidget);
     expect(find.text('10 Nov 2026 · Pre-level · 40/50 · 09:00'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-growth')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('growth-graph')), findsOneWidget);
   });
 
   testWidgets('tapping a test row opens Attempt review', (tester) async {
@@ -84,6 +86,8 @@ void main() {
     ];
 
     await openStudent(tester, 11);
+    await tester.tap(find.byKey(const Key('student-tab-growth')));
+    await tester.pumpAndSettle();
     expect(find.text('Level history'), findsOneWidget);
     expect(find.text('Pre-level > Level 1'), findsOneWidget);
     expect(find.text('5 Dec 2026 · Passed level test · Certificate'), findsOneWidget);
@@ -134,7 +138,9 @@ void main() {
     ]);
 
     await openStudent(tester, 11);
-    expect(find.text('Messages sent'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-messages')));
+    await tester.pumpAndSettle();
+    expect(find.text('Messages'), findsWidgets, reason: 'Messages is a tab now (#143)');
     expect(find.byKey(const Key('student-message-1')), findsOneWidget);
     expect(find.byKey(const Key('student-message-2')), findsOneWidget);
     expect(find.byKey(const Key('student-message-3')), findsOneWidget);
@@ -152,6 +158,19 @@ void main() {
     expect(find.text('No tests taken yet.'), findsOneWidget);
     expect(find.byKey(const Key('growth-graph')), findsNothing);
     expect(find.text('Level history'), findsNothing);
+  });
+
+  testWidgets('Change level, Send login and Edit are buttons; the rest is in tabs (#143)', (tester) async {
+    await openStudent(tester, 11);
+    for (final key in ['student-change-level', 'student-login', 'student-edit']) {
+      expect(find.byKey(Key(key)), findsOneWidget);
+    }
+    expect(find.byKey(const Key('student-tests')), findsOneWidget, reason: 'Tests is the first tab');
+    expect(find.byKey(const Key('growth-graph')), findsNothing);
+    await tester.tap(find.byKey(const Key('student-tab-growth')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('growth-graph')), findsOneWidget);
+    expect(find.byKey(const Key('student-tests')), findsNothing);
   });
 
   testWidgets('menu hides Delete when the server blocks it', (tester) async {
