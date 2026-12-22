@@ -120,6 +120,21 @@ abstract final class AppSizes {
 abstract final class AppText {
   static const fontFamily = 'Inter';
 
+  /// The login's "Abacus Online" (26/700), as in the design.
+  static const display = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 26,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
+
+  /// A tile's big number, like Home's "42 / 60" (20/700).
+  static const stat = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
   static const title = TextStyle(
     fontFamily: fontFamily,
     fontSize: 22,
