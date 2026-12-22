@@ -1,0 +1,40 @@
+# AOS26: builds an installable Android APK of the Academy app from main.
+# Each push to main (or "Run workflow" on the Actions tab) makes one; download
+# it from the run's Artifacts. It talks to the live server on Render, and it
+# is signed with the debug key, so it installs on a phone directly (allow
+# installs from unknown sources); it is not for the Play Store.
+name: AOS26 app APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: apk-main
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aos_academy_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build the APK
+        run: flutter build apk --release -t lib/main.dart --dart-define=AOS26_API_URL=https://aos26-api.onrender.com
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aos26-academy-app-apk
+          path: aos_academy_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
