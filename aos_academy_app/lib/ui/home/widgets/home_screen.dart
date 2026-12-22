@@ -47,6 +47,13 @@ class HomeScreen extends StatelessWidget {
                 _PlanWarning(message: summary.planWarning!),
                 const SizedBox(height: AppSizes.space4),
               ],
+              // Needs you comes first, above the tiles (#130).
+              if (viewModel.activity != null)
+                HomeNeedsYou(
+                  activity: viewModel.activity!,
+                  onOpenTab: onOpenTab,
+                  onOpenWaiting: onOpenWaiting,
+                ),
               _Tiles(summary: summary, onOpenTab: onOpenTab),
               if (viewModel.activity != null)
                 HomeActivityView(

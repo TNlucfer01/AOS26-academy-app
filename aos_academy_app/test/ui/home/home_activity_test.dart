@@ -3,6 +3,7 @@
 
 import 'package:aos_academy_app/domain/models/home_activity.dart';
 import 'package:aos_academy_app/ui/assessment_results/widgets/assessment_results_screen.dart';
+import 'package:aos_academy_app/ui/home/widgets/home_activity_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,11 +71,34 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget);
   });
 
-  testWidgets('the last test by level and the top student per level', (tester) async {
+  testWidgets('the last test is one line: who took it and the weighted average (#130)', (tester) async {
     await openHome(tester);
-    expect(find.text('Weekly test 6'), findsWidgets);
-    expect(find.text('82.4% · 5'), findsOneWidget);
-    expect(find.text('71% · 3'), findsOneWidget);
+    final row = find.byKey(const Key('home-last-test'));
+    expect(find.descendant(of: row, matching: find.text('Weekly test 6')), findsOneWidget);
+    // (5 x 82.4 + 3 x 71) / 8 = 78.1, rounded; 8 were sent it (recent list).
+    expect(find.descendant(of: row, matching: find.text('8 of 8 took it · average 78%')), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing, reason: 'the per-level graph is gone');
+  });
+
+  testWidgets('Needs you comes above the tiles (#130)', (tester) async {
+    await openHome(tester);
+    final needs = tester.getTopLeft(find.byKey(const Key('home-needs-you'))).dy;
+    final tiles = tester.getTopLeft(find.byKey(const Key('home-tile-students'))).dy;
+    expect(needs, lessThan(tiles));
+  });
+
+  test('lastTestAverage weights each level by how many took it, and skips empty levels', () {
+    const lastTest = LastTest(id: 1, name: 'T', levels: [
+      LevelResult(level: 1, took: 1, averageAccuracy: 100),
+      LevelResult(level: 2, took: 3, averageAccuracy: 60),
+      LevelResult(level: 3, took: 0),
+    ]);
+    expect(lastTestAverage(lastTest), 70);
+    expect(lastTestAverage(const LastTest(id: 2, name: 'U', levels: [])), isNull);
+  });
+
+  testWidgets('the top student per level', (tester) async {
+    await openHome(tester);
     expect(find.text('Anu'), findsOneWidget);
     expect(find.text('Level 1 · 96.5% over 4 tests'), findsOneWidget);
   });
