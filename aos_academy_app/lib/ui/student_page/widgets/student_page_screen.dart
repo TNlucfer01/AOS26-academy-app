@@ -177,8 +177,8 @@ class _SummaryTiles extends StatelessWidget {
     final scored = [for (final r in results) if (r.score != null && r.outOf > 0) r];
     if (scored.isEmpty) return '—';
     final avgScore = scored.map((r) => r.score!).reduce((a, b) => a + b) / scored.length;
-    final avgOutOf = scored.map((r) => r.outOf).reduce((a, b) => a + b) / scored.length;
-    return '${formatNumber(avgScore)}/${formatNumber(avgOutOf)}';
+    // One number, as in the design ("42.5 avg").
+    return formatNumber(avgScore);
   }
 
   String _avgAccuracy() {

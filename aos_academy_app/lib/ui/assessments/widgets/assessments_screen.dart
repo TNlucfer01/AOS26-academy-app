@@ -12,6 +12,7 @@ import '../../core/ui/info_row.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/empty_state.dart';
+import '../../students/widgets/students_screen.dart' show statusChipWords;
 import '../view_models/assessments_viewmodel.dart';
 
 class AssessmentsScreen extends StatelessWidget {
@@ -34,6 +35,7 @@ class AssessmentsScreen extends StatelessWidget {
                 value: viewModel.searchQuery,
                 onChanged: viewModel.search,
               ),
+              if (viewModel.loaded && viewModel.allAssessments.isNotEmpty) _Chips(viewModel: viewModel),
               const Divider(),
               if (viewModel.loaded && !viewModel.load.running && viewModel.loadError != null)
                 RefreshErrorBanner(
@@ -46,7 +48,7 @@ class AssessmentsScreen extends StatelessWidget {
           ),
           // Every tab stays built, and Students has its own button: each needs its own tag.
           // The empty look has its own New assessment button, so the FAB waits.
-          if (!(viewModel.loaded && viewModel.assessments.isEmpty && viewModel.searchQuery.trim().isEmpty))
+          if (!(viewModel.loaded && viewModel.allAssessments.isEmpty))
           ListFab(
             buttonKey: const Key('assessments-new'),
             heroTag: 'assessments-new',
@@ -54,6 +56,34 @@ class AssessmentsScreen extends StatelessWidget {
             icon: Icons.add,
             label: 'New assessment',
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Running, Drafts and Closed, each with its count (#137).
+class _Chips extends StatelessWidget {
+  const _Chips({required this.viewModel});
+
+  final AssessmentsViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space2),
+      child: Row(
+        children: [
+          for (final choice in viewModel.statusChoices) ...[
+            FilterChip(
+              key: Key('assessments-status-${choice.value}'),
+              label: Text(statusChipWords(choice)),
+              selected: viewModel.status == choice.value,
+              onSelected: (_) => viewModel.chooseStatus(choice.value),
+            ),
+            const SizedBox(width: AppSizes.space2),
+          ],
         ],
       ),
     );
@@ -78,6 +108,16 @@ class _Body extends StatelessWidget {
     final list = viewModel.assessments;
     if (list.isEmpty) {
       final query = viewModel.searchQuery.trim();
+      if (viewModel.allAssessments.isNotEmpty && query.isEmpty) {
+        // A chip with none: say so, and offer every assessment again.
+        return Center(
+          child: TextButton(
+            key: const Key('assessments-chip-none'),
+            onPressed: () => viewModel.chooseStatus(viewModel.status!),
+            child: const Text('None here. Show all'),
+          ),
+        );
+      }
       if (query.isNotEmpty) {
         return NoSearchMatches(
           query: query,
@@ -116,7 +156,10 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = assessment;
-    final took = a.draft ? '${a.studentCount} students' : 'Took ${a.tookCount} of ${a.studentCount}';
+    // As in the design: when it ends, then how many took it.
+    final took = a.draft
+        ? 'Not sent · ${a.studentCount} ${a.studentCount == 1 ? 'student' : 'students'} chosen'
+        : '${a.tookCount} of ${a.studentCount} took it';
     return InfoRow(
       key: Key('assessment-${a.id}'),
       title: a.name,
@@ -130,8 +173,8 @@ class _Row extends StatelessWidget {
             : BadgeTone.neutral,
       ),
       lines: [
+        if (a.endsAt != null && !a.draft) Text('Ends ${formatDayTime(a.endsAt!)}', style: AppText.secondary),
         Text(took, style: AppText.secondary),
-        if (a.endsAt != null) Text('Ends ${formatDayTime(a.endsAt!)}', style: AppText.secondary),
       ],
       // A draft opens the New assessment steps again; a sent one its results (#18).
       onTap: () => Navigator.of(context).pushNamed(a.draft ? Routes.draftAssessment(a.id) : Routes.assessment(a.id)),

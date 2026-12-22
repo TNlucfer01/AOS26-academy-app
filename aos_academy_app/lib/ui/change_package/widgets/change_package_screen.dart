@@ -60,17 +60,14 @@ class ChangePackageScreen extends StatelessWidget {
               onRetry: viewModel.load.execute,
             );
           }
-          final current = viewModel.current;
           final picked = viewModel.picked;
           final ends = choices.planEndsAt;
           final refusal = viewModel.refusal;
           return ListView(
             padding: const EdgeInsets.all(AppSizes.space4),
             children: [
-              if (current != null)
-                Text('You are on ${current.name}.', key: const Key('change-package-current'), style: AppText.heading),
+              // The current package is marked on its card, as in the design.
               if (ends != null) ...[
-                const SizedBox(height: AppSizes.space1),
                 Text(
                   'The new limits start at once and your plan still ends on ${formatDay(ends)}.',
                   key: const Key('change-package-ends'),
@@ -179,8 +176,7 @@ class _PackageTile extends StatelessWidget {
                     Text(
                       choice.current
                           ? 'Your package now'
-                          : '${choice.studentLimit} students · ${choice.creditsPerMonth} credits a month\n'
-                              '$price${credits == null ? '' : ' · $credits'}',
+                          : '$price${credits == null ? '' : ' · $credits'}',
                       style: AppText.secondary,
                     ),
                     if (warning != null) ...[

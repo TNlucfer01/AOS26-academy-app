@@ -164,7 +164,7 @@ class _OptionTile extends StatelessWidget {
                         Text(monthsWords(option.months), style: AppText.label),
                         const SizedBox(height: 2),
                         Text(
-                          '${formatRupees(option.amountPaise)} · ${option.credits} credits',
+                          formatRupees(option.amountPaise),
                           style: AppText.secondary,
                         ),
                       ],

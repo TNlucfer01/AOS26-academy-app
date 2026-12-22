@@ -277,12 +277,7 @@ class ApiClient {
       _get('/payments/$id', (json) => AcademyPayment.fromJson(json['payment'] as Map<String, dynamic>));
 
   /// GET /api/academy/assessments (#16).
-  Future<Result<List<Assessment>>> getAssessments() => _get(
-        '/assessments',
-        (json) => [
-          for (final a in json['assessments'] as List<dynamic>) Assessment.fromJson(a as Map<String, dynamic>),
-        ],
-      );
+  Future<Result<AssessmentList>> getAssessments() => _get('/assessments', AssessmentList.fromJson);
 
   /// GET /api/academy/assessments/new (#16).
   Future<Result<AssessmentForm>> getAssessmentForm() => _get('/assessments/new', AssessmentForm.fromJson);

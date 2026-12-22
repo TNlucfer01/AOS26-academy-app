@@ -18,9 +18,12 @@ void main() {
     await openProfile(tester);
 
     expect(find.byKey(const Key('profile-details')), findsOneWidget);
-    expect(find.text('Lakshmi R'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('profile-details')), matching: find.text('Sri Abacus')),
+        findsOneWidget);
     expect(find.textContaining('9876501234'), findsWidgets);
-    expect(find.text('12 Gandhi Road, Madurai'), findsOneWidget);
+    // As in the design: the card shows name and contact, not the owner or address.
+    expect(find.text('Lakshmi R'), findsNothing);
+    expect(find.text('12 Gandhi Road, Madurai'), findsNothing);
     expect(find.text('Ravi K'), findsNothing, reason: "never another academy's details");
   });
 
@@ -57,7 +60,7 @@ void main() {
     services.api.offline = false;
     await tester.tap(find.byKey(const Key('profile-retry')));
     await tester.pumpAndSettle();
-    expect(find.text('Lakshmi R'), findsOneWidget);
+    expect(find.byKey(const Key('profile-details')), findsOneWidget);
   });
 
   testWidgets('a login ended on another phone goes back to the login screen', (tester) async {

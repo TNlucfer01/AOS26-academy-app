@@ -8,8 +8,8 @@ import '../../../domain/models/attempt_review.dart';
 import '../../../utils/result.dart';
 
 abstract class AssessmentsRepository extends ChangeNotifier {
-  /// Drafts, running and closed.
-  Future<Result<List<Assessment>>> getAssessments();
+  /// Drafts, running and closed, with a count for each status chip (#137).
+  Future<Result<AssessmentList>> getAssessments();
 
   /// Credits left, active students and each level's usual mix.
   Future<Result<AssessmentForm>> getForm();

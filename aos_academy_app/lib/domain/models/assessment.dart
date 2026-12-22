@@ -414,3 +414,39 @@ class AssessmentResults {
     );
   }
 }
+
+/// The Assessments tab: the rows and a chip for each status (#137).
+class AssessmentList {
+  const AssessmentList({required this.assessments, this.statusChoices = defaultChoices});
+
+  final List<Assessment> assessments;
+
+  /// Running, Drafts and Closed, in that order, with the academy's counts.
+  final List<StatusChoice> statusChoices;
+
+  /// An older server sends no chips, so the words stand alone.
+  static const defaultChoices = [
+    StatusChoice(value: 'sent', words: 'Running'),
+    StatusChoice(value: 'draft', words: 'Drafts'),
+    StatusChoice(value: 'closed', words: 'Closed'),
+  ];
+
+  factory AssessmentList.fromJson(Map<String, dynamic> json) {
+    final chips = json['statusChoices'] as List?;
+    return AssessmentList(
+      assessments: [
+        for (final a in json['assessments'] as List<dynamic>) Assessment.fromJson(a as Map<String, dynamic>),
+      ],
+      statusChoices: chips == null
+          ? defaultChoices
+          : [
+              for (final c in chips.cast<Map<String, dynamic>>())
+                StatusChoice(
+                  value: c['value'] as String,
+                  words: c['words'] as String,
+                  count: (c['count'] as num?)?.toInt(),
+                ),
+            ],
+    );
+  }
+}

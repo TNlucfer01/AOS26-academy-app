@@ -136,6 +136,7 @@ abstract final class WireFixtures {
     List<Student>? academyStudents,
     List<StatusChoice> statusChoices = studentStatusChoices,
     List<LevelChoice>? levels,
+    bool levelCounts = true,
   }) {
     final all = academyStudents ?? students;
     return {
@@ -147,7 +148,14 @@ abstract final class WireFixtures {
           for (final c in statusChoices)
             {'value': c.value, 'words': c.words, 'count': all.where((s) => s.status.wire == c.value).length},
         ],
-        'levelChoices': [for (final c in (levels ?? levelChoices)) {'value': c.value, 'words': c.words}],
+        'levelChoices': [
+          for (final c in (levels ?? levelChoices))
+            {
+              'value': c.value,
+              'words': c.words,
+              if (levelCounts) 'count': all.where((s) => !s.archived && s.level == c.value).length,
+            },
+        ],
       };
   }
 

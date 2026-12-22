@@ -78,15 +78,26 @@ class StatusChoice {
   final int? count;
 }
 
-/// One level chip: the level and the server's name for it.
+/// One level chip: the level, the server's name for it and, on the Students
+/// list, how many students it has (#138).
 class LevelChoice {
-  const LevelChoice({required this.value, required this.words});
+  const LevelChoice({required this.value, required this.words, this.count});
 
   final int value;
   final String words;
 
-  factory LevelChoice.fromJson(Map<String, dynamic> json) =>
-      LevelChoice(value: (json['value'] as num).toInt(), words: json['words'] as String);
+  /// The academy's students at this level, whatever the filters; null where
+  /// the server sends none (an older server, or a screen with no counts).
+  final int? count;
+
+  /// "Level 3 42" with a count, else the words alone.
+  String get label => count == null ? words : '$words $count';
+
+  factory LevelChoice.fromJson(Map<String, dynamic> json) => LevelChoice(
+        value: (json['value'] as num).toInt(),
+        words: json['words'] as String,
+        count: (json['count'] as num?)?.toInt(),
+      );
 
   static List<LevelChoice> listFromJson(Object? raw) => [
         for (final c in ((raw as List?) ?? const []).cast<Map<String, dynamic>>()) LevelChoice.fromJson(c),

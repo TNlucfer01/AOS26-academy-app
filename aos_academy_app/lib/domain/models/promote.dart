@@ -141,10 +141,21 @@ class FamilyMessage {
     this.seenAt,
     this.seenWords,
     this.error,
+    this.subject,
+    this.text,
+    this.trigger,
   });
+
+  /// The server's code for what the message was (login_details, ...).
+  final String? trigger;
 
   final int id;
   final String studentName;
+
+  /// The message as the family got it, for the detail view; null from an
+  /// older server, or for a login, whose text (with its password) isn't kept.
+  final String? subject;
+  final String? text;
 
   /// The server's words for what the message was ("Assessment sent").
   final String triggerWords;
@@ -197,6 +208,9 @@ class FamilyMessage {
         seenAt: json['seenAt'] == null ? null : DateTime.parse(json['seenAt'] as String),
         seenWords: json['seenWords'] as String?,
         error: json['error'] as String?,
+        trigger: json['trigger'] as String?,
+        subject: json['subject'] as String?,
+        text: json['text'] as String?,
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
 }

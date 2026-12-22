@@ -232,7 +232,6 @@ class _Body extends StatelessWidget {
                     child: const Text('Approve'),
                   )
                 : null,
-            trailing: viewModel.selecting || s.waitingApproval ? null : const Icon(Icons.chevron_right),
             onLongPress: () => viewModel.toggleSelected(s.id),
             onTap: viewModel.selecting
                 ? () => viewModel.toggleSelected(s.id)

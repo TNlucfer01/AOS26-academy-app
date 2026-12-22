@@ -144,7 +144,7 @@ class _Tile extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(value, style: AppText.title.copyWith(color: AppColors.textBrand)),
+            child: Text(value, style: AppText.stat.copyWith(color: AppColors.textBrand)),
           ),
           const SizedBox(height: 2),
           Text(note, style: AppText.secondary, maxLines: 1, overflow: TextOverflow.ellipsis),
