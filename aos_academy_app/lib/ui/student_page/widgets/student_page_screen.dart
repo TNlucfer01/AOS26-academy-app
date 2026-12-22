@@ -400,7 +400,7 @@ Future<void> _changeLevel(BuildContext context, StudentPageViewModel viewModel) 
   final before = viewModel.page?.detail.student.level;
   final changed = await showChangeLevel(context, studentIds: [viewModel.studentId], currentLevel: before);
   if (changed != null && context.mounted) {
-    showLevelChanged(context, changed, {if (before != null) viewModel.studentId: before});
+    showLevelChanged(context, changed, {viewModel.studentId: ?before});
   }
 }
 
