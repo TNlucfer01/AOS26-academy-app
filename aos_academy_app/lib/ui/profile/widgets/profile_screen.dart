@@ -102,17 +102,11 @@ class _Details extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = <(String, String?)>[
-      ('Owner', profile.ownerName),
-      ('WhatsApp', profile.whatsapp),
-      ('Address', profile.address),
-      ('Login email', profile.loginEmail),
-    ];
     final words = profile.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     final initials = words.take(2).map((w) => w[0].toUpperCase()).join();
     final contact = [profile.email, profile.phone].where((v) => v.isNotEmpty).join(' · ');
     // As in the redesign (#134): the academy's initials, name and contact,
-    // with the other details the server keeps under them.
+    // and nothing else, as in the design.
     return AppCard(
       key: const Key('profile-details'),
       child: Column(
@@ -149,19 +143,6 @@ class _Details extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSizes.space3),
-          for (final (label, value) in rows)
-            if (value != null && value.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSizes.space2),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: 110, child: Text(label, style: AppText.secondary)),
-                    Expanded(child: Text(value, style: AppText.body)),
-                  ],
-                ),
-              ),
         ],
       ),
     );

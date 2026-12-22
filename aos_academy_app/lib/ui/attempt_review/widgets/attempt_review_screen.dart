@@ -12,7 +12,12 @@ import '../../core/ui/app_card.dart';
 import '../view_models/attempt_review_viewmodel.dart';
 
 /// "0:21"; no answer row means no time, shown as a dash.
-String _formatMs(int? ms) => ms == null ? '—' : formatMinutesSeconds((ms / 1000).round());
+/// "6 s" under a minute, as in the design, else "1:05".
+String _formatMs(int? ms) {
+  if (ms == null) return '—';
+  final seconds = (ms / 1000).round();
+  return seconds < 60 ? '$seconds s' : formatMinutesSeconds(seconds);
+}
 
 class AttemptReviewScreen extends StatelessWidget {
   const AttemptReviewScreen({super.key, required this.viewModel});
