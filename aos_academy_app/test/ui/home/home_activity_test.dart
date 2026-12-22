@@ -28,9 +28,11 @@ void main() {
 
   testWidgets('Needs you lists waiting students and unpaid entries, each tappable', (tester) async {
     await openHome(tester);
-    expect(find.text('Kavin'), findsOneWidget);
-    expect(find.text('Level 2 · Waiting approval'), findsOneWidget);
+    expect(find.text('2 things need you'), findsOneWidget);
+    expect(find.text('Kavin is waiting for approval'), findsOneWidget);
+    expect(find.byKey(const Key('needs-approve-31')), findsOneWidget);
     expect(find.text('3 unpaid entries · ₹750'), findsOneWidget);
+    expect(find.byKey(const Key('needs-pay-4')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('needs-student-31')));
     await tester.pumpAndSettle();
@@ -80,6 +82,15 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing, reason: 'the per-level graph is gone');
   });
 
+  testWidgets('Home shows only what the redesign has: no top students or recent list (#130)', (tester) async {
+    await openHome(tester);
+    expect(find.byKey(const Key('top-level-1')), findsNothing);
+    expect(find.byKey(const Key('recent-10')), findsNothing);
+    await tester.tap(find.byKey(const Key('home-last-test-see')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AssessmentResultsScreen), findsOneWidget, reason: 'See results opens the last test');
+  });
+
   testWidgets('Needs you comes above the tiles (#130)', (tester) async {
     await openHome(tester);
     final needs = tester.getTopLeft(find.byKey(const Key('home-needs-you'))).dy;
@@ -95,22 +106,6 @@ void main() {
     ]);
     expect(lastTestAverage(lastTest), 70);
     expect(lastTestAverage(const LastTest(id: 2, name: 'U', levels: [])), isNull);
-  });
-
-  testWidgets('the top student per level', (tester) async {
-    await openHome(tester);
-    expect(find.text('Anu'), findsOneWidget);
-    expect(find.text('Level 1 · 96.5% over 4 tests'), findsOneWidget);
-  });
-
-  testWidgets('recent assessments: running first, took count, average and server words', (tester) async {
-    await openHome(tester);
-    final first = tester.getTopLeft(find.byKey(const Key('recent-10'))).dy;
-    final second = tester.getTopLeft(find.byKey(const Key('recent-9'))).dy;
-    expect(first, lessThan(second));
-    expect(find.text('2 of 8 took it · average 18.5'), findsOneWidget);
-    expect(find.text('Running'), findsOneWidget);
-    expect(find.text('Closed'), findsOneWidget);
   });
 
   testWidgets('Add student opens Add student; New assessment opens its first step', (tester) async {
@@ -130,7 +125,7 @@ void main() {
     services.api.academies.first.activity = const HomeActivity();
     await openHome(tester);
     expect(find.byKey(const Key('home-needs-you')), findsNothing);
-    expect(find.text('No assessments sent yet.'), findsOneWidget);
+    expect(find.byKey(const Key('home-last-test')), findsNothing, reason: 'no test yet, so no Last test row');
   });
 
   testWidgets('if only the activity fails, the tiles still show', (tester) async {

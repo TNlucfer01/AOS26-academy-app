@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
+import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
@@ -82,39 +83,38 @@ class _Tiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ends = summary.planEndsAt;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    // Three tiles in one row, as in the redesign (#130).
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _Tile(
-                key: const Key('home-tile-students'),
-                label: 'Students',
-                value: '${summary.studentsUsed} / ${summary.studentLimit}',
-                note: 'used of your limit',
-                onTap: () => onOpenTab(HomeTargets.students),
-              ),
-            ),
-            const SizedBox(width: AppSizes.space3),
-            Expanded(
-              child: _Tile(
-                key: const Key('home-tile-credits'),
-                label: 'Credits left',
-                value: '${summary.creditsLeft}',
-                note: 'of ${summary.creditsTotal}',
-                onTap: () => _openPlan(context),
-              ),
-            ),
-          ],
+        Expanded(
+          child: _Tile(
+            key: const Key('home-tile-students'),
+            label: 'Students',
+            value: '${summary.studentsUsed} / ${summary.studentLimit}',
+            note: 'of your limit',
+            onTap: () => onOpenTab(HomeTargets.students),
+          ),
         ),
-        const SizedBox(height: AppSizes.space3),
-        _Tile(
-          key: const Key('home-tile-plan'),
-          label: summary.isExpired ? 'Plan ended' : 'Plan ends',
-          value: ends == null ? 'No end date' : formatDay(ends),
-          note: summary.isExpired ? 'Renew to keep working' : '${summary.daysLeft} days left',
-          onTap: () => _openPlan(context),
+        const SizedBox(width: AppSizes.space2),
+        Expanded(
+          child: _Tile(
+            key: const Key('home-tile-credits'),
+            label: 'Credits',
+            value: '${summary.creditsLeft}',
+            note: 'of ${summary.creditsTotal}',
+            onTap: () => _openPlan(context),
+          ),
+        ),
+        const SizedBox(width: AppSizes.space2),
+        Expanded(
+          child: _Tile(
+            key: const Key('home-tile-plan'),
+            label: 'Plan',
+            value: summary.isExpired ? 'Ended' : plural(summary.daysLeft, 'day'),
+            note: ends == null ? 'No end date' : '${summary.isExpired ? 'on' : 'ends'} ${formatDayMonth(ends)}',
+            onTap: () => _openPlan(context),
+          ),
         ),
       ],
     );
@@ -135,14 +135,19 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       onTap: onTap,
+      padding: const EdgeInsets.all(AppSizes.space3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppText.secondary),
-          const SizedBox(height: AppSizes.space1),
-          Text(value, style: AppText.title.copyWith(color: AppColors.textBrand)),
-          const SizedBox(height: AppSizes.space1),
-          Text(note, style: AppText.secondary),
+          Text(label, style: AppText.secondary, maxLines: 1, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: AppText.title.copyWith(color: AppColors.textBrand)),
+          ),
+          const SizedBox(height: 2),
+          Text(note, style: AppText.secondary, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
       ),
     );
