@@ -78,7 +78,7 @@ class LevelChipBar extends StatelessWidget {
                           width: double.infinity,
                           child: ColoredBox(
                             color: Colors.transparent,
-                            child: Text(level.words),
+                            child: Text(level.label),
                           ),
                         ),
                       ),

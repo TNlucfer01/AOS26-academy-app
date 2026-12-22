@@ -88,7 +88,8 @@ void main() {
     await openStudents(tester);
     await tester.tap(find.byKey(const Key('students-level-dropdown')));
     await tester.pumpAndSettle();
-    expect(find.text('Pre-level'), findsOneWidget, reason: 'level choices from the server');
+    expect(find.text('Pre-level 0'), findsOneWidget, reason: 'level choices and counts from the server (#138)');
+    expect(find.text('Level 2 2'), findsOneWidget, reason: 'Kavin and Anitha, whatever the filters');
     await tester.tap(find.byKey(const Key('students-level-menu-0')).last);
     await tester.pumpAndSettle();
     expect(find.text('No students match.'), findsOneWidget);

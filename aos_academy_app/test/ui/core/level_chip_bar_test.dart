@@ -1,0 +1,50 @@
+// AOS26: the level filter shows each level's count when the server sends one (#138).
+
+import 'package:aos_academy_app/domain/models/student.dart';
+import 'package:aos_academy_app/ui/core/ui/level_chip_bar.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget _host(List<LevelChoice> choices, {double scale = 1}) => MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(size: const Size(360, 640), textScaler: TextScaler.linear(scale)),
+        child: Scaffold(
+          body: LevelChipBar(choices: choices, selected: 3, keyPrefix: 'bar', onSelected: (_) {}),
+        ),
+      ),
+    );
+
+void main() {
+  const counted = [
+    LevelChoice(value: 0, words: 'Pre-level', count: 0),
+    LevelChoice(value: 3, words: 'Level 3', count: 42),
+  ];
+
+  test('a level reads its count from the server, and none from an older one', () {
+    expect(LevelChoice.fromJson({'value': 3, 'words': 'Level 3', 'count': 42}).label, 'Level 3 42');
+    expect(LevelChoice.fromJson({'value': 3, 'words': 'Level 3'}).label, 'Level 3');
+  });
+
+  testWidgets('with counts, each level shows its count after the words', (tester) async {
+    await tester.pumpWidget(_host(counted));
+    expect(find.text('Level 3 42'), findsOneWidget, reason: 'the picked level');
+    await tester.tap(find.byKey(const Key('bar-dropdown')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pre-level 0'), findsOneWidget);
+  });
+
+  testWidgets('without counts the words stand alone, as on other screens', (tester) async {
+    await tester.pumpWidget(_host(const [LevelChoice(value: 3, words: 'Level 3')]));
+    expect(find.text('Level 3'), findsOneWidget);
+  });
+
+  testWidgets('at 1.3x text on a 360 px phone nothing clips', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_host(counted, scale: 1.3));
+    await tester.tap(find.byKey(const Key('bar-dropdown')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Level 3 42'), findsWidgets);
+  });
+}
