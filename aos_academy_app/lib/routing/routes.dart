@@ -23,6 +23,9 @@ abstract final class Routes {
   /// Messages sent to the academy's families (#21), from the Promote tab.
   static const familyMessages = '/promote/messages';
 
+  /// Promote by marks, tests and level (ticket #21), opened from Students.
+  static const promote = '/promote';
+
   /// A student's page, e.g. `/students/42`.
   static String student(int id) => '/students/$id';
 

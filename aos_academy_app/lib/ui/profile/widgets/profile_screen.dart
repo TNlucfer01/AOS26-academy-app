@@ -56,14 +56,6 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const Divider(),
                     ListTile(
-                      key: const Key('profile-messages'),
-                      leading: const Icon(Icons.forum_outlined),
-                      title: const Text('Messages sent'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).pushNamed(Routes.familyMessages),
-                    ),
-                    const Divider(),
-                    ListTile(
                       key: const Key('profile-change-password'),
                       leading: const Icon(Icons.lock_outline),
                       title: const Text('Change password'),

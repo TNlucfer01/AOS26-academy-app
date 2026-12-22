@@ -44,7 +44,7 @@ void main() {
 
     expect(find.byKey(const Key('expired-banner')), findsOneWidget);
     expect(find.textContaining('Your plan ended on 31 Jan 2027.'), findsOneWidget);
-    for (final tab in ['Students', 'Assessments', 'Competitions', 'Promote']) {
+    for (final tab in ['Students', 'Assessments', 'Competitions', 'Messages']) {
       await tester.tap(find.widgetWithText(NavigationDestination, tab));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('expired-banner')), findsOneWidget, reason: 'banner on $tab');

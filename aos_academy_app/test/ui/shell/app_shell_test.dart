@@ -99,7 +99,10 @@ void main() {
     expect(find.byKey(const Key('students-search')), findsOneWidget);
     expect(find.byKey(const Key('profile-icon')), findsNothing);
 
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Promote'));
+    // Promote opens from Students now; Messages has the fifth tab (#142).
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shell-promote')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('promote-marks')), findsOneWidget);
   });

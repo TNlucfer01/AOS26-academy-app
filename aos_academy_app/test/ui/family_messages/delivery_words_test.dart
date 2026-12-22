@@ -94,8 +94,7 @@ void main() {
     ]);
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await openProfile(tester);
-    await tester.tap(find.byKey(const Key('profile-messages')));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Messages')); // the fifth tab (#142)
     await tester.pumpAndSettle();
 
     String delivery(int id) => tester.widget<Text>(find.byKey(Key('family-message-delivery-$id'))).data!;
