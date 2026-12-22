@@ -110,7 +110,7 @@ class _Filters extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(words, style: AppText.body.copyWith(fontSize: 14, fontWeight: FontWeight.w500)),
+                Text(words, style: AppText.secondary.copyWith(fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
                 const SizedBox(width: 6),
                 const Icon(Icons.expand_more, size: 18, color: AppColors.textSecondary),
               ],
@@ -178,7 +178,7 @@ class _MessageRow extends StatelessWidget {
               Text(
                 _when(m.createdAt, now),
                 key: Key('family-message-when-${m.id}'),
-                style: AppText.secondary.copyWith(fontSize: 13, color: AppColors.textMuted),
+                style: AppText.caption.copyWith(fontWeight: FontWeight.w400, color: AppColors.textMuted),
               ),
             ],
           ),
