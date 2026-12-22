@@ -15,7 +15,7 @@ import '../../auth/login/view_models/login_viewmodel.dart';
 import '../../auth/login/widgets/login_screen.dart';
 import '../../core/ui/owned_viewmodel.dart';
 import '../../home/view_models/home_viewmodel.dart';
-import '../../promote/view_models/promote_viewmodel.dart';
+import '../../family_messages/view_models/family_messages_viewmodel.dart';
 import '../../shell/view_models/shell_viewmodel.dart';
 import '../../students/view_models/students_viewmodel.dart';
 import '../../shell/widgets/app_shell.dart';
@@ -56,7 +56,7 @@ class AuthGate extends StatelessWidget {
               create: (context) => CompetitionsViewModel(competitionsRepository: context.read<CompetitionsRepository>()),
             ),
             ChangeNotifierProvider(
-              create: (context) => PromoteViewModel(studentsRepository: context.read<StudentsRepository>()),
+              create: (context) => FamilyMessagesViewModel(studentsRepository: context.read<StudentsRepository>()),
             ),
           ],
           builder: (context, _) => AppShell(
@@ -65,7 +65,7 @@ class AuthGate extends StatelessWidget {
             studentsViewModel: context.read<StudentsViewModel>(),
             assessmentsViewModel: context.read<AssessmentsViewModel>(),
             competitionsViewModel: context.read<CompetitionsViewModel>(),
-            promoteViewModel: context.read<PromoteViewModel>(),
+            messagesViewModel: context.read<FamilyMessagesViewModel>(),
           ),
         ),
       AuthStatus.offline => OwnedViewModel<OfflineViewModel>(

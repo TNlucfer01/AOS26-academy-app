@@ -87,7 +87,10 @@ void main() {
     final services = FakeServices();
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Promote'));
+    // Promote opens from Students now; Messages has the fifth tab (#142).
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shell-promote')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('promote-select-all')));

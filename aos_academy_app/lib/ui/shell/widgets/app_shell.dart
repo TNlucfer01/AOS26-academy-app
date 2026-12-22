@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/header_button.dart';
 import '../../core/ui/expired_banner.dart';
 import '../../assessments/view_models/assessments_viewmodel.dart';
 import '../../assessments/widgets/assessments_screen.dart';
@@ -16,8 +17,8 @@ import '../../competitions/widgets/competitions_screen.dart';
 import '../../home/view_models/home_viewmodel.dart';
 import '../../home/widgets/home_activity_view.dart' show HomeTargets;
 import '../../home/widgets/home_screen.dart';
-import '../../promote/view_models/promote_viewmodel.dart';
-import '../../promote/widgets/promote_screen.dart';
+import '../../family_messages/view_models/family_messages_viewmodel.dart';
+import '../../family_messages/widgets/family_messages_screen.dart';
 import '../../students/view_models/students_viewmodel.dart';
 import '../../students/widgets/students_screen.dart';
 import '../view_models/shell_viewmodel.dart';
@@ -32,7 +33,7 @@ class AppShell extends StatelessWidget {
     required this.studentsViewModel,
     required this.assessmentsViewModel,
     required this.competitionsViewModel,
-    required this.promoteViewModel,
+    required this.messagesViewModel,
   });
 
   final ShellViewModel viewModel;
@@ -40,7 +41,7 @@ class AppShell extends StatelessWidget {
   final StudentsViewModel studentsViewModel;
   final AssessmentsViewModel assessmentsViewModel;
   final CompetitionsViewModel competitionsViewModel;
-  final PromoteViewModel promoteViewModel;
+  final FamilyMessagesViewModel messagesViewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +55,13 @@ class AppShell extends StatelessWidget {
               ? _StudentsTitle(viewModel: studentsViewModel)
               : Text(appTabs[viewModel.tabIndex].label),
           actions: [
+            // Promote by marks and tests opens from Students (#142).
+            if (viewModel.tabIndex == studentsTabIndex)
+              HeaderButton(
+                key: const Key('shell-promote'),
+                onPressed: () => Navigator.of(context).pushNamed(Routes.promote),
+                child: const Text('Promote'),
+              ),
             if (viewModel.onHome)
               IconButton(
                 key: const Key('profile-icon'),
@@ -85,7 +93,7 @@ class AppShell extends StatelessWidget {
                   StudentsScreen(viewModel: studentsViewModel),
                   AssessmentsScreen(viewModel: assessmentsViewModel),
                   CompetitionsScreen(viewModel: competitionsViewModel),
-                  PromoteScreen(viewModel: promoteViewModel),
+                  FamilyMessagesScreen(viewModel: messagesViewModel, embedded: true),
                 ],
               ),
             ),
