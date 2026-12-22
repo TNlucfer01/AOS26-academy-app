@@ -36,12 +36,12 @@ void main() {
   testWidgets('the Quote for 1, 3, 6 and 12 months: price x months + 18% GST', (tester) async {
     await openRenew(tester);
 
-    expect(find.text('Standard'), findsOneWidget);
-    expect(find.text('1 month · ₹1,180'), findsOneWidget);
-    expect(find.text('₹1,000 + ₹180 GST · 200 credits'), findsOneWidget);
-    expect(find.text('3 months · ₹3,540'), findsOneWidget);
-    expect(find.text('6 months · ₹7,080'), findsOneWidget);
-    expect(find.text('12 months · ₹14,160'), findsOneWidget);
+    expect(find.text('Standard package. Prices include 18% GST.'), findsOneWidget);
+    expect(find.text('1 month'), findsOneWidget);
+    expect(find.text('₹1,180 · 200 credits'), findsOneWidget);
+    expect(find.textContaining('₹3,540'), findsWidgets);
+    expect(find.textContaining('₹7,080'), findsWidgets);
+    expect(find.textContaining('₹14,160'), findsWidgets);
     expect(find.text('Pay ₹1,180'), findsOneWidget, reason: '1 month is picked first');
   });
 

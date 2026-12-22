@@ -49,13 +49,20 @@ class RenewScreen extends StatelessWidget {
             );
           }
           final chosen = viewModel.chosen;
-          return ListView(
+          // As in the redesign (#134): one card per length, the picked one
+          // outlined in blue, and the amber Pay button fixed at the bottom.
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
             padding: const EdgeInsets.all(AppSizes.space4),
             children: [
-              Text(quote.packageName, key: const Key('renew-package'), style: AppText.heading),
-              const SizedBox(height: AppSizes.space1),
-              const Text('Choose how long to renew for. Prices include 18% GST.', style: AppText.secondary),
-              const SizedBox(height: AppSizes.space4),
+              Text(
+                '${quote.packageName} package. Prices include 18% GST.',
+                key: const Key('renew-package'),
+                style: AppText.secondary.copyWith(fontSize: 15, height: 1.45),
+              ),
+              const SizedBox(height: AppSizes.space3),
               for (final o in quote.options)
                 _OptionTile(option: o, picked: o.months == viewModel.months, onTap: () => viewModel.choose(o.months)),
               if (quote.daysLeft > 0) ...[
@@ -84,13 +91,29 @@ class RenewScreen extends StatelessWidget {
                   style: AppText.body.copyWith(color: AppColors.textDanger),
                 ),
               ],
-              const SizedBox(height: AppSizes.space6),
-              FilledButton(
-                key: const Key('renew-pay'),
-                onPressed: chosen == null || viewModel.pay.running || viewModel.load.running ? null : () => _pay(context),
-                child: BusyLabel(
-                  busy: viewModel.pay.running,
-                  label: chosen == null ? 'Pay' : 'Pay ${formatRupees(chosen.amountPaise)}',
+            ],
+                ),
+              ),
+              Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.bgSurface,
+                  border: Border(top: BorderSide(color: AppColors.borderSubtle)),
+                ),
+                padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space4),
+                child: SafeArea(
+                  top: false,
+                  child: FilledButton(
+                    key: const Key('renew-pay'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.bgAccent,
+                      foregroundColor: AppColors.textPrimary,
+                    ),
+                    onPressed: chosen == null || viewModel.pay.running || viewModel.load.running ? null : () => _pay(context),
+                    child: BusyLabel(
+                      busy: viewModel.pay.running,
+                      label: chosen == null ? 'Pay' : 'Pay ${formatRupees(chosen.amountPaise)}',
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -110,17 +133,49 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      key: Key('renew-months-${option.months}'),
-      selected: picked,
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(picked ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-      title: Text('${monthsWords(option.months)} · ${formatRupees(option.amountPaise)}', style: AppText.label),
-      subtitle: Text(
-        '${formatRupees(option.baseAmountPaise)} + ${formatRupees(option.gstPaise)} GST · ${option.credits} credits',
-        style: AppText.secondary,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSizes.space3),
+      child: Semantics(
+        selected: picked,
+        button: true,
+        child: Material(
+          color: picked ? AppColors.bgBrandSubtle : AppColors.bgSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+            side: BorderSide(color: picked ? AppColors.bgBrand : AppColors.borderSubtle, width: picked ? 2 : 1),
+          ),
+          child: InkWell(
+            key: Key('renew-months-${option.months}'),
+            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: 14),
+              child: Row(
+                children: [
+                  Icon(
+                    picked ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                    color: picked ? AppColors.bgBrand : Palette.slate400,
+                  ),
+                  const SizedBox(width: AppSizes.space3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(monthsWords(option.months), style: AppText.label),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${formatRupees(option.amountPaise)} · ${option.credits} credits',
+                          style: AppText.secondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
-      onTap: onTap,
     );
   }
 }
