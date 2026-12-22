@@ -54,10 +54,12 @@ abstract final class AppTheme {
       dividerTheme: const DividerThemeData(color: AppColors.borderSubtle, thickness: 1, space: 1),
       // Calmer lists (owner review, 21 Dec 2026): every list row gets the same
       // clear padding and text styles, so no screen looks crowded.
-      listTileTheme: const ListTileThemeData(
-        contentPadding: EdgeInsets.symmetric(horizontal: AppSizes.space4),
+      // The title's colour is set here: AppText.label has none, and a list
+      // row's title with no colour drew white on white on phones.
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
         minVerticalPadding: AppSizes.space3,
-        titleTextStyle: AppText.label,
+        titleTextStyle: AppText.label.copyWith(color: AppColors.textPrimary),
         subtitleTextStyle: AppText.secondary,
         iconColor: AppColors.textSecondary,
       ),

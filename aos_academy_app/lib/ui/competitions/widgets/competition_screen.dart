@@ -74,7 +74,9 @@ class CompetitionScreen extends StatelessWidget {
                       const SizedBox(height: AppSizes.space6),
                       Row(
                         children: [
-                          const Expanded(child: Text('Your students', style: AppText.heading)),
+                          Expanded(
+                            child: Text('Your students (${entries.registrations.length})', style: AppText.heading),
+                          ),
                           if (!viewModel.moveMode && viewModel.movableRegistrations.isNotEmpty)
                             TextButton.icon(
                               key: const Key('competition-bulk-move'),
@@ -133,7 +135,7 @@ class _Details extends StatelessWidget {
     final c = competition;
     final slots = c.slots.isEmpty
         ? null
-        : '${c.slots.first.label.split('–').first} to ${c.slots.last.label.split('–').last}, one hour each';
+        : '${c.slots.first.label.split('–').first} to ${c.slots.last.label.split('–').last}';
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,16 +154,13 @@ class _Details extends StatelessWidget {
               ),
             ],
           ),
-          if (slots != null) ...[
-            const SizedBox(height: AppSizes.space2),
-            Text('Slots: $slots', key: const Key('competition-slots'), style: AppText.secondary),
-          ],
-          const SizedBox(height: AppSizes.space1),
-          Text('${c.timeLimitMinutes} minutes per paper', style: AppText.secondary),
-          if (c.description != null && c.description!.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSizes.space2),
-            Text(c.description!, style: AppText.body),
-          ],
+          // One line, as in the design: "Slots 9:00 to 12:00 · 60 min paper".
+          const SizedBox(height: AppSizes.space2),
+          Text(
+            [if (slots != null) 'Slots $slots', '${c.timeLimitMinutes} min paper'].join(' · '),
+            key: const Key('competition-slots'),
+            style: AppText.secondary,
+          ),
         ],
       ),
     );

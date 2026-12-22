@@ -179,15 +179,10 @@ class _Students extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, 0),
+          // How many are picked sits in the bottom bar, as in the design.
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Expanded(
-                child: Text(
-                  '${vm.picked.length} selected · ${vm.creditsLeft} credits left',
-                  key: const Key('new-picked'),
-                  style: AppText.label,
-                ),
-              ),
               TextButton(
                 key: const Key('new-pick-all'),
                 onPressed: students.isEmpty ? null : vm.toggleAllShown,
@@ -419,6 +414,15 @@ class _Footer extends StatelessWidget {
             // A refusal with no field, like an ended plan: its words and Renew.
             if (refusal != null) ...[
               RefusalPanel(refusal: refusal),
+              const SizedBox(height: AppSizes.space2),
+            ],
+            // Step 2: how many are picked, over Back and Next, as in the design.
+            if (vm.step == 1) ...[
+              Text(
+                '${vm.picked.length} selected · ${vm.creditsLeft} credits left',
+                key: const Key('new-picked'),
+                style: AppText.label,
+              ),
               const SizedBox(height: AppSizes.space2),
             ],
             // Back and Next side by side, Next naming the step it opens (#133).
