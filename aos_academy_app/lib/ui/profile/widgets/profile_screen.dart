@@ -42,7 +42,7 @@ class ProfileScreen extends StatelessWidget {
                   retryKey: const Key('profile-retry'),
                   onRetry: viewModel.load.execute,
                 ),
-              const SizedBox(height: AppSizes.space6),
+              const SizedBox(height: AppSizes.space3),
               AppCard(
                 padding: EdgeInsets.zero,
                 child: Column(
@@ -84,12 +84,16 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSizes.space6),
-              OutlinedButton.icon(
-                key: const Key('profile-logout'),
-                onPressed: viewModel.logout.execute,
-                icon: const Icon(Icons.logout),
-                label: const Text('Log out'),
+              const SizedBox(height: AppSizes.space3),
+              // Log out sits in a card of its own, in red, as in the redesign (#134).
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: ListTile(
+                  key: const Key('profile-logout'),
+                  leading: const Icon(Icons.logout, color: AppColors.textDanger),
+                  title: Text('Log out', style: AppText.label.copyWith(color: AppColors.textDanger)),
+                  onTap: viewModel.logout.execute,
+                ),
               ),
             ],
           );
@@ -108,33 +112,66 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = <(String, String?)>[
       ('Owner', profile.ownerName),
-      ('Phone', profile.phone),
       ('WhatsApp', profile.whatsapp),
-      ('Email', profile.email),
       ('Address', profile.address),
       ('Login email', profile.loginEmail),
     ];
-    return Column(
+    final words = profile.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final initials = words.take(2).map((w) => w[0].toUpperCase()).join();
+    final contact = [profile.email, profile.phone].where((v) => v.isNotEmpty).join(' · ');
+    // As in the redesign (#134): the academy's initials, name and contact,
+    // with the other details the server keeps under them.
+    return AppCard(
       key: const Key('profile-details'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(profile.name, style: AppText.heading),
-        const SizedBox(height: AppSizes.space4),
-        for (final (label, value) in rows)
-          if (value != null && value.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSizes.space3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 110, child: Text(label, style: AppText.secondary)),
-                  Expanded(child: Text(value, style: AppText.body)),
-                ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: AppColors.bgBrandMuted, borderRadius: BorderRadius.circular(16)),
+                  child: Text(
+                    initials,
+                    style: AppText.title.copyWith(color: Palette.blue700),
+                  ),
+                ),
               ),
-            ),
-        const SizedBox(height: AppSizes.space1),
-        const Text('To change these details, contact Markitech.', style: AppText.secondary),
-      ],
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(profile.name, style: AppText.heading.copyWith(fontWeight: FontWeight.w700)),
+                    if (contact.isNotEmpty) Text(contact, style: AppText.secondary),
+                    const SizedBox(height: 2),
+                    Text(
+                      'To change these, contact Markitech.',
+                      style: AppText.caption.copyWith(fontWeight: FontWeight.w400, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSizes.space3),
+          for (final (label, value) in rows)
+            if (value != null && value.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSizes.space2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: 110, child: Text(label, style: AppText.secondary)),
+                    Expanded(child: Text(value, style: AppText.body)),
+                  ],
+                ),
+              ),
+        ],
+      ),
     );
   }
 }

@@ -14,6 +14,7 @@ import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/warning_box.dart';
+import '../../core/ui/info_row.dart';
 import '../view_models/change_package_viewmodel.dart';
 
 /// "+300 credits for the days left", "-150 credits for the days left", or null.
@@ -77,7 +78,9 @@ class ChangePackageScreen extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: AppSizes.space4),
-              for (final p in viewModel.others) _PackageTile(choice: p, picked: p.id == picked?.id, onTap: () => viewModel.pick(p)),
+              // Every package as a card, the current one marked (#134).
+              for (final p in choices.packages)
+                _PackageTile(choice: p, picked: p.id == picked?.id, onTap: p.current ? null : () => viewModel.pick(p)),
               if (refusal != null) ...[
                 const SizedBox(height: AppSizes.space4),
                 RefusalPanel(refusal: refusal),
@@ -113,11 +116,13 @@ class ChangePackageScreen extends StatelessWidget {
 }
 
 class _PackageTile extends StatelessWidget {
-  const _PackageTile({required this.choice, required this.picked, required this.onTap});
+  const _PackageTile({required this.choice, required this.picked, this.onTap});
 
   final PackageChoice choice;
   final bool picked;
-  final VoidCallback onTap;
+
+  /// Null for the package you are on now.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -126,33 +131,72 @@ class _PackageTile extends StatelessWidget {
         ? 'Nothing to pay'
         : '${formatRupees(choice.amountPaise)} (${formatRupees(choice.baseAmountPaise)} + ${formatRupees(choice.gstPaise)} GST)';
     final warning = choice.overLimitWarning;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListTile(
-          key: Key('change-package-${choice.id}'),
-          selected: picked,
-          enabled: choice.studentsFit,
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(picked ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-          title: Text(choice.name, style: AppText.label),
-          subtitle: Text(
-            '${choice.studentLimit} students · ${choice.creditsPerMonth} credits a month\n'
-            '$price${credits == null ? '' : ' · $credits'}',
-            style: AppText.secondary,
+    final enabled = onTap != null && choice.studentsFit;
+    Widget stat(String value, String label) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(value, style: AppText.heading.copyWith(fontWeight: FontWeight.w700)),
+            Text(label, style: AppText.caption.copyWith(fontWeight: FontWeight.w400, color: AppColors.textSecondary)),
+          ],
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSizes.space3),
+      child: Semantics(
+        selected: picked,
+        button: onTap != null,
+        enabled: enabled,
+        child: Material(
+          color: picked ? AppColors.bgBrandSubtle : AppColors.bgSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+            side: BorderSide(color: picked ? AppColors.bgBrand : AppColors.borderSubtle, width: picked ? 2 : 1),
           ),
-          isThreeLine: true,
-          onTap: onTap,
-        ),
-        if (warning != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSizes.space3),
-            child: WarningBox(
-              key: Key('change-package-warning-${choice.id}'),
-              child: Text(warning, style: AppText.body.copyWith(color: AppColors.textWarningStrong)),
+          child: InkWell(
+            key: Key(choice.current ? 'change-package-current-card' : 'change-package-${choice.id}'),
+            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
+            onTap: enabled ? onTap : null,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSizes.space4),
+              child: Opacity(
+                opacity: onTap != null && !choice.studentsFit ? 0.6 : 1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(choice.name, style: AppText.heading)),
+                        if (choice.current) const StatusBadge(words: 'Current', tone: BadgeTone.brand),
+                      ],
+                    ),
+                    const SizedBox(height: AppSizes.space2),
+                    Row(
+                      children: [
+                        Expanded(child: stat('${choice.studentLimit}', 'students')),
+                        Expanded(child: stat('${choice.creditsPerMonth}', 'credits a month')),
+                      ],
+                    ),
+                    const SizedBox(height: AppSizes.space2),
+                    Text(
+                      choice.current
+                          ? 'Your package now'
+                          : '${choice.studentLimit} students · ${choice.creditsPerMonth} credits a month\n'
+                              '$price${credits == null ? '' : ' · $credits'}',
+                      style: AppText.secondary,
+                    ),
+                    if (warning != null) ...[
+                      const SizedBox(height: AppSizes.space2),
+                      WarningBox(
+                        key: Key('change-package-warning-${choice.id}'),
+                        child: Text(warning, style: AppText.body.copyWith(color: AppColors.textWarningStrong)),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }
