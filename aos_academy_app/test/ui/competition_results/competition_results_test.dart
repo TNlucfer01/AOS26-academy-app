@@ -39,9 +39,9 @@ void main() {
     expect(find.text('Absent'), findsNWidgets(2)); // summary label + Anitha's row
     expect(find.text('Top rank'), findsOneWidget);
 
-    expect(find.text('Anu'), findsOneWidget);
+    expect(find.text('Anu'), findsWidgets); // in the list, and in the top three when there are two or more
     expect(find.text('#1'), findsNWidgets(2)); // Top rank tile + Anu's rank
-    expect(find.text('94/100'), findsOneWidget);
+    expect(find.text('94/100'), findsWidgets);
     expect(find.text('06:50'), findsOneWidget);
     expect(find.text('Anitha'), findsOneWidget);
   });
@@ -79,7 +79,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('competition-results-level-menu-all')).last);
     await tester.pumpAndSettle();
-    expect(find.text('Anu'), findsOneWidget);
+    expect(find.text('Anu'), findsWidgets);
 
     await tester.enterText(find.byKey(const Key('competition-results-search')), 'Anu');
     await tester.pump(const Duration(milliseconds: 350));

@@ -133,14 +133,17 @@ class AssessmentResultsScreen extends StatelessWidget {
             title: Text(r?.name ?? 'Assessment'),
             actions: [
               if (r != null && r.levels.any((l) => l.rows.isNotEmpty))
-                IconButton(
-                  key: const Key('results-share'),
-                  tooltip: 'Share results with families',
-                  icon: const Icon(Icons.share_outlined),
-                  onPressed: () async {
-                    final opened = await viewModel.share();
-                    if (!opened && context.mounted) showMessage(context, "WhatsApp didn't open. Is it on this phone?");
-                  },
+                // "Share" beside Close in the header, as in the redesign (#135).
+                Semantics(
+                  label: 'Share results with families',
+                  child: HeaderButton(
+                    key: const Key('results-share'),
+                    onPressed: () async {
+                      final opened = await viewModel.share();
+                      if (!opened && context.mounted) showMessage(context, "WhatsApp didn't open. Is it on this phone?");
+                    },
+                    child: const Text('Share'),
+                  ),
                 ),
               if (r != null && r.canClose)
                 HeaderButton(

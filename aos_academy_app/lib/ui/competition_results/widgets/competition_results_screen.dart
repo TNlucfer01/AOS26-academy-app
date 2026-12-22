@@ -7,6 +7,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/app_card.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
@@ -90,6 +91,8 @@ class _Body extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space2, AppSizes.space4, AppSizes.space3),
               child: FilledButton.icon(
                 key: const Key('competition-results-share'),
+                // Light blue, as in the redesign: the list below stays the focus.
+                style: FilledButton.styleFrom(backgroundColor: AppColors.bgBrandMuted, foregroundColor: Palette.blue700),
                 onPressed: () async {
                   final opened = await viewModel.share();
                   if (!opened && context.mounted) showMessage(context, "WhatsApp didn't open. Is it on this phone?");
@@ -98,6 +101,8 @@ class _Body extends StatelessWidget {
                 label: const Text('Share results with families'),
               ),
             ),
+            // The top three are an overview, so they hide while filtering.
+            if (viewModel.selectedLevel == null && query.isEmpty) _TopThree(rows: data.results),
             const Divider(),
             SearchBox(
               fieldKey: const Key('competition-results-search'),
@@ -242,6 +247,46 @@ class _ResultRow extends StatelessWidget {
               ],
             ),
       onTap: () => Navigator.of(context).pushNamed(Routes.student(row.studentId)),
+    );
+  }
+}
+
+/// The academy's three best results across levels, above the full list, as
+/// in the redesign (#135). The best one's marks show as a green badge.
+class _TopThree extends StatelessWidget {
+  const _TopThree({required this.rows});
+
+  final List<CompetitionResultRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final ranked = [
+      for (final r in rows)
+        if (!r.absent && r.rankInLevel != null) r,
+    ]..sort((a, b) => a.rankInLevel!.compareTo(b.rankInLevel!));
+    if (ranked.length < 2) return const SizedBox.shrink();
+    final top = ranked.take(3).toList();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space3),
+      child: AppCard(
+        key: const Key('competition-results-top'),
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            for (var i = 0; i < top.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              ListTile(
+                title: Text(top[i].studentName, style: AppText.label),
+                subtitle: Text('${top[i].levelName} · rank ${top[i].rankInLevel}', style: AppText.secondary),
+                trailing: i == 0
+                    ? StatusBadge(words: '${top[i].score ?? 0}/${top[i].outOf}', tone: BadgeTone.success)
+                    : Text('${top[i].score ?? 0}/${top[i].outOf}', style: AppText.label),
+                onTap: () => Navigator.of(context).pushNamed(Routes.student(top[i].studentId)),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
