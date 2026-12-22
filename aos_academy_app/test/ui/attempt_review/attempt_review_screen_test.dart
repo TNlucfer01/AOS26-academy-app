@@ -57,7 +57,7 @@ void main() {
     expect(find.textContaining('45 + 12 - 8 = 49'), findsOneWidget);
     expect(find.textContaining('34 × 7 = 238'), findsOneWidget);
     expect(find.textContaining('96 ÷ 8 = 12'), findsOneWidget);
-    expect(find.text('answered 228 · 0:21'), findsOneWidget);
+    expect(find.text('answered 228 · 21 s'), findsOneWidget);
     expect(find.byIcon(Icons.cancel), findsWidgets, reason: 'wrong shows as a red cross');
   });
 

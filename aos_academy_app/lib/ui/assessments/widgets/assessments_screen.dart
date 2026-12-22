@@ -156,7 +156,10 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = assessment;
-    final took = a.draft ? '${a.studentCount} students' : 'Took ${a.tookCount} of ${a.studentCount}';
+    // As in the design: when it ends, then how many took it.
+    final took = a.draft
+        ? 'Not sent · ${a.studentCount} ${a.studentCount == 1 ? 'student' : 'students'} chosen'
+        : '${a.tookCount} of ${a.studentCount} took it';
     return InfoRow(
       key: Key('assessment-${a.id}'),
       title: a.name,
@@ -170,8 +173,8 @@ class _Row extends StatelessWidget {
             : BadgeTone.neutral,
       ),
       lines: [
+        if (a.endsAt != null && !a.draft) Text('Ends ${formatDayTime(a.endsAt!)}', style: AppText.secondary),
         Text(took, style: AppText.secondary),
-        if (a.endsAt != null) Text('Ends ${formatDayTime(a.endsAt!)}', style: AppText.secondary),
       ],
       // A draft opens the New assessment steps again; a sent one its results (#18).
       onTap: () => Navigator.of(context).pushNamed(a.draft ? Routes.draftAssessment(a.id) : Routes.assessment(a.id)),

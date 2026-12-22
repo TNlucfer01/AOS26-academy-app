@@ -48,7 +48,7 @@ void main() {
     expect(find.byKey(const Key('assessment-30')), findsNothing);
     expect(find.text('Running'), findsOneWidget);
     expect(find.text('Closed'), findsOneWidget);
-    expect(find.textContaining('Took 1 of 2'), findsOneWidget);
+    expect(find.textContaining('1 of 2 took it'), findsOneWidget);
     final running = tester.getTopLeft(find.byKey(const Key('assessment-10'))).dy;
     final closed = tester.getTopLeft(find.byKey(const Key('assessment-9'))).dy;
     expect(running, lessThan(closed));
