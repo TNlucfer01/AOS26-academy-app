@@ -60,7 +60,7 @@ void main() {
     services.api.resetPasswordByLink(1, 'new password 123');
 
     await reopenAcademyApp(tester, services);
-    expect(find.text('Academy login'), findsOneWidget, reason: 'the old token was ended');
+    expect(find.text('Log in to your academy'), findsOneWidget, reason: 'the old token was ended');
 
     await tester.tap(find.byKey(const Key('login-forgot')));
     await tester.pumpAndSettle();

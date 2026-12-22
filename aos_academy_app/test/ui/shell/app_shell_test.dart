@@ -18,7 +18,7 @@ void main() {
 
   testWidgets('logs in and shows the 5 tabs and the profile icon', (tester) async {
     await pumpAcademyApp(tester, services);
-    expect(find.text('Academy login'), findsOneWidget);
+    expect(find.text('Log in to your academy'), findsOneWidget);
 
     await logIn(tester, 'SRI@abacus.test', 'right password');
 
@@ -117,7 +117,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();
-    expect(find.text('Academy login'), findsOneWidget);
+    expect(find.text('Log in to your academy'), findsOneWidget);
     expect(find.text('Profile'), findsNothing, reason: 'the profile screen closes on Log out');
     expect(services.tokens.token, isNull);
   });
@@ -128,7 +128,7 @@ void main() {
     services.api.endAllSessions(); // e.g. Markitech sent a new password
 
     await reopenAcademyApp(tester, services);
-    expect(find.text('Academy login'), findsOneWidget);
+    expect(find.text('Log in to your academy'), findsOneWidget);
     expect(services.tokens.token, isNull);
   });
 
