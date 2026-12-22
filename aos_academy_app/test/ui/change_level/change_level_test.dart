@@ -25,9 +25,7 @@ void main() {
     await openStudents(tester);
     await tester.tap(find.byKey(Key('student-$id')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('student-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('student-change-level')));
+    await tester.tap(find.byKey(const Key('student-change-level'))); // a button on the page (#143)
     await tester.pumpAndSettle();
   }
 
@@ -51,6 +49,8 @@ void main() {
 
     expect(find.text('Level changed.'), findsOneWidget);
     expect(find.byKey(const Key('change-level-sheet')), findsNothing);
+    await tester.tap(find.byKey(const Key('student-tab-growth')));
+    await tester.pumpAndSettle();
     expect(find.text('Level 2 > Level 3'), findsOneWidget, reason: 'the page reloaded with the change');
     expect(find.textContaining('Passed the Level 2 test'), findsOneWidget);
     final change = services.api.levelChanges.single;

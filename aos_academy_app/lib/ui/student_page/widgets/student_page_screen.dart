@@ -45,21 +45,13 @@ class StudentPageScreen extends StatelessWidget {
                 PopupMenuButton<_Action>(
                   key: const Key('student-menu'),
                   onSelected: (action) => switch (action) {
-                    _Action.edit => Navigator.of(context).pushNamed(Routes.editStudent, arguments: page.detail),
-                    _Action.level => _changeLevel(context, viewModel),
-                    _Action.login => _sendLoginAgain(context, viewModel),
                     _Action.archive => _archive(context, viewModel, page),
                     _Action.unarchive => _unarchive(context, viewModel, page),
                     _Action.delete => _delete(context, viewModel, page),
                   },
+                  // Change level, Send login and Edit are buttons on the page
+                  // now (#143); the menu keeps what is used rarely.
                   itemBuilder: (_) => [
-                    const PopupMenuItem(value: _Action.edit, key: Key('student-edit'), child: Text('Edit')),
-                    const PopupMenuItem(
-                      value: _Action.level,
-                      key: Key('student-change-level'),
-                      child: Text('Change level'),
-                    ),
-                    const PopupMenuItem(value: _Action.login, key: Key('student-login'), child: Text('Send login again')),
                     if (page.detail.student.archived)
                       const PopupMenuItem(value: _Action.unarchive, key: Key('student-unarchive'), child: Text('Unarchive'))
                     else
@@ -85,19 +77,15 @@ class StudentPageScreen extends StatelessWidget {
                       if (page.detail.archivedAt case final at?) _ArchivedBanner(at: at),
                       _HeaderCard(detail: page.detail),
                       const SizedBox(height: AppSizes.space3),
+                      _ActionTiles(
+                        onChangeLevel: () => _changeLevel(context, viewModel),
+                        onSendLogin: () => _sendLoginAgain(context, viewModel),
+                        onEdit: () => Navigator.of(context).pushNamed(Routes.editStudent, arguments: page.detail),
+                      ),
+                      const SizedBox(height: AppSizes.space3),
                       _SummaryTiles(results: page.results),
-                      if (page.results.isNotEmpty) ...[
-                        const SectionTitle('Growth'),
-                        AppCard(child: GrowthGraph(results: page.results)),
-                      ],
-                      const SectionTitle('Tests'),
-                      _TestsList(results: page.results),
-                      if (page.levelHistory.isNotEmpty || page.certificates.isNotEmpty) ...[
-                        const SectionTitle('Level history'),
-                        _LevelHistoryList(levelHistory: page.levelHistory, certificates: page.certificates),
-                      ],
-                      const SectionTitle('Messages sent'),
-                      _MessagesList(messages: viewModel.messages, error: viewModel.messagesError),
+                      const SizedBox(height: AppSizes.space3),
+                      _Sections(page: page, viewModel: viewModel),
                       const SizedBox(height: AppSizes.space8),
                     ],
                   ),
@@ -141,24 +129,43 @@ class _HeaderCard extends StatelessWidget {
     final phone = _firstNonEmpty(detail.parentPhone, detail.whatsapp);
     final contact = [?parent, ?phone].join(' · ');
 
+    final initials = s.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).take(2).map((w) => w[0].toUpperCase()).join();
+    // As in the redesign (#143): initials, name, roll no and status, the
+    // parent and phone, and the level as a badge.
     return AppCard(
       key: const Key('student-details'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(s.name, style: AppText.title)),
-              const SizedBox(width: AppSizes.space2),
-              StatusBadge(words: s.levelName, tone: BadgeTone.brand),
-            ],
+          ExcludeSemantics(
+            child: Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: AppColors.bgBrandMuted, shape: BoxShape.circle),
+              child: Text(
+                initials,
+                style: const TextStyle(
+                  fontFamily: AppText.fontFamily,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Palette.blue700,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: AppSizes.space1),
-          Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
-          if (contact.isNotEmpty) ...[
-            const SizedBox(height: AppSizes.space1),
-            Text(contact, style: AppText.secondary),
-          ],
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.name, style: AppText.title.copyWith(fontSize: 20)),
+                Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
+                if (contact.isNotEmpty) Text(contact, style: AppText.secondary),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSizes.space2),
+          StatusBadge(words: s.levelName, tone: BadgeTone.brand),
         ],
       ),
     );
@@ -213,13 +220,14 @@ class _TestsList extends StatelessWidget {
       return const Text('No tests taken yet.', key: Key('student-no-results'), style: AppText.secondary);
     }
     final rows = results.reversed.toList();
-    return Column(
+    return AppCard(
       key: const Key('student-tests'),
+      padding: EdgeInsets.zero,
+      child: Column(
       children: [
         for (final r in rows)
           ListTile(
             key: Key('test-row-${r.attemptId}'),
-            contentPadding: EdgeInsets.zero,
             title: Text(r.name, style: AppText.label),
             subtitle: Text(
               [
@@ -230,10 +238,20 @@ class _TestsList extends StatelessWidget {
               ].join(' · '),
               style: AppText.secondary,
             ),
-            trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
+            trailing: r.accuracyPercent == null
+                ? const Icon(Icons.chevron_right, color: AppColors.textMuted)
+                : StatusBadge(
+                    words: '${formatNumber(r.accuracyPercent!)}%',
+                    tone: r.accuracyPercent! >= 75
+                        ? BadgeTone.success
+                        : r.accuracyPercent! >= 50
+                            ? BadgeTone.warning
+                            : BadgeTone.danger,
+                  ),
             onTap: () => Navigator.of(context).pushNamed(Routes.attemptReview(r.attemptId)),
           ),
       ],
+      ),
     );
   }
 }
@@ -332,7 +350,7 @@ class _MessagesList extends StatelessWidget {
   }
 }
 
-enum _Action { edit, level, login, archive, unarchive, delete }
+enum _Action { archive, unarchive, delete }
 
 /// Shows the server's refusal as it is, with one OK, under [title] if given.
 Future<void> _showRefusal(BuildContext context, String reason, Key key, {String? title}) => showDialog<void>(
@@ -469,6 +487,142 @@ class _ConfirmDeleteState extends State<_ConfirmDelete> {
           onPressed: ok ? () => Navigator.of(context).pop(_typed.text) : null,
           child: const Text('Delete'),
         ),
+      ],
+    );
+  }
+}
+
+/// Change level, Send login and Edit as three tiles under the header (#143).
+class _ActionTiles extends StatelessWidget {
+  const _ActionTiles({required this.onChangeLevel, required this.onSendLogin, required this.onEdit});
+
+  final VoidCallback onChangeLevel;
+  final VoidCallback onSendLogin;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(Key key, IconData icon, String label, VoidCallback onTap) => Expanded(
+          child: Material(
+            color: AppColors.bgSurface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+              side: const BorderSide(color: AppColors.borderSubtle),
+            ),
+            child: InkWell(
+              key: key,
+              customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 64),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSizes.space2, horizontal: AppSizes.space1),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, color: Palette.blue700, size: 22),
+                      const SizedBox(height: AppSizes.space1),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: AppText.label.copyWith(fontSize: 13, color: Palette.blue700),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        tile(const Key('student-change-level'), Icons.trending_up, 'Change level', onChangeLevel),
+        const SizedBox(width: AppSizes.space2),
+        tile(const Key('student-login'), Icons.key_outlined, 'Send login', onSendLogin),
+        const SizedBox(width: AppSizes.space2),
+        tile(const Key('student-edit'), Icons.edit_outlined, 'Edit', onEdit),
+      ],
+    );
+  }
+}
+
+/// Tests, Growth and Messages as tabs instead of one long page (#143).
+/// Growth holds the graph and the level history.
+class _Sections extends StatefulWidget {
+  const _Sections({required this.page, required this.viewModel});
+
+  final StudentPage page;
+  final StudentPageViewModel viewModel;
+
+  @override
+  State<_Sections> createState() => _SectionsState();
+}
+
+class _SectionsState extends State<_Sections> {
+  var _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final page = widget.page;
+    const tabs = ['Tests', 'Growth', 'Messages'];
+    final body = switch (_tab) {
+      0 => _TestsList(results: page.results),
+      1 => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (page.results.isNotEmpty) AppCard(child: GrowthGraph(results: page.results)),
+            if (page.levelHistory.isNotEmpty || page.certificates.isNotEmpty) ...[
+              const SectionTitle('Level history'),
+              _LevelHistoryList(levelHistory: page.levelHistory, certificates: page.certificates),
+            ],
+            if (page.results.isEmpty && page.levelHistory.isEmpty && page.certificates.isEmpty)
+              const Text('No growth to show yet.', key: Key('student-no-growth'), style: AppText.secondary),
+          ],
+        ),
+      _ => _MessagesList(messages: widget.viewModel.messages, error: widget.viewModel.messagesError),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppSizes.space1),
+          decoration: BoxDecoration(color: AppColors.bgSubtle, borderRadius: BorderRadius.circular(10)),
+          child: Row(
+            children: [
+              for (var i = 0; i < tabs.length; i++)
+                Expanded(
+                  child: Semantics(
+                    selected: _tab == i,
+                    button: true,
+                    child: Material(
+                      color: _tab == i ? AppColors.bgSurface : Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppSizes.radius),
+                      child: InkWell(
+                        key: Key('student-tab-${tabs[i].toLowerCase()}'),
+                        borderRadius: BorderRadius.circular(AppSizes.radius),
+                        onTap: () => setState(() => _tab = i),
+                        child: SizedBox(
+                          height: 40,
+                          child: Center(
+                            child: Text(
+                              tabs[i],
+                              style: AppText.label.copyWith(
+                                fontSize: 14,
+                                color: _tab == i ? AppColors.textPrimary : AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSizes.space3),
+        body,
       ],
     );
   }
