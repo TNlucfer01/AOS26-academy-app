@@ -24,8 +24,11 @@ void main() {
   }
 
   Future<void> menu(WidgetTester tester, String item) async {
-    await tester.tap(find.byKey(const Key('student-menu')));
-    await tester.pumpAndSettle();
+    // Edit, Change level and Send login are buttons on the page (#143).
+    if (!const ['student-edit', 'student-change-level', 'student-login'].contains(item)) {
+      await tester.tap(find.byKey(const Key('student-menu')));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.byKey(Key(item)));
     await tester.pumpAndSettle();
   }

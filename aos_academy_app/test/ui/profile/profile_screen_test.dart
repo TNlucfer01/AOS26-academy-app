@@ -19,7 +19,7 @@ void main() {
 
     expect(find.byKey(const Key('profile-details')), findsOneWidget);
     expect(find.text('Lakshmi R'), findsOneWidget);
-    expect(find.text('9876501234'), findsOneWidget);
+    expect(find.textContaining('9876501234'), findsWidgets);
     expect(find.text('12 Gandhi Road, Madurai'), findsOneWidget);
     expect(find.text('Ravi K'), findsNothing, reason: "never another academy's details");
   });
@@ -43,7 +43,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-logout')));
     await tester.pumpAndSettle();
-    expect(find.text('Academy login'), findsOneWidget);
+    expect(find.text('Log in to your academy'), findsOneWidget);
     expect(services.tokens.token, isNull);
   });
 
@@ -66,7 +66,7 @@ void main() {
     services.api.endAllSessions();
 
     await openProfile(tester);
-    expect(find.text('Academy login'), findsOneWidget);
+    expect(find.text('Log in to your academy'), findsOneWidget);
     expect(services.tokens.token, isNull);
   });
 }

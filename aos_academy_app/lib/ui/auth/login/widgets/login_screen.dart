@@ -54,10 +54,37 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('Abacus Online', style: AppText.title.copyWith(color: AppColors.textBrand), textAlign: TextAlign.center),
+                        // The AO mark, name and line as in the redesign (#134).
+                        Center(
+                          child: ExcludeSemantics(
+                            child: Container(
+                              width: 72,
+                              height: 72,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: AppColors.bgBrand,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                'AO',
+                                style: AppText.title.copyWith(color: AppColors.textOnBrand),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSizes.space4),
+                        Text(
+                          'Abacus Online',
+                          style: AppText.title.copyWith(color: AppColors.textBrand),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: AppSizes.space1),
-                        const Text('Academy login', style: AppText.secondary, textAlign: TextAlign.center),
-                        const SizedBox(height: AppSizes.space8),
+                        Text(
+                          'Log in to your academy',
+                          style: AppText.body.copyWith(color: AppColors.textSecondary),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppSizes.space6),
                         TextField(
                           key: const Key('login-email'),
                           controller: _email,
@@ -84,7 +111,19 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSizes.space6),
+                        // Forgot password sits under the password, on the right.
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            key: const Key('login-forgot'),
+                            onPressed: () => Navigator.of(context).pushNamed(
+                              Routes.forgotPassword,
+                              arguments: _email.text.trim(),
+                            ),
+                            child: const Text('Forgot password?'),
+                          ),
+                        ),
+                        const SizedBox(height: AppSizes.space2),
                         if (viewModel.hasGeneralError) ...[
                           _LoginProblem(viewModel: viewModel),
                           const SizedBox(height: AppSizes.space4),
@@ -93,15 +132,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           key: const Key('login-submit'),
                           onPressed: viewModel.login.running ? null : _logIn,
                           child: BusyLabel(busy: viewModel.login.running, label: 'Log in'),
-                        ),
-                        const SizedBox(height: AppSizes.space2),
-                        TextButton(
-                          key: const Key('login-forgot'),
-                          onPressed: () => Navigator.of(context).pushNamed(
-                            Routes.forgotPassword,
-                            arguments: _email.text.trim(),
-                          ),
-                          child: const Text('Forgot password?'),
                         ),
                       ],
                     ),

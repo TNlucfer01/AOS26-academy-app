@@ -25,9 +25,7 @@ void main() {
     await openStudents(tester);
     await tester.tap(find.byKey(Key('student-$id')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('student-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('student-change-level')));
+    await tester.tap(find.byKey(const Key('student-change-level'))); // a button on the page (#143)
     await tester.pumpAndSettle();
   }
 
@@ -51,6 +49,8 @@ void main() {
 
     expect(find.text('Level changed.'), findsOneWidget);
     expect(find.byKey(const Key('change-level-sheet')), findsNothing);
+    await tester.tap(find.byKey(const Key('student-tab-growth')));
+    await tester.pumpAndSettle();
     expect(find.text('Level 2 > Level 3'), findsOneWidget, reason: 'the page reloaded with the change');
     expect(find.textContaining('Passed the Level 2 test'), findsOneWidget);
     final change = services.api.levelChanges.single;
@@ -129,5 +129,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('students-selection')), findsNothing);
     expect(find.byKey(const Key('students-search')), findsOneWidget);
+  });
+
+  testWidgets('Undo on the message puts each student back on their old level (#132)', (tester) async {
+    await openStudents(tester);
+    final oldLevels = {
+      for (final id in [11, 13]) id: services.api.students.firstWhere((s) => s.student.id == id).student.level,
+    };
+    await tester.longPress(find.byKey(const Key('student-11')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('student-13')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students-change-level')));
+    await tester.pumpAndSettle();
+    await chooseLevel(tester, 'Level 5');
+    await tester.enterText(find.byKey(const Key('change-level-reason')), 'Trying it');
+    await save(tester);
+
+    await tester.tap(find.byKey(const Key('message-undo')));
+    await tester.pumpAndSettle();
+    expect(find.text('Level change undone.'), findsOneWidget);
+    for (final e in oldLevels.entries) {
+      expect(services.api.students.firstWhere((s) => s.student.id == e.key).student.level, e.value);
+    }
+    expect(services.api.levelChanges.skip(1).every((c) => c.reason == 'Undo'), isTrue);
+  });
+
+  testWidgets('one student: Undo moves them back from the student page (#132)', (tester) async {
+    await openStudent(tester, 13); // Anitha, Level 2
+    await chooseLevel(tester, 'Level 3');
+    await tester.enterText(find.byKey(const Key('change-level-reason')), 'Passed');
+    await save(tester);
+    await tester.tap(find.byKey(const Key('message-undo')));
+    await tester.pumpAndSettle();
+    expect(services.api.levelChanges.last.toLevel, 2);
+    expect(services.api.levelChanges.last.studentIds, [13]);
   });
 }

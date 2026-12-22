@@ -54,6 +54,12 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         level: d.student.level,
       ));
 
+  /// A small heading over a group of fields, as in the redesign (#134).
+  Widget _group(String words) => Padding(
+        padding: const EdgeInsets.only(top: AppSizes.space2, bottom: AppSizes.space3),
+        child: Semantics(header: true, child: Text(words.toUpperCase(), style: AppText.label)),
+      );
+
   Widget _field(String key, String label, TextEditingController c, String field, {TextInputType? type}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSizes.space4),
@@ -79,14 +85,25 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
             return ListView(
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
-                _field('name', "Student's name", _name, 'name'),
+                // As in the redesign (#134): who you are editing, and where the
+                // level is changed, above the fields.
+                Text('Edit ${d.student.name}', style: AppText.title),
+                const SizedBox(height: AppSizes.space1),
+                Text(
+                  '${d.student.levelName}. To change the level, use Change level on '
+                  "${d.student.name.split(' ').first}'s page.",
+                  style: AppText.secondary,
+                ),
+                const SizedBox(height: AppSizes.space3),
+                _group('Student'),
+                _field('name', 'Full name', _name, 'name'),
+                _group('Parents'),
                 _field('father', "Father's name", _father, 'fatherName'),
                 _field('mother', "Mother's name", _mother, 'motherName'),
+                _group('Contact'),
                 _field('phone', 'Parent phone', _phone, 'parentPhone', type: TextInputType.phone),
                 _field('whatsapp', 'WhatsApp', _whatsapp, 'whatsapp', type: TextInputType.phone),
                 _field('email', 'Parent email', _email, 'email', type: TextInputType.emailAddress),
-                Text('${d.student.levelName}. To change the level, use Change level on the student page.',
-                    style: AppText.secondary),
                 if (error != null && error.field == null) ...[
                   const SizedBox(height: AppSizes.space4),
                   Text(error.message, key: const Key('edit-error'), style: AppText.error),
@@ -95,7 +112,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 FilledButton(
                   key: const Key('edit-save'),
                   onPressed: viewModel.save.running ? null : _save,
-                  child: BusyLabel(busy: viewModel.save.running, label: 'Save'),
+                  child: BusyLabel(busy: viewModel.save.running, label: 'Save changes'),
                 ),
               ],
             );

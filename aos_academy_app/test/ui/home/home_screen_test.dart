@@ -20,7 +20,7 @@ void main() {
         findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('home-tile-credits')), matching: find.text('165')),
         findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('home-tile-plan')), matching: find.text('31 Jan 2027')),
+    expect(find.descendant(of: find.byKey(const Key('home-tile-plan')), matching: find.text('ends 31 Jan')),
         findsOneWidget);
     expect(find.byKey(const Key('home-plan-warning')), findsNothing);
     expect(find.byKey(const Key('expired-banner')), findsNothing);

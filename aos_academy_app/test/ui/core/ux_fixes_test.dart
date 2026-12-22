@@ -125,6 +125,7 @@ void main() {
     await tester.tap(find.byKey(const Key('competition-move-apply')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('bulk-move-slot-dialog')), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget, reason: 'slot pickers are bottom sheets (#133)');
     await tester.tap(find.byKey(const Key('bulk-move-to-11')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('competition-move-bar')), findsNothing);

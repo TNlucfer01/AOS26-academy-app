@@ -17,6 +17,7 @@ import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
+import '../../promote/show_quick_promote.dart';
 import '../view_models/assessment_results_viewmodel.dart';
 
 class AssessmentResultsScreen extends StatelessWidget {
@@ -132,6 +133,19 @@ class AssessmentResultsScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(r?.name ?? 'Assessment'),
             actions: [
+              if (r != null && r.levels.any((l) => l.rows.isNotEmpty))
+                // "Share" beside Close in the header, as in the redesign (#135).
+                Semantics(
+                  label: 'Share results with families',
+                  child: HeaderButton(
+                    key: const Key('results-share'),
+                    onPressed: () async {
+                      final opened = await viewModel.share();
+                      if (!opened && context.mounted) showMessage(context, "WhatsApp didn't open. Is it on this phone?");
+                    },
+                    child: const Text('Share'),
+                  ),
+                ),
               if (r != null && r.canClose)
                 HeaderButton(
                   key: const Key('results-close'),
@@ -167,6 +181,24 @@ class AssessmentResultsScreen extends StatelessWidget {
                       ],
                       const SizedBox(height: AppSizes.space3),
                       _SummaryTiles(results: r),
+                      if (r.levels.any((l) => l.rows.isNotEmpty)) ...[
+                        const SizedBox(height: AppSizes.space3),
+                        // Promote those who took it (#136); the dialog lists them.
+                        FilledButton.icon(
+                          key: const Key('results-promote'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.bgBrandMuted,
+                            foregroundColor: Palette.blue700,
+                          ),
+                          onPressed: () => showQuickPromote(context, [
+                            for (final l in r.levels)
+                              for (final row in l.rows)
+                                promoteStudentOf(id: row.studentId, name: row.name, level: l.level, levelName: l.levelName),
+                          ]),
+                          icon: const Icon(Icons.trending_up),
+                          label: const Text('Promote'),
+                        ),
+                      ],
                       if (r.canAddStudents) ...[
                         const SizedBox(height: AppSizes.space3),
                         OutlinedButton(

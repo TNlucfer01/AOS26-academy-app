@@ -13,6 +13,7 @@ import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/plan/plan_repository.dart';
 import '../data/repositories/students/students_repository.dart';
+import '../data/services/external_link_service.dart';
 import '../domain/models/competition.dart';
 import '../domain/models/student_page.dart';
 import '../ui/add_student/view_models/add_student_viewmodel.dart';
@@ -82,6 +83,7 @@ final List<_RouteEntry> _routes = [
       create: (c) => CompetitionResultsViewModel(
         competitionsRepository: c.read<CompetitionsRepository>(),
         competitionId: id,
+        links: c.read<ExternalLinkService>(),
       ),
       builder: (vm) => CompetitionResultsScreen(viewModel: vm),
     ),
@@ -116,6 +118,7 @@ final List<_RouteEntry> _routes = [
       create: (c) => AssessmentResultsViewModel(
         assessmentsRepository: c.read<AssessmentsRepository>(),
         assessmentId: id,
+        links: c.read<ExternalLinkService>(),
       ),
       builder: (vm) => AssessmentResultsScreen(viewModel: vm),
     ),
