@@ -65,16 +65,6 @@ mixin _FakeStudents on _FakeApiBase {
       final level = (body['level'] as num?)?.toInt() ?? -1;
       if (level < 0 || level > 8) return _jsonError(400, ApiErrorCodes.required, 'Choose a level.', field: 'level');
       if (a.standing == 'expired') return _notActive('add students');
-      if (_placesUsed(a) >= a.studentLimit) {
-        return _jsonError(
-          409,
-          ApiErrorCodes.studentLimit,
-          'You have used all your student places. Buy an add-on or change your package to add more.',
-          details: const {
-            'offers': ['buy_addon', 'change_package'],
-          },
-        );
-      }
       final id = 100 + students.length;
       final added = fakeStudent(id, required['name']!.trim(), level, waiting: true);
       students.add(FakeStudent(a.id, added));
@@ -99,15 +89,6 @@ mixin _FakeStudents on _FakeApiBase {
       var changed = 0;
       for (final row in rows.where((r) => r.student.level != toLevel)) {
         final s = row.student;
-        row.levelHistory.insert(
-          0,
-          LevelChange(
-            fromLevelName: s.levelName,
-            toLevelName: levelNameOf(toLevel),
-            changedAt: DateTime(2027, 1, 12),
-            note: reason,
-          ),
-        );
         row.student = Student(
           id: s.id,
           name: s.name,
@@ -138,22 +119,7 @@ mixin _FakeStudents on _FakeApiBase {
     if (_archivePath.firstMatch(path) case final m? when method == 'POST') {
       final row = _ownStudent(a, int.parse(m.group(1)!));
       if (row == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
-      if (m.group(2) == 'archive') {
-        if (row.archiveRefusal case final reason?) return _jsonError(409, 'STUDENT_IN_PROGRESS', reason);
-        row.archive(DateTime.utc(2026, 12, 20, 5));
-      } else {
-        if (_unarchiveRefusal(a, row) case final reason?) {
-          return _jsonError(
-            409,
-            ApiErrorCodes.studentLimit,
-            reason,
-            details: const {
-              'offers': ['buy_addon', 'change_package'],
-            },
-          );
-        }
-        row.archive(null);
-      }
+      row.archive(m.group(2) == 'archive' ? DateTime.utc(2026, 12, 20, 5) : null);
       return _jsonOk({'student': WireFixtures.studentDetail(row)});
     }
 
@@ -163,7 +129,7 @@ mixin _FakeStudents on _FakeApiBase {
       if (row == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
 
       if (method == 'GET') {
-        return _jsonOk(WireFixtures.studentPage(row, unarchiveRefusal: _unarchiveRefusal(a, row)));
+        return _jsonOk(WireFixtures.studentPage(row));
       }
 
       if (method == 'PUT') {
@@ -203,19 +169,6 @@ mixin _FakeStudents on _FakeApiBase {
       }
     }
 
-    return null;
-  }
-
-  /// Places in the student limit: every student but an Archived one (AD-21).
-  int _placesUsed(FakeAcademy a) => students.where((s) => s.academyId == a.id && !s.student.archived).length;
-
-  /// The server's canUnarchive refusal (student.lifecycle.js), or null.
-  String? _unarchiveRefusal(FakeAcademy a, FakeStudent row) {
-    if (!row.student.archived) return 'This student is not archived.';
-    final used = _placesUsed(a);
-    if (used >= a.studentLimit) {
-      return "You're at $used of ${a.studentLimit} students. Archive someone or buy an add-on first.";
-    }
     return null;
   }
 

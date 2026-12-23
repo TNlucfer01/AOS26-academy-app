@@ -29,14 +29,6 @@ class FakeStudent {
   /// When they were archived (#92); null unless Archived.
   DateTime? archivedAt;
 
-  /// The server's canArchive refusal (student.lifecycle.js), or null.
-  String? get archiveRefusal => switch (student.status) {
-        StudentStatus.archived => '${student.name} is already archived.',
-        StudentStatus.waitingApproval =>
-          '${student.name} is waiting for approval. Approve them first, or delete them.',
-        StudentStatus.active => archiveBlockedReason,
-      };
-
   /// Archive (or, with [at] null, unarchive back to Active), as the server does.
   void archive(DateTime? at) {
     archivedAt = at;

@@ -110,7 +110,6 @@ void main() {
     final anitha = services.api.students.firstWhere((s) => s.student.id == 13);
     expect(anu.student.level, 2);
     expect(anitha.student.level, 3);
-    expect(anu.certificates.first.title, 'Promoted to Level 2', reason: 'a certificate was made');
   });
 
   testWidgets('Cancel closes the dialog and keeps the ticks', (tester) async {

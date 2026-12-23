@@ -1,6 +1,7 @@
 // AOS26: widget tests for A-07 Add student and Approve (ticket #9), run
 // against the fake API client (seam 2).
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,7 +104,14 @@ void main() {
   });
 
   testWidgets('at the limit: the reason, with Buy add-on and Change package', (tester) async {
-    services.api.academies.first.studentLimit = 3; // Sri already has 3
+    services.api.refuse(
+      'POST /students',
+      code: ApiErrorCodes.studentLimit,
+      message: 'You have used all your student places. Buy an add-on or change your package to add more.',
+      details: const {
+        'offers': ['buy_addon', 'change_package'],
+      },
+    );
     await openAdd(tester);
     await fill(tester);
     await tester.tap(find.byKey(const Key('add-approve')));
