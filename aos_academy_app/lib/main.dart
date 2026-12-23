@@ -11,7 +11,8 @@ import 'routing/router.dart';
 import 'ui/core/themes/app_theme.dart';
 import 'ui/startup/widgets/auth_gate.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(
     MultiProvider(
       providers: [

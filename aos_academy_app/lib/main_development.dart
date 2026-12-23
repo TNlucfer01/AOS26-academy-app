@@ -10,7 +10,8 @@ import 'config/dependencies.dart';
 import 'config/environment.dart';
 import 'main.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(
     MultiProvider(
       providers: [

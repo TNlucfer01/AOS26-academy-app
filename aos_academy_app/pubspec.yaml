@@ -42,7 +42,6 @@ dependencies:
   url_launcher: ^6.3.1
   # AOS26: dependency injection, as in Flutter's Compass sample app.
   provider: ^6.1.5
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
