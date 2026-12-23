@@ -37,7 +37,7 @@ aos_academy_app/
 
 Rules:
 
-- Views only talk to their view model. View models only talk to repositories. Repositories talk to services, and may subscribe to sibling repositories wired in `config/dependencies.dart` for cross-area refresh (e.g. `HomeRepository` refreshing on student/assessment/competition changes). `PaymentViewModel` runs the `Timer.periodic` polling loop against `CompetitionsRepository.getPayment`, which notifies listeners when a competition payment settles.
+- Views only talk to their view model. View models only talk to repositories. Repositories talk to services, and may subscribe to sibling repositories wired in `config/dependencies.dart` for cross-area refresh (e.g. `HomeRepository` refreshing on student/assessment/competition changes). `PaymentViewModel` runs the `Timer.periodic` polling loop against `PaymentsRepository.getPayment`, which notifies listeners (competitions, plan) when a payment settles.
 - Calls that can fail return `Result<T>` (`Ok` or `Failure`), never throw to the screen.
 - A screen action is a `Command0` or `Command1` on its view model, so running and error states come from the command.
 - Dependencies come from `package:provider` (`config/dependencies.dart`). Widget tests build the app on the fakes in `testing/fakes/services/` (`testing/app.dart`), which is seam 2 from the spec. `FakeApiClient` extends the real `ApiClient` over a JSON-speaking `http.Client` (split into domain `part` files) so every test exercises real URL building, `ApiSession` handling, error envelope parsing, and every model's `fromJson`.

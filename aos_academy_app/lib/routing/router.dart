@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
+import '../data/repositories/payments/payments_repository.dart';
 import '../data/repositories/plan/plan_repository.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../data/services/external_link_service.dart';
@@ -101,7 +102,7 @@ final List<_RouteEntry> _routes = [
   _idRoute<void>(
     Routes.paymentIdIn,
     (context, id) => OwnedViewModel(
-      create: (c) => PaymentViewModel(competitionsRepository: c.read<CompetitionsRepository>(), paymentId: id),
+      create: (c) => PaymentViewModel(paymentsRepository: c.read<PaymentsRepository>(), paymentId: id),
       builder: (vm) => PaymentScreen(viewModel: vm),
     ),
   ),

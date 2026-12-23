@@ -2,6 +2,7 @@
 
 import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
 import 'package:aos_academy_app/data/repositories/competitions/competitions_repository_remote.dart';
+import 'package:aos_academy_app/data/repositories/payments/payments_repository_remote.dart';
 import 'package:aos_academy_app/ui/payment/view_models/payment_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,9 +20,11 @@ void main() {
   test('CompetitionsRepository notifies listeners on payment settlement and PaymentViewModel stops polling', () async {
     final api = FakeApiClient();
     final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final competitions = CompetitionsRepositoryRemote(apiClient: api, links: FakeExternalLinkService());
+    final payments = PaymentsRepositoryRemote(apiClient: api, links: FakeExternalLinkService());
+    final competitions = CompetitionsRepositoryRemote(apiClient: api, paymentsRepository: payments);
     addTearDown(() {
       competitions.dispose();
+      payments.dispose();
       auth.dispose();
     });
     await auth.login(email: api.academies.first.email, password: api.academies.first.password);
@@ -31,7 +34,7 @@ void main() {
     competitions.addListener(() => notified += 1);
 
     final vm = PaymentViewModel(
-      competitionsRepository: competitions,
+      paymentsRepository: payments,
       paymentId: 500,
       every: const Duration(milliseconds: 25),
     );

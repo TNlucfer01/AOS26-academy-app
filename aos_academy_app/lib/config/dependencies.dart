@@ -16,6 +16,8 @@ import '../data/repositories/competitions/competitions_repository.dart';
 import '../data/repositories/competitions/competitions_repository_remote.dart';
 import '../data/repositories/home/home_repository.dart';
 import '../data/repositories/home/home_repository_remote.dart';
+import '../data/repositories/payments/payments_repository.dart';
+import '../data/repositories/payments/payments_repository_remote.dart';
 import '../data/repositories/plan/plan_repository.dart';
 import '../data/repositories/plan/plan_repository_remote.dart';
 import '../data/repositories/students/students_repository.dart';
@@ -43,10 +45,16 @@ List<SingleChildWidget> repositories() => [
       ChangeNotifierProvider<StudentsRepository>(
         create: (context) => StudentsRepositoryRemote(apiClient: context.read<ApiClient>()),
       ),
+      ChangeNotifierProvider<PaymentsRepository>(
+        create: (context) => PaymentsRepositoryRemote(
+          apiClient: context.read<ApiClient>(),
+          links: context.read<ExternalLinkService>(),
+        ),
+      ),
       ChangeNotifierProvider<CompetitionsRepository>(
         create: (context) => CompetitionsRepositoryRemote(
           apiClient: context.read<ApiClient>(),
-          links: context.read<ExternalLinkService>(),
+          paymentsRepository: context.read<PaymentsRepository>(),
         ),
       ),
       ChangeNotifierProvider<AssessmentsRepository>(
@@ -55,8 +63,7 @@ List<SingleChildWidget> repositories() => [
       ChangeNotifierProvider<PlanRepository>(
         create: (context) => PlanRepositoryRemote(
           apiClient: context.read<ApiClient>(),
-          links: context.read<ExternalLinkService>(),
-          competitionsRepository: context.read<CompetitionsRepository>(),
+          paymentsRepository: context.read<PaymentsRepository>(),
           studentsRepository: context.read<StudentsRepository>(),
           assessmentsRepository: context.read<AssessmentsRepository>(),
         ),
