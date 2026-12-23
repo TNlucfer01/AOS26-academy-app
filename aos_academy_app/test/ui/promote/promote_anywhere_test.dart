@@ -1,5 +1,5 @@
-// AOS26: Promote from picked rows on Students and from a results screen
-// (#136), with the same dialog and route as the Promote tab.
+// AOS26: Promote from picked rows on Students (#136), with the same dialog and
+// route as the Promote tab.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,21 +42,5 @@ void main() {
     expect(find.text('2 students promoted.'), findsOneWidget);
     expect(services.api.promotes.single.studentIds, [11, 13]);
     expect(find.byKey(const Key('students-selection')), findsNothing, reason: 'picking ends');
-  });
-
-  testWidgets('a results screen: Promote offers those who took the test', (tester) async {
-    await openTabNamed(tester, 'Assessments');
-    await tester.tap(find.byKey(const Key('assessment-10')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('results-promote')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('promote-dialog')), findsOneWidget);
-
-    await tester.enterText(find.byKey(const Key('promote-reason')), 'Passed');
-    await tester.tap(find.byKey(const Key('promote-confirm')));
-    await tester.pumpAndSettle();
-    expect(services.api.promotes.single.reason, 'Passed');
-    expect(services.api.promotes.single.studentIds, isNotEmpty);
   });
 }

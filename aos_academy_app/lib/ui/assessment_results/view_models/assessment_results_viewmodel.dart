@@ -8,7 +8,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/assessments/assessments_repository.dart';
-import '../../../data/services/external_link_service.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
@@ -20,7 +19,6 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   AssessmentResultsViewModel({
     required AssessmentsRepository assessmentsRepository,
     required this.assessmentId,
-    this._links,
   }) : _assessments = assessmentsRepository {
     load = ScreenLoader<AssessmentResults>(
       () => _assessments.getResults(assessmentId),
@@ -35,33 +33,7 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   }
 
   final AssessmentsRepository _assessments;
-  final ExternalLinkService? _links;
   final int assessmentId;
-
-  /// Share results with families (#135): each level's students with their
-  /// rank and marks as the server words them.
-  String get shareText {
-    final r = results;
-    if (r == null) return '';
-    final lines = ['${r.name} results'];
-    for (final level in r.levels) {
-      if (level.rows.isEmpty) continue;
-      lines
-        ..add('')
-        ..add(level.levelName);
-      for (final row in level.rows) {
-        lines.add('${row.rank == null ? '' : '#${row.rank} '}${row.name}: ${row.marksWords}');
-      }
-    }
-    return lines.join('\n');
-  }
-
-  /// Opens WhatsApp with [shareText] ready. Returns false when it could not.
-  Future<bool> share() async {
-    final links = _links;
-    if (links == null || results == null) return false;
-    return links.open(Uri.https('wa.me', '/', {'text': shareText}));
-  }
 
   late final ScreenLoader<AssessmentResults> load;
 

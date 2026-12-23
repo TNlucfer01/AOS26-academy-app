@@ -87,20 +87,6 @@ class _Body extends StatelessWidget {
             )
           else ...[
             _SummaryRow(summary: data.summary),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space2, AppSizes.space4, AppSizes.space3),
-              child: FilledButton.icon(
-                key: const Key('competition-results-share'),
-                // Light blue, as in the redesign: the list below stays the focus.
-                style: FilledButton.styleFrom(backgroundColor: AppColors.bgBrandMuted, foregroundColor: Palette.blue700),
-                onPressed: () async {
-                  final opened = await viewModel.share();
-                  if (!opened && context.mounted) showMessage(context, "WhatsApp didn't open. Is it on this phone?");
-                },
-                icon: const Icon(Icons.share_outlined),
-                label: const Text('Share results with families'),
-              ),
-            ),
             // The top three are an overview, so they hide while filtering.
             if (viewModel.selectedLevel == null && query.isEmpty) _TopThree(rows: data.results),
             const Divider(),

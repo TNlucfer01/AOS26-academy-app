@@ -343,7 +343,7 @@ Future<void> _approve(BuildContext context, StudentsViewModel viewModel, Student
   if (!context.mounted) return;
   final sendTo = switch (email) {
     null => 'The login will be emailed to the parent email on file.',
-    '' => 'There is no parent email on file, so the login will not be sent. It shows once here for you to share.',
+    '' => 'There is no parent email on file, so the login will not be sent. It shows once here.',
     _ => 'The login will be emailed to $email.',
   };
   final confirmed = await showDialog<bool>(

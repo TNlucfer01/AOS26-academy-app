@@ -1,5 +1,5 @@
-// AOS26: opens the Promote confirm dialog for students picked outside the
-// Promote tab (#136), and says how it went with the usual message.
+// AOS26: opens the Promote confirm dialog for students picked on Students
+// (#136), and says how it went with the usual message.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -14,11 +14,7 @@ import 'widgets/promote_dialog.dart';
 import 'widgets/promote_screen.dart' show promotedWords;
 
 /// Returns how many moved up, or null when closed.
-Future<int?> showQuickPromote(
-  BuildContext context,
-  List<PromoteStudent> students, {
-  String? initialReason,
-}) async {
+Future<int?> showQuickPromote(BuildContext context, List<PromoteStudent> students) async {
   final promoted = await showModalBottomSheet<List<Promoted>>(
     context: context,
     isScrollControlled: true,
@@ -29,7 +25,7 @@ Future<int?> showQuickPromote(
     ),
     builder: (_) => OwnedViewModel<QuickPromoteViewModel>(
       create: (c) => QuickPromoteViewModel(studentsRepository: c.read<StudentsRepository>(), students: students),
-      builder: (vm) => PromoteDialog(viewModel: vm, initialReason: initialReason),
+      builder: (vm) => PromoteDialog(viewModel: vm),
     ),
   );
   if (promoted == null || !context.mounted) return null;
