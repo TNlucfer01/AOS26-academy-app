@@ -43,6 +43,10 @@ Rules:
 - Dependencies come from `package:provider` (`config/dependencies.dart`). Widget tests build the app on the fakes in `testing/fakes/services/` (`testing/app.dart`), which is seam 2 from the spec. `FakeApiClient` extends the real `ApiClient` over a JSON-speaking `http.Client` (split into domain `part` files) so every test exercises real URL building, `ApiSession` handling, error envelope parsing, and every model's `fromJson`.
 - Imports use `package:material_ui` (the app was created after the Material decoupling). Plain logic uses `package:flutter/foundation.dart`.
 
+## Amendment, 23 Dec 2026: no repository interfaces
+
+Each repository is one class, not an abstract interface plus a `Remote` implementation as in Compass. The app has one backend, and tests swap the services underneath (seam 2), so the interface never had a second adapter. Add one back only when a second implementation really exists.
+
 ## What we did not copy
 
 - `go_router`: Compass uses it, but at the time of writing it still built pages with the in-SDK Material library, which mixes badly with `material_ui`. The app uses a small `onGenerateRoute` in `routing/router.dart` instead, and the first screen is chosen by the login state (`ui/startup/widgets/auth_gate.dart`). Revisit once go_router moves to `material_ui`.
@@ -50,4 +54,4 @@ Rules:
 
 ## Consequences
 
-- Every new ticket adds `domain/models/`, a repository (interface + remote), adds handlers to the matching `testing/fakes/services/fake_api_*.dart` part file, then `ui/<feature>/` with a view model and widgets, and tests under the matching `test/` folders.
+- Every new ticket adds `domain/models/`, a repository (one concrete class), adds handlers to the matching `testing/fakes/services/fake_api_*.dart` part file, then `ui/<feature>/` with a view model and widgets, and tests under the matching `test/` folders.

@@ -1,7 +1,6 @@
 // AOS26: verifies authenticated routes are guarded by default and public routes opt out.
 
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
-import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
 import 'package:aos_academy_app/routing/router.dart';
 import 'package:aos_academy_app/routing/routes.dart';
 import 'package:aos_academy_app/ui/startup/widgets/after_login_check.dart';
@@ -16,7 +15,7 @@ import '../../testing/fakes/services/fake_token_storage_service.dart';
 void main() {
   testWidgets('onGenerateRoute guards authenticated routes and leaves forgotPassword public', (tester) async {
     final api = FakeApiClient();
-    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: FakeTokenStorageService());
+    final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
     addTearDown(auth.dispose);
     await auth.login(email: api.academies.first.email, password: api.academies.first.password);
 
