@@ -146,6 +146,8 @@ class RenewOption {
     required this.gstPaise,
     required this.amountPaise,
     required this.credits,
+    this.startsAt,
+    this.endsAt,
   });
 
   final int months;
@@ -155,6 +157,8 @@ class RenewOption {
   /// What the academy pays: price x months + 18% GST.
   final int amountPaise;
   final int credits;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
 
   factory RenewOption.fromJson(Map<String, dynamic> json) => RenewOption(
         months: (json['months'] as num).toInt(),
@@ -162,6 +166,8 @@ class RenewOption {
         gstPaise: (json['gstPaise'] as num).toInt(),
         amountPaise: (json['amountPaise'] as num).toInt(),
         credits: (json['credits'] as num).toInt(),
+        startsAt: json['startsAt'] == null ? null : DateTime.parse(json['startsAt'] as String),
+        endsAt: json['endsAt'] == null ? null : DateTime.parse(json['endsAt'] as String),
       );
 }
 
@@ -173,6 +179,7 @@ class RenewQuote {
     required this.daysLeft,
     required this.creditsLeft,
     this.creditsWarning,
+    this.planEndsAt,
   });
 
   final String packageName;
@@ -184,6 +191,7 @@ class RenewQuote {
 
   /// "Your 340 credits left will end when the new plan starts.", or null.
   final String? creditsWarning;
+  final DateTime? planEndsAt;
 
   factory RenewQuote.fromJson(Map<String, dynamic> json) => RenewQuote(
         packageName: json['packageName'] as String,
@@ -191,6 +199,7 @@ class RenewQuote {
         daysLeft: (json['daysLeft'] as num?)?.toInt() ?? 0,
         creditsLeft: (json['creditsLeft'] as num?)?.toInt() ?? 0,
         creditsWarning: json['creditsWarning'] as String?,
+        planEndsAt: json['planEndsAt'] == null ? null : DateTime.parse(json['planEndsAt'] as String),
       );
 }
 

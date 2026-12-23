@@ -2,6 +2,7 @@
 // against the fake API client (seam 2). The server decides and words every
 // refusal; the app shows the reason as it is.
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,8 +76,9 @@ void main() {
   testWidgets('Unarchive brings them back', (tester) async {
     services.api.students.firstWhere((s) => s.student.id == 13).archive(DateTime.utc(2026, 12, 20, 5));
     await openStudents(tester);
-    await tester.ensureVisible(find.byKey(const Key('students-status-archived')));
-    await tester.tap(find.byKey(const Key('students-status-archived')));
+    await tester.tap(find.byKey(const Key('students-status-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students-status-archived')).last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-13')));
     await tester.pumpAndSettle();
@@ -88,10 +90,18 @@ void main() {
 
   testWidgets('Unarchive at the student limit shows the server reason', (tester) async {
     services.api.students.firstWhere((s) => s.student.id == 13).archive(DateTime.utc(2026, 12, 20, 5));
-    services.api.academies.first.studentLimit = 2; // Anu and Kavin hold both places
+    services.api.refuse(
+      'POST /students/13/unarchive',
+      code: ApiErrorCodes.studentLimit,
+      message: "You're at 2 of 2 students. Archive someone or buy an add-on first.",
+      details: const {
+        'offers': ['buy_addon', 'change_package'],
+      },
+    );
     await openStudents(tester);
-    await tester.ensureVisible(find.byKey(const Key('students-status-archived')));
-    await tester.tap(find.byKey(const Key('students-status-archived')));
+    await tester.tap(find.byKey(const Key('students-status-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students-status-archived')).last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-13')));
     await tester.pumpAndSettle();
@@ -124,10 +134,11 @@ void main() {
     services.api.students.firstWhere((s) => s.student.id == 13).archive(DateTime.utc(2026, 12, 20, 5));
     await openStudents(tester);
     expect(find.byKey(const Key('student-13')), findsNothing);
+    await tester.tap(find.byKey(const Key('students-status-dropdown')));
+    await tester.pumpAndSettle();
     expect(find.text('Archived 1'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('students-status-archived')));
-    await tester.tap(find.byKey(const Key('students-status-archived')));
+    await tester.tap(find.byKey(const Key('students-status-archived')).last);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('student-13')), findsOneWidget);
     expect(find.byKey(const Key('student-11')), findsNothing);

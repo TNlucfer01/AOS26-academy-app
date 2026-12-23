@@ -28,6 +28,12 @@ void main() {
     expect(find.text('Arun'), findsNothing, reason: "another academy's student");
   });
 
+  testWidgets('rows are names only, with no arrow (design, owner review 22 Dec 2026)', (tester) async {
+    await openStudents(tester);
+    expect(find.descendant(of: find.byKey(const Key('student-11')), matching: find.byIcon(Icons.chevron_right)),
+        findsNothing);
+  });
+
   testWidgets('search waits for typing to pause, then asks the server', (tester) async {
     await openStudents(tester);
     final asked = services.api.studentQueries.length;
@@ -40,13 +46,13 @@ void main() {
     expect(find.text('Kavin'), findsNothing);
   });
 
-  testWidgets("level and status chips filter; status words are the server's", (tester) async {
+  testWidgets("level and status dropdowns filter; status words are the server's", (tester) async {
     await openStudents(tester);
-    expect(find.widgetWithText(FilterChip, 'Waiting approval 1'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('students-status-dropdown')));
+    await tester.pumpAndSettle();
+    expect(find.text('Waiting approval 1'), findsOneWidget);
 
-    // Status first: its chips lead the row. The level chips come after and may
-    // start off screen now that the status chips carry counts.
-    await tester.tap(find.byKey(const Key('students-status-active')));
+    await tester.tap(find.byKey(const Key('students-status-active')).last);
     await tester.pumpAndSettle();
     expect(find.text('Kavin'), findsNothing);
     expect(find.text('Anu'), findsOneWidget);
@@ -67,17 +73,19 @@ void main() {
     expect(find.text('Anu'), findsOneWidget);
   });
 
-  testWidgets('the title and status chips count the whole academy, whatever the filters (A-07)', (tester) async {
+  testWidgets('the title and status dropdown count the whole academy, whatever the filters (A-07)', (tester) async {
     await openStudents(tester);
     expect(find.text('Students (3)'), findsOneWidget, reason: "Sri Abacus's own students only");
-    expect(find.widgetWithText(FilterChip, 'Waiting approval 1'), findsOneWidget);
-    expect(find.widgetWithText(FilterChip, 'Active 2'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('students-status-active')));
+    await tester.tap(find.byKey(const Key('students-status-dropdown')));
+    await tester.pumpAndSettle();
+    expect(find.text('Waiting approval 1'), findsOneWidget);
+    expect(find.text('Active 2'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('students-status-active')).last);
     await tester.pumpAndSettle();
     expect(find.text('Kavin'), findsNothing, reason: 'the list is narrowed');
     expect(find.text('Students (3)'), findsOneWidget, reason: 'the counts stay put');
-    expect(find.widgetWithText(FilterChip, 'Waiting approval 1'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
     await tester.pumpAndSettle();

@@ -9,17 +9,12 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 import '../data/repositories/assessments/assessments_repository.dart';
-import '../data/repositories/assessments/assessments_repository_remote.dart';
 import '../data/repositories/auth/auth_repository.dart';
-import '../data/repositories/auth/auth_repository_remote.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
-import '../data/repositories/competitions/competitions_repository_remote.dart';
 import '../data/repositories/home/home_repository.dart';
-import '../data/repositories/home/home_repository_remote.dart';
+import '../data/repositories/payments/payments_repository.dart';
 import '../data/repositories/plan/plan_repository.dart';
-import '../data/repositories/plan/plan_repository_remote.dart';
 import '../data/repositories/students/students_repository.dart';
-import '../data/repositories/students/students_repository_remote.dart';
 import '../data/services/api/api_client.dart';
 import '../data/services/external_link_service.dart';
 import '../data/services/token_storage_service.dart';
@@ -34,35 +29,40 @@ List<SingleChildWidget> remoteServices({required String apiBaseUrl}) => [
 /// Repositories, built from whichever services are provided above them.
 List<SingleChildWidget> repositories() => [
       ChangeNotifierProvider<AuthRepository>(
-        create: (context) => AuthRepositoryRemote(
+        create: (context) => AuthRepository(
           apiClient: context.read<ApiClient>(),
           tokenStorage: context.read<TokenStorageService>(),
           links: context.read<ExternalLinkService>(),
         )..start(),
       ),
       ChangeNotifierProvider<StudentsRepository>(
-        create: (context) => StudentsRepositoryRemote(apiClient: context.read<ApiClient>()),
+        create: (context) => StudentsRepository(apiClient: context.read<ApiClient>()),
       ),
-      ChangeNotifierProvider<CompetitionsRepository>(
-        create: (context) => CompetitionsRepositoryRemote(
+      ChangeNotifierProvider<PaymentsRepository>(
+        create: (context) => PaymentsRepository(
           apiClient: context.read<ApiClient>(),
           links: context.read<ExternalLinkService>(),
         ),
       ),
+      ChangeNotifierProvider<CompetitionsRepository>(
+        create: (context) => CompetitionsRepository(
+          apiClient: context.read<ApiClient>(),
+          paymentsRepository: context.read<PaymentsRepository>(),
+        ),
+      ),
       ChangeNotifierProvider<AssessmentsRepository>(
-        create: (context) => AssessmentsRepositoryRemote(apiClient: context.read<ApiClient>()),
+        create: (context) => AssessmentsRepository(apiClient: context.read<ApiClient>()),
       ),
       ChangeNotifierProvider<PlanRepository>(
-        create: (context) => PlanRepositoryRemote(
+        create: (context) => PlanRepository(
           apiClient: context.read<ApiClient>(),
-          links: context.read<ExternalLinkService>(),
-          competitionsRepository: context.read<CompetitionsRepository>(),
+          paymentsRepository: context.read<PaymentsRepository>(),
           studentsRepository: context.read<StudentsRepository>(),
           assessmentsRepository: context.read<AssessmentsRepository>(),
         ),
       ),
       ChangeNotifierProvider<HomeRepository>(
-        create: (context) => HomeRepositoryRemote(
+        create: (context) => HomeRepository(
           apiClient: context.read<ApiClient>(),
           authRepository: context.read<AuthRepository>(),
           studentsRepository: context.read<StudentsRepository>(),

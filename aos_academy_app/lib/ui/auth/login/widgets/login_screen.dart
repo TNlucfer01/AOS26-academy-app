@@ -135,6 +135,27 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: viewModel.login.running ? null : _logIn,
                           child: BusyLabel(busy: viewModel.login.running, label: 'Log in'),
                         ),
+                        if (viewModel.helpWhatsappLink != null) ...[
+                          const SizedBox(height: AppSizes.space6),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 4,
+                            children: [
+                              const Text('Trouble logging in?', style: AppText.secondary),
+                              TextButton(
+                                key: const Key('login-help-whatsapp'),
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(0, 32),
+                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: viewModel.openHelpWhatsapp,
+                                child: const Text('WhatsApp Markitech'),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   );

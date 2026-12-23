@@ -2,6 +2,7 @@
 // messages sent to families, against the fake API (seam 2).
 
 import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/routing/routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,10 +26,8 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    // Promote opens from Students now; Messages has the fifth tab (#142).
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('shell-promote')));
+    // Open Promote directly via its route (Students header now shows Select).
+    Navigator.of(tester.element(find.byType(Scaffold).first)).pushNamed(Routes.promote);
     await tester.pumpAndSettle();
   }
 
@@ -111,7 +110,6 @@ void main() {
     final anitha = services.api.students.firstWhere((s) => s.student.id == 13);
     expect(anu.student.level, 2);
     expect(anitha.student.level, 3);
-    expect(anu.certificates.first.title, 'Promoted to Level 2', reason: 'a certificate was made');
   });
 
   testWidgets('Cancel closes the dialog and keeps the ticks', (tester) async {

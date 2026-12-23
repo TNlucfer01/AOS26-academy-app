@@ -128,7 +128,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('assessment-10')));
     await tester.pumpAndSettle();
-    expect(find.text('7/10  10:00'), findsOneWidget);
+    expect(find.text('7/10'), findsOneWidget);
     expect(find.text('Not taken yet (1)'), findsNothing);
   });
 }

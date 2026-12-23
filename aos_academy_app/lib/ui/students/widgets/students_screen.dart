@@ -4,12 +4,12 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/promotion_candidate.dart';
 import '../../../domain/models/student.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
-import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/list_row.dart';
 import '../../core/ui/login_once_view.dart';
@@ -45,7 +45,7 @@ class StudentsScreen extends StatelessWidget {
               delay: Duration.zero,
               onChanged: viewModel.search,
             ),
-          _Chips(viewModel: viewModel),
+          _Filters(viewModel: viewModel),
           const Divider(),
           if (viewModel.loaded && !viewModel.load.running && viewModel.loadError != null)
             RefreshErrorBanner(
@@ -99,7 +99,7 @@ class _SelectionBar extends StatelessWidget {
               minimumSize: const Size(0, AppSizes.buttonHeight),
               padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
             ),
-            onPressed: () => _promote(context, viewModel),
+            onPressed: count == 0 ? null : () => _promote(context, viewModel),
             child: const Text('Promote'),
           ),
           const SizedBox(width: AppSizes.space2),
@@ -109,7 +109,7 @@ class _SelectionBar extends StatelessWidget {
               minimumSize: const Size(0, AppSizes.buttonHeight),
               padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
             ),
-            onPressed: () => _changeLevel(context, viewModel),
+            onPressed: count == 0 ? null : () => _changeLevel(context, viewModel),
             child: const Text('Change level'),
           ),
         ],
@@ -122,7 +122,13 @@ Future<void> _promote(BuildContext context, StudentsViewModel viewModel) async {
   final picked = [
     for (final s in viewModel.students)
       if (viewModel.selected.contains(s.id))
-        promoteStudentOf(id: s.id, name: s.name, level: s.level, levelName: s.levelName),
+        promotionCandidate(
+          id: s.id,
+          name: s.name,
+          level: s.level,
+          levelName: s.levelName,
+          active: s.status == StudentStatus.active,
+        ),
   ];
   final moved = await showQuickPromote(context, picked);
   if (moved != null && context.mounted) viewModel.clearSelection();
@@ -139,31 +145,118 @@ Future<void> _changeLevel(BuildContext context, StudentsViewModel viewModel) asy
   showLevelChanged(context, changed, before);
 }
 
-class _Chips extends StatelessWidget {
-  const _Chips({required this.viewModel});
+class _Filters extends StatelessWidget {
+  const _Filters({required this.viewModel});
 
   final StudentsViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
     final f = viewModel.filter;
-    return LevelChipBar(
-      choices: viewModel.levelChoices,
-      selected: f.level,
-      keyPrefix: 'students-level',
-      onSelected: viewModel.chooseLevel,
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
-      leading: [
-        for (final choice in viewModel.statusChoices) ...[
-          FilterChip(
-            key: Key('students-status-${choice.value}'),
-            label: Text(statusChipWords(choice)),
-            selected: f.status == choice.value,
-            onSelected: (_) => viewModel.chooseStatus(choice.value),
+    final pickedLevel = viewModel.levelChoices.where((c) => c.value == f.level).firstOrNull;
+    final levelLabel = pickedLevel == null
+        ? (viewModel.allCount == null ? 'All levels' : 'All levels · ${viewModel.allCount}')
+        : (pickedLevel.count == null ? pickedLevel.words : '${pickedLevel.words} · ${pickedLevel.count}');
+    final pickedStatus = viewModel.statusChoices.where((c) => c.value == f.status).firstOrNull;
+    final statusLabel = pickedStatus == null ? 'All students' : statusChipWords(pickedStatus);
+
+    Widget dropdownButton({
+      required Key key,
+      required String label,
+      required List<PopupMenuEntry<Object?>> items,
+      required void Function(Object?) onPick,
+    }) =>
+        PopupMenuButton<Object?>(
+          key: key,
+          onSelected: onPick,
+          itemBuilder: (_) => items,
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
+            decoration: BoxDecoration(
+              color: AppColors.bgSurface,
+              border: Border.all(color: Palette.slate300),
+              borderRadius: BorderRadius.circular(AppSizes.radius),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.secondary.copyWith(fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Icon(Icons.expand_more, size: 18, color: AppColors.textSecondary),
+              ],
+            ),
           ),
-          const SizedBox(width: AppSizes.space2),
-        ],
-      ],
+        );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space3),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+          spacing: AppSizes.space2,
+          runSpacing: AppSizes.space2,
+          children: [
+            dropdownButton(
+              key: const Key('students-level-dropdown'),
+              label: levelLabel,
+              items: [
+                const PopupMenuItem<Object?>(
+                  key: Key('students-level-menu-all'),
+                  value: -1,
+                  child: Text('All levels'),
+                ),
+                for (final c in viewModel.levelChoices)
+                  PopupMenuItem<Object?>(
+                    key: Key('students-level-menu-${c.value}'),
+                    value: c.value,
+                    child: Text(c.label),
+                  ),
+              ],
+              onPick: (v) {
+                final picked = v as int?;
+                if (picked == -1) {
+                  if (f.level != null) viewModel.chooseLevel(f.level);
+                } else {
+                  viewModel.chooseLevel(picked);
+                }
+              },
+            ),
+            dropdownButton(
+              key: const Key('students-status-dropdown'),
+              label: statusLabel,
+              items: [
+                const PopupMenuItem<Object?>(
+                  key: Key('students-status-all'),
+                  value: '',
+                  child: Text('All students'),
+                ),
+                for (final choice in viewModel.statusChoices)
+                  PopupMenuItem<Object?>(
+                    key: Key('students-status-${choice.value}'),
+                    value: choice.value,
+                    child: Text(statusChipWords(choice)),
+                  ),
+              ],
+              onPick: (v) {
+                final picked = v as String?;
+                if (picked == '') {
+                  if (f.status != null) viewModel.chooseStatus(f.status);
+                } else {
+                  viewModel.chooseStatus(picked);
+                }
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

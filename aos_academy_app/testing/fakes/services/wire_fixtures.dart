@@ -188,9 +188,7 @@ abstract final class WireFixtures {
   static Map<String, dynamic> decision(String? refusal, {String code = 'REFUSED'}) =>
       refusal == null ? {'ok': true} : {'ok': false, 'code': code, 'reason': refusal};
 
-  /// [unarchiveRefusal] is the server's canUnarchive reason (it needs the
-  /// academy's limit), or null when they may come back.
-  static Map<String, dynamic> studentPage(FakeStudent row, {String? unarchiveRefusal}) => {
+  static Map<String, dynamic> studentPage(FakeStudent row) => {
         'student': studentDetail(row),
         'results': [
           for (final r in row.results)
@@ -228,8 +226,8 @@ abstract final class WireFixtures {
             },
         ],
         'canDelete': {'ok': row.deleteBlockedReason == null, 'reason': row.deleteBlockedReason},
-        'canArchive': decision(row.archiveRefusal),
-        'canUnarchive': decision(unarchiveRefusal),
+        'canArchive': decision(row.archiveBlockedReason),
+        'canUnarchive': decision(null),
       };
 
   // ---- Competitions & Payments ---------------------------------------------
@@ -239,6 +237,8 @@ abstract final class WireFixtures {
     required int seatsLeft,
     required int myCount,
     required int myPaidCount,
+    int? mySatCount,
+    Map<String, dynamic>? myBest,
   }) =>
       {
         'id': c.id,
@@ -255,6 +255,13 @@ abstract final class WireFixtures {
         'canRegister': c.status == CompetitionStatus.registrationOpen,
         'myCount': myCount,
         'myPaidCount': myPaidCount,
+        // The card's extra line, as the server sends it (AOS26 server #133).
+        'registrationClosesAt':
+            c.status == CompetitionStatus.registrationOpen ? c.examOpensAt.toUtc().toIso8601String() : null,
+        'resultsDueAt':
+            c.status == CompetitionStatus.resultsReleased ? null : c.resultsDueAt?.toUtc().toIso8601String(),
+        'mySatCount': mySatCount ?? 0,
+        'myBest': c.status == CompetitionStatus.resultsReleased ? myBest : null,
       };
 
   static Map<String, dynamic> registration(FakeRegistration r) => {
@@ -465,6 +472,9 @@ abstract final class WireFixtures {
               'studentId': s.id,
               'name': s.name,
               'rollNo': s.rollNo,
+              'score': t.results[s.id]!.score,
+              'outOf': t.results[s.id]!.outOf,
+              'archived': s.status == StudentStatus.archived,
               'marksWords': '${t.results[s.id]!.score}/${t.results[s.id]!.outOf}',
               'timeTakenSeconds': t.results[s.id]!.seconds,
             },

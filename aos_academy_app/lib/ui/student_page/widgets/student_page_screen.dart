@@ -83,7 +83,7 @@ class StudentPageScreen extends StatelessWidget {
                         onEdit: () => Navigator.of(context).pushNamed(Routes.editStudent, arguments: page.detail),
                       ),
                       const SizedBox(height: AppSizes.space3),
-                      _SummaryTiles(results: page.results),
+                      _SummaryTiles(page: page),
                       const SizedBox(height: AppSizes.space3),
                       _Sections(page: page, viewModel: viewModel),
                       const SizedBox(height: AppSizes.space8),
@@ -169,31 +169,20 @@ class _HeaderCard extends StatelessWidget {
 
 /// 4 tiles (A-09): tests taken, average marks, average accuracy, last test.
 class _SummaryTiles extends StatelessWidget {
-  const _SummaryTiles({required this.results});
+  const _SummaryTiles({required this.page});
 
-  final List<StudentResult> results;
-
-  String _avgMarks() {
-    final scored = [for (final r in results) if (r.score != null && r.outOf > 0) r];
-    if (scored.isEmpty) return '—';
-    final avgScore = scored.map((r) => r.score!).reduce((a, b) => a + b) / scored.length;
-    // One number, as in the design ("42.5 avg").
-    return formatNumber(avgScore);
-  }
-
-  String _avgAccuracy() {
-    final accs = [for (final r in results) if (r.accuracyPercent != null) r.accuracyPercent!];
-    if (accs.isEmpty) return '—';
-    final avg = accs.reduce((a, b) => a + b) / accs.length;
-    return '${formatNumber(avg)}%';
-  }
+  final StudentPage page;
 
   @override
   Widget build(BuildContext context) {
+    final results = page.results;
+    final score = page.averageScore;
+    final accuracy = page.averageAccuracy;
     final tiles = [
       ('${results.length}', 'tests'),
-      (_avgMarks(), 'avg'),
-      (_avgAccuracy(), 'acc.'),
+      // One number, as in the design ("42.5 avg").
+      (score == null ? '—' : formatNumber(score), 'avg'),
+      (accuracy == null ? '—' : '${formatNumber(accuracy)}%', 'acc.'),
       (results.isEmpty ? '—' : formatMonth(results.last.takenAt), 'last'),
     ];
     return StatTileRow(
@@ -254,34 +243,28 @@ class _TestsList extends StatelessWidget {
 /// Level history (A-09): promotions with date and certificate, plus any
 /// competition certificates.
 class _LevelHistoryList extends StatelessWidget {
-  const _LevelHistoryList({required this.levelHistory, required this.certificates});
+  const _LevelHistoryList({required this.page});
 
-  final List<LevelChange> levelHistory;
-  final List<StudentCertificate> certificates;
+  final StudentPage page;
 
   @override
   Widget build(BuildContext context) {
-    final promoCertIds = <int>{};
     final rows = <Widget>[];
 
-    for (final h in levelHistory) {
-      final cert = certificates
-          .where((c) => !promoCertIds.contains(c.id) && c.title == 'Promoted to ${h.toLevelName}')
-          .firstOrNull;
-      if (cert != null) promoCertIds.add(cert.id);
+    for (final (:change, :certificate) in page.levelChanges) {
       rows.add(
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Icon(
-            cert != null ? Icons.workspace_premium_outlined : Icons.trending_up,
-            color: cert != null ? AppColors.textAccent : AppColors.textBrand,
+            certificate != null ? Icons.workspace_premium_outlined : Icons.trending_up,
+            color: certificate != null ? AppColors.textAccent : AppColors.textBrand,
           ),
-          title: Text('${h.fromLevelName} > ${h.toLevelName}', style: AppText.label),
+          title: Text('${change.fromLevelName} > ${change.toLevelName}', style: AppText.label),
           subtitle: Text(
             [
-              formatDay(h.changedAt),
-              if (h.note != null && h.note!.isNotEmpty) h.note!,
-              if (cert != null) 'Certificate',
+              formatDay(change.changedAt),
+              if (change.note != null && change.note!.isNotEmpty) change.note!,
+              if (certificate != null) 'Certificate',
             ].join(' · '),
             style: AppText.secondary,
           ),
@@ -289,8 +272,7 @@ class _LevelHistoryList extends StatelessWidget {
       );
     }
 
-    for (final c in certificates) {
-      if (promoCertIds.contains(c.id)) continue;
+    for (final c in page.otherCertificates) {
       rows.add(
         ListTile(
           key: Key('certificate-${c.id}'),
@@ -568,7 +550,7 @@ class _SectionsState extends State<_Sections> {
             if (page.results.isNotEmpty) AppCard(child: GrowthGraph(results: page.results)),
             if (page.levelHistory.isNotEmpty || page.certificates.isNotEmpty) ...[
               const SectionTitle('Level history'),
-              _LevelHistoryList(levelHistory: page.levelHistory, certificates: page.certificates),
+              _LevelHistoryList(page: page),
             ],
             if (page.results.isEmpty && page.levelHistory.isEmpty && page.certificates.isEmpty)
               const Text('No growth to show yet.', key: Key('student-no-growth'), style: AppText.secondary),

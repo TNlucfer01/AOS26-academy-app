@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../themes/app_theme.dart';
 
 /// Below this width the button keeps to its icon.
-const listFabNarrowWidth = 400.0;
+const listFabNarrowWidth = 340.0;
 
 /// A floating button's own height before the person's text size.
 const _fabHeight = 56.0;

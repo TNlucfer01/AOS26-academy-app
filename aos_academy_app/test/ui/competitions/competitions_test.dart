@@ -32,13 +32,27 @@ void main() {
     expect(find.byKey(const Key('competition-3')), findsOneWidget, reason: 'Sri Abacus has Anu in the Autumn Cup');
     expect(find.byKey(const Key('competition-4')), findsNothing, reason: 'only another academy is in the Winter Cup');
 
-    expect(find.text('20 Jan 2027 · ₹150 per student'), findsWidgets);
-    expect(find.text('7 seats left'), findsOneWidget);
-    expect(find.text('20 Jan 2027 · Free'), findsOneWidget);
-    expect(find.text('3 seats left'), findsOneWidget);
+    expect(find.text('₹150 per student · 7 seats left'), findsOneWidget);
+    expect(find.text('Free · 3 seats left'), findsOneWidget);
     expect(find.text('2 of your students, 1 not paid'), findsOneWidget);
     expect(find.text('Registration'), findsNWidgets(2));
     expect(find.text('Results out'), findsOneWidget);
+    expect(find.text('Register students'), findsNWidgets(2));
+  });
+
+  testWidgets('each card ends with its line: registration closes, results come by, or how your students did',
+      (tester) async {
+    // Sri Abacus also has Anu in the Winter Cup, marked and waiting for results.
+    services.api.registrations.add(
+      FakeRegistration(id: 9, competitionId: 4, academyId: 1, studentId: 11, studentName: 'Anu', level: 1, paid: true),
+    );
+    await openCompetitions(tester);
+
+    expect(find.byKey(const Key('competition-note-1')), findsOneWidget);
+    expect(find.text('Registration closes 20 Jan, 9 am'), findsNWidgets(2), reason: 'both open cups open at 9');
+    expect(find.text('1 of your students sat'), findsOneWidget, reason: 'Anu sat the Autumn Cup');
+    expect(find.text('Best: Anu, rank 1'), findsOneWidget);
+    expect(find.text('Results come by 30 Jan'), findsOneWidget, reason: 'the Winter Cup is marked');
   });
 
   group('roomy rows (#114, owner review 21 Dec 2026)', () {
@@ -64,13 +78,9 @@ void main() {
         expect(tester.widget<Text>(name).maxLines, 2, reason: 'two lines at most, then an ellipsis');
         final status = find.byKey(const Key('competition-status-9'));
         expect(tester.getTopLeft(status).dy, lessThan(tester.getBottomLeft(name).dy), reason: 'beside the name');
-        final when = find.descendant(of: row, matching: find.text('20 Jan 2027 · ₹150 per student'));
-        final seats = find.descendant(of: row, matching: find.textContaining('seats left'));
-        expect(tester.getTopLeft(seats).dy, greaterThanOrEqualTo(tester.getBottomLeft(when).dy));
-        if (width >= 480) {
-          // "10 seats left" is surely one line; the date and fee match it.
-          expect(tester.getSize(when).height, tester.getSize(seats).height, reason: 'the date and fee keep to one line');
-        }
+        final cost = find.descendant(of: row, matching: find.textContaining('₹150 per student · '));
+        expect(cost, findsOneWidget);
+        expect(find.descendant(of: row, matching: find.text('Register students')), findsOneWidget);
       });
     }
   });

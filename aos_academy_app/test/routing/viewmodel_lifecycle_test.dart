@@ -2,6 +2,7 @@
 // view models when their screen is popped or the academy logs out.
 
 import 'package:aos_academy_app/data/repositories/competitions/competitions_repository.dart';
+import 'package:aos_academy_app/data/repositories/payments/payments_repository.dart';
 import 'package:aos_academy_app/data/repositories/students/students_repository.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
 import 'package:aos_academy_app/domain/models/payment.dart';
@@ -95,7 +96,7 @@ void main() {
 
     await competitions.pay(1, [2]); // creates payment 500
     api.settlePayment(500);
-    await competitions.getPayment(500);
+    await shell.read<PaymentsRepository>().getPayment(500);
     await tester.pumpAndSettle();
     expect(api.getCompetitionEntriesCalls, 1, reason: 'the popped CompetitionViewModel must be disposed');
   });
