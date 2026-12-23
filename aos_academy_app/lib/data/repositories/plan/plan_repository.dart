@@ -48,7 +48,7 @@ class PlanRepository extends ChangeNotifier with NotifyOnOk {
   /// Opens the renewal and its payment link over the app (#23). The Waiting
   /// / Paid screen follows the payment.
   Future<Result<PayLink>> renewAndOpen({required int months, required int expectedAmountPaise}) =>
-      notifyOnOk(_openLink(_api.renew(months: months, expectedAmountPaise: expectedAmountPaise)));
+      notifyOnOk(_payments.openLinkOf(_api.renew(months: months, expectedAmountPaise: expectedAmountPaise)));
 
   /// Packages with the Quote to change now (#24).
   Future<Result<PackageChoices>> getPackageChoices() => _api.getPackageChoices();
@@ -56,37 +56,14 @@ class PlanRepository extends ChangeNotifier with NotifyOnOk {
   /// Changes package now (#24). With something to pay, the payment link
   /// opens over the app; with nothing to pay, it is applied at once.
   Future<Result<PackageChange>> changePackageAndOpen({required int packageId, required int expectedAmountPaise}) =>
-      notifyOnOk(_openChange(_api.changePackage(packageId: packageId, expectedAmountPaise: expectedAmountPaise)));
+      notifyOnOk(_payments.openLinkOf(_api.changePackage(packageId: packageId, expectedAmountPaise: expectedAmountPaise)));
 
   /// Add-ons on offer (#24).
   Future<Result<List<AddonChoice>>> getAddons() => _api.getAddons();
 
   /// Buys an add-on (#24): its payment link opens over the app.
   Future<Result<PayLink>> buyAddonAndOpen({required int addonId, required int expectedAmountPaise}) =>
-      notifyOnOk(_openLink(_api.buyAddon(addonId: addonId, expectedAmountPaise: expectedAmountPaise)));
-
-  /// A package change with something to pay opens its link; one applied at once has none.
-  Future<Result<PackageChange>> _openChange(Future<Result<PackageChange>> call) async {
-    final result = await call;
-    if (result case Ok(:final value)) {
-      final url = value.url;
-      if (url != null) {
-        final opened = await _payments.openLink(value.paymentId, url);
-        if (opened case Failure(:final error)) return Result.failure(error);
-      }
-    }
-    return result;
-  }
-
-  /// Opens the payment link over the app once the server has made it.
-  Future<Result<PayLink>> _openLink(Future<Result<PayLink>> call) async {
-    final result = await call;
-    if (result case Ok(:final value)) {
-      final opened = await _payments.openLink(value.paymentId, value.url);
-      if (opened case Failure(:final error)) return Result.failure(error);
-    }
-    return result;
-  }
+      notifyOnOk(_payments.openLinkOf(_api.buyAddon(addonId: addonId, expectedAmountPaise: expectedAmountPaise)));
 
   @override
   void dispose() {

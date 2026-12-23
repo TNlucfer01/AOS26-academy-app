@@ -1,11 +1,19 @@
 // AOS26: a payment as the Academy app follows it (ticket #15, A-17; plan
 // payments use the same screen later).
 
+/// An answer that made a payment, with its link when there is something to pay.
+abstract interface class HasPayLink {
+  int get paymentId;
+  Uri? get url;
+}
+
 /// The Razorpay link the server opened for a payment.
-class PayLink {
+class PayLink implements HasPayLink {
   const PayLink({required this.paymentId, required this.url, required this.amountPaise});
 
+  @override
   final int paymentId;
+  @override
   final Uri url;
   final int amountPaise;
 

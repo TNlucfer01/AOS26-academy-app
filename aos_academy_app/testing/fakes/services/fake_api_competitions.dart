@@ -22,9 +22,6 @@ mixin _FakeCompetitions on _FakeApiBase {
   final Map<int, ({int academyId, int? competitionId, List<int> registrationIds, int amountPaise, PaymentState state})>
       payments = {};
 
-  /// Set to make Pay answer like a server with no Razorpay keys.
-  bool razorpayReady = true;
-
   /// What Razorpay's webhook does: the payment and its entries become paid.
   void settlePayment(int id, {PaymentState state = PaymentState.paid}) {
     final p = payments[id]!;
@@ -69,8 +66,6 @@ mixin _FakeCompetitions on _FakeApiBase {
             },
     );
   }
-
-  http.Response _closed(String words) => _jsonError(409, ApiErrorCodes.closed, 'Registration has closed, so $words.');
 
   http.Response? _routeCompetitions(String method, String path, Map<String, dynamic> body, FakeAcademy a) {
     if (method == 'GET' && path == '/competitions') {
@@ -150,20 +145,6 @@ mixin _FakeCompetitions on _FakeApiBase {
             (studentId: (e['studentId'] as num).toInt(), slot: (e['slot'] as num).toInt()),
         ];
         registerCalls.add((competitionId: competitionId, entries: entries));
-        if (c.status != CompetitionStatus.registrationOpen) {
-          return _jsonError(409, ApiErrorCodes.notOpen, 'Registration is not open for this competition.');
-        }
-        final left = c.seats - registrations.where((r) => r.competitionId == c.id).length;
-        if (entries.length > left) {
-          return _jsonError(
-            409,
-            ApiErrorCodes.seatsFull,
-            left == 0
-                ? 'No seats are left in this competition.'
-                : 'Only ${left == 1 ? '1 seat' : '$left seats'} left. Untick some students to register the rest.',
-            details: {'seatsLeft': left},
-          );
-        }
         final createdIds = <int>[];
         for (final e in entries) {
           final s = students.firstWhere((s) => s.academyId == a.id && s.student.id == e.studentId);
@@ -216,16 +197,8 @@ mixin _FakeCompetitions on _FakeApiBase {
       final competitionId = int.parse(m.group(1)!);
       final c = competitions.where((x) => x.id == competitionId).firstOrNull;
       if (c == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such competition.');
-      if (c.status != CompetitionStatus.registrationOpen) return _closed('entries can no longer be paid for');
-      if (!razorpayReady) return _jsonError(503, ApiErrorCodes.razorpayNotSetUp, 'Online payment is not set up.');
       final registrationIds =
           ((body['registrationIds'] as List?) ?? const []).cast<num>().map((n) => n.toInt()).toList();
-      final own = registrations.where(
-        (r) => r.competitionId == c.id && r.academyId == a.id && !r.paid && registrationIds.contains(r.id),
-      );
-      if (own.length != registrationIds.toSet().length) {
-        return _jsonError(409, ApiErrorCodes.invalidRegistrations, 'Some registrations are already paid or invalid.');
-      }
       final id = 500 + payments.length;
       final amount = c.feePerStudentPaise * registrationIds.length;
       payments[id] = (
@@ -262,18 +235,11 @@ mixin _FakeCompetitions on _FakeApiBase {
       if (c == null || r == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such registration.');
 
       if (method == 'PUT') {
-        if (c.status != CompetitionStatus.registrationOpen) return _closed("the slot can't be changed now");
-        final slot = (body['slot'] as num?)?.toInt() ?? -1;
-        if (slot < c.fromHour || slot >= c.toHour) {
-          return _jsonError(400, ApiErrorCodes.invalidSlot, 'Choose a valid exam slot.', field: 'slot');
-        }
-        r.slot = slot;
+        r.slot = (body['slot'] as num).toInt();
         return _jsonOk(const {});
       }
 
       if (method == 'DELETE') {
-        if (c.status != CompetitionStatus.registrationOpen) return _closed("entries can't be withdrawn now");
-        if (r.paid) return _jsonError(409, ApiErrorCodes.alreadyPaid, 'Paid registrations cannot be withdrawn.');
         registrations.remove(r);
         return _jsonOk(const {});
       }

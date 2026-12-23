@@ -1,6 +1,7 @@
 // AOS26: widget tests for Edit, Send login again and Delete on the student
 // page (ticket #11), run against the fake API client (seam 2).
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,6 +47,13 @@ void main() {
   });
 
   testWidgets("Edit shows the server's field error", (tester) async {
+    services.api.refuse(
+      'PUT /students/13',
+      status: 400,
+      code: ApiErrorCodes.invalid,
+      message: 'Enter a valid email.',
+      field: 'email',
+    );
     await openStudent(tester, 13);
     await menu(tester, 'student-edit');
     await tester.enterText(find.byKey(const Key('edit-email')), 'not an email');

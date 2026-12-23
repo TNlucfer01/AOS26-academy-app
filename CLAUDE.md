@@ -16,7 +16,8 @@ Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). O
 ## One place for each rule
 - Who can be promoted from a list: `lib/domain/models/promotion_candidate.dart`.
 - No sharing anywhere in the app, and no Promote on assessment results (AD-28).
-- Pay links (open, reopen, poll): `PaymentsRepository`.
+- Pay links (open, reopen, poll): `PaymentsRepository`. Showing the payment screen: `lib/ui/core/show_payment.dart`.
+- Buttons an ended plan blocks: `openUnlessPlanEnded` in `lib/ui/core/ui/plan_ended_sheet.dart` (AD-4).
 - Picking students (level chip, search, ticks, Select all): `lib/ui/core/student_picker.dart`.
 - Server rules stay on the server. A test scripts the refusal it needs with `api.refuse(...)`; fakes don't work rules out.
 

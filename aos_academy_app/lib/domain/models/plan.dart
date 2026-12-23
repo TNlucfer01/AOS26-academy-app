@@ -1,6 +1,8 @@
 // AOS26: Plan and payments (ticket #22): the package, end date, students
 // used and limit, credits with their history, and the payments.
 
+import 'payment.dart';
+
 class PlanSummary {
   const PlanSummary({
     required this.standing,
@@ -285,12 +287,14 @@ class PackageChoices {
 
 /// What Change package did: applied at once (nothing to pay), or a payment
 /// link to pay first.
-class PackageChange {
+class PackageChange implements HasPayLink {
   const PackageChange({required this.paymentId, required this.amountPaise, required this.applied, this.url});
 
+  @override
   final int paymentId;
   final int amountPaise;
   final bool applied;
+  @override
   final Uri? url;
 
   factory PackageChange.fromJson(Map<String, dynamic> json) => PackageChange(

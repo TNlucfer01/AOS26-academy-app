@@ -54,9 +54,7 @@ class HomeActivityView extends StatelessWidget {
               child: FilledButton.icon(
                 key: const Key('home-add-student'),
                 style: _quick,
-                onPressed: () => planEnded
-                    ? showPlanEndedSheet(context)
-                    : Navigator.of(context).pushNamed(Routes.addStudent),
+                onPressed: () => openUnlessPlanEnded(context, Routes.addStudent, planEnded: planEnded),
                 icon: const Icon(Icons.person_add_alt_1_outlined),
                 label: const Text('Add student'),
               ),
@@ -66,9 +64,7 @@ class HomeActivityView extends StatelessWidget {
               child: FilledButton.icon(
                 key: const Key('home-new-assessment'),
                 style: _quick,
-                onPressed: () => planEnded
-                    ? showPlanEndedSheet(context)
-                    : Navigator.of(context).pushNamed(Routes.newAssessment),
+                onPressed: () => openUnlessPlanEnded(context, Routes.newAssessment, planEnded: planEnded),
                 icon: const Icon(Icons.add_task),
                 label: const Text('New assessment'),
               ),

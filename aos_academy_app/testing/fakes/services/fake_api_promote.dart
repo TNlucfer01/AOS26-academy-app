@@ -1,6 +1,5 @@
-// AOS26: Promote tab JSON routes for FakeApiClient (#21), with the same
-// rules as the server: marks are the average accuracy of the tests counted,
-// and an ended plan refuses. Other refusals are scripted with `refuse`.
+// AOS26: Promote tab JSON routes for FakeApiClient (#21). Marks are the
+// average accuracy of the tests counted. Refusals are scripted with `refuse`.
 
 part of 'fake_api_client.dart';
 
@@ -110,14 +109,7 @@ mixin _FakePromote on _FakeApiBase {
 
     if (method == 'POST' && path == '/promote') {
       final studentIds = ((body['studentIds'] as List?) ?? const []).cast<num>().map((n) => n.toInt()).toList();
-      final reason = body['reason'] as String? ?? '';
-      if (studentIds.isEmpty) {
-        return _jsonError(400, ApiErrorCodes.required, 'Choose at least one student.', field: 'studentIds');
-      }
-      if (reason.trim().isEmpty) {
-        return _jsonError(400, ApiErrorCodes.required, 'Say why they are promoted.', field: 'reason');
-      }
-      if (a.standing == 'expired') return _notActive('promote students');
+      final reason = body['reason'] as String;
       final rows = students.where((s) => s.academyId == a.id && studentIds.contains(s.student.id)).toList();
       if (rows.length != studentIds.toSet().length) {
         return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');

@@ -3,6 +3,7 @@
 // the server's rules: a credit held per added student, refused when short,
 // and only students who haven't started can be removed (credit back).
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,6 +65,12 @@ void main() {
 
   testWidgets('Add students says so when credits are short', (tester) async {
     services.api.academies.first.creditsLeft = 0;
+    services.api.refuse(
+      'POST /assessments/10/students',
+      code: ApiErrorCodes.creditsShort,
+      message: 'You need 1 credits and have 0. Remove 1 student or buy an add-on.',
+      details: const {'needed': 1, 'have': 0, 'missing': 1},
+    );
     await openResults(tester);
 
     await tester.tap(find.byKey(const Key('results-add')));

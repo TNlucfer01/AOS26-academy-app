@@ -16,6 +16,5 @@ Six findings from the architecture review, one PR each.
 - Run `flutter analyze` before every push (`tool/check.ps1 -SkipTests` does it on Windows).
 
 ## Still open
-- The ended-plan refusal and the assessment, plan and competition fakes still copy server rules.
+- The plan fake still works out prices and credits (GST, days left) for its quotes. Its refusals are scripted.
 - A promotion is paired with its certificate by title; the server could send the certificate's id on the level change.
-- "Open the payment screen" is still a route push in five screens.

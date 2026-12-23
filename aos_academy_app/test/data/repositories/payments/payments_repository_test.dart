@@ -4,6 +4,8 @@
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/data/repositories/payments/payments_repository.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
+import 'package:aos_academy_app/domain/models/payment.dart';
+import 'package:aos_academy_app/domain/models/plan.dart';
 import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +17,7 @@ void main() {
   late FakeExternalLinkService links;
   late PaymentsRepository payments;
   final url = Uri.parse('https://rzp.io/i/abc');
+  Future<Result<PayLink>> made() async => Result.ok(PayLink(paymentId: 7, url: url, amountPaise: 100));
 
   setUp(() {
     links = FakeExternalLinkService();
@@ -26,7 +29,7 @@ void main() {
   test('an opened link can be opened again', () async {
     expect(payments.canReopen(7), isFalse);
 
-    expect(await payments.openLink(7, url), isA<Ok<void>>());
+    expect(await payments.openLinkOf(made()), isA<Ok<void>>());
     expect(payments.canReopen(7), isTrue);
     expect(await payments.reopen(7), isA<Ok<void>>());
     expect(links.openedOverApp, [url, url]);
@@ -35,8 +38,19 @@ void main() {
   test('a link that does not open is kept, and says so', () async {
     links.overAppOpens = false;
 
-    expect(code(await payments.openLink(7, url)), 'LINK_NOT_OPENED');
+    expect(code(await payments.openLinkOf(made())), 'LINK_NOT_OPENED');
     expect(payments.canReopen(7), isTrue);
+  });
+
+  test('a change with nothing to pay opens no link, and a refusal passes through', () async {
+    const applied = PackageChange(paymentId: 7, amountPaise: 0, applied: true);
+    expect(await payments.openLinkOf(Future.value(const Result.ok(applied))), isA<Ok<PackageChange>>());
+
+    const refused = ApiException(status: 409, code: 'PRICE_CHANGED', message: 'The price changed.');
+    expect(code(await payments.openLinkOf(Future.value(const Result<PayLink>.failure(refused)))), 'PRICE_CHANGED');
+
+    expect(payments.canReopen(7), isFalse);
+    expect(links.openedOverApp, isEmpty);
   });
 
   test('a payment with no link since the app started cannot reopen', () async {

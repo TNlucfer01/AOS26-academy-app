@@ -2,6 +2,7 @@
 // Plan and payments through the Quote, the payment link and the Waiting /
 // Paid screen, against the fake API (seam 2).
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -110,6 +111,7 @@ void main() {
 
     testWidgets("with an ended plan the server's reason shows with Renew", (tester) async {
       services.api.academies.first.standing = 'expired';
+      services.api.refusePlanEnded('POST /plan/change-package', 'change package now');
       await open(tester, 'plan-change-package');
       await tester.tap(find.byKey(const Key('change-package-3')));
       await tester.pumpAndSettle();
@@ -155,6 +157,12 @@ void main() {
       await tester.tap(find.byKey(const Key('addon-1')));
       await tester.pumpAndSettle();
       services.api.addons.first.pricePaise = 60000;
+      services.api.refuse(
+        'POST /plan/addons',
+        code: ApiErrorCodes.priceChanged,
+        message: 'The price changed, check it again.',
+        field: 'expectedAmountPaise',
+      );
       await tester.tap(find.byKey(const Key('addons-pay')));
       await tester.pumpAndSettle();
 

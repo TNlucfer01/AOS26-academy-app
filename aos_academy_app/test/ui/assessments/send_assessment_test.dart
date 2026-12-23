@@ -1,6 +1,7 @@
 // AOS26: widget tests for step 4, review and Send (ticket #17), against the
 // fake API client (seam 2).
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,16 +92,28 @@ void main() {
 
   testWidgets("credits spent elsewhere meanwhile: the server's numbers show", (tester) async {
     await toReview(tester, [13, 16]);
-    services.api.academies.first.creditsLeft = 1; // another phone sent a test
+    // Another phone sent a test. Send saves the draft first, so its id is the next one.
+    final id = 100 + services.api.assessments.length;
+    services.api.refuse(
+      'POST /assessments/$id/send',
+      code: ApiErrorCodes.creditsShort,
+      message: 'You need 2 credits and have 1. Remove 1 student or buy an add-on.',
+      details: const {
+        'needed': 2,
+        'have': 1,
+        'missing': 1,
+        'offers': ['remove_students', 'buy_addon'],
+      },
+    );
     await tester.tap(find.byKey(const Key('new-send')));
     await tester.pumpAndSettle();
     expect(find.text('You need 2 credits and have 1. 1 credit is missing.'), findsOneWidget);
     expect(services.api.parentMessages, isEmpty);
   });
 
-  testWidgets("with an expired plan, Send shows the server's reason and Renew", (tester) async {
+  testWidgets("when the plan ends meanwhile, Send shows the server's reason and Renew", (tester) async {
     await toReview(tester, [13]);
-    services.api.academies.first.standing = 'expired';
+    services.api.refusePlanEnded('POST /assessments', 'make assessments');
     await tester.tap(find.byKey(const Key('new-send')));
     await tester.pumpAndSettle();
     // Saving the draft first is refused the same way.

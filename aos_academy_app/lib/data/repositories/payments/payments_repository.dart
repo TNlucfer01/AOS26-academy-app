@@ -21,10 +21,19 @@ class PaymentsRepository extends ChangeNotifier {
   /// restart the Waiting screen keeps checking, without Open link again.
   final Map<int, Uri> _urls = {};
 
-  /// Keeps the link while the app runs, then opens it over the app.
-  Future<Result<void>> openLink(int paymentId, Uri url) {
-    _urls[paymentId] = url;
-    return _open(url);
+  /// Once the server has answered [call], keeps its pay link while the app
+  /// runs and opens it over the app. An answer with nothing to pay has none.
+  Future<Result<T>> openLinkOf<T extends HasPayLink>(Future<Result<T>> call) async {
+    final result = await call;
+    if (result case Ok(:final value)) {
+      final url = value.url;
+      if (url != null) {
+        _urls[value.paymentId] = url;
+        final opened = await _open(url);
+        if (opened case Failure(:final error)) return Result.failure(error);
+      }
+    }
+    return result;
   }
 
   /// True when this payment's link was opened since the app started.

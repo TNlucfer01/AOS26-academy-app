@@ -1,6 +1,7 @@
 // AOS26: widget tests for Register students in a competition (ticket #14),
 // against the fake API client (seam 2).
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -118,7 +119,12 @@ void main() {
   });
 
   testWidgets('when seats run out, the server says how many are left', (tester) async {
-    services.api.competitions.first.seats = 4; // 3 taken, 1 left
+    services.api.refuse(
+      'POST /competitions/1/registrations',
+      code: ApiErrorCodes.seatsFull,
+      message: 'Only 1 seat left. Untick some students to register the rest.',
+      details: const {'seatsLeft': 1},
+    );
     await openRegister(tester, 1);
     await nextStep(tester);
     await tick(tester, 14);
@@ -129,6 +135,7 @@ void main() {
 
     expect(find.text('Only 1 seat left. Untick some students to register the rest.'), findsOneWidget);
     expect(find.byKey(const Key('register-save')), findsOneWidget, reason: 'still on the Register screen');
+    services.api.allow('POST /competitions/1/registrations');
 
     await tester.tap(find.byKey(const Key('register-back')));
     await tester.pumpAndSettle();
