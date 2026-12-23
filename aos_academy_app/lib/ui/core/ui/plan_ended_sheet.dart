@@ -7,8 +7,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../routing/routes.dart';
 import '../themes/app_theme.dart';
 
+/// Opens [route], or with an ended plan the sheet instead (AD-4). Every button
+/// for something an ended plan blocks opens its screen through here.
+Future<void> openUnlessPlanEnded(BuildContext context, String route, {required bool planEnded}) async {
+  if (planEnded) return _showPlanEndedSheet(context);
+  await Navigator.of(context).pushNamed(route);
+}
+
 /// Shows the sheet. Renew plan opens Renew; Not now closes it.
-Future<void> showPlanEndedSheet(BuildContext context) async {
+Future<void> _showPlanEndedSheet(BuildContext context) async {
   final renew = await showModalBottomSheet<bool>(
     context: context,
     builder: (context) => SafeArea(

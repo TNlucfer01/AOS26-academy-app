@@ -73,6 +73,38 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget);
   });
 
+  testWidgets('expired: Add student and New assessment on their own tabs show the same sheet (AD-4)', (tester) async {
+    services.api.academies.first.standing = 'expired';
+    await openHome(tester);
+
+    for (final (tab, button) in [('Students', 'students-add'), ('Assessments', 'assessments-new')]) {
+      await tester.tap(find.widgetWithText(NavigationDestination, tab));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(button)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plan-ended-sheet')), findsOneWidget, reason: button);
+      await tester.tap(find.byKey(const Key('plan-ended-not-now')));
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('expired: the empty tabs show the sheet too (AD-4)', (tester) async {
+    services.api.academies.first.standing = 'expired';
+    services.api.students.clear();
+    services.api.assessments.clear();
+    await openHome(tester);
+
+    for (final (tab, button) in [('Students', 'students-empty-add'), ('Assessments', 'assessments-empty-new')]) {
+      await tester.tap(find.widgetWithText(NavigationDestination, tab));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(button)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plan-ended-sheet')), findsOneWidget, reason: button);
+      await tester.tap(find.byKey(const Key('plan-ended-not-now')));
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('the last test is one line: who took it and the weighted average (#130)', (tester) async {
     await openHome(tester);
     final row = find.byKey(const Key('home-last-test'));

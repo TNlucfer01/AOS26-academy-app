@@ -34,6 +34,8 @@ class ShellViewModel extends ChangeNotifier {
     return (_auth.academy?.isExpired ?? false) ? 'Your plan has ended. Renew to keep working.' : null;
   }
 
+  bool get planEnded => expiredMessage != null;
+
   void selectTab(int index) {
     if (index == _tabIndex) return;
     _tabIndex = index;

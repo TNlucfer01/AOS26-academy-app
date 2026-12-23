@@ -88,7 +88,7 @@ class AppShell extends StatelessWidget {
         ),
         body: Column(
           children: [
-            if (viewModel.expiredMessage != null)
+            if (viewModel.planEnded)
               ExpiredBanner(
                 message: viewModel.expiredMessage!,
                 onRenew: () => Navigator.of(context).pushNamed(Routes.renew),
@@ -105,8 +105,8 @@ class AppShell extends StatelessWidget {
                       viewModel.selectTab(HomeTargets.students);
                     },
                   ),
-                  StudentsScreen(viewModel: studentsViewModel),
-                  AssessmentsScreen(viewModel: assessmentsViewModel),
+                  StudentsScreen(viewModel: studentsViewModel, planEnded: viewModel.planEnded),
+                  AssessmentsScreen(viewModel: assessmentsViewModel, planEnded: viewModel.planEnded),
                   CompetitionsScreen(viewModel: competitionsViewModel),
                   FamilyMessagesScreen(viewModel: messagesViewModel, embedded: true),
                 ],

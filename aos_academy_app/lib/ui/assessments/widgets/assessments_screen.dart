@@ -10,15 +10,19 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/list_fab.dart';
+import '../../core/ui/plan_ended_sheet.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/empty_state.dart';
 import '../../students/widgets/students_screen.dart' show statusChipWords;
 import '../view_models/assessments_viewmodel.dart';
 
 class AssessmentsScreen extends StatelessWidget {
-  const AssessmentsScreen({super.key, required this.viewModel});
+  const AssessmentsScreen({super.key, required this.viewModel, required this.planEnded});
 
   final AssessmentsViewModel viewModel;
+
+  /// With an ended plan, New assessment shows the Renew sheet instead (AD-4).
+  final bool planEnded;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +47,7 @@ class AssessmentsScreen extends StatelessWidget {
                   retryKey: const Key('assessments-refresh-retry'),
                   onRetry: viewModel.load.execute,
                 ),
-              Expanded(child: _Body(viewModel: viewModel)),
+              Expanded(child: _Body(viewModel: viewModel, planEnded: planEnded)),
             ],
           ),
           // Every tab stays built, and Students has its own button: each needs its own tag.
@@ -52,7 +56,7 @@ class AssessmentsScreen extends StatelessWidget {
           ListFab(
             buttonKey: const Key('assessments-new'),
             heroTag: 'assessments-new',
-            onPressed: () => Navigator.of(context).pushNamed(Routes.newAssessment),
+            onPressed: () => openUnlessPlanEnded(context, Routes.newAssessment, planEnded: planEnded),
             icon: Icons.add,
             label: 'New assessment',
           ),
@@ -91,9 +95,10 @@ class _Chips extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.viewModel});
+  const _Body({required this.viewModel, required this.planEnded});
 
   final AssessmentsViewModel viewModel;
+  final bool planEnded;
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +138,7 @@ class _Body extends StatelessWidget {
         actionIcon: Icons.add_task,
         actionLabel: 'New assessment',
         actionKey: const Key('assessments-empty-new'),
-        onAction: () => Navigator.of(context).pushNamed(Routes.newAssessment),
+        onAction: () => openUnlessPlanEnded(context, Routes.newAssessment, planEnded: planEnded),
       );
     }
     return RefreshIndicator(

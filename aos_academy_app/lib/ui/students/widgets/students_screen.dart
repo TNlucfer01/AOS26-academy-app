@@ -14,6 +14,7 @@ import '../../core/ui/list_fab.dart';
 import '../../core/ui/list_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/plan_ended_sheet.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/empty_state.dart';
 import '../../change_level/show_change_level.dart';
@@ -21,9 +22,12 @@ import '../../promote/show_quick_promote.dart';
 import '../view_models/students_viewmodel.dart';
 
 class StudentsScreen extends StatelessWidget {
-  const StudentsScreen({super.key, required this.viewModel});
+  const StudentsScreen({super.key, required this.viewModel, required this.planEnded});
 
   final StudentsViewModel viewModel;
+
+  /// With an ended plan, Add student shows the Renew sheet instead (AD-4).
+  final bool planEnded;
 
   @override
   Widget build(BuildContext context) {
@@ -53,14 +57,14 @@ class StudentsScreen extends StatelessWidget {
               retryKey: const Key('students-refresh-retry'),
               onRetry: viewModel.load.execute,
             ),
-          Expanded(child: _Body(viewModel: viewModel)),
+          Expanded(child: _Body(viewModel: viewModel, planEnded: planEnded)),
             ],
           ),
           if (!viewModel.selecting)
           ListFab(
             buttonKey: const Key('students-add'),
             heroTag: 'students-add',
-            onPressed: () => Navigator.of(context).pushNamed(Routes.addStudent),
+            onPressed: () => openUnlessPlanEnded(context, Routes.addStudent, planEnded: planEnded),
             icon: Icons.person_add_alt_1_outlined,
             label: 'Add student',
           ),
@@ -269,9 +273,10 @@ String statusChipWords(StatusChoice choice) {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.viewModel});
+  const _Body({required this.viewModel, required this.planEnded});
 
   final StudentsViewModel viewModel;
+  final bool planEnded;
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +300,7 @@ class _Body extends StatelessWidget {
           body: 'Add your first student, then send them tests from Assessments.',
           actionLabel: 'Add student',
           actionKey: const Key('students-empty-add'),
-          onAction: () => Navigator.of(context).pushNamed(Routes.addStudent),
+          onAction: () => openUnlessPlanEnded(context, Routes.addStudent, planEnded: planEnded),
         );
       }
       return const Center(
