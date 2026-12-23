@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/assessment.dart';
+import '../../../domain/models/promotion_candidate.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
@@ -446,27 +447,9 @@ class _PromoteFooter extends StatelessWidget {
 
   final AssessmentResults results;
 
-  static bool _isHighScore(String marksWords) {
-    final parts = marksWords.split('/');
-    if (parts.length != 2) return false;
-    final score = double.tryParse(parts[0].trim());
-    final outOf = double.tryParse(parts[1].trim());
-    if (score == null || outOf == null || outOf <= 0) return false;
-    return score / outOf >= 0.8;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final all = [
-      for (final l in results.levels)
-        for (final row in l.rows)
-          (
-            student: promoteStudentOf(id: row.studentId, name: row.name, level: l.level, levelName: l.levelName),
-            high: _isHighScore(row.marksWords),
-          ),
-    ];
-    final high = [for (final item in all) if (item.high) item.student];
-    final toPromote = high.isNotEmpty ? high : [for (final item in all) item.student];
+    final candidates = ResultCandidates.of(results);
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.bgSurface,
@@ -479,9 +462,9 @@ class _PromoteFooter extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (high.isNotEmpty) ...[
+            if (candidates.scoredHigh > 0) ...[
               Text(
-                '${plural(high.length, 'student')} scored 80% or more',
+                '${plural(candidates.scoredHigh, 'student')} scored 80% or more',
                 key: const Key('results-promote-note'),
                 style: AppText.secondary,
               ),
@@ -491,12 +474,12 @@ class _PromoteFooter extends StatelessWidget {
               key: const Key('results-promote'),
               onPressed: () => showQuickPromote(
                 context,
-                toPromote,
+                candidates.offered,
                 initialReason: '${results.name} results',
               ),
               icon: const Icon(Icons.arrow_upward),
               label: Text(
-                high.isNotEmpty ? 'Promote ${plural(high.length, 'student')}' : 'Promote',
+                candidates.offersHighScorers ? 'Promote ${plural(candidates.offered.length, 'student')}' : 'Promote',
               ),
             ),
           ],

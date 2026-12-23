@@ -4,6 +4,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/promotion_candidate.dart';
 import '../../../domain/models/student.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
@@ -121,7 +122,13 @@ Future<void> _promote(BuildContext context, StudentsViewModel viewModel) async {
   final picked = [
     for (final s in viewModel.students)
       if (viewModel.selected.contains(s.id))
-        promoteStudentOf(id: s.id, name: s.name, level: s.level, levelName: s.levelName),
+        promotionCandidate(
+          id: s.id,
+          name: s.name,
+          level: s.level,
+          levelName: s.levelName,
+          active: s.status == StudentStatus.active,
+        ),
   ];
   final moved = await showQuickPromote(context, picked);
   if (moved != null && context.mounted) viewModel.clearSelection();
