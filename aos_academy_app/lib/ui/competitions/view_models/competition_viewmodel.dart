@@ -11,9 +11,9 @@ import '../../../domain/models/payment.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
-import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
 import '../../core/search_query.dart';
+import '../../core/student_picker.dart';
 
 class CompetitionViewModel extends ChangeNotifier with SearchQuery {
   CompetitionViewModel({
@@ -43,45 +43,42 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
   late final Command1<int, ({List<int> registrationIds, int slot})> moveSlots;
   late final Command1<void, int> withdraw;
 
-  Set<int>? _selectedForMove;
-  bool? _moveMode;
+  /// The entries picked for Move slots.
+  late final _picker = StudentPicker<Registration>(
+    all: () => entries?.registrations ?? const [],
+    idOf: (r) => r.id,
+    nameOf: (r) => r.studentName,
+    rollNoOf: (r) => r.rollNo,
+    canPick: (r) => r.canMove(entries!.competition),
+    query: () => searchQuery,
+  );
 
-  Set<int> get _selectedIds => _selectedForMove ??= {};
-  bool get moveMode => _moveMode ?? false;
-  Set<int> get selectedForMove => Set.unmodifiable(_selectedIds);
+  bool _moveMode = false;
+  bool get moveMode => _moveMode;
+  Set<int> get selectedForMove => _picker.ids;
 
-  List<Registration> get movableRegistrations {
-    final comp = entries?.competition;
-    if (comp == null) return const [];
-    return [
-      for (final r in registrations)
-        if (r.canMove(comp)) r,
-    ];
-  }
+  List<Registration> get movableRegistrations => _picker.shownPickable;
 
-  void startMoveMode([int? initialId]) {
+  void startMoveMode() {
     _moveMode = true;
-    if (initialId != null) _selectedIds.add(initialId);
     notifyListeners();
   }
 
   void toggleMoveSelection(int registrationId) {
     _moveMode = true;
-    if (!_selectedIds.remove(registrationId)) _selectedIds.add(registrationId);
+    _picker.toggle(registrationId);
     notifyListeners();
   }
 
+  /// Picks every entry shown; ones the search hides stay as they were.
   void selectAllMovable() {
-    _moveMode = true;
-    _selectedIds
-      ..clear()
-      ..addAll(movableRegistrations.map((r) => r.id));
+    if (!_picker.allShownPicked) _picker.toggleAllShown();
     notifyListeners();
   }
 
   void clearMoveSelection() {
     _moveMode = false;
-    _selectedIds.clear();
+    _picker.clear();
     notifyListeners();
   }
 
@@ -98,7 +95,7 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
       moved++;
     }
     _moveMode = false;
-    _selectedIds.clear();
+    _picker.clear();
     notifyListeners();
     return Result.ok(moved);
   }
@@ -108,10 +105,7 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
 
   CompetitionEntries? get entries => load.value;
 
-  List<Registration> get registrations => [
-        for (final r in entries?.registrations ?? const <Registration>[])
-          if (matchesStudentQuery(r.studentName, r.rollNo, searchQuery)) r,
-      ];
+  List<Registration> get registrations => _picker.shown;
 
   String? get loadError => load.errorMessage;
 

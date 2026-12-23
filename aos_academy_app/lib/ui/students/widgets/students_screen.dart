@@ -82,7 +82,7 @@ class _SelectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = viewModel.selected.length;
+    final count = viewModel.picked.length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSizes.space2, AppSizes.space2, AppSizes.space4, AppSizes.space2),
       child: Row(
@@ -124,29 +124,21 @@ class _SelectionBar extends StatelessWidget {
 
 Future<void> _promote(BuildContext context, StudentsViewModel viewModel) async {
   final picked = [
-    for (final s in viewModel.students)
-      if (viewModel.selected.contains(s.id))
-        promotionCandidate(
-          id: s.id,
-          name: s.name,
-          level: s.level,
-          levelName: s.levelName,
-          active: s.status == StudentStatus.active,
-        ),
+    for (final s in viewModel.picked)
+      promotionCandidate(
+        id: s.id,
+        name: s.name,
+        level: s.level,
+        levelName: s.levelName,
+        active: s.status == StudentStatus.active,
+      ),
   ];
   final moved = await showQuickPromote(context, picked);
   if (moved != null && context.mounted) viewModel.clearSelection();
 }
 
 Future<void> _changeLevel(BuildContext context, StudentsViewModel viewModel) async {
-  final before = {
-    for (final s in viewModel.students)
-      if (viewModel.selected.contains(s.id)) s.id: s.level,
-  };
-  final changed = await showChangeLevel(context, studentIds: viewModel.selected.toList()..sort());
-  if (changed == null || !context.mounted) return;
-  viewModel.clearSelection();
-  showLevelChanged(context, changed, before);
+  if (await showChangeLevel(context, viewModel.picked)) viewModel.clearSelection();
 }
 
 class _Filters extends StatelessWidget {
@@ -315,7 +307,7 @@ class _Body extends StatelessWidget {
         separatorBuilder: (_, _) => const Divider(),
         itemBuilder: (context, i) {
           final s = students[i];
-          final picked = viewModel.selected.contains(s.id);
+          final picked = viewModel.isPicked(s.id);
           return ListRow(
             key: Key('student-${s.id}'),
             selected: picked,

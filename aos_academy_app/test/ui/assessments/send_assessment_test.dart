@@ -120,4 +120,30 @@ void main() {
     expect(find.textContaining("you can't"), findsOneWidget);
     expect(find.text('Renew'), findsOneWidget);
   });
+
+  testWidgets('credits bought from the review: Send works on the way back', (tester) async {
+    services.api.academies.first.creditsLeft = 0;
+    await toReview(tester, [13]);
+    await tester.tap(find.byKey(const Key('review-buy-addon')));
+    await tester.pumpAndSettle();
+    services.api.academies.first.creditsLeft = 10;
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('review-short')), findsNothing);
+    expect(find.text('Weekly 14 · 10 min'), findsOneWidget, reason: 'the draft is as it was');
+    expect(tester.widget<FilledButton>(find.byKey(const Key('new-send'))).onPressed, isNotNull);
+  });
+
+  testWidgets("editing a field takes away the server's words about it", (tester) async {
+    services.api.refuse('POST /assessments', code: 'INVALID', message: 'Choose another name.', status: 400, field: 'name');
+    await toReview(tester, [13]);
+    await tester.tap(find.byKey(const Key('new-send')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose another name.'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('new-name')), 'Weekly 15');
+    await tester.pumpAndSettle();
+    expect(find.text('Choose another name.'), findsNothing);
+  });
 }

@@ -1,21 +1,20 @@
 // AOS26: the whole life of a Razorpay pay link, for plan and competition
 // payments alike: open it over the app, keep it so it can be opened again,
-// and read the payment until the server settles it (#15). Listens-to-me
-// repositories reload when a payment finishes.
-
-import 'package:flutter/foundation.dart';
+// and read the payment until the server settles it (#15).
 
 import '../../../domain/models/payment.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/api_exception.dart';
 import '../../services/external_link_service.dart';
+import '../academy_changes.dart';
 
-class PaymentsRepository extends ChangeNotifier {
-  PaymentsRepository({required ApiClient apiClient, required this._links}) : _api = apiClient;
+class PaymentsRepository {
+  PaymentsRepository({required ApiClient apiClient, required this._links, required this._changes}) : _api = apiClient;
 
   final ApiClient _api;
   final ExternalLinkService _links;
+  final AcademyChanges _changes;
 
   /// Links opened since the app started, by payment id. Not saved: after a
   /// restart the Waiting screen keeps checking, without Open link again.
@@ -26,6 +25,8 @@ class PaymentsRepository extends ChangeNotifier {
   Future<Result<T>> openLinkOf<T extends HasPayLink>(Future<Result<T>> call) async {
     final result = await call;
     if (result case Ok(:final value)) {
+      // Even if the link won't open below, the payment is now on the plan.
+      _changes.tell(const {Fact.plan});
       final url = value.url;
       if (url != null) {
         _urls[value.paymentId] = url;
@@ -49,11 +50,12 @@ class PaymentsRepository extends ChangeNotifier {
     );
   }
 
-  /// Reads one payment; listeners are told when it has finished.
+  /// Reads one payment. Once it has finished, the plan or the entries it paid
+  /// for have changed, and families hear about paid entries.
   Future<Result<AcademyPayment>> getPayment(int id) async {
     final result = await _api.getPayment(id);
     if (result case Ok(:final value) when value.done) {
-      notifyListeners();
+      _changes.tell(const {Fact.plan, Fact.entries, Fact.messages});
     }
     return result;
   }

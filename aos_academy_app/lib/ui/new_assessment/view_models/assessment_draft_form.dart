@@ -62,6 +62,9 @@ class AssessmentDraftForm {
         _ => missingCredits == 0 && !sending,
       };
 
+  /// The review can always be saved: short of credits only stops Send.
+  bool get canSaveDraft => _step == stepCount - 1 || canGoOn();
+
   static int stepOf(String field) =>
       field.startsWith('countsByLevel') ? 2 : (field == 'studentIds' ? 1 : 0);
 
@@ -127,9 +130,13 @@ class AssessmentDraftForm {
         countsByLevel: {for (final l in levels) l.level: countsFor(l.level)},
       );
 
+  /// Later loads only bring the credits and students up to date: the saved
+  /// draft fills the form once, so the academy's edits stay.
   void applyLoaded(AssessmentForm loadedForm, Assessment? saved) {
+    final firstLoad = form == null;
     form = loadedForm;
-    if (saved != null) {
+    serverCreditsLeft = null;
+    if (saved != null && firstLoad) {
       name = saved.name;
       _timeLimit = saved.timeLimitMinutes;
       if (saved.endsAt != null) endsAt = saved.endsAt!;

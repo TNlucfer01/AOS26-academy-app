@@ -126,6 +126,9 @@ class Promoted {
       );
 }
 
+/// What a message was for; the screen picks the colour.
+enum FamilyMessageKind { login, levelChange, plan, other }
+
 /// A message sent to a student's family (the notification log).
 class FamilyMessage {
   const FamilyMessage({
@@ -185,6 +188,21 @@ class FamilyMessage {
 
   bool get failed => status == 'failed';
 
+  /// Gone out; one still sending isn't yet.
+  bool get sent => status == 'sent';
+
+  /// From the server's code, so it can reword [triggerWords] freely.
+  FamilyMessageKind get kind => switch (trigger) {
+        'login_details' => FamilyMessageKind.login,
+        'promotion' => FamilyMessageKind.levelChange,
+        'manual_whatsapp' || 'usage_80' || 'usage_100' || 'days_7' || 'days_3' || 'days_1' || 'expired' =>
+          FamilyMessageKind.plan,
+        _ => FamilyMessageKind.other,
+      };
+
+  /// "Asha K. · Weekly 14", or the name alone.
+  String get title => about == null || about!.isEmpty ? studentName : '$studentName · $about';
+
   /// Channel · destination · result (#116), e.g. "Email · a@b.com · Sent" or
   /// "In-app · Seen 19 Dec". The same words as the student page and the login view.
   String get deliveryWords => deliveryLine(
@@ -213,4 +231,12 @@ class FamilyMessage {
         text: json['text'] as String?,
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
+}
+
+/// The messages of one send, shown as one row (#142).
+extension FamilyMessageGroup on List<FamilyMessage> {
+  int get sentCount => where((m) => m.sent).length;
+
+  /// Every channel the send used, in the server's words: "Email, In-app".
+  String get channelsLabel => {for (final m in this) m.channelWords}.join(', ');
 }

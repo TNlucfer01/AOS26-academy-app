@@ -1,5 +1,6 @@
 // AOS26: StudentPageViewModel decides whether Archive is refused or confirmed.
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/data/repositories/students/students_repository.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
@@ -27,7 +28,7 @@ class _DecisionFakeApiClient extends FakeApiClient {
 }
 
 Future<String?> _refusalFor(StudentDecision canArchive) async {
-  final students = StudentsRepository(apiClient: _DecisionFakeApiClient(canArchive));
+  final students = StudentsRepository(apiClient: _DecisionFakeApiClient(canArchive), changes: AcademyChanges());
   addTearDown(students.dispose);
   final vm = StudentPageViewModel(studentsRepository: students, studentId: 13);
   addTearDown(vm.dispose);

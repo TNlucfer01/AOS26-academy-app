@@ -16,6 +16,14 @@ Future<void> showMessageDetail(BuildContext context, FamilyMessage message) => s
       builder: (_) => MessageDetailSheet(message: message),
     );
 
+/// The badge colour for a kind of message, in the list and opened.
+BadgeTone messageTone(FamilyMessageKind kind) => switch (kind) {
+      FamilyMessageKind.login => BadgeTone.neutral,
+      FamilyMessageKind.levelChange => BadgeTone.accent,
+      FamilyMessageKind.plan => BadgeTone.warning,
+      FamilyMessageKind.other => BadgeTone.brand,
+    };
+
 class MessageDetailSheet extends StatelessWidget {
   const MessageDetailSheet({super.key, required this.message});
 
@@ -24,7 +32,6 @@ class MessageDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = message;
-    final about = m.about;
     final subject = m.subject;
     final text = m.text;
     Widget fact(String label, String value, {Key? key, Color? color}) => Padding(
@@ -46,10 +53,10 @@ class MessageDetailSheet extends StatelessWidget {
         controller: scroll,
         padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space6),
         children: [
-          Align(alignment: Alignment.centerLeft, child: StatusBadge(words: m.triggerWords, tone: BadgeTone.brand)),
+          Align(alignment: Alignment.centerLeft, child: StatusBadge(words: m.triggerWords, tone: messageTone(m.kind))),
           const SizedBox(height: AppSizes.space3),
           Text(
-            about == null || about.isEmpty ? m.studentName : '${m.studentName} · $about',
+            m.title,
             style: AppText.heading,
           ),
           const SizedBox(height: AppSizes.space4),
@@ -68,7 +75,7 @@ class MessageDetailSheet extends StatelessWidget {
             ),
             child: text == null
                 ? Text(
-                    m.trigger == 'login_details'
+                    m.kind == FamilyMessageKind.login
                         ? "A login's text isn't kept, because it holds the password."
                         : "This message's text wasn't kept.",
                     style: AppText.secondary,

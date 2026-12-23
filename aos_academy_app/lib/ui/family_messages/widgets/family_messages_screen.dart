@@ -163,26 +163,13 @@ class _MessageGroupRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = group.first;
-    final kind = m.triggerWords.toLowerCase();
-    final tone = kind.contains('level')
-        ? BadgeTone.accent
-        : kind.contains('result')
-            ? BadgeTone.success
-            : kind.contains('login')
-                ? BadgeTone.neutral
-                : kind.contains('plan') || kind.contains('usage') || kind.contains('renewal')
-                    ? BadgeTone.warning
-                    : BadgeTone.brand;
     final about = m.about;
     final grouped = group.length > 1;
-    final delivered = group.where((item) => !item.failed).length;
-    final channels = group.map((item) => item.channelWords).toSet();
-    final channelLabel = channels.length == 1 ? channels.first : 'WhatsApp and app';
     final title = grouped
         ? (about == null || about.isEmpty ? m.triggerWords : about)
-        : (about == null || about.isEmpty ? m.studentName : '${m.studentName} · $about');
+        : m.title;
     final subtitle = grouped
-        ? '${plural(group.length, 'family', 'families')} · $channelLabel $delivered delivered'
+        ? '${plural(group.length, 'family', 'families')} · ${group.channelsLabel} ${group.sentCount} delivered'
         : m.deliveryWords;
 
     return Material(
@@ -200,7 +187,7 @@ class _MessageGroupRow extends StatelessWidget {
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: StatusBadge(words: m.triggerWords, tone: tone),
+                      child: StatusBadge(words: m.triggerWords, tone: messageTone(m.kind)),
                     ),
                   ),
                   const SizedBox(width: AppSizes.space2),

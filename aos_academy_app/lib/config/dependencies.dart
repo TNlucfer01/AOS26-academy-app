@@ -8,6 +8,7 @@
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../data/repositories/academy_changes.dart';
 import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
@@ -35,39 +36,45 @@ List<SingleChildWidget> repositories() => [
           links: context.read<ExternalLinkService>(),
         )..start(),
       ),
+      ChangeNotifierProvider<AcademyChanges>(create: (_) => AcademyChanges()),
       ChangeNotifierProvider<StudentsRepository>(
-        create: (context) => StudentsRepository(apiClient: context.read<ApiClient>()),
+        create: (context) => StudentsRepository(
+          apiClient: context.read<ApiClient>(),
+          changes: context.read<AcademyChanges>(),
+        ),
       ),
-      ChangeNotifierProvider<PaymentsRepository>(
+      Provider<PaymentsRepository>(
         create: (context) => PaymentsRepository(
           apiClient: context.read<ApiClient>(),
           links: context.read<ExternalLinkService>(),
+          changes: context.read<AcademyChanges>(),
         ),
       ),
       ChangeNotifierProvider<CompetitionsRepository>(
         create: (context) => CompetitionsRepository(
           apiClient: context.read<ApiClient>(),
           paymentsRepository: context.read<PaymentsRepository>(),
+          changes: context.read<AcademyChanges>(),
         ),
       ),
       ChangeNotifierProvider<AssessmentsRepository>(
-        create: (context) => AssessmentsRepository(apiClient: context.read<ApiClient>()),
+        create: (context) => AssessmentsRepository(
+          apiClient: context.read<ApiClient>(),
+          changes: context.read<AcademyChanges>(),
+        ),
       ),
       ChangeNotifierProvider<PlanRepository>(
         create: (context) => PlanRepository(
           apiClient: context.read<ApiClient>(),
           paymentsRepository: context.read<PaymentsRepository>(),
-          studentsRepository: context.read<StudentsRepository>(),
-          assessmentsRepository: context.read<AssessmentsRepository>(),
+          changes: context.read<AcademyChanges>(),
         ),
       ),
       ChangeNotifierProvider<HomeRepository>(
         create: (context) => HomeRepository(
           apiClient: context.read<ApiClient>(),
           authRepository: context.read<AuthRepository>(),
-          studentsRepository: context.read<StudentsRepository>(),
-          assessmentsRepository: context.read<AssessmentsRepository>(),
-          competitionsRepository: context.read<CompetitionsRepository>(),
+          changes: context.read<AcademyChanges>(),
         ),
       ),
     ];

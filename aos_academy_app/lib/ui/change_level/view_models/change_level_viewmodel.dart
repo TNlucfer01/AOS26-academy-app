@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/level.dart';
+import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
@@ -14,16 +15,18 @@ import '../../../utils/result.dart';
 typedef LevelChangeRequest = ({int toLevel, String reason});
 
 class ChangeLevelViewModel extends ChangeNotifier {
-  ChangeLevelViewModel({required StudentsRepository studentsRepository, required this.studentIds, this.currentLevel})
+  ChangeLevelViewModel({required StudentsRepository studentsRepository, required this.students})
       : _students = studentsRepository {
     save = Command1<int, LevelChangeRequest>(_save);
   }
 
   final StudentsRepository _students;
-  final List<int> studentIds;
+
+  /// The students to change, on their levels before the change.
+  final List<Student> students;
 
   /// The level now, when it's one student.
-  final int? currentLevel;
+  int? get currentLevel => students.length == 1 ? students.single.level : null;
 
   /// Pre-level and Level 1 to 8.
   List<({int value, String name})> get levels => [for (final l in allLevels) (value: l, name: levelNameOf(l))];
@@ -43,7 +46,8 @@ class ChangeLevelViewModel extends ChangeNotifier {
     if (r.reason.trim().isEmpty) {
       return const Result.failure(ApiException.invalid(field: 'reason', message: 'Say why the level changes.'));
     }
-    return _students.changeLevel(studentIds, toLevel: r.toLevel, reason: r.reason.trim());
+    final ids = [for (final s in students) s.id]..sort();
+    return _students.changeLevel(ids, toLevel: r.toLevel, reason: r.reason.trim());
   }
 
   @override

@@ -1,5 +1,6 @@
 // AOS26: focused tests for RegisterStudentsViewModel slot overrides and fee math.
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/data/repositories/competitions/competitions_repository.dart';
 import 'package:aos_academy_app/data/repositories/payments/payments_repository.dart';
@@ -21,9 +22,11 @@ void main() {
   test('RegisterStudentsViewModel manages slot overrides and total fee', () async {
     final api = FakeApiClient();
     final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
+    final changes = AcademyChanges();
     final competitions = CompetitionsRepository(
       apiClient: api,
-      paymentsRepository: PaymentsRepository(apiClient: api, links: FakeExternalLinkService()),
+      paymentsRepository: PaymentsRepository(apiClient: api, links: FakeExternalLinkService(), changes: changes),
+      changes: changes,
     );
     addTearDown(() {
       competitions.dispose();

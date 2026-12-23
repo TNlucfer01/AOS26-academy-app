@@ -1,11 +1,22 @@
 // AOS26: widget tests for Change level with a reason (ticket #12), from the
 // student page and from picked rows on Students, against the fake API (seam 2).
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
+import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
+import '../../../testing/fakes/services/fake_api_client.dart';
+
+/// Refuses only the move back to Level 2.
+class _NoWayBackToLevel2 extends FakeApiClient {
+  @override
+  Future<Result<int>> changeLevel(List<int> studentIds, {required int toLevel, required String reason}) async => toLevel == 2
+      ? const Result.failure(ApiException(status: 500, code: 'BROKEN', message: 'Broken.'))
+      : super.changeLevel(studentIds, toLevel: toLevel, reason: reason);
+}
 
 void main() {
   late FakeServices services;
@@ -162,5 +173,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(services.api.levelChanges.last.toLevel, 2);
     expect(services.api.levelChanges.last.studentIds, [13]);
+  });
+
+  Future<void> pickBothThenFilterToLevel1(WidgetTester tester) async {
+    await openStudents(tester);
+    await tester.longPress(find.byKey(const Key('student-11'))); // Anu, Level 1
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('student-13'))); // Anitha, Level 2
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students-level-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students-level-menu-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-13')), findsNothing);
+    expect(find.text('2 selected'), findsOneWidget);
+  }
+
+  testWidgets('Undo also restores a picked student the filter hides', (tester) async {
+    await pickBothThenFilterToLevel1(tester);
+    await tester.tap(find.byKey(const Key('students-change-level')));
+    await tester.pumpAndSettle();
+    await chooseLevel(tester, 'Level 5');
+    await tester.enterText(find.byKey(const Key('change-level-reason')), 'Trying it');
+    await save(tester);
+    await tester.tap(find.byKey(const Key('message-undo')));
+    await tester.pumpAndSettle();
+
+    int levelOf(int id) => services.api.students.firstWhere((s) => s.student.id == id).student.level;
+    expect((levelOf(11), levelOf(13)), (1, 2));
+  });
+
+  testWidgets('Promote also moves a picked student the filter hides', (tester) async {
+    await pickBothThenFilterToLevel1(tester);
+    await tester.tap(find.byKey(const Key('students-promote')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('promote-reason')), 'Term 1');
+    await tester.tap(find.byKey(const Key('promote-confirm')));
+    await tester.pumpAndSettle();
+    expect(services.api.promotes.single.studentIds, unorderedEquals([11, 13]));
+  });
+
+  testWidgets('an undo that only partly works says how many are back', (tester) async {
+    services = FakeServices(api: _NoWayBackToLevel2());
+    await openStudents(tester);
+    await tester.longPress(find.byKey(const Key('student-11')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('student-13')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students-change-level')));
+    await tester.pumpAndSettle();
+    await chooseLevel(tester, 'Level 5');
+    await tester.enterText(find.byKey(const Key('change-level-reason')), 'Trying it');
+    await save(tester);
+    await tester.tap(find.byKey(const Key('message-undo')));
+    await tester.pumpAndSettle();
+    expect(find.text('Undone for 1 of 2 students. Change the others again from the student page.'), findsOneWidget);
   });
 }

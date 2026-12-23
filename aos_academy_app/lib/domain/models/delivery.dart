@@ -15,8 +15,22 @@ String channelName(String channel) => switch (channel) {
       _ => 'Email',
     };
 
+/// One delivery: its line, and whether it was not sent.
+typedef Delivery = ({String words, bool notSent});
+
 /// The delivery line for one message on one [channel].
 String deliveryLine({
+  required String channel,
+  String? channelWords,
+  String? to,
+  String? status,
+  String? error,
+  DateTime? seenAt,
+}) =>
+    delivery(channel: channel, channelWords: channelWords, to: to, status: status, error: error, seenAt: seenAt).words;
+
+/// How one message on one [channel] went.
+Delivery delivery({
   required String channel,
   String? channelWords,
   String? to,
@@ -30,16 +44,16 @@ String deliveryLine({
   final reason = said.isEmpty ? null : said;
   final failed = status == 'failed';
   if (channel == 'in_app') {
-    if (failed) return '$words · Not sent: ${reason ?? 'not delivered'}';
-    return seenAt != null ? '$words · Seen ${formatDayMonth(seenAt)}' : '$words · Not seen yet';
+    if (failed) return (words: '$words · Not sent: ${reason ?? 'not delivered'}', notSent: true);
+    return (words: seenAt != null ? '$words · Seen ${formatDayMonth(seenAt)}' : '$words · Not seen yet', notSent: false);
   }
   final dest = (to ?? '').trim();
+  final how = status == 'sending' ? 'Sending' : 'Sent';
   if (dest.isEmpty) {
     // An older row kept no destination; say only how it went.
-    if (!failed && reason == null) return status == 'sending' ? '$words · Sending' : '$words · Sent';
-    return '$words · Not sent: ${reason ?? 'no address on file'}';
+    if (!failed && reason == null) return (words: '$words · $how', notSent: false);
+    return (words: '$words · Not sent: ${reason ?? 'no address on file'}', notSent: true);
   }
-  if (failed) return '$words · $dest · Not sent: ${reason ?? 'not delivered'}';
-  if (status == 'sending') return '$words · $dest · Sending';
-  return '$words · $dest · Sent';
+  if (failed) return (words: '$words · $dest · Not sent: ${reason ?? 'not delivered'}', notSent: true);
+  return (words: '$words · $dest · $how', notSent: false);
 }

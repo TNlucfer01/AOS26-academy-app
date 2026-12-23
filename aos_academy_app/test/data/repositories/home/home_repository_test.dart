@@ -1,5 +1,6 @@
 // AOS26: HomeRepository refreshes automatically when sibling repositories mutate.
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/data/repositories/assessments/assessments_repository.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/data/repositories/competitions/competitions_repository.dart';
@@ -27,25 +28,23 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
   AssessmentsRepository assessments,
   HomeRepository home,
 }) _wireRepositories(FakeApiClient api) {
+  final changes = AcademyChanges();
   final tokens = FakeTokenStorageService();
   final links = FakeExternalLinkService();
   final auth = AuthRepository(apiClient: api, tokenStorage: tokens);
-  final students = StudentsRepository(apiClient: api);
-  final payments = PaymentsRepository(apiClient: api, links: links);
-  final competitions = CompetitionsRepository(apiClient: api, paymentsRepository: payments);
-  final assessments = AssessmentsRepository(apiClient: api);
+  final students = StudentsRepository(apiClient: api, changes: changes);
+  final payments = PaymentsRepository(apiClient: api, links: links, changes: changes);
+  final competitions = CompetitionsRepository(apiClient: api, paymentsRepository: payments, changes: changes);
+  final assessments = AssessmentsRepository(apiClient: api, changes: changes);
   final home = HomeRepository(
     apiClient: api,
     authRepository: auth,
-    studentsRepository: students,
-    assessmentsRepository: assessments,
-    competitionsRepository: competitions,
+    changes: changes,
   );
   addTearDown(() {
     home.dispose();
     assessments.dispose();
     competitions.dispose();
-    payments.dispose();
     students.dispose();
     auth.dispose();
   });

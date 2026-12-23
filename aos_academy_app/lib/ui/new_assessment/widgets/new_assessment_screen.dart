@@ -370,7 +370,10 @@ class _Review extends StatelessWidget {
                     ),
                     OutlinedButton(
                       key: const Key('review-buy-addon'),
-                      onPressed: () => Navigator.of(context).pushNamed(Routes.plan),
+                      onPressed: () async {
+                        await Navigator.of(context).pushNamed(Routes.plan);
+                        await vm.refreshCredits();
+                      },
                       child: const Text('Buy add-on'),
                     ),
                   ],
@@ -459,7 +462,7 @@ class _Footer extends StatelessWidget {
               const SizedBox(height: AppSizes.space2),
               OutlinedButton(
                 key: const Key('new-save-draft'),
-                onPressed: (vm.step == 3 || vm.canGoOn) && !busy ? onSaveDraft : null,
+                onPressed: vm.canSaveDraft && !busy ? onSaveDraft : null,
                 child: BusyLabel(busy: vm.saveDraft.running, label: 'Save as draft'),
               ),
             ],
