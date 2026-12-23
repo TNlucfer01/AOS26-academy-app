@@ -6,7 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/competitions/competitions_repository.dart';
+import '../../../data/repositories/payments/payments_repository.dart';
 import '../../../domain/models/payment.dart';
 import '../../../utils/command.dart';
 import '../../../utils/screen_loader.dart';
@@ -14,12 +14,12 @@ import '../../core/command_api_error.dart';
 
 class PaymentViewModel extends ChangeNotifier {
   PaymentViewModel({
-    required CompetitionsRepository competitionsRepository,
+    required PaymentsRepository paymentsRepository,
     required this.paymentId,
     this.every = const Duration(seconds: 5),
-  }) : _competitions = competitionsRepository {
+  }) : _payments = paymentsRepository {
     check = ScreenLoader<AcademyPayment>(
-      () => _competitions.getPayment(paymentId),
+      () => _payments.getPayment(paymentId),
       onValue: (payment) {
         if (payment.done) {
           _timer?.cancel();
@@ -27,13 +27,13 @@ class PaymentViewModel extends ChangeNotifier {
         }
       },
     );
-    reopen = Command0<void>(() => _competitions.reopenPaymentLink(paymentId));
+    reopen = Command0<void>(() => _payments.reopen(paymentId));
     _timer = Timer.periodic(every, (_) {
       if (!check.running) check.execute();
     });
   }
 
-  final CompetitionsRepository _competitions;
+  final PaymentsRepository _payments;
   final int paymentId;
 
   /// How often to check while waiting.
@@ -49,7 +49,7 @@ class PaymentViewModel extends ChangeNotifier {
   late final Command0<void> reopen;
 
   /// True while waiting, when this payment's link can be opened again.
-  bool get canReopen => waiting && _competitions.canReopenPaymentLink(paymentId);
+  bool get canReopen => waiting && _payments.canReopen(paymentId);
 
   /// Why the link did not open again, or null.
   String? get reopenError => reopen.errorMessage;

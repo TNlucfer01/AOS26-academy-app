@@ -3,6 +3,7 @@
 import 'package:aos_academy_app/data/repositories/assessments/assessments_repository_remote.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
 import 'package:aos_academy_app/data/repositories/competitions/competitions_repository_remote.dart';
+import 'package:aos_academy_app/data/repositories/payments/payments_repository_remote.dart';
 import 'package:aos_academy_app/data/repositories/home/home_repository_remote.dart';
 import 'package:aos_academy_app/data/repositories/students/students_repository_remote.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
@@ -22,6 +23,7 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
   AuthRepositoryRemote auth,
   StudentsRepositoryRemote students,
   CompetitionsRepositoryRemote competitions,
+  PaymentsRepositoryRemote payments,
   AssessmentsRepositoryRemote assessments,
   HomeRepositoryRemote home,
 }) _wireRepositories(FakeApiClient api) {
@@ -29,7 +31,8 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
   final links = FakeExternalLinkService();
   final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
   final students = StudentsRepositoryRemote(apiClient: api);
-  final competitions = CompetitionsRepositoryRemote(apiClient: api, links: links);
+  final payments = PaymentsRepositoryRemote(apiClient: api, links: links);
+  final competitions = CompetitionsRepositoryRemote(apiClient: api, paymentsRepository: payments);
   final assessments = AssessmentsRepositoryRemote(apiClient: api);
   final home = HomeRepositoryRemote(
     apiClient: api,
@@ -42,6 +45,7 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
     home.dispose();
     assessments.dispose();
     competitions.dispose();
+    payments.dispose();
     students.dispose();
     auth.dispose();
   });
@@ -49,6 +53,7 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
     auth: auth,
     students: students,
     competitions: competitions,
+    payments: payments,
     assessments: assessments,
     home: home,
   );
@@ -78,7 +83,7 @@ void main() {
 
     await repos.competitions.pay(1, [2]); // creates payment 500
     api.settlePayment(500);
-    await repos.competitions.getPayment(500);
+    await repos.payments.getPayment(500);
     await _pumpMicrotasks();
     expect(api.homeCalls, before + 3);
   });

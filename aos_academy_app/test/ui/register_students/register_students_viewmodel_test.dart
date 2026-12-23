@@ -2,6 +2,7 @@
 
 import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
 import 'package:aos_academy_app/data/repositories/competitions/competitions_repository_remote.dart';
+import 'package:aos_academy_app/data/repositories/payments/payments_repository_remote.dart';
 import 'package:aos_academy_app/ui/register_students/view_models/register_students_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +21,10 @@ void main() {
   test('RegisterStudentsViewModel manages slot overrides and total fee', () async {
     final api = FakeApiClient();
     final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final competitions = CompetitionsRepositoryRemote(apiClient: api, links: FakeExternalLinkService());
+    final competitions = CompetitionsRepositoryRemote(
+      apiClient: api,
+      paymentsRepository: PaymentsRepositoryRemote(apiClient: api, links: FakeExternalLinkService()),
+    );
     addTearDown(() {
       competitions.dispose();
       auth.dispose();
