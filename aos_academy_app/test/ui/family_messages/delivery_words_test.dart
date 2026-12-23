@@ -12,6 +12,13 @@ import '../../../testing/fakes/services/fake_api_client.dart';
 
 void main() {
   group('deliveryLine', () {
+    test('a reason that already says Not sent is not said twice', () {
+      expect(
+        deliveryLine(channel: 'whatsapp', to: '9876543210', status: 'failed', error: "Not sent: WhatsApp isn't set up yet."),
+        "WhatsApp · 9876543210 · Not sent: WhatsApp isn't set up yet.",
+      );
+    });
+
     test('a sent email names its address', () {
       expect(deliveryLine(channel: 'email', to: 'parent@x.com', status: 'sent'), 'Email · parent@x.com · Sent');
     });
