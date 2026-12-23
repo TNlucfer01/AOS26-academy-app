@@ -83,6 +83,7 @@ void main() {
 
   testWidgets("an ended plan shows the server's reason with Renew", (tester) async {
     services.api.academies.first.standing = 'expired';
+    services.api.refusePlanEnded('POST /students/level', 'change levels');
     await openStudent(tester, 13);
     await chooseLevel(tester, 'Level 3');
     await tester.enterText(find.byKey(const Key('change-level-reason')), 'Passed');

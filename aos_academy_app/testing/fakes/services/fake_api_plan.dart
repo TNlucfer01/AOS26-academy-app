@@ -296,21 +296,7 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
       final months = (body['months'] as num?)?.toInt() ?? 0;
       final expected = (body['expectedAmountPaise'] as num?)?.toInt() ?? -1;
       renewCalls.add((months: months, expectedAmountPaise: expected));
-      if (!const [1, 3, 6, 12].contains(months)) {
-        return _jsonError(400, ApiErrorCodes.invalid, 'Choose 1, 3, 6 or 12 months.', field: 'months');
-      }
       final amount = _withGst(a.pricePerMonthPaise * months);
-      if (expected != amount) {
-        return _jsonError(409, ApiErrorCodes.priceChanged, 'The price changed, check it again.', field: 'expectedAmountPaise');
-      }
-      if (!razorpayReady) return _jsonError(503, ApiErrorCodes.razorpayNotSetUp, 'Online payment is not set up.');
-      if (renewals.values.any((r) => r.academyId == a.id)) {
-        return _jsonError(
-          409,
-          ApiErrorCodes.pendingExists,
-          'You already have a renewal or package change waiting for payment. Pay that one, or ask Markitech to cancel it.',
-        );
-      }
       final id = _openFakePayment(a, 'Renew · ${a.packageName}', amount);
       renewals[id] = (academyId: a.id, months: months);
       return _jsonOk(WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amount), 201);
@@ -349,14 +335,9 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
       final packageId = (body['packageId'] as num?)?.toInt() ?? 0;
       final expected = (body['expectedAmountPaise'] as num?)?.toInt() ?? -1;
       changeCalls.add((packageId: packageId, expectedAmountPaise: expected));
-      if (a.standing == 'expired') return _notActive('change package now');
       final to = packages.where((p) => p.id == packageId).firstOrNull;
       if (to == null) return _jsonError(400, ApiErrorCodes.required, 'Choose a package.', field: 'packageId');
       final q = _changeQuote(a, to);
-      if (!q.fits) return _jsonError(409, 'STUDENTS_DONT_FIT', _overLimit(a, to), field: 'packageId');
-      if (expected != q.amount) {
-        return _jsonError(409, ApiErrorCodes.priceChanged, 'The price changed, check it again.', field: 'expectedAmountPaise');
-      }
       if (q.amount == 0) {
         _applyPackage(a, to, q.credits);
         planPayments.insert(
@@ -365,7 +346,6 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
         );
         return _jsonOk({'paymentId': 650, 'url': null, 'amountPaise': 0, 'applied': true}, 201);
       }
-      if (!razorpayReady) return _jsonError(503, ApiErrorCodes.razorpayNotSetUp, 'Online payment is not set up.');
       final id = _openFakePayment(a, 'Change package · ${to.name}', q.amount);
       packageChanges[id] = (academyId: a.id, packageId: to.id);
       return _jsonOk({'paymentId': id, 'url': 'https://rzp.io/i/fake$id', 'amountPaise': q.amount, 'applied': false}, 201);
@@ -392,14 +372,9 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
       final addonId = (body['addonId'] as num?)?.toInt() ?? 0;
       final expected = (body['expectedAmountPaise'] as num?)?.toInt() ?? -1;
       addonCalls.add((addonId: addonId, expectedAmountPaise: expected));
-      if (a.standing == 'expired') return _notActive('buy add-ons');
       final addon = addons.where((x) => x.id == addonId).firstOrNull;
       if (addon == null) return _jsonError(400, ApiErrorCodes.required, 'Choose an add-on.', field: 'addonId');
       final amount = _withGst(addon.pricePaise);
-      if (expected != amount) {
-        return _jsonError(409, ApiErrorCodes.priceChanged, 'The price changed, check it again.', field: 'expectedAmountPaise');
-      }
-      if (!razorpayReady) return _jsonError(503, ApiErrorCodes.razorpayNotSetUp, 'Online payment is not set up.');
       final id = _openFakePayment(a, 'Add-on · ${addon.name}', amount);
       addonBuys[id] = (academyId: a.id, addonId: addon.id);
       return _jsonOk(WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amount), 201);

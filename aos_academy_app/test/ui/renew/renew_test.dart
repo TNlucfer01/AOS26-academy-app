@@ -2,6 +2,7 @@
 // payments through the payment link and the Waiting / Paid screen, against
 // the fake API (seam 2).
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,6 +93,12 @@ void main() {
   testWidgets('a changed price is refused, and the new total shows', (tester) async {
     await openRenew(tester);
     services.api.academies.first.pricePerMonthPaise = 120000;
+    services.api.refuse(
+      'POST /plan/renew',
+      code: ApiErrorCodes.priceChanged,
+      message: 'The price changed, check it again.',
+      field: 'expectedAmountPaise',
+    );
     await tester.tap(find.byKey(const Key('renew-pay')));
     await tester.pumpAndSettle();
 
@@ -113,7 +120,7 @@ void main() {
   });
 
   testWidgets("when online payment isn't set up, the server's words show", (tester) async {
-    services.api.razorpayReady = false;
+    services.api.refuseNoRazorpay('POST /plan/renew');
     await openRenew(tester);
     await tester.tap(find.byKey(const Key('renew-pay')));
     await tester.pumpAndSettle();

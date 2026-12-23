@@ -131,8 +131,8 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Change package'), findsOneWidget);
   });
 
-  testWidgets("an ended plan: the button stays, and tapping shows the server's reason with Renew", (tester) async {
-    services.api.academies.first.standing = 'expired';
+  testWidgets("the plan ends while adding: tapping shows the server's reason with Renew", (tester) async {
+    services.api.refusePlanEnded('POST /students', 'add students');
     await openAdd(tester);
     await fill(tester);
     expect(find.byKey(const Key('add-approve')), findsOneWidget);

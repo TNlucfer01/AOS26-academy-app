@@ -51,22 +51,8 @@ mixin _FakeStudents on _FakeApiBase {
     }
 
     if (method == 'POST' && path == '/students') {
-      final required = {
-        'name': body['name'] as String? ?? '',
-        'fatherName': body['fatherName'] as String? ?? '',
-        'motherName': body['motherName'] as String? ?? '',
-        'parentPhone': body['parentPhone'] as String? ?? '',
-        'whatsapp': body['whatsapp'] as String? ?? '',
-        'email': body['email'] as String? ?? '',
-      };
-      for (final MapEntry(:key, :value) in required.entries) {
-        if (value.trim().isEmpty) return _jsonError(400, ApiErrorCodes.required, 'Fill this in.', field: key);
-      }
-      final level = (body['level'] as num?)?.toInt() ?? -1;
-      if (level < 0 || level > 8) return _jsonError(400, ApiErrorCodes.required, 'Choose a level.', field: 'level');
-      if (a.standing == 'expired') return _notActive('add students');
       final id = 100 + students.length;
-      final added = fakeStudent(id, required['name']!.trim(), level, waiting: true);
+      final added = fakeStudent(id, (body['name'] as String).trim(), (body['level'] as num).toInt(), waiting: true);
       students.add(FakeStudent(a.id, added));
       if (body['approve'] != true) return _jsonOk(WireFixtures.savedStudent(added));
       return _approve(a, id);
@@ -74,13 +60,8 @@ mixin _FakeStudents on _FakeApiBase {
 
     if (method == 'POST' && path == '/students/level') {
       final studentIds = ((body['studentIds'] as List?) ?? const []).cast<num>().map((n) => n.toInt()).toList();
-      final toLevel = (body['toLevel'] as num?)?.toInt() ?? -1;
-      final reason = body['reason'] as String? ?? '';
-      if (toLevel < 0 || toLevel > 8) return _jsonError(400, ApiErrorCodes.invalid, 'Choose the new level.', field: 'toLevel');
-      if (reason.trim().isEmpty) {
-        return _jsonError(400, ApiErrorCodes.required, 'Say why the level changes.', field: 'reason');
-      }
-      if (a.standing == 'expired') return _notActive('change levels');
+      final toLevel = (body['toLevel'] as num).toInt();
+      final reason = body['reason'] as String;
       final rows = students.where((s) => s.academyId == a.id && studentIds.contains(s.student.id)).toList();
       if (rows.length != studentIds.toSet().length) {
         return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
@@ -133,10 +114,6 @@ mixin _FakeStudents on _FakeApiBase {
       }
 
       if (method == 'PUT') {
-        final email = body['email'] as String? ?? '';
-        if (email.trim().isEmpty || !email.contains('@')) {
-          return _jsonError(400, ApiErrorCodes.invalid, 'Enter a valid email.', field: 'email');
-        }
         final s = row.student;
         row
           ..student = Student(
@@ -152,18 +129,11 @@ mixin _FakeStudents on _FakeApiBase {
           ..motherName = body['motherName'] as String? ?? ''
           ..parentPhone = body['parentPhone'] as String? ?? ''
           ..whatsapp = body['whatsapp'] as String? ?? ''
-          ..email = email;
+          ..email = body['email'] as String? ?? '';
         return _jsonOk({'student': WireFixtures.studentDetail(row)});
       }
 
       if (method == 'DELETE') {
-        final confirmName = body['confirmName'] as String? ?? '';
-        if (confirmName.trim() != row.student.name) {
-          return _jsonError(400, ApiErrorCodes.nameMismatch, 'Type the name exactly.', field: 'confirmName');
-        }
-        if (row.deleteBlockedReason != null) {
-          return _jsonError(409, ApiErrorCodes.studentHasHistory, row.deleteBlockedReason!);
-        }
         students.remove(row);
         return _jsonOk(const {});
       }
@@ -175,7 +145,6 @@ mixin _FakeStudents on _FakeApiBase {
   http.Response _approve(FakeAcademy a, int id) {
     final row = _ownStudent(a, id);
     if (row == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
-    if (a.standing == 'expired') return _notActive('approve students');
     final password = 'pass${id}word';
     studentPasswords[id] = password;
     row.student = fakeStudent(id, row.student.name, row.student.level);

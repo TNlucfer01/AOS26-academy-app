@@ -126,7 +126,7 @@ void main() {
   });
 
   testWidgets("when online payment isn't set up, the server's words show", (tester) async {
-    services.api.razorpayReady = false;
+    services.api.refuseNoRazorpay('POST /competitions/1/pay');
     await openCompetition(tester, 1);
     await tester.tap(find.byKey(const Key('competition-pay')));
     await tester.pumpAndSettle();

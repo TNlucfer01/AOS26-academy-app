@@ -107,6 +107,24 @@ abstract class _FakeApiBase extends ApiClient {
   }) =>
       _refusals[call] = (status: status, code: code, message: message, field: field, details: details);
 
+  /// Scripts the ended-plan refusal: [words] is what can't be done, as in
+  /// "add students".
+  void refusePlanEnded(String call, String words) => refuse(
+        call,
+        code: ApiErrorCodes.notActive,
+        message: "Your plan has ended, so you can't $words. Renew your plan to keep going.",
+        details: const {
+          'offers': ['renew'],
+        },
+      );
+
+  /// Scripts a server with no Razorpay keys.
+  void refuseNoRazorpay(String call) =>
+      refuse(call, status: 503, code: ApiErrorCodes.razorpayNotSetUp, message: 'Online payment is not set up.');
+
+  /// Takes back a scripted refusal: [call] is answered normally again.
+  void allow(String call) => _refusals.remove(call);
+
   final List<FakeAcademy> academies;
 
   /// Every academy's students; each call only sees the signed-in academy's.
@@ -115,11 +133,6 @@ abstract class _FakeApiBase extends ApiClient {
 
   /// Every academy's assessments (#16 onward).
   final List<FakeAssessment> assessments;
-
-  /// The server's assessment clock (#19). Off (null) by default, so nothing
-  /// closes by itself and other tests don't depend on today's date; a test
-  /// sets it to a time, then moves it past an end to see it close.
-  DateTime Function()? clock;
 
   /// Each level's usual mix and the types its bank has.
   List<LevelMix> levelMixes = fakeLevelMixes();
@@ -163,15 +176,6 @@ abstract class _FakeApiBase extends ApiClient {
     if (id == null || ended.contains(token)) return null;
     return academies.firstWhere((a) => a.id == id);
   }
-
-  http.Response _notActive(String words) => _jsonError(
-        409,
-        ApiErrorCodes.notActive,
-        "Your plan has ended, so you can't $words. Renew your plan to keep going.",
-        details: const {
-          'offers': ['renew'],
-        },
-      );
 }
 
 class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCompetitions, _FakeAssessments, _FakePromote, _FakePlan {

@@ -126,6 +126,7 @@ void main() {
 
   testWidgets("with an ended plan Promote stays, and shows the server's reason with Renew", (tester) async {
     services.api.academies.first.standing = 'expired';
+    services.api.refusePlanEnded('POST /promote', 'promote students');
     await openPromote(tester);
     await tick(tester, 11);
     expect(find.byKey(const Key('promote-open')), findsOneWidget);

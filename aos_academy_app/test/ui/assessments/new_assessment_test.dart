@@ -1,6 +1,7 @@
 // AOS26: widget tests for the Assessments tab and New assessment steps 1 to
 // 3 with Save as draft (ticket #16), against the fake API client (seam 2).
 
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -145,10 +146,9 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const Key('new-count-2-addSub'))).controller!.text, '30');
   });
 
-  testWidgets("with an expired plan, Save shows the server's reason and Renew", (tester) async {
-    services.api.academies.first.standing = 'expired';
+  testWidgets("when the plan ends meanwhile, Save shows the server's reason and Renew", (tester) async {
+    services.api.refusePlanEnded('POST /assessments', 'make assessments');
     await openAssessments(tester);
-    expect(find.byKey(const Key('assessments-new')), findsOneWidget, reason: 'the button stays');
     await fillDetailsAndPick(tester, [13]);
     await tester.tap(find.byKey(const Key('new-save-draft')));
     await tester.pumpAndSettle();
@@ -160,17 +160,13 @@ void main() {
     // The bank changed after the form loaded: Level 5 lost its divide questions.
     await openAssessments(tester);
     await fillDetailsAndPick(tester, [16]);
-    services.api.levelMixes = [
-      for (final m in services.api.levelMixes)
-        m.level == 5
-            ? LevelMix(
-                level: 5,
-                levelName: 'Level 5',
-                types: const [QuestionTypes.addSub, QuestionTypes.multiply],
-                usualMix: m.usualMix,
-              )
-            : m,
-    ];
+    services.api.refuse(
+      'POST /assessments',
+      status: 400,
+      code: ApiErrorCodes.invalid,
+      message: 'Level 5 has no divide questions.',
+      field: 'countsByLevel.5.divide',
+    );
     await tester.tap(find.byKey(const Key('new-save-draft')));
     await tester.pumpAndSettle();
     expect(find.text('Level 5 has no divide questions.'), findsOneWidget);
