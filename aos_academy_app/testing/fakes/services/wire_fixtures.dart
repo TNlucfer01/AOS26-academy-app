@@ -188,9 +188,7 @@ abstract final class WireFixtures {
   static Map<String, dynamic> decision(String? refusal, {String code = 'REFUSED'}) =>
       refusal == null ? {'ok': true} : {'ok': false, 'code': code, 'reason': refusal};
 
-  /// [unarchiveRefusal] is the server's canUnarchive reason (it needs the
-  /// academy's limit), or null when they may come back.
-  static Map<String, dynamic> studentPage(FakeStudent row, {String? unarchiveRefusal}) => {
+  static Map<String, dynamic> studentPage(FakeStudent row) => {
         'student': studentDetail(row),
         'results': [
           for (final r in row.results)
@@ -228,8 +226,8 @@ abstract final class WireFixtures {
             },
         ],
         'canDelete': {'ok': row.deleteBlockedReason == null, 'reason': row.deleteBlockedReason},
-        'canArchive': decision(row.archiveRefusal),
-        'canUnarchive': decision(unarchiveRefusal),
+        'canArchive': decision(row.archiveBlockedReason),
+        'canUnarchive': decision(null),
       };
 
   // ---- Competitions & Payments ---------------------------------------------

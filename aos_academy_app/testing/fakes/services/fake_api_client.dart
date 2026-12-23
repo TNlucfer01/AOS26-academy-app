@@ -91,6 +91,22 @@ abstract class _FakeApiBase extends ApiClient {
 
   final _DispatchClient _transport;
 
+  /// Refusals a test scripts, by call ("POST /students"). The server owns the
+  /// rules for when a call is refused; a fake only gives the scripted answer.
+  final Map<String, ({int status, String code, String message, String? field, Map<String, dynamic> details})>
+      _refusals = {};
+
+  /// From now on [call] answers with this refusal.
+  void refuse(
+    String call, {
+    required String code,
+    required String message,
+    int status = 409,
+    String? field,
+    Map<String, dynamic> details = const {},
+  }) =>
+      _refusals[call] = (status: status, code: code, message: message, field: field, details: details);
+
   final List<FakeAcademy> academies;
 
   /// Every academy's students; each call only sees the signed-in academy's.
@@ -193,6 +209,10 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCom
         ApiErrorCodes.sessionExpired,
         'Your session has ended. Please log in again.',
       );
+    }
+
+    if (_refusals['$method $path'] case final r?) {
+      return _jsonError(r.status, r.code, r.message, field: r.field, details: r.details);
     }
 
     return _routeAuth(method, path, body, academy) ??
