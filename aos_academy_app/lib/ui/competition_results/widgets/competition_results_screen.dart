@@ -2,6 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/list_sheet.dart';
 import '../../../domain/models/competition.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
@@ -85,7 +86,7 @@ class _Body extends StatelessWidget {
               ),
             )
           else ...[
-            _SummaryRow(summary: data.summary),
+            _SummaryRow(summary: data.summary, rows: data.results),
             // The top three are an overview, so they hide while filtering.
             if (viewModel.selectedLevel == null && query.isEmpty) _TopThree(rows: data.results),
             const Divider(),
@@ -175,20 +176,59 @@ class _Header extends StatelessWidget {
 }
 
 class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.summary});
+  const _SummaryRow({required this.summary, required this.rows});
 
   final CompetitionResultSummary summary;
 
+  /// Every result, whatever the search or chips show.
+  final List<CompetitionResultRow> rows;
+
+  Future<void> _show(BuildContext context, String title, List<CompetitionResultRow> list) => showListSheet(
+        context,
+        title: '$title (${list.length})',
+        children: (sheet) => [
+          for (final row in list) _ResultRow(row: row, onTap: () => openFromSheet(sheet, Routes.student(row.studentId))),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
+    final sat = [for (final r in rows) if (!r.absent) r];
+    final absent = [for (final r in rows) if (r.absent) r];
+    // Each level has its own rank 1, so there can be more than one.
+    final top = [for (final r in sat) if (r.rankInLevel != null && r.rankInLevel == summary.topRank) r];
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space3),
       child: StatTileRow(
         tiles: [
-          StatTile(label: 'Entered', value: '${summary.totalEntries}'),
-          StatTile(label: 'Sat', value: '${summary.satCount}'),
-          StatTile(label: 'Absent', value: '${summary.absentCount}'),
-          StatTile(label: 'Top rank', value: summary.topRank == null ? '-' : '#${summary.topRank}'),
+          StatTile(
+            key: const Key('competition-tile-entered'),
+            label: 'Entered',
+            value: '${summary.totalEntries}',
+            onTap: () => _show(context, 'Entered', rows),
+          ),
+          StatTile(
+            key: const Key('competition-tile-sat'),
+            label: 'Sat',
+            value: '${summary.satCount}',
+            onTap: () => _show(context, 'Sat', sat),
+          ),
+          StatTile(
+            key: const Key('competition-tile-absent'),
+            label: 'Absent',
+            value: '${summary.absentCount}',
+            onTap: () => _show(context, 'Absent', absent),
+          ),
+          StatTile(
+            key: const Key('competition-tile-top'),
+            label: 'Top rank',
+            value: summary.topRank == null ? '-' : '#${summary.topRank}',
+            onTap: top.isEmpty
+                ? null
+                : () => top.length == 1
+                    ? Navigator.of(context).pushNamed(Routes.student(top.single.studentId))
+                    : _show(context, 'Top rank', top),
+          ),
         ],
       ),
     );
@@ -196,9 +236,12 @@ class _SummaryRow extends StatelessWidget {
 }
 
 class _ResultRow extends StatelessWidget {
-  const _ResultRow({required this.row});
+  const _ResultRow({required this.row, this.onTap});
 
   final CompetitionResultRow row;
+
+  /// What a tap does instead of opening the student's page.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +250,7 @@ class _ResultRow extends StatelessWidget {
       row.slotLabel,
     ];
     return ListTile(
-      key: Key('competition-result-${row.registrationId}'),
+      key: Key(onTap == null ? 'competition-result-${row.registrationId}' : 'sheet-result-${row.registrationId}'),
       leading: SizedBox(
         width: AppSizes.space8,
         child: Center(
@@ -231,7 +274,7 @@ class _ResultRow extends StatelessWidget {
                 Text(formatDuration(row.timeTakenSeconds), style: AppText.secondary),
               ],
             ),
-      onTap: () => Navigator.of(context).pushNamed(Routes.student(row.studentId)),
+      onTap: onTap ?? () => Navigator.of(context).pushNamed(Routes.student(row.studentId)),
     );
   }
 }

@@ -38,6 +38,7 @@ AOS26
 | AD-26 | **Search on every list.** One shared search box sits at the top of each list with rows: Students, Assessments, Assessment results, Promote, Competitions, Competition registrations, Register students, New assessment step 2, Payments, Messages sent. It matches student name and roll no, or the test / competition name on lists of those. |
 | AD-27 | **Logo on Home** is a bug fix, not a design change: the header must show the academy's logo when the Owner has set one (AD-6). |
 | AD-28 | **No sharing, no Promote on results** (owner, 23 Dec 2026). No Share button or share-as-text on any screen, and Assessment results offers no Promote ("80% or more"). Promote stays on Students. Replaces the Share and Promote parts of earlier screens and mockups. |
+| AD-29 | **No certificates for now** (owner, 23 Dec 2026). No certificate shows anywhere in the app; Level history lists promotions only. To come back later. The server still records certificates. |
 
 ## 2. Screen list
 

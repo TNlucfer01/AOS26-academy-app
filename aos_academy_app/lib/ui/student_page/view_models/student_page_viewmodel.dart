@@ -4,6 +4,8 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/services/external_link_service.dart';
+import '../../../utils/whatsapp.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/promote.dart';
@@ -15,7 +17,7 @@ import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
 
 class StudentPageViewModel extends ChangeNotifier {
-  StudentPageViewModel({required StudentsRepository studentsRepository, required this.studentId})
+  StudentPageViewModel({required StudentsRepository studentsRepository, required this.studentId, this._links})
       : _students = studentsRepository {
     sendLoginAgain = Command0<StudentLogin>(() => _students.sendLoginAgain(studentId));
     archive = Command0<StudentDetail>(() => _students.archiveStudent(studentId));
@@ -31,6 +33,17 @@ class StudentPageViewModel extends ChangeNotifier {
 
   final StudentsRepository _students;
   final int studentId;
+  final ExternalLinkService? _links;
+
+  /// Opens the phone's dialler with [number] filled in.
+  Future<bool> call(String number) async =>
+      await _links?.open(Uri(scheme: 'tel', path: number.replaceAll(' ', ''))) ?? false;
+
+  /// Opens the WhatsApp chat with [number].
+  Future<bool> openWhatsApp(String number) async {
+    final link = whatsappLink(number);
+    return link != null && (await _links?.open(link) ?? false);
+  }
 
   late final ScreenLoader<StudentPage> load;
   late final Command0<StudentLogin> sendLoginAgain;

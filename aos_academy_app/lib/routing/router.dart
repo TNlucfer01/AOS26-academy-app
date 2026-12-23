@@ -8,6 +8,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../data/services/external_link_service.dart';
 import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
@@ -66,7 +67,11 @@ final List<_RouteEntry> _routes = [
   _idRoute<void>(
     Routes.studentIdIn,
     (context, id) => OwnedViewModel(
-      create: (c) => StudentPageViewModel(studentsRepository: c.read<StudentsRepository>(), studentId: id),
+      create: (c) => StudentPageViewModel(
+        studentsRepository: c.read<StudentsRepository>(),
+        studentId: id,
+        links: c.read<ExternalLinkService>(),
+      ),
       builder: (vm) => StudentPageScreen(viewModel: vm),
     ),
   ),

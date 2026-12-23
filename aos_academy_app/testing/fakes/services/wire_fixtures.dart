@@ -205,17 +205,6 @@ abstract final class WireFixtures {
               'autoSubmitted': r.autoSubmitted,
             },
         ],
-        'certificates': [
-          for (final c in row.certificates)
-            {
-              'id': c.id,
-              'title': c.title,
-              'levelName': c.levelName,
-              'rankInLevel': c.rankInLevel,
-              'fileUrl': c.fileUrl,
-              'createdAt': c.createdAt.toUtc().toIso8601String(),
-            },
-        ],
         'levelHistory': [
           for (final h in row.levelHistory)
             {
