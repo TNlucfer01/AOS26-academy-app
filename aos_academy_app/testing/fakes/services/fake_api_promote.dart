@@ -1,6 +1,6 @@
 // AOS26: Promote tab JSON routes for FakeApiClient (#21), with the same
 // rules as the server: marks are the average accuracy of the tests counted,
-// a student at Level 8 stops the whole promote, and an ended plan refuses.
+// and an ended plan refuses. Other refusals are scripted with `refuse`.
 
 part of 'fake_api_client.dart';
 
@@ -122,33 +122,11 @@ mixin _FakePromote on _FakeApiBase {
       if (rows.length != studentIds.toSet().length) {
         return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
       }
-      final atTop = rows.where((r) => r.student.level >= 8).toList();
-      if (atTop.isNotEmpty) {
-        return _jsonError(
-          409,
-          'TOP_LEVEL',
-          '${atTop.map((r) => r.student.name).join(', ')} ${atTop.length == 1 ? 'is' : 'are'} already at Level 8, the top level.',
-          field: 'studentIds',
-        );
-      }
       promotes.add((studentIds: studentIds, reason: reason));
       final promoted = <Map<String, dynamic>>[];
       for (final row in rows) {
         final s = row.student;
         final to = s.level + 1;
-        row.levelHistory.insert(
-          0,
-          LevelChange(fromLevelName: s.levelName, toLevelName: levelNameOf(to), changedAt: DateTime(2027, 1, 12), note: reason),
-        );
-        row.certificates = [
-          StudentCertificate(
-            id: 900 + s.id,
-            title: 'Promoted to ${levelNameOf(to)}',
-            levelName: levelNameOf(to),
-            createdAt: DateTime.utc(2027, 1, 12),
-          ),
-          ...row.certificates,
-        ];
         row.student = Student(
           id: s.id,
           name: s.name,
