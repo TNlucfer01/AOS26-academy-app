@@ -5,7 +5,6 @@ import '../../../domain/models/assessment.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/dates.dart';
-import '../../../utils/text.dart';
 import '../../core/student_picker.dart';
 
 class AssessmentDraftForm {
