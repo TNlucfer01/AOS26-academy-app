@@ -65,4 +65,39 @@ void main() {
     expect(find.byKey(const Key('list-sheet')), findsOneWidget);
     expect(find.byKey(const Key('took-11')), findsOneWidget);
   });
+
+  testWidgets("competition tiles list those students, and an entry opens the student", (tester) async {
+    await openTabNamed(tester, 'Competitions');
+    await tapKey(tester, 'competition-3');
+
+    await tapKey(tester, 'competition-tile-entered');
+    expect(find.byKey(const Key('list-sheet')), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10)); // closes the sheet
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tapKey(tester, 'competition-1');
+    await tapKey(tester, 'entry-1');
+    expect(find.byKey(const Key('student-tiles')), findsOneWidget);
+  });
+
+  testWidgets('a payment row shows its details and a credit row opens its test', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(500, 1800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await openProfile(tester);
+    await tapKey(tester, 'profile-plan');
+
+    await tester.ensureVisible(find.text('Renew · Standard'));
+    await tester.tap(find.text('Renew · Standard'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('payment-Amount')), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tapKey(tester, 'plan-credit-2');
+    expect(find.byKey(const Key('results-tile-took')), findsOneWidget);
+  });
 }
