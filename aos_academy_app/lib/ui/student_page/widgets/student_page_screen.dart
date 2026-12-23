@@ -6,6 +6,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../family_messages/widgets/message_detail_sheet.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../routing/routes.dart';
@@ -321,6 +322,8 @@ class _MessagesList extends StatelessWidget {
               '${m.deliveryWords} · ${formatDayTime(m.createdAt)}',
               style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
             ),
+            // The text as the family got it (#132), as on Messages.
+            onTap: () => showMessageDetail(context, m),
           ),
       ],
     );

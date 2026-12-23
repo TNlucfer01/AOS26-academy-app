@@ -150,6 +150,11 @@ void main() {
     expect(find.textContaining('In-app · Seen'), findsOneWidget);
     expect(find.textContaining('In-app · Not seen'), findsOneWidget);
     expect(find.textContaining('Email · anu@test.local · Sent'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('student-message-1')));
+    await tester.tap(find.byKey(const Key('student-message-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('message-detail-text')), findsOneWidget);
   });
 
   testWidgets('a student with no tests says so, with no graph or certificates', (tester) async {
