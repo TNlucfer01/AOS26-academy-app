@@ -4,20 +4,20 @@ import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
-import '../../services/api/api_exception.dart';
-import '../../services/external_link_service.dart';
 import '../notify_on_ok.dart';
+import '../payments/payments_repository.dart';
 import 'competitions_repository.dart';
 
 class CompetitionsRepositoryRemote extends CompetitionsRepository with NotifyOnOk {
-  CompetitionsRepositoryRemote({required ApiClient apiClient, required this._links}) : _api = apiClient;
+  CompetitionsRepositoryRemote({required ApiClient apiClient, required PaymentsRepository paymentsRepository})
+      : _api = apiClient,
+        _payments = paymentsRepository {
+    // A finished payment changes which entries are paid.
+    _payments.addListener(notifyListeners);
+  }
 
   final ApiClient _api;
-  final ExternalLinkService _links;
-
-  /// Links opened since the app started, by payment id. Not saved: after a
-  /// restart the Waiting screen keeps checking, without Open link again.
-  final Map<int, Uri> _paymentLinks = {};
+  final PaymentsRepository _payments;
 
   @override
   Future<Result<List<Competition>>> getCompetitions() => _api.getCompetitions();
@@ -44,13 +44,8 @@ class CompetitionsRepositoryRemote extends CompetitionsRepository with NotifyOnO
   Future<Result<PayLink>> payAndOpen(int competitionId, List<int> registrationIds) async {
     final result = await pay(competitionId, registrationIds);
     if (result case Ok(:final value)) {
-      rememberPaymentLink(value.paymentId, value.url);
-      final opened = await _links.openOverApp(value.url);
-      if (!opened) {
-        return const Result.failure(
-          ApiException(status: 0, code: 'LINK_NOT_OPENED', message: "The payment page didn't open. Please try again."),
-        );
-      }
+      final opened = await _payments.openLink(value.paymentId, value.url);
+      if (opened case Failure(:final error)) return Result.failure(error);
     }
     return result;
   }
@@ -64,28 +59,8 @@ class CompetitionsRepositoryRemote extends CompetitionsRepository with NotifyOnO
       notifyOnOk(_api.withdrawEntry(competitionId, registrationId));
 
   @override
-  void rememberPaymentLink(int paymentId, Uri url) => _paymentLinks[paymentId] = url;
-
-  @override
-  bool canReopenPaymentLink(int paymentId) => _paymentLinks.containsKey(paymentId);
-
-  @override
-  Future<Result<void>> reopenPaymentLink(int paymentId) async {
-    final url = _paymentLinks[paymentId];
-    if (url != null && await _links.openOverApp(url)) return const Result.ok(null);
-    return const Result.failure(
-      ApiException(status: 0, code: 'LINK_NOT_OPENED', message: "The payment page didn't open. Please try again."),
-    );
-  }
-
-  @override
-  Future<Result<AcademyPayment>> getPayment(int id) async {
-    final result = await _api.getPayment(id);
-    // Any payment that finishes reloads its listeners: competition entries,
-    // and the plan (PlanRepositoryRemote listens here).
-    if (result case Ok(:final value) when value.done) {
-      notifyListeners();
-    }
-    return result;
+  void dispose() {
+    _payments.removeListener(notifyListeners);
+    super.dispose();
   }
 }

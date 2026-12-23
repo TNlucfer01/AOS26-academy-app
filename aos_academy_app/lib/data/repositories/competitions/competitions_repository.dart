@@ -35,19 +35,4 @@ abstract class CompetitionsRepository extends ChangeNotifier {
 
   /// Withdraws an unpaid entry, until registration closes (#15).
   Future<Result<void>> withdraw(int competitionId, int registrationId);
-
-  /// Reads one payment until the server settles it (#15). Listening screens
-  /// reload when a payment finishes (competition entries and the plan).
-  Future<Result<AcademyPayment>> getPayment(int id);
-
-  /// Keeps a payment's Razorpay link while the app runs, so the Waiting
-  /// screen can open it again (A-17 · Payment cancelled). Plan payments
-  /// (renew, change package, add-ons) are kept here too.
-  void rememberPaymentLink(int paymentId, Uri url);
-
-  /// True when this payment's link was opened since the app started.
-  bool canReopenPaymentLink(int paymentId);
-
-  /// Opens this payment's link over the app again.
-  Future<Result<void>> reopenPaymentLink(int paymentId);
 }

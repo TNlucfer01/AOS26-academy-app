@@ -1,6 +1,6 @@
 // AOS26: the academy's plan from the backend. The server reads only the
 // signed-in academy's plan (#2). A plan payment is followed on the shared
-// Waiting / Paid screen, which reads payments through CompetitionsRepository;
+// Waiting / Paid screen, which reads payments through PaymentsRepository;
 // when one finishes there, the plan reloads too. The plan's students used and
 // credits change with students and assessments, so it reloads when those
 // change as well (#115).
@@ -11,23 +11,20 @@ import '../../../domain/models/payment.dart';
 import '../../../domain/models/plan.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
-import '../../services/api/api_exception.dart';
-import '../../services/external_link_service.dart';
 import '../assessments/assessments_repository.dart';
-import '../competitions/competitions_repository.dart';
 import '../notify_on_ok.dart';
+import '../payments/payments_repository.dart';
 import '../students/students_repository.dart';
 import 'plan_repository.dart';
 
 class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
   PlanRepositoryRemote({
     required ApiClient apiClient,
-    required this._links,
-    required CompetitionsRepository competitionsRepository,
+    required PaymentsRepository paymentsRepository,
     StudentsRepository? studentsRepository,
     AssessmentsRepository? assessmentsRepository,
   })  : _api = apiClient,
-        _payments = competitionsRepository,
+        _payments = paymentsRepository,
         _peers = [?studentsRepository, ?assessmentsRepository] {
     _payments.addListener(notifyListeners);
     for (final peer in _peers) {
@@ -40,8 +37,7 @@ class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
   final List<ChangeNotifier> _peers;
 
   final ApiClient _api;
-  final ExternalLinkService _links;
-  final CompetitionsRepository _payments;
+  final PaymentsRepository _payments;
 
   @override
   Future<Result<PlanPage>> getPlan() => _api.getPlan();
@@ -67,17 +63,15 @@ class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
   Future<Result<PayLink>> buyAddonAndOpen({required int addonId, required int expectedAmountPaise}) =>
       notifyOnOk(_openLink(_api.buyAddon(addonId: addonId, expectedAmountPaise: expectedAmountPaise)));
 
-  static Result<T> _notOpened<T>() => Result.failure(
-        const ApiException(status: 0, code: 'LINK_NOT_OPENED', message: "The payment page didn't open. Please try again."),
-      );
-
   /// A package change with something to pay opens its link; one applied at once has none.
   Future<Result<PackageChange>> _openChange(Future<Result<PackageChange>> call) async {
     final result = await call;
     if (result case Ok(:final value)) {
       final url = value.url;
-      if (url != null) _payments.rememberPaymentLink(value.paymentId, url);
-      if (url != null && !await _links.openOverApp(url)) return _notOpened<PackageChange>();
+      if (url != null) {
+        final opened = await _payments.openLink(value.paymentId, url);
+        if (opened case Failure(:final error)) return Result.failure(error);
+      }
     }
     return result;
   }
@@ -86,8 +80,8 @@ class PlanRepositoryRemote extends PlanRepository with NotifyOnOk {
   Future<Result<PayLink>> _openLink(Future<Result<PayLink>> call) async {
     final result = await call;
     if (result case Ok(:final value)) {
-      _payments.rememberPaymentLink(value.paymentId, value.url);
-      if (!await _links.openOverApp(value.url)) return _notOpened<PayLink>();
+      final opened = await _payments.openLink(value.paymentId, value.url);
+      if (opened case Failure(:final error)) return Result.failure(error);
     }
     return result;
   }
