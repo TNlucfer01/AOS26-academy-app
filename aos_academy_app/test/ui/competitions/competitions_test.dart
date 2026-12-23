@@ -32,13 +32,12 @@ void main() {
     expect(find.byKey(const Key('competition-3')), findsOneWidget, reason: 'Sri Abacus has Anu in the Autumn Cup');
     expect(find.byKey(const Key('competition-4')), findsNothing, reason: 'only another academy is in the Winter Cup');
 
-    expect(find.text('20 Jan 2027 · ₹150 per student'), findsWidgets);
-    expect(find.text('7 seats left'), findsOneWidget);
-    expect(find.text('20 Jan 2027 · Free'), findsOneWidget);
-    expect(find.text('3 seats left'), findsOneWidget);
+    expect(find.text('₹150 per student · 7 seats left'), findsOneWidget);
+    expect(find.text('Free · 3 seats left'), findsOneWidget);
     expect(find.text('2 of your students, 1 not paid'), findsOneWidget);
     expect(find.text('Registration'), findsNWidgets(2));
     expect(find.text('Results out'), findsOneWidget);
+    expect(find.text('Register students'), findsNWidgets(2));
   });
 
   group('roomy rows (#114, owner review 21 Dec 2026)', () {
@@ -64,13 +63,9 @@ void main() {
         expect(tester.widget<Text>(name).maxLines, 2, reason: 'two lines at most, then an ellipsis');
         final status = find.byKey(const Key('competition-status-9'));
         expect(tester.getTopLeft(status).dy, lessThan(tester.getBottomLeft(name).dy), reason: 'beside the name');
-        final when = find.descendant(of: row, matching: find.text('20 Jan 2027 · ₹150 per student'));
-        final seats = find.descendant(of: row, matching: find.textContaining('seats left'));
-        expect(tester.getTopLeft(seats).dy, greaterThanOrEqualTo(tester.getBottomLeft(when).dy));
-        if (width >= 480) {
-          // "10 seats left" is surely one line; the date and fee match it.
-          expect(tester.getSize(when).height, tester.getSize(seats).height, reason: 'the date and fee keep to one line');
-        }
+        final cost = find.descendant(of: row, matching: find.textContaining('₹150 per student · '));
+        expect(cost, findsOneWidget);
+        expect(find.descendant(of: row, matching: find.text('Register students')), findsOneWidget);
       });
     }
   });

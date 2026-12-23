@@ -4,6 +4,7 @@ import 'package:aos_academy_app/ui/core/ui/async_load_view.dart';
 import 'package:aos_academy_app/ui/core/ui/level_chip_bar.dart';
 import 'package:aos_academy_app/ui/core/ui/login_once_view.dart';
 import 'package:aos_academy_app/ui/student_page/widgets/growth_graph.dart';
+import 'package:aos_academy_app/routing/routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,10 +88,8 @@ void main() {
     final services = FakeServices();
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    // Promote opens from Students now; Messages has the fifth tab (#142).
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('shell-promote')));
+    // Open Promote directly via its route (Students header now shows Select).
+    Navigator.of(tester.element(find.byType(Scaffold).first)).pushNamed(Routes.promote);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('promote-select-all')));

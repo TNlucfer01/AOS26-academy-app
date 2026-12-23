@@ -3,6 +3,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../config/environment.dart';
 import '../../../../data/repositories/auth/auth_repository.dart';
 import '../../../../data/services/api/api_exception.dart';
 import '../../../../utils/command.dart';
@@ -60,6 +61,14 @@ class LoginViewModel extends ChangeNotifier {
 
   Future<void> openWhatsapp() async {
     final link = pausedWhatsappLink;
+    if (link != null) await _auth.openLink(link);
+  }
+
+  /// Markitech support WhatsApp link for general login help, when configured.
+  Uri? get helpWhatsappLink => whatsappLink(Environment.markitechWhatsapp);
+
+  Future<void> openHelpWhatsapp() async {
+    final link = helpWhatsappLink;
     if (link != null) await _auth.openLink(link);
   }
 

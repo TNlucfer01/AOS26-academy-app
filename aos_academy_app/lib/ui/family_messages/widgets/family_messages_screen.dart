@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/promote.dart';
 import '../../../utils/dates.dart';
+import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/empty_state.dart';
@@ -44,7 +45,7 @@ class FamilyMessagesScreen extends StatelessWidget {
             body: 'Results, level changes and logins sent to families show here.',
           );
         }
-        final messages = viewModel.messages;
+        final groups = viewModel.groupedMessages;
         final filtered = viewModel.kind != null || viewModel.dates != MessageDates.any;
         return Column(
           children: [
@@ -58,7 +59,7 @@ class FamilyMessagesScreen extends StatelessWidget {
             _Filters(viewModel: viewModel),
             const Divider(),
             Expanded(
-              child: messages.isEmpty
+              child: groups.isEmpty
                   ? (filtered
                       ? Center(
                           child: TextButton(
@@ -76,9 +77,9 @@ class FamilyMessagesScreen extends StatelessWidget {
                   : RefreshIndicator(
                       onRefresh: viewModel.load.execute,
                       child: ListView.separated(
-                        itemCount: messages.length,
+                        itemCount: groups.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, i) => _MessageRow(message: messages[i], now: viewModel.clock()),
+                        itemBuilder: (context, i) => _MessageGroupRow(group: groups[i], now: viewModel.clock()),
                       ),
                     ),
             ),
@@ -124,10 +125,12 @@ class _Filters extends StatelessWidget {
         );
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space3),
-      child: Wrap(
-        spacing: AppSizes.space2,
-        runSpacing: AppSizes.space2,
-        children: [
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+          spacing: AppSizes.space2,
+          runSpacing: AppSizes.space2,
+          children: [
           button(
             key: const Key('family-messages-kind'),
             words: viewModel.kind ?? 'All kinds',
@@ -145,64 +148,124 @@ class _Filters extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 }
 
-/// One message: its kind as a badge and when on the right, who and what it
-/// was about, then how it went (#142).
-class _MessageRow extends StatelessWidget {
-  const _MessageRow({required this.message, required this.now});
+/// One send (a single message, or a batch grouped by send) (#142).
+class _MessageGroupRow extends StatelessWidget {
+  const _MessageGroupRow({required this.group, required this.now});
 
-  final FamilyMessage message;
+  final List<FamilyMessage> group;
   final DateTime now;
 
   @override
   Widget build(BuildContext context) {
-    final m = message;
+    final m = group.first;
     final kind = m.triggerWords.toLowerCase();
     final tone = kind.contains('level')
         ? BadgeTone.accent
-        : kind.contains('login')
-            ? BadgeTone.neutral
-            : kind.contains('plan') || kind.contains('usage') || kind.contains('renewal')
-                ? BadgeTone.warning
-                : BadgeTone.brand;
+        : kind.contains('result')
+            ? BadgeTone.success
+            : kind.contains('login')
+                ? BadgeTone.neutral
+                : kind.contains('plan') || kind.contains('usage') || kind.contains('renewal')
+                    ? BadgeTone.warning
+                    : BadgeTone.brand;
     final about = m.about;
+    final grouped = group.length > 1;
+    final delivered = group.where((item) => !item.failed).length;
+    final channels = group.map((item) => item.channelWords).toSet();
+    final channelLabel = channels.length == 1 ? channels.first : 'WhatsApp and app';
+    final title = grouped
+        ? (about == null || about.isEmpty ? m.triggerWords : about)
+        : (about == null || about.isEmpty ? m.studentName : '${m.studentName} · $about');
+    final subtitle = grouped
+        ? '${plural(group.length, 'family', 'families')} · $channelLabel $delivered delivered'
+        : m.deliveryWords;
+
     return Material(
       color: AppColors.bgSurface,
       child: InkWell(
-      key: Key('family-message-${m.id}'),
-      onTap: () => showMessageDetail(context, m),
-      child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+        key: Key('family-message-${m.id}'),
+        onTap: () => grouped ? _showGroupSheet(context, title, group) : showMessageDetail(context, m),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Flexible(child: StatusBadge(words: m.triggerWords, tone: tone)),
-              const Spacer(),
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: StatusBadge(words: m.triggerWords, tone: tone),
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.space2),
+                  Text(
+                    _when(m.createdAt, now),
+                    key: Key('family-message-when-${m.id}'),
+                    style: AppText.caption.copyWith(fontWeight: FontWeight.w400, color: AppColors.textMuted),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSizes.space1),
+              Text(title, style: AppText.label),
               Text(
-                _when(m.createdAt, now),
-                key: Key('family-message-when-${m.id}'),
-                style: AppText.caption.copyWith(fontWeight: FontWeight.w400, color: AppColors.textMuted),
+                subtitle,
+                key: Key('family-message-delivery-${m.id}'),
+                style: AppText.secondary.copyWith(color: !grouped && m.failed ? AppColors.textDanger : null),
               ),
             ],
           ),
-          const SizedBox(height: AppSizes.space1),
-          Text(about == null || about.isEmpty ? m.studentName : '${m.studentName} · $about', style: AppText.label),
-          Text(
-            m.deliveryWords,
-            key: Key('family-message-delivery-${m.id}'),
-            style: AppText.secondary.copyWith(color: m.failed ? AppColors.textDanger : null),
-          ),
-        ],
-      ),
-      ),
+        ),
       ),
     );
   }
+}
+
+void _showGroupSheet(BuildContext context, String title, List<FamilyMessage> group) {
+  showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    backgroundColor: AppColors.bgSurface,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (context) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space4, AppSizes.space4, AppSizes.space2),
+          child: Text(title, style: AppText.heading),
+        ),
+        const Divider(height: 1),
+        Flexible(
+          child: ListView.separated(
+            shrinkWrap: true,
+            itemCount: group.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, i) {
+              final item = group[i];
+              return ListTile(
+                title: Text(item.studentName, style: AppText.label),
+                subtitle: Text(
+                  item.deliveryWords,
+                  style: AppText.secondary.copyWith(color: item.failed ? AppColors.textDanger : null),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  showMessageDetail(context, item);
+                },
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// "Today", "Yesterday", or the day and time.

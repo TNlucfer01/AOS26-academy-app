@@ -54,11 +54,10 @@ void main() {
     final bala = tester.getTopLeft(find.byKey(const Key('result-1-14'))).dy;
     final anu = tester.getTopLeft(find.byKey(const Key('result-1-11'))).dy;
     expect(bala, lessThan(anu), reason: 'Bala has more marks');
-    expect(find.text('Rank 1 in Level 1'), findsOneWidget);
-    expect(find.text('Rank 2 in Level 1'), findsOneWidget);
-    expect(find.text('Rank 1 in Level 5'), findsOneWidget);
-    expect(find.text('48/50  08:50'), findsOneWidget);
-    expect(find.text('19/20  07:40'), findsOneWidget);
+    expect(find.text('#1'), findsNWidgets(2));
+    expect(find.text('#2'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('result-1-14')), matching: find.text('48/50')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('result-5-16')), matching: find.text('19/20')), findsOneWidget);
   });
 
   testWidgets('Share in the header opens WhatsApp with the results (#135)', (tester) async {

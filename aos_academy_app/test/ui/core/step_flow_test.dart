@@ -166,6 +166,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('competition-register')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('register-next')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('register-student-14')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('flow-close')));
@@ -179,7 +181,11 @@ void main() {
 
     testWidgets('after Register, one Back lands on the competition list, not on Register', (tester) async {
       await openRegister(tester);
+      await tester.tap(find.byKey(const Key('register-next')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('register-student-14')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('register-next')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('register-save')));
       await tester.pumpAndSettle();

@@ -13,6 +13,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/header_button.dart';
+import '../../core/ui/info_row.dart';
 import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
@@ -154,125 +155,136 @@ class AssessmentResultsScreen extends StatelessWidget {
                 ),
             ],
           ),
-          body: r == null
-              ? AsyncLoadView(
-                  running: viewModel.load.running,
-                  error: viewModel.loadError,
-                  retryKey: const Key('results-retry'),
-                  onRetry: viewModel.load.execute,
-                )
-              : RefreshIndicator(
-                  onRefresh: viewModel.load.execute,
-                  child: ListView(
-                    padding: const EdgeInsets.all(AppSizes.space4),
-                    children: [
-                      Text(
-                        _statusLine(r),
-                        key: const Key('results-status'),
-                        style: AppText.secondary,
-                      ),
-                      if (r.canMoveEnd) ...[
-                        const SizedBox(height: AppSizes.space2),
-                        OutlinedButton(
-                          key: const Key('results-move-end'),
-                          onPressed: viewModel.changing ? null : () => _moveEnd(context, r),
-                          child: BusyLabel(busy: viewModel.moveEnd.running, label: 'Move end time'),
-                        ),
-                      ],
-                      const SizedBox(height: AppSizes.space3),
-                      _SummaryTiles(results: r),
-                      if (r.levels.any((l) => l.rows.isNotEmpty)) ...[
-                        const SizedBox(height: AppSizes.space3),
-                        // Promote those who took it (#136); the dialog lists them.
-                        FilledButton.icon(
-                          key: const Key('results-promote'),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.bgBrandMuted,
-                            foregroundColor: Palette.blue700,
-                          ),
-                          onPressed: () => showQuickPromote(context, [
-                            for (final l in r.levels)
-                              for (final row in l.rows)
-                                promoteStudentOf(id: row.studentId, name: row.name, level: l.level, levelName: l.levelName),
-                          ]),
-                          icon: const Icon(Icons.trending_up),
-                          label: const Text('Promote'),
-                        ),
-                      ],
-                      if (r.canAddStudents) ...[
-                        const SizedBox(height: AppSizes.space3),
-                        OutlinedButton(
-                          key: const Key('results-add'),
-                          onPressed: viewModel.changing ? null : () => _add(context, r),
-                          child: BusyLabel(
-                            busy: viewModel.loadChoices.running || viewModel.addStudents.running,
-                            label: 'Add students',
-                          ),
-                        ),
-                      ],
-                      if (r.levels.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.only(top: AppSizes.space4),
-                          child: Text('Nobody has taken it yet.', style: AppText.secondary),
-                        )
-                      else ...[
-                        const SizedBox(height: AppSizes.space3),
-                        SearchBox(
-                          fieldKey: const Key('results-search'),
-                          clearKey: const Key('results-search-clear'),
-                          hintText: 'Search name or roll no',
-                          value: viewModel.searchQuery,
-                          onChanged: viewModel.search,
-                          padding: EdgeInsets.zero,
-                        ),
-                        if (viewModel.hasNoSearchMatches)
-                          NoSearchMatches(
-                            query: viewModel.searchQuery.trim(),
-                            clearKey: const Key('results-search-empty-clear'),
-                            onClear: () => viewModel.search(''),
-                          )
-                        else
-                          for (final level in viewModel.filteredLevels) _LevelGroup(results: level),
-                      ],
-                      if (r.notTaken.isNotEmpty) ...[
-                        const SizedBox(height: AppSizes.space6),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text('Not taken yet (${r.notTaken.length})', style: AppText.heading),
-                            ),
-                            if (r.canRemind)
-                              OutlinedButton(
-                                key: const Key('results-remind'),
-                                // Sized to its text: the theme's full-width buttons can't sit in a Row.
-                                style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
-                                onPressed: viewModel.remind.running ? null : () => _remind(context),
-                                child: BusyLabel(busy: viewModel.remind.running, label: 'Remind'),
-                              ),
-                          ],
-                        ),
-                        for (final n in r.notTaken)
-                          ListTile(
-                            key: Key('not-taken-${n.studentId}'),
-                            contentPadding: EdgeInsets.zero,
-                            title: Text('${n.name} · ${n.levelName}', style: AppText.body),
-                            subtitle: n.started ? const Text('Taking it now', style: AppText.secondary) : null,
-                            // Only those who haven't started can be removed (#20).
-                            trailing: r.canRemove(n)
-                                ? IconButton(
-                                    key: Key('remove-${n.studentId}'),
-                                    tooltip: 'Remove',
-                                    icon: const Icon(Icons.remove_circle_outline),
-                                    onPressed: viewModel.changing ? null : () => _remove(context, r, n),
+              body: r == null
+                  ? AsyncLoadView(
+                      running: viewModel.load.running,
+                      error: viewModel.loadError,
+                      retryKey: const Key('results-retry'),
+                      onRetry: viewModel.load.execute,
+                    )
+                  : Column(
+                      children: [
+                        Expanded(
+                          child: RefreshIndicator(
+                            onRefresh: viewModel.load.execute,
+                            child: ListView(
+                              padding: const EdgeInsets.symmetric(vertical: AppSizes.space4),
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
+                                  child: _SummaryTiles(results: r),
+                                ),
+                                if (r.levels.isEmpty)
+                                  const Padding(
+                                    padding: EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space4, AppSizes.space4, 0),
+                                    child: Text('Nobody has taken it yet.', style: AppText.secondary),
                                   )
-                                : null,
-                            onTap: () => Navigator.of(context).pushNamed(Routes.student(n.studentId)),
+                                else ...[
+                                  if (viewModel.hasNoSearchMatches)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
+                                      child: NoSearchMatches(
+                                        query: viewModel.searchQuery.trim(),
+                                        clearKey: const Key('results-search-empty-clear'),
+                                        onClear: () => viewModel.search(''),
+                                      ),
+                                    )
+                                  else
+                                    for (final level in viewModel.filteredLevels)
+                                      _LevelGroup(
+                                        results: level,
+                                        statusWords: r.statusWords,
+                                        closed: r.closed,
+                                      ),
+                                ],
+                                if (r.notTaken.isNotEmpty) ...[
+                                  const SizedBox(height: AppSizes.space6),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text('Not taken yet (${r.notTaken.length})', style: AppText.heading),
+                                        ),
+                                        if (r.canRemind)
+                                          OutlinedButton(
+                                            key: const Key('results-remind'),
+                                            // Sized to its text: the theme's full-width buttons can't sit in a Row.
+                                            style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+                                            onPressed: viewModel.remind.running ? null : () => _remind(context),
+                                            child: BusyLabel(busy: viewModel.remind.running, label: 'Remind'),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  for (final n in r.notTaken)
+                                    ListTile(
+                                      key: Key('not-taken-${n.studentId}'),
+                                      title: Text('${n.name} · ${n.levelName}', style: AppText.body),
+                                      subtitle: n.started ? const Text('Taking it now', style: AppText.secondary) : null,
+                                      // Only those who haven't started can be removed (#20).
+                                      trailing: r.canRemove(n)
+                                          ? IconButton(
+                                              key: Key('remove-${n.studentId}'),
+                                              tooltip: 'Remove',
+                                              icon: const Icon(Icons.remove_circle_outline),
+                                              onPressed: viewModel.changing ? null : () => _remove(context, r, n),
+                                            )
+                                          : null,
+                                      onTap: () => Navigator.of(context).pushNamed(Routes.student(n.studentId)),
+                                    ),
+                                ],
+                                if (r.levels.isNotEmpty) ...[
+                                  const SizedBox(height: AppSizes.space4),
+                                  SearchBox(
+                                    fieldKey: const Key('results-search'),
+                                    clearKey: const Key('results-search-clear'),
+                                    hintText: 'Search name or roll no',
+                                    value: viewModel.searchQuery,
+                                    onChanged: viewModel.search,
+                                  ),
+                                ],
+                                const SizedBox(height: AppSizes.space4),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(
+                                        _statusLine(r),
+                                        key: const Key('results-status'),
+                                        style: AppText.secondary,
+                                      ),
+                                      if (r.canMoveEnd) ...[
+                                        const SizedBox(height: AppSizes.space2),
+                                        OutlinedButton(
+                                          key: const Key('results-move-end'),
+                                          onPressed: viewModel.changing ? null : () => _moveEnd(context, r),
+                                          child: BusyLabel(busy: viewModel.moveEnd.running, label: 'Move end time'),
+                                        ),
+                                      ],
+                                      if (r.canAddStudents) ...[
+                                        const SizedBox(height: AppSizes.space2),
+                                        OutlinedButton(
+                                          key: const Key('results-add'),
+                                          onPressed: viewModel.changing ? null : () => _add(context, r),
+                                          child: BusyLabel(
+                                            busy: viewModel.loadChoices.running || viewModel.addStudents.running,
+                                            label: 'Add students',
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: AppSizes.space8),
+                              ],
+                            ),
                           ),
+                        ),
+                        if (r.levels.any((l) => l.rows.isNotEmpty)) _PromoteFooter(results: r),
                       ],
-                      const SizedBox(height: AppSizes.space8),
-                    ],
-                  ),
-                ),
+                    ),
         );
       },
     );
@@ -363,9 +375,11 @@ class _SummaryTiles extends StatelessWidget {
 }
 
 class _LevelGroup extends StatelessWidget {
-  const _LevelGroup({required this.results});
+  const _LevelGroup({required this.results, required this.statusWords, required this.closed});
 
   final LevelResults results;
+  final String statusWords;
+  final bool closed;
 
   @override
   Widget build(BuildContext context) {
@@ -373,39 +387,121 @@ class _LevelGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: AppSizes.space6, bottom: AppSizes.space1),
-          child: Text(results.levelName, key: Key('results-level-${results.level}'), style: AppText.heading),
+          padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space6, AppSizes.space4, AppSizes.space2),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(results.levelName, key: Key('results-level-${results.level}'), style: AppText.heading),
+              ),
+              StatusBadge(
+                words: statusWords,
+                tone: closed ? BadgeTone.neutral : BadgeTone.brand,
+              ),
+            ],
+          ),
         ),
-        for (final row in results.rows)
-          ListTile(
-            key: Key('result-${results.level}-${row.studentId}'),
-            contentPadding: EdgeInsets.zero,
-            leading: SizedBox(
-              width: 32,
-              child: Text(
-                '${row.rank ?? '-'}',
-                key: Key('result-rank-${row.studentId}'),
-                style: AppText.label.copyWith(color: AppColors.textBrand),
+        for (var i = 0; i < results.rows.length; i++) ...[
+          if (i > 0) const Divider(height: 1),
+          Material(
+            color: AppColors.bgSurface,
+            child: InkWell(
+              key: Key('result-${results.level}-${results.rows[i].studentId}'),
+              onTap: () => Navigator.of(context).pushNamed(Routes.attemptReview(results.rows[i].attemptId)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: 14),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 32,
+                      child: Text(
+                        '#${results.rows[i].rank ?? '-'}',
+                        key: Key('result-rank-${results.rows[i].studentId}'),
+                        style: AppText.label.copyWith(color: AppColors.textMuted),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        results.rows[i].name,
+                        style: AppText.label.copyWith(color: AppColors.textPrimary),
+                      ),
+                    ),
+                    Text(
+                      results.rows[i].marksWords,
+                      key: Key('result-marks-${results.rows[i].studentId}'),
+                      style: AppText.label.copyWith(color: AppColors.textPrimary),
+                    ),
+                  ],
+                ),
               ),
             ),
-            title: Text(row.name, style: AppText.label),
-            subtitle: Text('Rank ${row.rank ?? '-'} in ${results.levelName}', style: AppText.secondary),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '${row.marksWords}  ${formatDuration(row.timeTakenSeconds)}',
-                  key: Key('result-marks-${row.studentId}'),
-                  style: AppText.body,
-                ),
-                const SizedBox(width: AppSizes.space1),
-                const Icon(Icons.chevron_right),
-              ],
-            ),
-            // Opens Attempt review (#82, #96).
-            onTap: () => Navigator.of(context).pushNamed(Routes.attemptReview(row.attemptId)),
           ),
+        ],
       ],
+    );
+  }
+}
+
+class _PromoteFooter extends StatelessWidget {
+  const _PromoteFooter({required this.results});
+
+  final AssessmentResults results;
+
+  static bool _isHighScore(String marksWords) {
+    final parts = marksWords.split('/');
+    if (parts.length != 2) return false;
+    final score = double.tryParse(parts[0].trim());
+    final outOf = double.tryParse(parts[1].trim());
+    if (score == null || outOf == null || outOf <= 0) return false;
+    return score / outOf >= 0.8;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [
+      for (final l in results.levels)
+        for (final row in l.rows)
+          (
+            student: promoteStudentOf(id: row.studentId, name: row.name, level: l.level, levelName: l.levelName),
+            high: _isHighScore(row.marksWords),
+          ),
+    ];
+    final high = [for (final item in all) if (item.high) item.student];
+    final toPromote = high.isNotEmpty ? high : [for (final item in all) item.student];
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.bgSurface,
+        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
+      ),
+      padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space4),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (high.isNotEmpty) ...[
+              Text(
+                '${plural(high.length, 'student')} scored 80% or more',
+                key: const Key('results-promote-note'),
+                style: AppText.secondary,
+              ),
+              const SizedBox(height: AppSizes.space2),
+            ],
+            FilledButton.icon(
+              key: const Key('results-promote'),
+              onPressed: () => showQuickPromote(
+                context,
+                toPromote,
+                initialReason: '${results.name} results',
+              ),
+              icon: const Icon(Icons.arrow_upward),
+              label: Text(
+                high.isNotEmpty ? 'Promote ${plural(high.length, 'student')}' : 'Promote',
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

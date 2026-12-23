@@ -75,8 +75,9 @@ void main() {
   testWidgets('Unarchive brings them back', (tester) async {
     services.api.students.firstWhere((s) => s.student.id == 13).archive(DateTime.utc(2026, 12, 20, 5));
     await openStudents(tester);
-    await tester.ensureVisible(find.byKey(const Key('students-status-archived')));
-    await tester.tap(find.byKey(const Key('students-status-archived')));
+    await tester.tap(find.byKey(const Key('students-status-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students-status-archived')).last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-13')));
     await tester.pumpAndSettle();
@@ -90,8 +91,9 @@ void main() {
     services.api.students.firstWhere((s) => s.student.id == 13).archive(DateTime.utc(2026, 12, 20, 5));
     services.api.academies.first.studentLimit = 2; // Anu and Kavin hold both places
     await openStudents(tester);
-    await tester.ensureVisible(find.byKey(const Key('students-status-archived')));
-    await tester.tap(find.byKey(const Key('students-status-archived')));
+    await tester.tap(find.byKey(const Key('students-status-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students-status-archived')).last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-13')));
     await tester.pumpAndSettle();
@@ -124,10 +126,11 @@ void main() {
     services.api.students.firstWhere((s) => s.student.id == 13).archive(DateTime.utc(2026, 12, 20, 5));
     await openStudents(tester);
     expect(find.byKey(const Key('student-13')), findsNothing);
+    await tester.tap(find.byKey(const Key('students-status-dropdown')));
+    await tester.pumpAndSettle();
     expect(find.text('Archived 1'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('students-status-archived')));
-    await tester.tap(find.byKey(const Key('students-status-archived')));
+    await tester.tap(find.byKey(const Key('students-status-archived')).last);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('student-13')), findsOneWidget);
     expect(find.byKey(const Key('student-11')), findsNothing);
