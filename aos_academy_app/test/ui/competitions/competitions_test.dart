@@ -40,6 +40,21 @@ void main() {
     expect(find.text('Register students'), findsNWidgets(2));
   });
 
+  testWidgets('each card ends with its line: registration closes, results come by, or how your students did',
+      (tester) async {
+    // Sri Abacus also has Anu in the Winter Cup, marked and waiting for results.
+    services.api.registrations.add(
+      FakeRegistration(id: 9, competitionId: 4, academyId: 1, studentId: 11, studentName: 'Anu', level: 1, paid: true),
+    );
+    await openCompetitions(tester);
+
+    expect(find.byKey(const Key('competition-note-1')), findsOneWidget);
+    expect(find.text('Registration closes 20 Jan, 9 am'), findsNWidgets(2), reason: 'both open cups open at 9');
+    expect(find.text('1 of your students sat'), findsOneWidget, reason: 'Anu sat the Autumn Cup');
+    expect(find.text('Best: Anu, rank 1'), findsOneWidget);
+    expect(find.text('Results come by 30 Jan'), findsOneWidget, reason: 'the Winter Cup is marked');
+  });
+
   group('roomy rows (#114, owner review 21 Dec 2026)', () {
     const longName = 'Tamil Nadu State Open Abacus and Mental Arithmetic Championship 2027';
 

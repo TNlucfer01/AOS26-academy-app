@@ -46,9 +46,21 @@ void main() {
   });
 
   testWidgets('an early renewal warns that credits left will end; days left carry over', (tester) async {
+    services.api.sendRenewDates = false; // an older server: no dates, so the days line shows
     await openRenew(tester);
     expect(find.text('Your 165 credits left will end when the new plan starts.'), findsOneWidget);
     expect(find.text('Your 30 days left carry over to the new plan.'), findsOneWidget);
+    expect(find.byKey(const Key('renew-dates')), findsNothing);
+  });
+
+  testWidgets('the picked choice says when the plan runs, with the days left added', (tester) async {
+    await openRenew(tester);
+    expect(find.text('Your plan runs from 1 Jan 2027 to 3 Mar 2027.'), findsOneWidget, reason: '1 month + 30 days');
+    expect(find.text('Your 30 days left carry over to the new plan.'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('renew-months-3')));
+    await tester.pumpAndSettle();
+    expect(find.text('Your plan runs from 1 Jan 2027 to 1 May 2027.'), findsOneWidget, reason: '3 months + 30 days');
   });
 
   testWidgets('Pay opens the link, then Waiting for payment, then Paid; the plan shows the new end', (tester) async {

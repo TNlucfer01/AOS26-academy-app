@@ -45,11 +45,28 @@ mixin _FakeCompetitions on _FakeApiBase {
   Map<String, dynamic> _competitionJson(FakeCompetition c, int academyId) {
     final all = registrations.where((r) => r.competitionId == c.id);
     final mine = all.where((r) => r.academyId == academyId);
+    // Sat: a paid entry with a result that is not absent. Best: the lowest rank.
+    final sat = [
+      for (final r in mine.where((r) => r.paid))
+        for (final res in competitionResults.where((x) => x.registrationId == r.id && !x.absent)) (r, res),
+    ];
+    final ranked = sat.where((e) => e.$2.rankInLevel != null).toList()
+      ..sort((a, b) => a.$2.rankInLevel!.compareTo(b.$2.rankInLevel!));
+    final best = ranked.firstOrNull;
     return WireFixtures.competition(
       c,
       seatsLeft: (c.seats - all.length).clamp(0, c.seats),
       myCount: mine.length,
       myPaidCount: mine.where((r) => r.paid).length,
+      mySatCount: sat.length,
+      myBest: best == null
+          ? null
+          : {
+              'studentName': best.$1.studentName,
+              'rank': best.$2.rankInLevel,
+              'level': best.$1.level,
+              'levelName': levelNameOf(best.$1.level),
+            },
     );
   }
 

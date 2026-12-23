@@ -98,7 +98,7 @@ class _SelectionBar extends StatelessWidget {
               minimumSize: const Size(0, AppSizes.buttonHeight),
               padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
             ),
-            onPressed: () => _promote(context, viewModel),
+            onPressed: count == 0 ? null : () => _promote(context, viewModel),
             child: const Text('Promote'),
           ),
           const SizedBox(width: AppSizes.space2),
@@ -108,7 +108,7 @@ class _SelectionBar extends StatelessWidget {
               minimumSize: const Size(0, AppSizes.buttonHeight),
               padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
             ),
-            onPressed: () => _changeLevel(context, viewModel),
+            onPressed: count == 0 ? null : () => _changeLevel(context, viewModel),
             child: const Text('Change level'),
           ),
         ],
@@ -311,9 +311,6 @@ class _Body extends StatelessWidget {
                 ? Icon(picked ? Icons.check_circle : Icons.radio_button_unchecked, key: Key('student-pick-${s.id}'))
                 : null,
             title: s.name,
-            trailing: !viewModel.selecting && !s.waitingApproval
-                ? const Icon(Icons.chevron_right, color: AppColors.textMuted)
-                : null,
             action: !viewModel.selecting && s.waitingApproval
                 ? TextButton(
                     key: Key('student-approve-${s.id}'),

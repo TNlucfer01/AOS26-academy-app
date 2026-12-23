@@ -28,6 +28,12 @@ void main() {
     expect(find.text('Arun'), findsNothing, reason: "another academy's student");
   });
 
+  testWidgets('rows are names only, with no arrow (design, owner review 22 Dec 2026)', (tester) async {
+    await openStudents(tester);
+    expect(find.descendant(of: find.byKey(const Key('student-11')), matching: find.byIcon(Icons.chevron_right)),
+        findsNothing);
+  });
+
   testWidgets('search waits for typing to pause, then asks the server', (tester) async {
     await openStudents(tester);
     final asked = services.api.studentQueries.length;

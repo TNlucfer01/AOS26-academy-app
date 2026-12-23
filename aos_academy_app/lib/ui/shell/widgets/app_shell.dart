@@ -55,16 +55,26 @@ class AppShell extends StatelessWidget {
               ? _StudentsTitle(viewModel: studentsViewModel)
               : Text(appTabs[viewModel.tabIndex].label),
           actions: [
-            // Select enters multi-select mode on Students, matching the design.
+            // Promote by marks and tests (#142), and Select for multi-select mode.
             if (viewModel.tabIndex == studentsTabIndex)
               ListenableBuilder(
                 listenable: studentsViewModel,
                 builder: (context, _) => studentsViewModel.selecting
                     ? const SizedBox.shrink()
-                    : HeaderButton(
-                        key: const Key('shell-select'),
-                        onPressed: studentsViewModel.startSelecting,
-                        child: const Text('Select'),
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          HeaderButton(
+                            key: const Key('shell-promote'),
+                            onPressed: () => Navigator.of(context).pushNamed(Routes.promote),
+                            child: const Text('Promote'),
+                          ),
+                          HeaderButton(
+                            key: const Key('shell-select'),
+                            onPressed: studentsViewModel.startSelecting,
+                            child: const Text('Select'),
+                          ),
+                        ],
                       ),
               ),
             if (viewModel.onHome)

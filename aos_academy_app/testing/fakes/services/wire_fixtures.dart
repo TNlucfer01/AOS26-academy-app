@@ -239,6 +239,8 @@ abstract final class WireFixtures {
     required int seatsLeft,
     required int myCount,
     required int myPaidCount,
+    int? mySatCount,
+    Map<String, dynamic>? myBest,
   }) =>
       {
         'id': c.id,
@@ -255,6 +257,13 @@ abstract final class WireFixtures {
         'canRegister': c.status == CompetitionStatus.registrationOpen,
         'myCount': myCount,
         'myPaidCount': myPaidCount,
+        // The card's extra line, as the server sends it (AOS26 server #133).
+        'registrationClosesAt':
+            c.status == CompetitionStatus.registrationOpen ? c.examOpensAt.toUtc().toIso8601String() : null,
+        'resultsDueAt':
+            c.status == CompetitionStatus.resultsReleased ? null : c.resultsDueAt?.toUtc().toIso8601String(),
+        'mySatCount': mySatCount ?? 0,
+        'myBest': c.status == CompetitionStatus.resultsReleased ? myBest : null,
       };
 
   static Map<String, dynamic> registration(FakeRegistration r) => {
