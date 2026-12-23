@@ -10,6 +10,7 @@ class FakeCreditChange {
     required this.academyId,
     required this.change,
     required this.reasonText,
+    this.assessmentId,
     required this.balanceAfter,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.utc(2026, 12, 1, 5);
@@ -18,6 +19,7 @@ class FakeCreditChange {
   final int academyId;
   final int change;
   final String reasonText;
+  final int? assessmentId;
   final int balanceAfter;
   final DateTime createdAt;
 }
@@ -121,7 +123,7 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
 
   /// Every academy's credit changes, newest first.
   final List<FakeCreditChange> creditChanges = [
-    FakeCreditChange(id: 2, academyId: 1, change: -35, reasonText: 'Assessment: Weekly 12', balanceAfter: 165),
+    FakeCreditChange(id: 2, academyId: 1, change: -35, reasonText: 'Assessment: Weekly 12', balanceAfter: 165, assessmentId: 10),
     FakeCreditChange(id: 1, academyId: 1, change: 200, reasonText: 'Plan started', balanceAfter: 200),
     FakeCreditChange(id: 3, academyId: 2, change: 100, reasonText: 'Plan started', balanceAfter: 100),
   ];
@@ -237,6 +239,7 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
                 'id': h.id,
                 'change': h.change,
                 'reasonText': h.reasonText,
+                'assessmentId': h.assessmentId,
                 'balanceAfter': h.balanceAfter,
                 'createdAt': h.createdAt.toIso8601String(),
               },

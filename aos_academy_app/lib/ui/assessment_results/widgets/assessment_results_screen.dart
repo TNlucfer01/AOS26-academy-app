@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/list_sheet.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
@@ -350,16 +351,71 @@ class _SummaryTiles extends StatelessWidget {
 
   final AssessmentResults results;
 
+  /// The row the best tile words: the first with those marks, as the server picks.
+  ResultRow? get _best {
+    for (final level in results.levels) {
+      for (final row in level.rows) {
+        if (row.marksWords == results.bestWords) return row;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _showTook(BuildContext context) => showListSheet(
+        context,
+        title: 'Took ${results.took} of ${results.assigned}',
+        children: (sheet) => [
+          for (final level in results.levels)
+            for (final row in level.rows)
+              ListTile(
+                key: Key('took-${row.studentId}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(row.name, style: AppText.label),
+                subtitle: Text(level.levelName, style: AppText.secondary),
+                trailing: Text(row.marksWords, style: AppText.label),
+                onTap: () => openFromSheet(sheet, Routes.attemptReview(row.attemptId)),
+              ),
+          if (results.notTaken.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.only(top: AppSizes.space4),
+              child: Text('Not taken yet', style: AppText.heading),
+            ),
+            for (final n in results.notTaken)
+              ListTile(
+                key: Key('took-not-${n.studentId}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(n.name, style: AppText.label),
+                subtitle: Text(n.levelName, style: AppText.secondary),
+                onTap: () => openFromSheet(sheet, Routes.student(n.studentId)),
+              ),
+          ],
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
-    final tiles = [
-      ('results-tile-took', '${results.took}/${results.assigned}', 'took'),
-      ('results-tile-avg', results.averageWords ?? '-', 'avg'),
-      ('results-tile-best', results.bestWords ?? '-', 'best'),
-      ('results-tile-time', formatDuration(results.averageTimeSeconds), 'time'),
-    ];
+    final best = _best;
     return StatTileRow(
-      tiles: [for (final (key, value, label) in tiles) StatTile(key: Key(key), value: value, label: label)],
+      tiles: [
+        StatTile(
+          key: const Key('results-tile-took'),
+          value: '${results.took}/${results.assigned}',
+          label: 'took',
+          onTap: () => _showTook(context),
+        ),
+        StatTile(key: const Key('results-tile-avg'), value: results.averageWords ?? '-', label: 'avg'),
+        StatTile(
+          key: const Key('results-tile-best'),
+          value: results.bestWords ?? '-',
+          label: 'best',
+          onTap: best == null ? null : () => Navigator.of(context).pushNamed(Routes.attemptReview(best.attemptId)),
+        ),
+        StatTile(
+          key: const Key('results-tile-time'),
+          value: formatDuration(results.averageTimeSeconds),
+          label: 'time',
+        ),
+      ],
     );
   }
 }

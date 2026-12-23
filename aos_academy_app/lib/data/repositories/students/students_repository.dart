@@ -18,7 +18,7 @@ class StudentsRepository extends ChangeNotifier with NotifyOnOk {
 
   Future<Result<StudentList>> getStudents(StudentFilter filter) => _api.getStudents(filter);
 
-  /// The student page (#10): details, marks, certificates and level changes.
+  /// The student page (#10): details, marks and level changes.
   Future<Result<StudentPage>> getStudent(int id) => _api.getStudent(id);
 
   /// Add student (#9). [approve] = Add and send login; otherwise Save for later.
@@ -55,7 +55,7 @@ class StudentsRepository extends ChangeNotifier with NotifyOnOk {
   Future<Result<PromoteList>> getPromoteList(PromoteFilter filter) => _api.getPromoteList(filter);
 
   /// Promote (#21): each student moves up one level with the reason; a
-  /// Promotion and a certificate are saved.
+  /// Promotion is saved.
   Future<Result<List<Promoted>>> promote(List<int> studentIds, {required String reason}) =>
       notifyOnOk(_api.promote(studentIds, reason: reason));
 

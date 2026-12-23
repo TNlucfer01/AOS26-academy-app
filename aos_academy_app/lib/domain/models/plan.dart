@@ -65,9 +65,14 @@ class CreditChange {
     required this.reasonText,
     required this.balanceAfter,
     required this.createdAt,
+    this.assessmentId,
   });
 
   final int id;
+
+  /// The test these credits went to or came back from; null for other
+  /// changes, and from an older server.
+  final int? assessmentId;
 
   /// Credits added (positive) or spent (negative).
   final int change;
@@ -80,6 +85,7 @@ class CreditChange {
         change: (json['change'] as num).toInt(),
         reasonText: json['reasonText'] as String? ?? '',
         balanceAfter: (json['balanceAfter'] as num).toInt(),
+        assessmentId: (json['assessmentId'] as num?)?.toInt(),
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
 }

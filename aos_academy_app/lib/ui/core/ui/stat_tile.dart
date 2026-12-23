@@ -9,14 +9,18 @@ import 'app_card.dart';
 
 /// One number and what it counts.
 class StatTile extends StatelessWidget {
-  const StatTile({super.key, required this.value, required this.label});
+  const StatTile({super.key, required this.value, required this.label, this.onTap});
 
   final String value;
   final String label;
 
+  /// Makes the tile open what it counts; an arrow beside the label says so.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      onTap: onTap,
       color: AppColors.bgBrandSubtle,
       padding: const EdgeInsets.symmetric(vertical: AppSizes.space3, horizontal: AppSizes.space2),
       child: Column(
@@ -28,7 +32,13 @@ class StatTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSizes.space1),
-          Text(label, style: AppText.secondary, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(child: Text(label, style: AppText.secondary, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              if (onTap != null) const Icon(Icons.chevron_right, size: 14, color: AppColors.textBrand),
+            ],
+          ),
         ],
       ),
     );

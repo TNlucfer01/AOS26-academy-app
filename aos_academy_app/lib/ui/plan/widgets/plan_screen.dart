@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/list_sheet.dart';
 import '../../../domain/models/plan.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
@@ -238,11 +239,20 @@ class _CreditRow extends StatelessWidget {
     return ListTile(
       key: Key('plan-credit-${change.id}'),
       contentPadding: EdgeInsets.zero,
+      onTap: change.assessmentId == null
+          ? null
+          : () => Navigator.of(context).pushNamed(Routes.assessment(change.assessmentId!)),
       title: Text(change.reasonText, style: AppText.body),
       subtitle: Text('${formatDay(change.createdAt)} · ${change.balanceAfter} left', style: AppText.secondary),
-      trailing: Text(
-        creditChangeWords(change.change),
-        style: AppText.label.copyWith(color: change.change > 0 ? AppColors.textSuccess : AppColors.textSecondary),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            creditChangeWords(change.change),
+            style: AppText.label.copyWith(color: change.change > 0 ? AppColors.textSuccess : AppColors.textSecondary),
+          ),
+          if (change.assessmentId != null) const Icon(Icons.chevron_right, color: AppColors.textMuted),
+        ],
       ),
     );
   }
@@ -270,7 +280,39 @@ class _PaymentRow extends StatelessWidget {
         '${formatDay(payment.paidAt ?? payment.createdAt)} · ${formatRupees(payment.amountPaise)}',
         style: AppText.secondary,
       ),
-      trailing: StatusBadge(words: payment.statusWords, tone: tone),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StatusBadge(words: payment.statusWords, tone: tone),
+          const Icon(Icons.chevron_right, color: AppColors.textMuted),
+        ],
+      ),
+      onTap: () => _showPayment(context, payment),
     );
   }
 }
+
+/// Everything the app knows about one payment.
+Future<void> _showPayment(BuildContext context, PlanPayment p) => showListSheet(
+      context,
+      title: p.description,
+      children: (_) => [
+        for (final (label, value) in [
+          ('Amount', '${formatRupees(p.amountPaise)} (with GST)'),
+          ('Status', p.statusWords),
+          ('Started', formatDayTime(p.createdAt)),
+          if (p.paidAt case final paid?) ('Paid', formatDayTime(paid)),
+          ('Payment no.', '${p.id}'),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSizes.space2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: 110, child: Text(label, style: AppText.secondary)),
+                Expanded(child: Text(value, key: Key('payment-$label'), style: AppText.body)),
+              ],
+            ),
+          ),
+      ],
+    );

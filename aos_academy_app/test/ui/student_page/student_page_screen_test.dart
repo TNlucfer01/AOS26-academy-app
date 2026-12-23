@@ -34,7 +34,8 @@ void main() {
     expect(find.text('Anu'), findsWidgets);
     expect(find.text('Level 1'), findsOneWidget);
     expect(find.text('R-11 · Active'), findsOneWidget);
-    expect(find.text('Kumar · 9876543210'), findsOneWidget);
+    expect(find.text('Kumar'), findsOneWidget);
+    expect(find.text('9876543210'), findsOneWidget);
 
     // 4 tiles: tests taken, average marks, average accuracy, last test
     expect(find.byKey(const Key('student-tiles')), findsOneWidget);
@@ -65,7 +66,7 @@ void main() {
     expect(find.byType(AttemptReviewScreen), findsOneWidget);
   });
 
-  testWidgets('Level history lists each promotion with its date and certificate', (tester) async {
+  testWidgets('Level history lists each promotion with its date and reason', (tester) async {
     final anu = services.api.students.firstWhere((s) => s.student.id == 11);
     anu.levelHistory = [
       LevelChange(
@@ -75,24 +76,13 @@ void main() {
         note: 'Passed level test',
       ),
     ];
-    anu.certificates = [
-      ...anu.certificates,
-      StudentCertificate(
-        id: 901,
-        title: 'Promoted to Level 1',
-        levelName: 'Level 1',
-        createdAt: DateTime.utc(2026, 12, 5),
-      ),
-    ];
-
     await openStudent(tester, 11);
     await tester.tap(find.byKey(const Key('student-tab-growth')));
     await tester.pumpAndSettle();
     expect(find.text('Level history'), findsOneWidget);
     expect(find.text('Pre-level > Level 1'), findsOneWidget);
-    expect(find.text('5 Dec 2026 · Passed level test · Certificate'), findsOneWidget);
-    expect(find.text('State Abacus 2026'), findsOneWidget);
-    expect(find.text('Pre-level · Rank 2 · 12 Dec 2026'), findsOneWidget);
+    expect(find.text('5 Dec 2026 · Passed level test'), findsOneWidget);
+    expect(find.textContaining('Certificate'), findsNothing);
   });
 
   testWidgets('Messages sent lists this family\'s messages with Seen/Not seen and where an email went', (tester) async {
@@ -157,7 +147,7 @@ void main() {
     expect(find.byKey(const Key('message-detail-text')), findsOneWidget);
   });
 
-  testWidgets('a student with no tests says so, with no graph or certificates', (tester) async {
+  testWidgets('a student with no tests says so, with no graph or level history', (tester) async {
     await openStudent(tester, 13);
     expect(find.byKey(const Key('student-no-results')), findsOneWidget);
     expect(find.text('No tests taken yet.'), findsOneWidget);
@@ -209,7 +199,8 @@ void main() {
       await reopenAcademyApp(tester, services);
 
       expect(find.byKey(const Key('student-details')), findsOneWidget);
-      expect(find.text('Kumar · 9876543210'), findsOneWidget);
+      expect(find.text('Kumar'), findsOneWidget);
+      expect(find.text('9876543210'), findsOneWidget);
       expect(find.byKey(const Key('student-tests')), findsOneWidget);
     });
 

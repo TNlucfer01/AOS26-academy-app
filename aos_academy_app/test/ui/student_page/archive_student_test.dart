@@ -45,7 +45,7 @@ void main() {
       find.text(
         "They can't log in, and one student place is freed. This also takes them out of tests they "
         "haven't started (the credit comes back) and withdraws unpaid competition entries. "
-        'Their results and certificates are kept.',
+        'Their results are kept.',
       ),
       findsOneWidget,
     );

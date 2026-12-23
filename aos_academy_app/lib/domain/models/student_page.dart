@@ -1,5 +1,5 @@
 // AOS26: A-08 Student page (ticket #10): every detail, the marks history for
-// the growth graph and table, certificates and level changes.
+// the growth graph and table, and level changes. The app shows no certificates for now (AD-29).
 
 import 'student.dart';
 
@@ -87,33 +87,6 @@ class StudentResult {
       );
 }
 
-class StudentCertificate {
-  const StudentCertificate({
-    required this.id,
-    required this.title,
-    required this.levelName,
-    required this.createdAt,
-    this.rankInLevel,
-    this.fileUrl,
-  });
-
-  final int id;
-  final String title;
-  final String levelName;
-  final int? rankInLevel;
-  final String? fileUrl;
-  final DateTime createdAt;
-
-  factory StudentCertificate.fromJson(Map<String, dynamic> json) => StudentCertificate(
-        id: (json['id'] as num).toInt(),
-        title: json['title'] as String,
-        levelName: json['levelName'] as String? ?? '',
-        rankInLevel: (json['rankInLevel'] as num?)?.toInt(),
-        fileUrl: json['fileUrl'] as String?,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      );
-}
-
 class LevelChange {
   const LevelChange({required this.fromLevelName, required this.toLevelName, required this.changedAt, this.note});
 
@@ -148,7 +121,6 @@ class StudentPage {
   const StudentPage({
     required this.detail,
     this.results = const [],
-    this.certificates = const [],
     this.levelHistory = const [],
     this.canDelete = const StudentDecision(ok: true),
     this.canArchive = const StudentDecision(ok: true),
@@ -162,7 +134,6 @@ class StudentPage {
   final StudentDecision canArchive;
   final StudentDecision canUnarchive;
   final List<StudentResult> results;
-  final List<StudentCertificate> certificates;
   final List<LevelChange> levelHistory;
 
   /// Average marks over the tests that have them, or null with none.
@@ -174,41 +145,11 @@ class StudentPage {
   static double? _mean(List<num> values) =>
       values.isEmpty ? null : values.reduce((a, b) => a + b) / values.length;
 
-  /// Each level change with the certificate its promotion earned, if any.
-  /// The server sends no link between the two, so the certificate's title
-  /// ("Promoted to Level 3") is what pairs them. One certificate is used once.
-  List<({LevelChange change, StudentCertificate? certificate})> get levelChanges {
-    final used = <int>{};
-    final rows = <({LevelChange change, StudentCertificate? certificate})>[];
-    for (final change in levelHistory) {
-      StudentCertificate? match;
-      for (final c in certificates) {
-        if (!used.contains(c.id) && c.title == 'Promoted to ${change.toLevelName}') {
-          match = c;
-          used.add(c.id);
-          break;
-        }
-      }
-      rows.add((change: change, certificate: match));
-    }
-    return rows;
-  }
-
-  /// The certificates no level change claimed (competitions).
-  List<StudentCertificate> get otherCertificates {
-    final claimed = {for (final row in levelChanges) row.certificate?.id};
-    return [
-      for (final c in certificates)
-        if (!claimed.contains(c.id)) c,
-    ];
-  }
-
   factory StudentPage.fromJson(Map<String, dynamic> json) {
     List<Map<String, dynamic>> list(String key) => ((json[key] as List?) ?? const []).cast<Map<String, dynamic>>();
     return StudentPage(
       detail: StudentDetail.fromJson(json['student'] as Map<String, dynamic>),
       results: [for (final r in list('results')) StudentResult.fromJson(r)],
-      certificates: [for (final c in list('certificates')) StudentCertificate.fromJson(c)],
       levelHistory: [for (final h in list('levelHistory')) LevelChange.fromJson(h)],
       canDelete: StudentDecision.fromJson(json['canDelete']),
       canArchive: StudentDecision.fromJson(json['canArchive']),

@@ -9,7 +9,6 @@ class FakeStudent {
     this.academyId,
     this.student, {
     this.results = const [],
-    this.certificates = const [],
     this.deleteBlockedReason,
     this.archiveBlockedReason,
   });
@@ -17,7 +16,6 @@ class FakeStudent {
   final int academyId;
   Student student;
   List<StudentResult> results;
-  List<StudentCertificate> certificates;
 
   /// The server's reason when this student can't be deleted (D-72), or null.
   String? deleteBlockedReason;
@@ -103,15 +101,6 @@ List<FakeStudent> defaultFakeStudents() => [
           ),
         ],
         deleteBlockedReason: 'Cannot delete this student because they have assessment attempts.',
-        certificates: [
-          StudentCertificate(
-            id: 1,
-            title: 'State Abacus 2026',
-            levelName: 'Pre-level',
-            rankInLevel: 2,
-            createdAt: DateTime.utc(2026, 12, 12),
-          ),
-        ],
       ),
       FakeStudent(1, fakeStudent(12, 'Kavin', 2, waiting: true)),
       FakeStudent(1, fakeStudent(13, 'Anitha', 2)),

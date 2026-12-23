@@ -194,7 +194,9 @@ class _EntryRow extends StatelessWidget {
           : null,
       title: Text(r.studentName, style: AppText.label),
       subtitle: Text('${r.levelName} · ${r.slotLabel}', style: AppText.secondary),
-      onTap: viewModel.moveMode && movable ? () => viewModel.toggleMoveSelection(r.id) : null,
+      onTap: viewModel.moveMode
+          ? (movable ? () => viewModel.toggleMoveSelection(r.id) : null)
+          : () => Navigator.of(context).pushNamed(Routes.student(r.studentId)),
       onLongPress: movable ? () => viewModel.toggleMoveSelection(r.id) : null,
       trailing: viewModel.moveMode
           ? null
