@@ -7,10 +7,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/competition.dart';
-import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../../utils/result.dart';
 import '../../../utils/text.dart';
+import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/busy_label.dart';
@@ -62,7 +62,7 @@ class RegisterStudentsScreen extends StatelessWidget {
     if (payNow && !value.free) {
       await viewModel.pay.execute(value.registrationIds);
       if (viewModel.pay.result case Ok(value: final link)) {
-        await navigator.pushReplacementNamed(Routes.payment(link.paymentId));
+        await showPayment(navigator, link.paymentId);
         return;
       }
       // Registered, but the link didn't open: they can pay from the competition.

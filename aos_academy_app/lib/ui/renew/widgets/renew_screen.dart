@@ -5,11 +5,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/plan.dart';
-import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../../utils/result.dart';
 import '../../../utils/text.dart';
+import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
@@ -29,7 +29,7 @@ class RenewScreen extends StatelessWidget {
     await viewModel.pay.execute();
     final link = viewModel.pay.result;
     if (link case Ok(:final value)) {
-      await navigator.pushReplacementNamed(Routes.payment(value.paymentId));
+      await showPayment(navigator, value.paymentId);
     }
   }
 

@@ -44,14 +44,8 @@ class CompetitionsRepository extends ChangeNotifier with NotifyOnOk {
       _api.payEntries(competitionId, registrationIds);
 
   /// Creates a payment link and opens it over the app (#15).
-  Future<Result<PayLink>> payAndOpen(int competitionId, List<int> registrationIds) async {
-    final result = await pay(competitionId, registrationIds);
-    if (result case Ok(:final value)) {
-      final opened = await _payments.openLink(value.paymentId, value.url);
-      if (opened case Failure(:final error)) return Result.failure(error);
-    }
-    return result;
-  }
+  Future<Result<PayLink>> payAndOpen(int competitionId, List<int> registrationIds) =>
+      _payments.openLinkOf(pay(competitionId, registrationIds));
 
   /// Moves an entry to another slot, until registration closes (#15).
   Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot) =>

@@ -5,10 +5,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/plan.dart';
-import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../../utils/result.dart';
+import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
@@ -39,7 +39,7 @@ class ChangePackageScreen extends StatelessWidget {
       if (value.applied) {
         navigator.pop(packageChangedWords(name));
       } else {
-        await navigator.pushReplacementNamed(Routes.payment(value.paymentId));
+        await showPayment(navigator, value.paymentId);
       }
     }
   }

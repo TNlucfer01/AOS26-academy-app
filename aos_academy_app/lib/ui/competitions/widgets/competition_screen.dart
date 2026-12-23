@@ -10,6 +10,7 @@ import '../../../domain/models/competition.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../core/action_outcome.dart';
+import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/info_row.dart';
@@ -397,7 +398,7 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
   if (chosen == null || chosen.isEmpty || !context.mounted) return;
   final link = await runAndReport1(context, viewModel.pay, chosen);
   if (link != null && context.mounted) {
-    await Navigator.of(context).pushNamed(Routes.payment(link.paymentId));
+    await showPayment(Navigator.of(context), link.paymentId, keepScreen: true);
   }
 }
 
