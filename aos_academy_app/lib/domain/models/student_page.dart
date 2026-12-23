@@ -165,6 +165,44 @@ class StudentPage {
   final List<StudentCertificate> certificates;
   final List<LevelChange> levelHistory;
 
+  /// Average marks over the tests that have them, or null with none.
+  double? get averageScore => _mean([for (final r in results) if (r.score != null && r.outOf > 0) r.score!]);
+
+  double? get averageAccuracy =>
+      _mean([for (final r in results) if (r.accuracyPercent != null) r.accuracyPercent!]);
+
+  static double? _mean(List<num> values) =>
+      values.isEmpty ? null : values.reduce((a, b) => a + b) / values.length;
+
+  /// Each level change with the certificate its promotion earned, if any.
+  /// The server sends no link between the two, so the certificate's title
+  /// ("Promoted to Level 3") is what pairs them. One certificate is used once.
+  List<({LevelChange change, StudentCertificate? certificate})> get levelChanges {
+    final used = <int>{};
+    final rows = <({LevelChange change, StudentCertificate? certificate})>[];
+    for (final change in levelHistory) {
+      StudentCertificate? match;
+      for (final c in certificates) {
+        if (!used.contains(c.id) && c.title == 'Promoted to ${change.toLevelName}') {
+          match = c;
+          used.add(c.id);
+          break;
+        }
+      }
+      rows.add((change: change, certificate: match));
+    }
+    return rows;
+  }
+
+  /// The certificates no level change claimed (competitions).
+  List<StudentCertificate> get otherCertificates {
+    final claimed = {for (final row in levelChanges) row.certificate?.id};
+    return [
+      for (final c in certificates)
+        if (!claimed.contains(c.id)) c,
+    ];
+  }
+
   factory StudentPage.fromJson(Map<String, dynamic> json) {
     List<Map<String, dynamic>> list(String key) => ((json[key] as List?) ?? const []).cast<Map<String, dynamic>>();
     return StudentPage(
