@@ -1,8 +1,8 @@
-// AOS26: focused tests for AssessmentsRepositoryRemote.getAddChoices join and
+// AOS26: focused tests for AssessmentsRepository.getAddChoices join and
 // mutation notifications.
 
-import 'package:aos_academy_app/data/repositories/assessments/assessments_repository_remote.dart';
-import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
+import 'package:aos_academy_app/data/repositories/assessments/assessments_repository.dart';
+import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,8 +17,8 @@ void main() {
     api.students
       ..add(FakeStudent(1, fakeStudent(14, 'Meena', 2)))
       ..add(FakeStudent(1, fakeStudent(15, 'Priya', 5)));
-    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final assessments = AssessmentsRepositoryRemote(apiClient: api);
+    final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
+    final assessments = AssessmentsRepository(apiClient: api);
     addTearDown(() {
       assessments.dispose();
       auth.dispose();
@@ -35,8 +35,8 @@ void main() {
   test('mutations notify listeners on Ok so ScreenLoader reloads automatically', () async {
     final api = FakeApiClient();
     api.students.add(FakeStudent(1, fakeStudent(14, 'Meena', 2)));
-    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final assessments = AssessmentsRepositoryRemote(apiClient: api);
+    final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
+    final assessments = AssessmentsRepository(apiClient: api);
     addTearDown(() {
       assessments.dispose();
       auth.dispose();

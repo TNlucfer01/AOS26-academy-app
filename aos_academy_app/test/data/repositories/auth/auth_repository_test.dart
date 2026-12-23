@@ -2,7 +2,6 @@
 // keeps it when the server is only away.
 
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
-import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
 import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,7 +12,7 @@ void main() {
   late FakeApiClient api;
   late FakeTokenStorageService tokens;
 
-  AuthRepositoryRemote newRepository() => AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
+  AuthRepository newRepository() => AuthRepository(apiClient: api, tokenStorage: tokens);
 
   setUp(() {
     api = FakeApiClient();

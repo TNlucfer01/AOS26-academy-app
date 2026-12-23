@@ -1,8 +1,8 @@
 // AOS26: the pay-link life: open, open again, and telling listeners once a
 // payment has finished.
 
-import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
-import 'package:aos_academy_app/data/repositories/payments/payments_repository_remote.dart';
+import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
+import 'package:aos_academy_app/data/repositories/payments/payments_repository.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,12 +13,12 @@ import '../../../../testing/fakes/services/fake_token_storage_service.dart';
 
 void main() {
   late FakeExternalLinkService links;
-  late PaymentsRepositoryRemote payments;
+  late PaymentsRepository payments;
   final url = Uri.parse('https://rzp.io/i/abc');
 
   setUp(() {
     links = FakeExternalLinkService();
-    payments = PaymentsRepositoryRemote(apiClient: FakeApiClient(), links: links);
+    payments = PaymentsRepository(apiClient: FakeApiClient(), links: links);
   });
 
   String? code(Result<void> result) => result is Failure<void> ? (result.error as ApiException).code : null;
@@ -46,11 +46,11 @@ void main() {
 
   test('listeners hear once a payment has finished', () async {
     final api = FakeApiClient();
-    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: FakeTokenStorageService());
+    final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
     addTearDown(auth.dispose);
     await auth.login(email: api.academies.first.email, password: api.academies.first.password);
     await api.payEntries(1, [2]); // creates payment 500
-    final repo = PaymentsRepositoryRemote(apiClient: api, links: links);
+    final repo = PaymentsRepository(apiClient: api, links: links);
     var told = 0;
     repo.addListener(() => told++);
 

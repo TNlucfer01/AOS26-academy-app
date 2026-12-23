@@ -2,8 +2,8 @@
 
 import 'dart:async';
 
-import 'package:aos_academy_app/data/repositories/assessments/assessments_repository_remote.dart';
-import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
+import 'package:aos_academy_app/data/repositories/assessments/assessments_repository.dart';
+import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/ui/assessment_results/view_models/assessment_results_viewmodel.dart';
@@ -29,8 +29,8 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
 void main() {
   test('AssessmentResultsViewModel sets changing while a mutating action is running', () async {
     final api = _SlowCloseFakeApiClient();
-    final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final assessments = AssessmentsRepositoryRemote(apiClient: api);
+    final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
+    final assessments = AssessmentsRepository(apiClient: api);
     addTearDown(() {
       assessments.dispose();
       auth.dispose();
