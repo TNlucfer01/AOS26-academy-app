@@ -1,11 +1,11 @@
 // AOS26: HomeRepository refreshes automatically when sibling repositories mutate.
 
-import 'package:aos_academy_app/data/repositories/assessments/assessments_repository_remote.dart';
-import 'package:aos_academy_app/data/repositories/auth/auth_repository_remote.dart';
-import 'package:aos_academy_app/data/repositories/competitions/competitions_repository_remote.dart';
-import 'package:aos_academy_app/data/repositories/payments/payments_repository_remote.dart';
-import 'package:aos_academy_app/data/repositories/home/home_repository_remote.dart';
-import 'package:aos_academy_app/data/repositories/students/students_repository_remote.dart';
+import 'package:aos_academy_app/data/repositories/assessments/assessments_repository.dart';
+import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
+import 'package:aos_academy_app/data/repositories/competitions/competitions_repository.dart';
+import 'package:aos_academy_app/data/repositories/payments/payments_repository.dart';
+import 'package:aos_academy_app/data/repositories/home/home_repository.dart';
+import 'package:aos_academy_app/data/repositories/students/students_repository.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,21 +20,21 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
 }
 
 ({
-  AuthRepositoryRemote auth,
-  StudentsRepositoryRemote students,
-  CompetitionsRepositoryRemote competitions,
-  PaymentsRepositoryRemote payments,
-  AssessmentsRepositoryRemote assessments,
-  HomeRepositoryRemote home,
+  AuthRepository auth,
+  StudentsRepository students,
+  CompetitionsRepository competitions,
+  PaymentsRepository payments,
+  AssessmentsRepository assessments,
+  HomeRepository home,
 }) _wireRepositories(FakeApiClient api) {
   final tokens = FakeTokenStorageService();
   final links = FakeExternalLinkService();
-  final auth = AuthRepositoryRemote(apiClient: api, tokenStorage: tokens);
-  final students = StudentsRepositoryRemote(apiClient: api);
-  final payments = PaymentsRepositoryRemote(apiClient: api, links: links);
-  final competitions = CompetitionsRepositoryRemote(apiClient: api, paymentsRepository: payments);
-  final assessments = AssessmentsRepositoryRemote(apiClient: api);
-  final home = HomeRepositoryRemote(
+  final auth = AuthRepository(apiClient: api, tokenStorage: tokens);
+  final students = StudentsRepository(apiClient: api);
+  final payments = PaymentsRepository(apiClient: api, links: links);
+  final competitions = CompetitionsRepository(apiClient: api, paymentsRepository: payments);
+  final assessments = AssessmentsRepository(apiClient: api);
+  final home = HomeRepository(
     apiClient: api,
     authRepository: auth,
     studentsRepository: students,

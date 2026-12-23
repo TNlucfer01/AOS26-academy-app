@@ -7,17 +7,45 @@ import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/payment.dart';
 import '../../../utils/result.dart';
+import '../../services/api/api_client.dart';
+import '../../services/api/api_exception.dart';
+import '../../services/external_link_service.dart';
 
-abstract class PaymentsRepository extends ChangeNotifier {
+class PaymentsRepository extends ChangeNotifier {
+  PaymentsRepository({required ApiClient apiClient, required this._links}) : _api = apiClient;
+
+  final ApiClient _api;
+  final ExternalLinkService _links;
+
+  /// Links opened since the app started, by payment id. Not saved: after a
+  /// restart the Waiting screen keeps checking, without Open link again.
+  final Map<int, Uri> _urls = {};
+
   /// Keeps the link while the app runs, then opens it over the app.
-  Future<Result<void>> openLink(int paymentId, Uri url);
+  Future<Result<void>> openLink(int paymentId, Uri url) {
+    _urls[paymentId] = url;
+    return _open(url);
+  }
 
   /// True when this payment's link was opened since the app started.
-  bool canReopen(int paymentId);
+  bool canReopen(int paymentId) => _urls.containsKey(paymentId);
 
   /// Opens this payment's link again (A-17 · Payment cancelled).
-  Future<Result<void>> reopen(int paymentId);
+  Future<Result<void>> reopen(int paymentId) => _open(_urls[paymentId]);
+
+  Future<Result<void>> _open(Uri? url) async {
+    if (url != null && await _links.openOverApp(url)) return const Result.ok(null);
+    return const Result.failure(
+      ApiException(status: 0, code: 'LINK_NOT_OPENED', message: "The payment page didn't open. Please try again."),
+    );
+  }
 
   /// Reads one payment; listeners are told when it has finished.
-  Future<Result<AcademyPayment>> getPayment(int id);
+  Future<Result<AcademyPayment>> getPayment(int id) async {
+    final result = await _api.getPayment(id);
+    if (result case Ok(:final value) when value.done) {
+      notifyListeners();
+    }
+    return result;
+  }
 }
