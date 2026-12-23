@@ -93,8 +93,10 @@ class _CompetitionCard extends StatelessWidget {
     final ist = toIst(c.examOpensAt);
     final day = ist.day.toString().padLeft(2, '0');
     final month = formatMonth(c.examOpensAt).toUpperCase();
-    final mine = myEntriesWords(c);
     final isOpen = c.status == CompetitionStatus.registrationOpen;
+    final released = c.status == CompetitionStatus.resultsReleased;
+    final mine = (released ? mySatWords(c) : null) ?? myEntriesWords(c);
+    final note = competitionNote(c);
     return AppCard(
       key: Key('competition-${c.id}'),
       onTap: () => Navigator.of(context).pushNamed(
@@ -187,6 +189,10 @@ class _CompetitionCard extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+                  ],
+                  if (note != null) ...[
+                    const SizedBox(height: 2),
+                    Text(note, key: Key('competition-note-${c.id}'), style: AppText.secondary),
                   ],
                   if (isOpen && c.canRegister) ...[
                     const SizedBox(height: AppSizes.space3),

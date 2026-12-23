@@ -16,6 +16,14 @@ Run from `aos_academy_app/`:
 flutter build apk --release
 ```
 
+The Login help line ("Trouble logging in? WhatsApp Markitech") shows only when the app is built with Markitech's WhatsApp number. Put it in `aos_academy_app/.env` (not committed):
+
+```text
+AOS26_MARKITECH_WHATSAPP=91XXXXXXXXXX
+```
+
+and build with `flutter build apk --release --dart-define-from-file=.env`. The APK that GitHub Actions builds from `main` takes it from the repository variable `AOS26_MARKITECH_WHATSAPP` (Settings > Secrets and variables > Actions > Variables).
+
 If Gradle fails with `Package ndk not found.` (because newer `sdkmanager.bat` wrappers delegate to `android.exe` and `cmd.exe` splits `ndk;<version>` on `;`), install the NDK directly with a slash separator:
 
 ```powershell

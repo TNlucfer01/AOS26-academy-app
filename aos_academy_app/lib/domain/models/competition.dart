@@ -51,6 +51,10 @@ class Competition {
     this.description,
     this.myCount = 0,
     this.myPaidCount = 0,
+    this.registrationClosesAt,
+    this.resultsDueAt,
+    this.mySatCount,
+    this.myBest,
   });
 
   final int id;
@@ -80,6 +84,18 @@ class Competition {
   final int myPaidCount;
   int get myUnpaidCount => myCount - myPaidCount;
 
+  /// When registration closes (the first slot), while it is open.
+  final DateTime? registrationClosesAt;
+
+  /// When results are due, until they are out.
+  final DateTime? resultsDueAt;
+
+  /// How many of this academy's students sat; null from an older server.
+  final int? mySatCount;
+
+  /// This academy's best ranked student, once results are out.
+  final CompetitionBest? myBest;
+
   bool get free => feePerStudentPaise == 0;
 
   /// Fee for [count] students, in paise.
@@ -103,6 +119,27 @@ class Competition {
         canRegister: json['canRegister'] as bool? ?? false,
         myCount: (json['myCount'] as num?)?.toInt() ?? 0,
         myPaidCount: (json['myPaidCount'] as num?)?.toInt() ?? 0,
+        registrationClosesAt: _date(json['registrationClosesAt']),
+        resultsDueAt: _date(json['resultsDueAt']),
+        mySatCount: (json['mySatCount'] as num?)?.toInt(),
+        myBest: json['myBest'] == null ? null : CompetitionBest.fromJson(json['myBest'] as Map<String, dynamic>),
+      );
+}
+
+DateTime? _date(Object? value) => value == null ? null : DateTime.parse(value as String);
+
+/// "Best: Harini, rank 3": this academy's best ranked student in a competition.
+class CompetitionBest {
+  const CompetitionBest({required this.studentName, required this.rank, required this.levelName});
+
+  final String studentName;
+  final int rank;
+  final String levelName;
+
+  factory CompetitionBest.fromJson(Map<String, dynamic> json) => CompetitionBest(
+        studentName: json['studentName'] as String,
+        rank: (json['rank'] as num).toInt(),
+        levelName: json['levelName'] as String? ?? '',
       );
 }
 

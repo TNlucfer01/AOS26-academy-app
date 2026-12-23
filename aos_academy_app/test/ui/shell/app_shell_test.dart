@@ -103,8 +103,18 @@ void main() {
     await tester.tap(find.byKey(const Key('shell-select')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('students-selection')), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(find.byKey(const Key('students-change-level'))).onPressed,
+      isNull,
+      reason: 'nothing picked yet',
+    );
     await tester.tap(find.byKey(const Key('students-selection-clear')));
     await tester.pumpAndSettle();
+
+    // Promote by marks and tests still opens from Students (#142).
+    await tester.tap(find.byKey(const Key('shell-promote')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('promote-marks')), findsOneWidget);
   });
 
   testWidgets('stays logged in when the app opens again, until Log out', (tester) async {

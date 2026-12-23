@@ -32,7 +32,15 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Build the APK
-        run: flutter build apk --release -t lib/main.dart --dart-define=AOS26_API_URL=https://aos26-api.onrender.com
+        # The Login help line ("Trouble logging in? WhatsApp Markitech") shows
+        # only when the repository variable AOS26_MARKITECH_WHATSAPP is set:
+        # Settings > Secrets and variables > Actions > Variables.
+        env:
+          AOS26_MARKITECH_WHATSAPP: ${{ vars.AOS26_MARKITECH_WHATSAPP }}
+        run: >-
+          flutter build apk --release -t lib/main.dart
+          --dart-define=AOS26_API_URL=https://aos26-api.onrender.com
+          "--dart-define=AOS26_MARKITECH_WHATSAPP=$AOS26_MARKITECH_WHATSAPP"
       - uses: actions/upload-artifact@v4
         with:
           name: aos26-academy-app-apk

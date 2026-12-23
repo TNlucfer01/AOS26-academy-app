@@ -119,6 +119,10 @@ abstract class _FakeApiBase extends ApiClient {
   /// False plays an older server that sends no Assessments chip counts (#137).
   bool sendAssessmentCounts = true;
 
+  /// The server sends each renewal choice's startsAt and endsAt (server #133);
+  /// false plays an older server that sends neither.
+  bool sendRenewDates = true;
+
   /// External or relative files served by the fake HTTP transport (e.g. logo URLs).
   final Map<String, List<int>> hostedFiles = {};
 

@@ -259,6 +259,12 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
     }
     if (method == 'GET' && path == '/plan/renew') {
       final left = a.creditsLeft;
+      final daysLeft = a.standing == 'expired' ? 0 : 30;
+      // Today in the fake is 1 Jan 2027 (30 days before the plan ends on 31 Jan).
+      final today = DateTime.utc(2027, 1, 1, 4, 30);
+      DateTime endsAfter(int months) =>
+          DateTime.utc(today.year, today.month + months, today.day, today.hour, today.minute)
+              .add(Duration(days: daysLeft));
       return _jsonOk({
         'packageId': a.packageId,
         'packageName': a.packageName,
@@ -271,9 +277,11 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
               'amountPaise': _withGst(a.pricePerMonthPaise * months),
               'credits': a.creditsPerMonth * months,
               'studentLimit': a.studentLimit,
+              if (sendRenewDates) 'startsAt': today.toIso8601String(),
+              if (sendRenewDates) 'endsAt': endsAfter(months).toIso8601String(),
             },
         ],
-        'daysLeft': a.standing == 'expired' ? 0 : 30,
+        'daysLeft': daysLeft,
         'creditsLeft': left,
         'creditsWarning': a.standing != 'expired' && left > 0
             ? 'Your $left ${left == 1 ? 'credit' : 'credits'} left will end when the new plan starts.'

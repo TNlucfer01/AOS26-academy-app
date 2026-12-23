@@ -12,6 +12,7 @@ class FakeCompetition {
     this.seats = 10,
     this.fromHour = 9,
     this.toHour = 21,
+    this.resultsDueAt,
     DateTime? examOpensAt,
   }) : examOpensAt = examOpensAt ?? DateTime.utc(2027, 1, 20, 3, 30); // 09:00 IST
 
@@ -23,6 +24,9 @@ class FakeCompetition {
   final int fromHour;
   final int toHour;
   final DateTime examOpensAt;
+
+  /// When results are due (results_release_at), until they are out.
+  DateTime? resultsDueAt;
 
   String get statusWords => switch (status) {
         CompetitionStatus.registrationOpen => 'Registration',
@@ -84,7 +88,12 @@ List<FakeCompetition> defaultFakeCompetitions() => [
         status: CompetitionStatus.resultsReleased,
         examOpensAt: DateTime.utc(2026, 10, 4, 3, 30),
       ),
-      FakeCompetition(id: 4, name: 'Winter Cup', status: CompetitionStatus.marked),
+      FakeCompetition(
+        id: 4,
+        name: 'Winter Cup',
+        status: CompetitionStatus.marked,
+        resultsDueAt: DateTime.utc(2027, 1, 30, 4, 30),
+      ),
     ];
 
 /// Sri Abacus (academy 1) has Anu paid and Anitha unpaid in the Spring Cup,
