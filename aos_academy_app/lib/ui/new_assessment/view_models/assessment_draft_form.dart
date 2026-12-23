@@ -5,7 +5,7 @@ import '../../../domain/models/assessment.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/dates.dart';
-import '../../../utils/text.dart';
+import '../../core/student_picker.dart';
 
 class AssessmentDraftForm {
   AssessmentDraftForm({DateTime Function()? clock}) {
@@ -29,11 +29,17 @@ class AssessmentDraftForm {
 
   late DateTime endsAt;
 
-  final Set<int> _picked = {};
-  Set<int> get picked => Set.unmodifiable(_picked);
+  late final _picker = StudentPicker<AssessmentStudent>(
+    all: () => form?.students ?? const [],
+    idOf: (s) => s.id,
+    nameOf: (s) => s.name,
+    rollNoOf: (s) => s.rollNo,
+    levelOf: (s) => s.level,
+    query: () => searchQuery,
+  );
+  Set<int> get picked => _picker.ids;
 
-  int? _levelFilter;
-  int? get levelFilter => _levelFilter;
+  int? get levelFilter => _picker.level;
 
   String searchQuery = '';
 
@@ -44,14 +50,14 @@ class AssessmentDraftForm {
   int get creditsLeft => serverCreditsLeft ?? form?.creditsLeft ?? 0;
 
   /// Credits needed for Send: one per student.
-  int get creditsNeeded => _picked.length;
+  int get creditsNeeded => picked.length;
 
   /// How many credits are missing, 0 when there are enough.
   int get missingCredits => (creditsNeeded - creditsLeft).clamp(0, creditsNeeded);
 
   bool canGoOn({bool sending = false}) => switch (_step) {
         0 => name.trim().isNotEmpty && timeLimitMinutes > 0,
-        1 => _picked.isNotEmpty,
+        1 => picked.isNotEmpty,
         2 => levels.every((l) => countsFor(l.level).total > 0),
         _ => missingCredits == 0 && !sending,
       };
@@ -76,34 +82,20 @@ class AssessmentDraftForm {
     _step = step.clamp(0, stepCount - 1);
   }
 
-  void chooseLevel(int level) {
-    _levelFilter = _levelFilter == level ? null : level;
-  }
+  void chooseLevel(int level) => _picker.chooseLevel(level);
 
-  List<AssessmentStudent> get students => [
-        for (final s in form?.students ?? const <AssessmentStudent>[])
-          if ((_levelFilter == null || s.level == _levelFilter) && matchesStudentQuery(s.name, s.rollNo, searchQuery)) s,
-      ];
+  List<AssessmentStudent> get students => _picker.shown;
 
-  void toggle(int studentId) {
-    if (!_picked.remove(studentId)) _picked.add(studentId);
-  }
+  void toggle(int studentId) => _picker.toggle(studentId);
 
   /// Picks (or drops, when all are picked) every student under the chip.
-  void toggleAllShown() {
-    final shown = students.map((s) => s.id).toSet();
-    if (shown.every(_picked.contains)) {
-      _picked.removeAll(shown);
-    } else {
-      _picked.addAll(shown);
-    }
-  }
+  void toggleAllShown() => _picker.toggleAllShown();
 
   /// The levels of the picked students, with how many students each.
   List<({int level, String levelName, int students})> get levels {
     final byLevel = <int, int>{};
-    for (final s in form?.students ?? const <AssessmentStudent>[]) {
-      if (_picked.contains(s.id)) byLevel[s.level] = (byLevel[s.level] ?? 0) + 1;
+    for (final s in _picker.picked) {
+      byLevel[s.level] = (byLevel[s.level] ?? 0) + 1;
     }
     final keys = byLevel.keys.toList()..sort();
     return [
@@ -131,7 +123,7 @@ class AssessmentDraftForm {
         name: name.trim(),
         timeLimitMinutes: timeLimitMinutes,
         endsAt: endsAt,
-        studentIds: _picked.toList()..sort(),
+        studentIds: picked.toList()..sort(),
         countsByLevel: {for (final l in levels) l.level: countsFor(l.level)},
       );
 
@@ -141,9 +133,7 @@ class AssessmentDraftForm {
       name = saved.name;
       _timeLimit = saved.timeLimitMinutes;
       if (saved.endsAt != null) endsAt = saved.endsAt!;
-      _picked
-        ..clear()
-        ..addAll(saved.students.map((s) => s.id));
+      _picker.replace(saved.students.map((s) => s.id));
       _counts
         ..clear()
         ..addAll(saved.countsByLevel);

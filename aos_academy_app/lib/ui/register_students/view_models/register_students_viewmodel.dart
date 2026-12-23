@@ -13,9 +13,9 @@ import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
-import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
 import '../../core/search_query.dart';
+import '../../core/student_picker.dart';
 
 class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
   RegisterStudentsViewModel({
@@ -68,40 +68,43 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
     }
   }
 
-  int? _level;
+  late final _picker = StudentPicker<StudentToRegister>(
+    all: () => _choices?.students ?? const [],
+    idOf: (s) => s.id,
+    nameOf: (s) => s.name,
+    rollNoOf: (s) => s.rollNo,
+    levelOf: (s) => s.level,
+    canPick: (s) => !s.registered,
+    query: () => searchQuery,
+  );
 
   /// The level chip that is on, or null for every level.
-  int? get level => _level;
+  int? get level => _picker.level;
 
   void chooseLevel(int? level) {
-    _level = _level == level ? null : level;
+    _picker.chooseLevel(level);
     notifyListeners();
   }
 
   /// The students under the level chip and search. Ticks are kept when either changes.
-  List<StudentToRegister> get students => [
-        for (final s in _choices?.students ?? const <StudentToRegister>[])
-          if ((_level == null || s.level == _level) && matchesStudentQuery(s.name, s.rollNo, searchQuery)) s,
-      ];
+  List<StudentToRegister> get students => _picker.shown;
 
   int? _slotForAll;
 
   /// The slot every ticked student sits in unless changed for one of them.
   int? get slotForAll => _slotForAll ?? (slots.isEmpty ? null : slots.first.hour);
 
-  final Map<int, int?> _ticked = {}; // student id -> own slot, or null for slotForAll
+  /// Students given a slot of their own; the others sit in [slotForAll].
+  final Map<int, int> _ownSlot = {};
 
-  bool isTicked(int studentId) => _ticked.containsKey(studentId);
+  bool isTicked(int studentId) => _picker.isPicked(studentId);
 
-  int? slotOf(int studentId) => _ticked[studentId] ?? slotForAll;
+  int? slotOf(int studentId) => _ownSlot[studentId] ?? slotForAll;
 
   void toggle(StudentToRegister student) {
     if (student.registered) return;
-    if (_ticked.containsKey(student.id)) {
-      _ticked.remove(student.id);
-    } else {
-      _ticked[student.id] = null;
-    }
+    _picker.toggle(student.id);
+    _ownSlot.remove(student.id);
     register.clearResult();
     notifyListeners();
   }
@@ -109,25 +112,24 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
   /// One slot for all: also resets any per-student change.
   void chooseSlotForAll(int hour) {
     _slotForAll = hour;
-    for (final id in _ticked.keys.toList()) {
-      _ticked[id] = null;
-    }
+    _ownSlot.clear();
     notifyListeners();
   }
 
   void chooseSlotFor(int studentId, int hour) {
-    if (!_ticked.containsKey(studentId)) return;
-    _ticked[studentId] = hour == slotForAll ? null : hour;
+    if (!isTicked(studentId)) return;
+    if (hour == slotForAll) {
+      _ownSlot.remove(studentId);
+    } else {
+      _ownSlot[studentId] = hour;
+    }
     notifyListeners();
   }
 
-  int get count => _ticked.length;
+  int get count => _picker.ids.length;
 
   /// All picked students across every level.
-  List<StudentToRegister> get selectedStudents => [
-        for (final s in _choices?.students ?? const <StudentToRegister>[])
-          if (_ticked.containsKey(s.id)) s,
-      ];
+  List<StudentToRegister> get selectedStudents => _picker.picked;
 
   /// Fee x count, in paise.
   int get totalPaise => competition?.feeTotal(count) ?? 0;
@@ -138,7 +140,7 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
 
   Future<Result<RegisterResult>> _register() {
     final entries = [
-      for (final id in _ticked.keys) (studentId: id, slot: slotOf(id)!),
+      for (final id in _picker.ids) (studentId: id, slot: slotOf(id)!),
     ];
     return _competitions.register(competitionId, entries);
   }
