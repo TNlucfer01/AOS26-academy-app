@@ -40,7 +40,7 @@ class QuickPromoteViewModel extends ChangeNotifier implements PromoteSource {
     final ids = [for (final s in ticked) s.id];
     if (ids.isEmpty) {
       return const Result.failure(
-        ApiException.invalid(field: 'studentIds', message: 'These students are already at the top level.'),
+        ApiException.invalid(field: 'studentIds', message: 'None of these students can be promoted.'),
       );
     }
     if (reason.trim().isEmpty) {
