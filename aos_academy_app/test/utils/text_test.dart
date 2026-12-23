@@ -11,4 +11,10 @@ void main() {
     expect(plural(1, 'unpaid entry', 'unpaid entries'), '1 unpaid entry');
     expect(plural(2, 'unpaid entry', 'unpaid entries'), '2 unpaid entries');
   });
+
+  test('initialsOf takes the first letters of the first two words', () {
+    expect(initialsOf('Anu'), 'A');
+    expect(initialsOf('  anu   kumar devi '), 'AK');
+    expect(initialsOf('   '), '');
+  });
 }

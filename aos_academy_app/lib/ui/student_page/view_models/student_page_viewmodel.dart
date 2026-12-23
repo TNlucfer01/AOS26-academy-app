@@ -84,6 +84,15 @@ class StudentPageViewModel extends ChangeNotifier {
   /// The typed name matches the student's name exactly (spaces aside).
   bool nameMatches(String typed) => page != null && typed.trim() == page!.detail.student.name.trim();
 
+  /// Why this student can't be archived, in the server's words (or ours if it
+  /// sent none); null when the academy may be asked to confirm.
+  String? get archiveRefusal {
+    final decision = page?.canArchive;
+    if (decision == null || decision.ok) return null;
+    final reason = decision.reason ?? '';
+    return reason.isEmpty ? "This student can't be archived right now. Please try again later." : reason;
+  }
+
   StudentPage? get page => load.value;
 
   String? get loadError => load.errorMessage;

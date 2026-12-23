@@ -13,6 +13,7 @@ import '../../../domain/models/student_page.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
+import '../../../utils/text.dart';
 import '../../change_level/show_change_level.dart';
 import '../../core/action_outcome.dart';
 import '../../core/command_api_error.dart';
@@ -120,16 +121,12 @@ class _HeaderCard extends StatelessWidget {
   final StudentDetail detail;
   final VoidCallback onPhone;
 
-  String? _firstNonEmpty(String? a, String? b) =>
-      a != null && a.isNotEmpty ? a : (b != null && b.isNotEmpty ? b : null);
-
   @override
   Widget build(BuildContext context) {
     final s = detail.student;
-    final parent = _firstNonEmpty(detail.fatherName, detail.motherName);
-    final phone = _firstNonEmpty(detail.parentPhone, detail.whatsapp);
+    final parent = detail.parent;
+    final phone = detail.phone;
 
-    final initials = s.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).take(2).map((w) => w[0].toUpperCase()).join();
     // As in the redesign (#143): initials, name, roll no and status, the
     // parent and phone, and the level as a badge.
     return AppCard(
@@ -143,7 +140,7 @@ class _HeaderCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: const BoxDecoration(color: AppColors.bgBrandMuted, shape: BoxShape.circle),
               child: Text(
-                initials,
+                initialsOf(s.name),
                 style: AppText.title.copyWith(color: Palette.blue700),
               ),
             ),
@@ -185,8 +182,8 @@ class _HeaderCard extends StatelessWidget {
 
 /// Call the parent, or open their WhatsApp chat.
 Future<void> _contact(BuildContext context, StudentPageViewModel viewModel, StudentDetail detail) {
-  final phone = detail.parentPhone?.isNotEmpty == true ? detail.parentPhone! : detail.whatsapp ?? '';
-  final whatsapp = detail.whatsapp?.isNotEmpty == true ? detail.whatsapp! : phone;
+  final phone = detail.phone ?? '';
+  final whatsapp = detail.whatsappNumber ?? '';
   Future<void> open(BuildContext sheet, Future<bool> Function() action, String failed) async {
     Navigator.of(sheet).pop();
     if (!await action() && context.mounted) showMessage(context, failed);
@@ -315,16 +312,17 @@ class _TestsList extends StatelessWidget {
               ].join(' · '),
               style: AppText.secondary,
             ),
-            trailing: r.accuracyPercent == null
-                ? const Icon(Icons.chevron_right, color: AppColors.textMuted)
-                : StatusBadge(
-                    words: '${formatNumber(r.accuracyPercent!)}%',
-                    tone: r.accuracyPercent! >= 75
-                        ? BadgeTone.success
-                        : r.accuracyPercent! >= 50
-                            ? BadgeTone.warning
-                            : BadgeTone.danger,
-                  ),
+            trailing: switch (r.accuracyBand) {
+              null => const Icon(Icons.chevron_right, color: AppColors.textMuted),
+              final band => StatusBadge(
+                  words: '${formatNumber(r.accuracyPercent!)}%',
+                  tone: switch (band) {
+                    AccuracyBand.good => BadgeTone.success,
+                    AccuracyBand.warning => BadgeTone.warning,
+                    AccuracyBand.danger => BadgeTone.danger,
+                  },
+                ),
+            },
             onTap: () => Navigator.of(context).pushNamed(Routes.attemptReview(r.attemptId)),
           ),
       ],
@@ -410,13 +408,8 @@ Future<void> _showRefusal(BuildContext context, String reason, Key key, {String?
 /// the A-07 dialog, which says what else the archive does.
 Future<void> _archive(BuildContext context, StudentPageViewModel viewModel, StudentPage page) async {
   final name = page.detail.student.name;
-  if (!page.canArchive.ok) {
-    await _showRefusal(
-      context,
-      page.canArchive.reason ?? '',
-      const Key('archive-blocked'),
-      title: "Can't archive $name yet",
-    );
+  if (viewModel.archiveRefusal case final reason?) {
+    await _showRefusal(context, reason, const Key('archive-blocked'), title: "Can't archive $name yet");
     return;
   }
   final sure = await showDialog<bool>(

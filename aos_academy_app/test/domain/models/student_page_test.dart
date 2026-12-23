@@ -15,6 +15,14 @@ StudentResult _result({int? score, double? accuracy, int outOf = 50}) => Student
       accuracyPercent: accuracy,
     );
 
+StudentDetail _detail({String? father, String? mother, String? phone, String? whatsapp}) => StudentDetail(
+      student: const Student(id: 1, name: 'Asha', level: 2, status: StudentStatus.active, statusWords: 'Active'),
+      fatherName: father,
+      motherName: mother,
+      parentPhone: phone,
+      whatsapp: whatsapp,
+    );
+
 StudentPage _page({List<StudentResult> results = const []}) =>
     StudentPage(
       detail: const StudentDetail(
@@ -34,5 +42,31 @@ void main() {
     expect(page.averageAccuracy, 85);
     expect(_page().averageScore, isNull);
     expect(_page().averageAccuracy, isNull);
+  });
+
+  test('parent is the father, else the mother; empty counts as missing', () {
+    expect(_detail(father: 'Kumar', mother: 'Devi').parent, 'Kumar');
+    expect(_detail(father: '', mother: 'Devi').parent, 'Devi');
+    expect(_detail(mother: 'Devi').parent, 'Devi');
+    expect(_detail(father: '', mother: '').parent, isNull);
+  });
+
+  test('phone and WhatsApp each fall back to the other number', () {
+    final both = _detail(phone: '111', whatsapp: '222');
+    expect((both.phone, both.whatsappNumber), ('111', '222'));
+    final onlyPhone = _detail(phone: '111', whatsapp: '');
+    expect((onlyPhone.phone, onlyPhone.whatsappNumber), ('111', '111'));
+    final onlyWhatsApp = _detail(phone: '', whatsapp: '222');
+    expect((onlyWhatsApp.phone, onlyWhatsApp.whatsappNumber), ('222', '222'));
+    final none = _detail(phone: '');
+    expect((none.phone, none.whatsappNumber), (null, null));
+  });
+
+  test('accuracy bands change at 75 and 50', () {
+    expect(_result(accuracy: 75).accuracyBand, AccuracyBand.good);
+    expect(_result(accuracy: 74.9).accuracyBand, AccuracyBand.warning);
+    expect(_result(accuracy: 50).accuracyBand, AccuracyBand.warning);
+    expect(_result(accuracy: 49.9).accuracyBand, AccuracyBand.danger);
+    expect(_result().accuracyBand, isNull);
   });
 }
