@@ -28,6 +28,19 @@ class StudentDetail {
   /// When the student was archived (#92); null unless Archived.
   final DateTime? archivedAt;
 
+  /// The parent to show: the father, else the mother.
+  String? get parent => _firstNonEmpty(fatherName, motherName);
+
+  /// The number to call.
+  String? get phone => _firstNonEmpty(parentPhone, whatsapp);
+
+  /// The number to open WhatsApp with.
+  String? get whatsappNumber => _firstNonEmpty(whatsapp, parentPhone);
+
+  /// An empty string counts as missing.
+  static String? _firstNonEmpty(String? a, String? b) =>
+      a != null && a.isNotEmpty ? a : (b != null && b.isNotEmpty ? b : null);
+
   factory StudentDetail.fromJson(Map<String, dynamic> json) => StudentDetail(
         student: Student.fromJson(json),
         fatherName: json['fatherName'] as String?,
@@ -43,6 +56,9 @@ class StudentDetail {
         },
       );
 }
+
+/// How good an accuracy is; the screen picks the colour.
+enum AccuracyBand { good, warning, danger }
 
 /// One finished test (oldest first in the list).
 class StudentResult {
@@ -72,6 +88,14 @@ class StudentResult {
   final double? accuracyPercent;
   final int? timeTakenSeconds;
   final bool autoSubmitted;
+
+  /// 75% and up is good, 50% and up a warning; null without an accuracy.
+  AccuracyBand? get accuracyBand => switch (accuracyPercent) {
+        null => null,
+        >= 75 => AccuracyBand.good,
+        >= 50 => AccuracyBand.warning,
+        _ => AccuracyBand.danger,
+      };
 
   factory StudentResult.fromJson(Map<String, dynamic> json) => StudentResult(
         attemptId: (json['attemptId'] as num).toInt(),

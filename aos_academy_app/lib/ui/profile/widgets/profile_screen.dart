@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/academy_profile.dart';
 import '../../../routing/routes.dart';
+import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
@@ -102,8 +103,6 @@ class _Details extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = profile.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-    final initials = words.take(2).map((w) => w[0].toUpperCase()).join();
     final contact = [profile.email, profile.phone].where((v) => v.isNotEmpty).join(' · ');
     // As in the redesign (#134): the academy's initials, name and contact,
     // and nothing else, as in the design.
@@ -121,7 +120,7 @@ class _Details extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: AppColors.bgBrandMuted, borderRadius: BorderRadius.circular(16)),
                   child: Text(
-                    initials,
+                    initialsOf(profile.name),
                     style: AppText.title.copyWith(color: Palette.blue700),
                   ),
                 ),
