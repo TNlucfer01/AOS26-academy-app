@@ -284,9 +284,6 @@ class ResultRow {
     required this.studentId,
     required this.name,
     required this.marksWords,
-    this.score,
-    this.outOf,
-    this.archived = false,
     this.rollNo,
     this.timeTakenSeconds,
   });
@@ -303,12 +300,6 @@ class ResultRow {
   /// "46/50", from the server.
   final String marksWords;
 
-  /// The same marks as numbers, for rules; null from an older server.
-  final num? score;
-  final num? outOf;
-
-  /// Archived since taking it: can't be promoted.
-  final bool archived;
   final int? timeTakenSeconds;
 
   factory ResultRow.fromJson(Map<String, dynamic> json) => ResultRow(
@@ -318,9 +309,6 @@ class ResultRow {
         name: json['name'] as String,
         rollNo: json['rollNo'] as String?,
         marksWords: json['marksWords'] as String,
-        score: json['score'] as num?,
-        outOf: json['outOf'] as num?,
-        archived: json['archived'] as bool? ?? false,
         timeTakenSeconds: (json['timeTakenSeconds'] as num?)?.toInt(),
       );
 }

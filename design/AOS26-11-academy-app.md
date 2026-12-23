@@ -37,6 +37,7 @@ AOS26
 | AD-25 | **Promote changes** (A-13). The notification log leaves Promote and becomes **Messages sent** under Profile (A-19, the screen titled "Messages to families" today, ticket #21), with search. The tests filter opens a **test picker** (A-20): a sheet with a search box, newest first with dates, tick several, and a **Last 3 tests** shortcut on top. |
 | AD-26 | **Search on every list.** One shared search box sits at the top of each list with rows: Students, Assessments, Assessment results, Promote, Competitions, Competition registrations, Register students, New assessment step 2, Payments, Messages sent. It matches student name and roll no, or the test / competition name on lists of those. |
 | AD-27 | **Logo on Home** is a bug fix, not a design change: the header must show the academy's logo when the Owner has set one (AD-6). |
+| AD-28 | **No sharing, no Promote on results** (owner, 23 Dec 2026). No Share button or share-as-text on any screen, and Assessment results offers no Promote ("80% or more"). Promote stays on Students. Replaces the Share and Promote parts of earlier screens and mockups. |
 
 ## 2. Screen list
 

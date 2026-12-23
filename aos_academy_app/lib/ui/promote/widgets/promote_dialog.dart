@@ -20,7 +20,6 @@ String nextLevelName(PromoteStudent s) => levelNameOf(s.level + 1);
 Future<List<Promoted>?> showPromoteSheet(
   BuildContext context, {
   required PromoteSource viewModel,
-  String? initialReason,
 }) =>
     showModalBottomSheet<List<Promoted>>(
       context: context,
@@ -30,24 +29,21 @@ Future<List<Promoted>?> showPromoteSheet(
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => PromoteDialog(viewModel: viewModel, initialReason: initialReason),
+      builder: (_) => PromoteDialog(viewModel: viewModel),
     );
 
 class PromoteDialog extends StatefulWidget {
-  const PromoteDialog({super.key, required this.viewModel, this.initialReason});
+  const PromoteDialog({super.key, required this.viewModel});
 
   /// The Promote tab, or a set picked elsewhere (#136).
   final PromoteSource viewModel;
-
-  /// Optional pre-filled reason (e.g. "Weekly 14 results").
-  final String? initialReason;
 
   @override
   State<PromoteDialog> createState() => _PromoteDialogState();
 }
 
 class _PromoteDialogState extends State<PromoteDialog> {
-  late final _reason = TextEditingController(text: widget.initialReason ?? '');
+  final _reason = TextEditingController();
 
   /// The students as they were ticked when the sheet opened.
   late final List<PromoteStudent> _students = widget.viewModel.ticked;

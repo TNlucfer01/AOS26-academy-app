@@ -4,7 +4,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/assessment.dart';
-import '../../../domain/models/promotion_candidate.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
@@ -20,7 +19,6 @@ import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
-import '../../promote/show_quick_promote.dart';
 import '../view_models/assessment_results_viewmodel.dart';
 
 class AssessmentResultsScreen extends StatelessWidget {
@@ -136,19 +134,6 @@ class AssessmentResultsScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(r?.name ?? 'Assessment'),
             actions: [
-              if (r != null && r.levels.any((l) => l.rows.isNotEmpty))
-                // "Share" beside Close in the header, as in the redesign (#135).
-                Semantics(
-                  label: 'Share results with families',
-                  child: HeaderButton(
-                    key: const Key('results-share'),
-                    onPressed: () async {
-                      final opened = await viewModel.share();
-                      if (!opened && context.mounted) showMessage(context, "WhatsApp didn't open. Is it on this phone?");
-                    },
-                    child: const Text('Share'),
-                  ),
-                ),
               if (r != null && r.canClose)
                 HeaderButton(
                   key: const Key('results-close'),
@@ -284,7 +269,6 @@ class AssessmentResultsScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (r.levels.any((l) => l.rows.isNotEmpty)) _PromoteFooter(results: r),
                       ],
                     ),
         );
@@ -443,53 +427,6 @@ class _LevelGroup extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _PromoteFooter extends StatelessWidget {
-  const _PromoteFooter({required this.results});
-
-  final AssessmentResults results;
-
-  @override
-  Widget build(BuildContext context) {
-    final candidates = ResultCandidates.of(results);
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.bgSurface,
-        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-      ),
-      padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space4),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (candidates.scoredHigh > 0) ...[
-              Text(
-                '${plural(candidates.scoredHigh, 'student')} scored 80% or more',
-                key: const Key('results-promote-note'),
-                style: AppText.secondary,
-              ),
-              const SizedBox(height: AppSizes.space2),
-            ],
-            FilledButton.icon(
-              key: const Key('results-promote'),
-              onPressed: () => showQuickPromote(
-                context,
-                candidates.offered,
-                initialReason: '${results.name} results',
-              ),
-              icon: const Icon(Icons.arrow_upward),
-              label: Text(
-                candidates.offersHighScorers ? 'Promote ${plural(candidates.offered.length, 'student')}' : 'Promote',
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
