@@ -12,7 +12,6 @@ import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/search_box.dart';
-import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
 import '../view_models/competition_results_viewmodel.dart';
 
