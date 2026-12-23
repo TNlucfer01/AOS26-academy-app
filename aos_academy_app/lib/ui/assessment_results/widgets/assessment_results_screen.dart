@@ -10,6 +10,7 @@ import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
 import '../../../utils/text.dart';
 import '../../core/action_outcome.dart';
+import '../../core/student_picker.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
@@ -304,11 +305,15 @@ class _AddStudentsDialog extends StatefulWidget {
 }
 
 class _AddStudentsDialogState extends State<_AddStudentsDialog> {
-  final _picked = <int>{};
+  late final _picker = StudentPicker<AssessmentStudent>(
+    all: () => widget.choices.students,
+    idOf: (s) => s.id,
+    nameOf: (s) => s.name,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final n = _picked.length;
+    final n = _picker.ids.length;
     return AlertDialog(
       title: Text('Add to ${widget.name}'),
       content: SizedBox(
@@ -328,9 +333,9 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
                     CheckboxListTile(
                       key: Key('add-${s.id}'),
                       contentPadding: EdgeInsets.zero,
-                      value: _picked.contains(s.id),
+                      value: _picker.isPicked(s.id),
                       title: Text('${s.name} · ${s.levelName}', style: AppText.body),
-                      onChanged: (on) => setState(() => on == true ? _picked.add(s.id) : _picked.remove(s.id)),
+                      onChanged: (_) => setState(() => _picker.toggle(s.id)),
                     ),
                 ],
               ),
@@ -342,7 +347,7 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
         FilledButton(
           key: const Key('add-confirm'),
-          onPressed: n == 0 ? null : () => Navigator.of(context).pop(_picked.toList()),
+          onPressed: n == 0 ? null : () => Navigator.of(context).pop(_picker.ids.toList()),
           child: Text('Add ${plural(n, 'student')}'),
         ),
       ],
