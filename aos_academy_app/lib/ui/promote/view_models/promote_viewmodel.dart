@@ -13,9 +13,9 @@ import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
-import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
 import '../../core/search_query.dart';
+import '../../core/student_picker.dart';
 import 'promote_source.dart';
 
 class PromoteViewModel extends ChangeNotifier with SearchQuery implements PromoteSource {
@@ -44,10 +44,16 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery implements Promot
   bool get loaded => load.loaded;
   String? get loadError => load.errorMessage;
   List<PromoteStudent> get _allStudents => load.value?.students ?? const [];
-  List<PromoteStudent> get students => [
-        for (final s in _allStudents)
-          if (matchesStudentQuery(s.name, s.rollNo, searchQuery)) s,
-      ];
+  late final _picker = StudentPicker<PromoteStudent>(
+    all: () => _allStudents,
+    idOf: (s) => s.id,
+    nameOf: (s) => s.name,
+    rollNoOf: (s) => s.rollNo,
+    canPick: (s) => s.canPromote,
+    query: () => searchQuery,
+  );
+
+  List<PromoteStudent> get students => _picker.shown;
   List<PromoteTest> get tests => load.value?.tests ?? const [];
 
   List<PromoteTest> get testsNewestFirst {
@@ -61,51 +67,31 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery implements Promot
     return list;
   }
 
-  final Set<int> _ticked = {};
-
   /// The ticked students, by id, in list order (including any hidden by search).
   @override
-  List<PromoteStudent> get ticked => [
-        for (final s in _allStudents)
-          if (_ticked.contains(s.id)) s,
-      ];
+  List<PromoteStudent> get ticked => _picker.picked;
 
-  List<PromoteStudent> get eligibleStudents => [
-        for (final s in students)
-          if (s.canPromote) s,
-      ];
+  List<PromoteStudent> get eligibleStudents => _picker.shownPickable;
 
-  bool get allVisibleTicked {
-    final eligible = eligibleStudents;
-    return eligible.isNotEmpty && eligible.every((s) => _ticked.contains(s.id));
-  }
+  bool get allVisibleTicked => _picker.allShownPicked;
 
-  bool isTicked(int id) => _ticked.contains(id);
+  bool isTicked(int id) => _picker.isPicked(id);
 
   void toggle(PromoteStudent student) {
     if (!student.canPromote) return;
-    if (!_ticked.remove(student.id)) _ticked.add(student.id);
+    _picker.toggle(student.id);
     notifyListeners();
   }
 
   void toggleAllVisible() {
-    final eligible = eligibleStudents;
-    if (eligible.isEmpty) return;
-    if (allVisibleTicked) {
-      for (final s in eligible) {
-        _ticked.remove(s.id);
-      }
-    } else {
-      for (final s in eligible) {
-        _ticked.add(s.id);
-      }
-    }
+    if (eligibleStudents.isEmpty) return;
+    _picker.toggleAllShown();
     notifyListeners();
   }
 
   void clearTicks() {
-    if (_ticked.isEmpty) return;
-    _ticked.clear();
+    if (_picker.ids.isEmpty) return;
+    _picker.clear();
     notifyListeners();
   }
 
@@ -147,7 +133,7 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery implements Promot
     }
     final result = await _students.promote(ids, reason: reason.trim());
     if (result is Ok<List<Promoted>>) {
-      _ticked.clear();
+      _picker.clear();
       notifyListeners();
     }
     return result;
