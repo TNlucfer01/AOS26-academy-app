@@ -25,7 +25,9 @@ String deliveryLine({
   DateTime? seenAt,
 }) {
   final words = (channelWords != null && channelWords.trim().isNotEmpty) ? channelWords.trim() : channelName(channel);
-  final reason = (error != null && error.trim().isNotEmpty) ? error.trim() : null;
+  // Some server reasons already begin "Not sent:", which this line adds itself.
+  final said = (error ?? '').trim().replaceFirst(RegExp(r'^Not sent:\s*'), '');
+  final reason = said.isEmpty ? null : said;
   final failed = status == 'failed';
   if (channel == 'in_app') {
     if (failed) return '$words · Not sent: ${reason ?? 'not delivered'}';
