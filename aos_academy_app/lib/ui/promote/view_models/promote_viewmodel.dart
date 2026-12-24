@@ -1,36 +1,27 @@
 // AOS26: the Promote tab (ticket #21): every student with their marks, and
 // filters for marks, several tests and one level. The owner ticks students
-// and taps Promote; each moves up one level with a reason. The system never
-// promotes on its own (D-6).
+// and taps Promote, which opens the one Promote sheet (show_quick_promote.dart).
+// The system never promotes on its own (D-6).
 
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/students/students_repository.dart';
-import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
-import '../../../utils/command.dart';
-import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
 import '../../core/search_query.dart';
 import '../../core/student_picker.dart';
-import 'promote_source.dart';
 
-class PromoteViewModel extends ChangeNotifier with SearchQuery implements PromoteSource {
+class PromoteViewModel extends ChangeNotifier with SearchQuery {
   PromoteViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
     load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students);
-    promote = Command1<List<Promoted>, String>(_promote);
   }
 
   final StudentsRepository _students;
 
   late final ScreenLoader<PromoteList> load;
-
-  /// Promote the ticked students with one reason.
-  @override
-  late final Command1<List<Promoted>, String> promote;
 
   /// The marks the Marks filter offers: at least this average accuracy %.
   static const marksChoices = [50, 60, 70, 80, 90];
@@ -68,7 +59,6 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery implements Promot
   }
 
   /// The ticked students, by id, in list order (including any hidden by search).
-  @override
   List<PromoteStudent> get ticked => _picker.picked;
 
   List<PromoteStudent> get eligibleStudents => _picker.shownPickable;
@@ -117,31 +107,8 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery implements Promot
     load.execute();
   }
 
-  ApiException? get promoteError => promote.apiError;
-  @override
-  Refusal? get refusal => promote.refusal;
-  @override
-  String? fieldError(String field) => promote.fieldError(field);
-
-  Future<Result<List<Promoted>>> _promote(String reason) async {
-    final ids = [for (final s in ticked) s.id];
-    if (ids.isEmpty) {
-      return const Result.failure(ApiException.invalid(field: 'studentIds', message: 'Tick at least one student.'));
-    }
-    if (reason.trim().isEmpty) {
-      return const Result.failure(ApiException.invalid(field: 'reason', message: 'Say why they are promoted.'));
-    }
-    final result = await _students.promote(ids, reason: reason.trim());
-    if (result is Ok<List<Promoted>>) {
-      _picker.clear();
-      notifyListeners();
-    }
-    return result;
-  }
-
   @override
   void dispose() {
-    promote.dispose();
     load.dispose();
     super.dispose();
   }

@@ -7,6 +7,7 @@ import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
+import '../../services/api/api_exception.dart';
 import '../academy_changes.dart';
 
 class StudentsRepository extends AcademyRepository {
@@ -77,9 +78,16 @@ class StudentsRepository extends AcademyRepository {
   Future<Result<PromoteList>> getPromoteList(PromoteFilter filter) => _api.getPromoteList(filter);
 
   /// Promote (#21): each student moves up one level with the reason; a
-  /// Promotion is saved.
-  Future<Result<List<Promoted>>> promote(List<int> studentIds, {required String reason}) =>
-      changing({Fact.students, Fact.messages}, _api.promote(studentIds, reason: reason));
+  /// Promotion is saved. Refused when one is no longer on the level in
+  /// [students]; every list of students then reloads.
+  Future<Result<List<Promoted>>> promote(List<PromoteStudent> students, {required String reason}) async {
+    final fromLevels = {for (final s in students) s.id: s.level};
+    final result = await changing({Fact.students, Fact.messages}, _api.promote(fromLevels, reason: reason));
+    if (result case Failure(error: ApiException(code: ApiErrorCodes.levelChanged))) {
+      changes.tell(const {Fact.students});
+    }
+    return result;
+  }
 
   /// Messages sent to this academy's families (#21), or one student's (A-09).
   Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = '', int? studentId}) =>

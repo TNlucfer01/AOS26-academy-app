@@ -74,6 +74,9 @@ abstract final class ApiErrorCodes {
   static const studentLimit = 'STUDENT_LIMIT';
   static const notActive = 'NOT_ACTIVE';
 
+  // Promote: a student is no longer on the level the screen showed
+  static const levelChanged = 'LEVEL_CHANGED';
+
   // Competitions (#14): details.seatsLeft
   static const seatsFull = 'SEATS_FULL';
 

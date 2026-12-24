@@ -1,8 +1,14 @@
 // AOS26: widget tests for the Promote tab (ticket #21) and the log of
 // messages sent to families, against the fake API (seam 2).
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
+import 'package:aos_academy_app/data/repositories/students/students_repository.dart';
+import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/domain/models/promotion_candidate.dart';
 import 'package:aos_academy_app/routing/routes.dart';
+import 'package:aos_academy_app/ui/promote/view_models/quick_promote_viewmodel.dart';
+import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -105,11 +111,60 @@ void main() {
     expect(find.text('2 students promoted.'), findsOneWidget);
     expect(services.api.promotes.single.studentIds, [11, 13]);
     expect(services.api.promotes.single.reason, 'Term 1 results');
+    expect(services.api.promotes.single.fromLevels, {'11': 1, '13': 2}, reason: 'the levels the sheet showed');
     expect(find.byKey(const Key('promote-bar')), findsNothing, reason: 'the ticks are cleared');
     final anu = services.api.students.firstWhere((s) => s.student.id == 11);
     final anitha = services.api.students.firstWhere((s) => s.student.id == 13);
     expect(anu.student.level, 2);
     expect(anitha.student.level, 3);
+  });
+
+  testWidgets('a student who has moved since: the list reloads, and the sheet never sends a level it does not show', (
+    tester,
+  ) async {
+    await openPromote(tester);
+    await tick(tester, 11);
+    await tester.tap(find.byKey(const Key('promote-open')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('to Level 2?'), findsOneWidget);
+    // Someone moves Anu up on the website while the sheet is open.
+    final anu = services.api.students.firstWhere((s) => s.student.id == 11);
+    anu.student = fakeStudent(11, 'Anu', 2);
+    services.api.refuse(
+      'POST /promote',
+      code: ApiErrorCodes.levelChanged,
+      message: 'Anu is now in Level 2. Check the list and promote again.',
+    );
+    final reads = services.api.promoteQueries.length;
+    await tester.enterText(find.byKey(const Key('promote-reason')), 'Term 1');
+    await tester.tap(find.byKey(const Key('promote-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Anu is now in Level 2. Check the list and promote again.'), findsOneWidget);
+    expect(services.api.promoteQueries.length, reads + 1, reason: 'the list behind reloads');
+
+    // The sheet still says "to Level 2", so it must still send Level 1.
+    services.api.allow('POST /promote');
+    await tester.tap(find.byKey(const Key('promote-confirm')));
+    await tester.pumpAndSettle();
+    expect(services.api.promotes.single.fromLevels, {'11': 1});
+  });
+
+  test('a sheet closed while it saves still takes the ticks off', () async {
+    final api = services.api;
+    if (await api.login(email: 'sri@abacus.test', password: 'right password') case Ok(:final value)) {
+      api.session.setToken(value.token);
+    }
+    var ticksOff = 0;
+    final viewModel = QuickPromoteViewModel(
+      studentsRepository: StudentsRepository(apiClient: api, changes: AcademyChanges()),
+      students: [promotionCandidate(id: 11, name: 'Anu', level: 1, active: true)],
+      onPromoted: () => ticksOff += 1,
+    );
+    final run = viewModel.promote.execute('Term 1');
+    viewModel.dispose();
+    await run;
+    expect(api.promotes, hasLength(1));
+    expect(ticksOff, 1, reason: 'or the next Promote moves Anu twice');
   });
 
   testWidgets('Cancel closes the dialog and keeps the ticks', (tester) async {

@@ -11,32 +11,15 @@ import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/refusal_panel.dart';
-import '../view_models/promote_source.dart';
+import '../view_models/quick_promote_viewmodel.dart';
 
 /// The level a student moves to.
 String nextLevelName(PromoteStudent s) => levelNameOf(s.level + 1);
 
-/// Opens the Promote bottom sheet (#136, #21) matching the design.
-Future<List<Promoted>?> showPromoteSheet(
-  BuildContext context, {
-  required PromoteSource viewModel,
-}) =>
-    showModalBottomSheet<List<Promoted>>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: AppColors.bgSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => PromoteDialog(viewModel: viewModel),
-    );
-
 class PromoteDialog extends StatefulWidget {
   const PromoteDialog({super.key, required this.viewModel});
 
-  /// The Promote tab, or a set picked elsewhere (#136).
-  final PromoteSource viewModel;
+  final QuickPromoteViewModel viewModel;
 
   @override
   State<PromoteDialog> createState() => _PromoteDialogState();
@@ -45,8 +28,7 @@ class PromoteDialog extends StatefulWidget {
 class _PromoteDialogState extends State<PromoteDialog> {
   final _reason = TextEditingController();
 
-  /// The students as they were ticked when the sheet opened.
-  late final List<PromoteStudent> _students = widget.viewModel.ticked;
+  List<PromoteStudent> get _students => widget.viewModel.ticked;
 
   @override
   void initState() {

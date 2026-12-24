@@ -47,6 +47,20 @@ abstract class Command<T> extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _disposed = false;
+
+  /// An action may end after its screen has closed.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   @protected
   Future<void> runAction(CommandAction0<T> action) => _run(action);
 
@@ -57,6 +71,10 @@ abstract class Command<T> extends ChangeNotifier {
     notifyListeners();
     try {
       _result = await action();
+    } on Exception catch (e) {
+      // Such as the phone's storage failing: the screen still gets an answer.
+      debugPrint('A command failed: $e');
+      _result = Result.failure(e);
     } finally {
       _running = false;
       notifyListeners();

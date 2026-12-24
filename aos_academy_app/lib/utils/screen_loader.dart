@@ -76,11 +76,6 @@ class ScreenLoader<T> extends Command<void> {
   }
 
   @override
-  void notifyListeners() {
-    if (!_disposed) super.notifyListeners();
-  }
-
-  @override
   void dispose() {
     _disposed = true;
     _reloadOn?.removeListener(_onReload);
