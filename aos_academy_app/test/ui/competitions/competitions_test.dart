@@ -91,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Spring Cup'), findsWidgets);
-    expect(find.text('Slots 09:00 to 21:00 · 15 min paper'), findsOneWidget);
+    expect(find.text('Slots 09:00 to 21:00 · 30 min paper'), findsOneWidget);
     expect(find.byKey(const Key('entry-1')), findsOneWidget);
     expect(find.byKey(const Key('entry-2')), findsOneWidget);
     expect(find.byKey(const Key('entry-3')), findsNothing, reason: "another academy's student");

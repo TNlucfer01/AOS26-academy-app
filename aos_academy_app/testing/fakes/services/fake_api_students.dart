@@ -81,7 +81,7 @@ mixin _FakeStudents on _FakeApiBase {
         );
         changed++;
       }
-      return _jsonOk({'changed': changed});
+      return _jsonOk({'changed': changed, 'toLevel': toLevel, 'toLevelName': levelNameOf(toLevel)});
     }
 
     if (_approvePath.firstMatch(path) case final m? when method == 'POST') {

@@ -236,7 +236,7 @@ mixin _FakeCompetitions on _FakeApiBase {
 
       if (method == 'PUT') {
         r.slot = (body['slot'] as num).toInt();
-        return _jsonOk(const {});
+        return _jsonOk({'ok': true, 'slot': r.slot});
       }
 
       if (method == 'DELETE') {

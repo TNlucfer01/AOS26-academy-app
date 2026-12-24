@@ -1,6 +1,8 @@
 // AOS26: single source of truth for fake backend JSON response shapes.
 // Every builder here uses the domain enums' `.wire` values and is verified
-// against the corresponding model's `fromJson` in `test/testing/wire_fixtures_test.dart`.
+// against the corresponding model's `fromJson` in `test/testing/wire_fixtures_test.dart`,
+// and against the real server's own answers in
+// `test/data/services/api/server_examples_test.dart`.
 
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/domain/models/attempt_review.dart';
@@ -94,6 +96,7 @@ abstract final class WireFixtures {
             {
               'id': t.id,
               'name': t.name,
+              'status': t.running ? 'sent' : 'closed',
               'statusWords': t.statusWords,
               'running': t.running,
               'assigned': t.assigned,
@@ -168,6 +171,7 @@ abstract final class WireFixtures {
         'email': row.email,
         'username': 'AB${10000 + row.student.id}',
         'hasLogin': !row.student.waitingApproval,
+        'addedAt': '2026-11-01T05:00:00.000Z',
         'archivedAt': row.archivedAt?.toUtc().toIso8601String(),
       };
 
@@ -175,7 +179,7 @@ abstract final class WireFixtures {
         'username': username,
         'password': password,
         'sent': [
-          {'channel': 'email', 'to': email, 'status': 'sent'},
+          {'channel': 'email', 'to': email, 'status': 'sent', 'error': null, 'words': 'Email sent to $email.'},
         ],
       };
 
@@ -197,12 +201,24 @@ abstract final class WireFixtures {
               'assessmentId': r.assessmentId,
               'name': r.name,
               'takenAt': r.takenAt.toUtc().toIso8601String(),
+              'level': allLevels.firstWhere((l) => levelNameOf(l) == r.levelName),
               'levelName': r.levelName,
               'score': r.score,
               'outOf': r.outOf,
               'accuracyPercent': r.accuracyPercent,
               'timeTakenSeconds': r.timeTakenSeconds,
               'autoSubmitted': r.autoSubmitted,
+            },
+        ],
+        'certificates': [
+          for (final (i, h) in row.levelHistory.indexed)
+            {
+              'id': i + 1,
+              'title': 'Promoted to ${h.toLevelName}',
+              'levelName': h.toLevelName,
+              'rankInLevel': null,
+              'fileUrl': null,
+              'createdAt': h.changedAt.toUtc().toIso8601String(),
             },
         ],
         'levelHistory': [
@@ -214,9 +230,12 @@ abstract final class WireFixtures {
               'changedAt': h.changedAt.toUtc().toIso8601String(),
             },
         ],
-        'canDelete': {'ok': row.deleteBlockedReason == null, 'reason': row.deleteBlockedReason},
+        'canDelete': decision(row.deleteBlockedReason, code: 'STUDENT_HAS_HISTORY'),
         'canArchive': decision(row.archiveBlockedReason),
-        'canUnarchive': decision(null),
+        'canUnarchive': decision(
+          row.student.archived ? null : 'This student is not archived.',
+          code: 'NOT_ARCHIVED',
+        ),
       };
 
   // ---- Competitions & Payments ---------------------------------------------
@@ -231,11 +250,18 @@ abstract final class WireFixtures {
   }) =>
       {
         'id': c.id,
+        'code': 'CMP-${c.id}',
         'name': c.name,
+        'description': null,
+        'examDay': c.examOpensAt.toUtc().toIso8601String().substring(0, 10),
+        'fromHour': c.fromHour,
+        'toHour': c.toHour,
         'examOpensAt': c.examOpensAt.toUtc().toIso8601String(),
         'slots': [
           for (final s in c.slots) {'hour': s.hour, 'label': s.label},
         ],
+        'timeLimitMinutes': 30,
+        'questionCount': 100,
         'feePerStudentPaise': c.feePerStudentPaise,
         'seats': c.seats,
         'seatsLeft': seatsLeft,
@@ -244,6 +270,10 @@ abstract final class WireFixtures {
         'canRegister': c.status == CompetitionStatus.registrationOpen,
         'myCount': myCount,
         'myPaidCount': myPaidCount,
+        'myUnpaidCount': myCount - myPaidCount,
+        'resultsReleasedAt': c.status == CompetitionStatus.resultsReleased
+            ? c.examOpensAt.add(const Duration(days: 7)).toUtc().toIso8601String()
+            : null,
         // The card's extra line, as the server sends it (AOS26 server #133).
         'registrationClosesAt':
             c.status == CompetitionStatus.registrationOpen ? c.examOpensAt.toUtc().toIso8601String() : null,
@@ -258,11 +288,13 @@ abstract final class WireFixtures {
         'studentId': r.studentId,
         'studentName': r.studentName,
         'rollNo': 'R-${r.studentId}',
+        'level': r.level,
         'levelName': levelNameOf(r.level),
         'slot': r.slot,
         'slotLabel': slotLabel(r.slot),
         'paid': r.paid,
         'paidWords': r.paid ? 'Paid' : 'Not paid',
+        'registeredAt': '2026-12-01T05:00:00.000Z',
       };
 
   static Map<String, dynamic> competitionEntries(
@@ -321,7 +353,8 @@ abstract final class WireFixtures {
     String? unpaidNote,
   }) =>
       {
-        'registrations': [for (final id in registrationIds) {'id': id}],
+        'registrations': [for (final id in registrationIds) {'id': id, 'paid': free}],
+        'count': registrationIds.length,
         'free': free,
         'totalPaise': totalPaise,
         'unpaidNote': unpaidNote,
@@ -363,6 +396,7 @@ abstract final class WireFixtures {
   }) =>
       {
         'id': id,
+        'purpose': competitionId == null ? 'renew' : 'competition_fee',
         'amountPaise': amountPaise,
         'competitionId': competitionId,
         'state': state.wire,
@@ -373,6 +407,7 @@ abstract final class WireFixtures {
           PaymentState.failed => 'This payment was cancelled. Nothing was taken for it.',
         },
         'done': state != PaymentState.waiting,
+        'paidAt': state == PaymentState.paid ? '2027-01-10T05:00:00.000Z' : null,
       };
 
   // ---- Assessments ---------------------------------------------------------
@@ -392,6 +427,7 @@ abstract final class WireFixtures {
   }) =>
       {
         'creditsLeft': creditsLeft,
+        'defaults': {'timeLimitMinutes': 10, 'maxTimeLimitMinutes': 120},
         'students': [for (final s in students) assessmentStudent(s)],
         'levels': [
           for (final l in levels)
@@ -415,6 +451,7 @@ abstract final class WireFixtures {
   }) =>
       {
         'id': a.id,
+        'code': 'AST-${a.id}',
         'name': a.name,
         'status': a.status.wire,
         'statusWords': a.statusWords,
@@ -424,9 +461,13 @@ abstract final class WireFixtures {
         'endsAt': a.endsAt?.toUtc().toIso8601String(),
         'studentCount': a.studentIds.length,
         'tookCount': a.tookCount,
+        'sentAt': a.status == AssessmentStatus.draft ? null : '2026-12-01T05:00:00.000Z',
+        'closedAt': a.closedAt?.toUtc().toIso8601String(),
+        'createdAt': '2026-12-01T04:00:00.000Z',
         if (full) ...{
           'countsByLevel': {for (final e in a.countsByLevel.entries) '${e.key}': e.value.toJson()},
-          'students': [for (final s in pickedStudents) assessmentStudent(s)],
+          // The server sends no roll number here, only in the form.
+          'students': [for (final s in pickedStudents) assessmentStudent(s)..remove('rollNo')],
         },
       };
 
@@ -453,14 +494,19 @@ abstract final class WireFixtures {
       groups.add({
         'level': l,
         'levelName': levelNameOf(l),
+        'outOf': t.results[rows.first.id]!.outOf,
         'rows': [
           for (final (i, s) in rows.indexed)
             {
               'rank': i + 1,
+              'rankWords': 'Rank ${i + 1} in ${levelNameOf(l)}',
               'attemptId': t.attemptIdFor(s.id),
               'studentId': s.id,
               'name': s.name,
               'rollNo': s.rollNo,
+              'score': t.results[s.id]!.score,
+              'outOf': t.results[s.id]!.outOf,
+              'archived': s.archived,
               'marksWords': '${t.results[s.id]!.score}/${t.results[s.id]!.outOf}',
               'timeTakenSeconds': t.results[s.id]!.seconds,
             },
@@ -496,6 +542,8 @@ abstract final class WireFixtures {
         'status': t.status.wire,
         'statusWords': t.statusWords,
         'endsAt': t.endsAt?.toUtc().toIso8601String(),
+        'closedAt': t.closedAt?.toUtc().toIso8601String(),
+        'timeLimitMinutes': t.timeLimitMinutes,
       },
       'took': took.length,
       'assigned': picked.length,
