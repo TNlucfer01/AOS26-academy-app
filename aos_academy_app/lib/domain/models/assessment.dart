@@ -168,6 +168,13 @@ enum AssessmentStatus {
 /// Who Add students can offer (#20), and the credits left to hold.
 typedef AddChoices = ({int creditsLeft, List<AssessmentStudent> students});
 
+/// When an assessment ends or ended. One closed early ended when it was
+/// closed, not at the time it was set to end.
+DateTime? _endFrom(Map<String, dynamic> assessment) {
+  final end = (assessment['closedAt'] ?? assessment['endsAt']) as String?;
+  return end == null ? null : DateTime.parse(end);
+}
+
 /// One assessment in the list, or opened.
 class Assessment {
   const Assessment({
@@ -197,6 +204,8 @@ class Assessment {
   /// The levels it has a paper for, once sent (#20: only these can be added).
   final List<int> levels;
   final List<String> levelNames;
+
+  /// When it ends, or ended.
   final DateTime? endsAt;
   final int studentCount;
   final int tookCount;
@@ -228,7 +237,7 @@ class Assessment {
         timeLimitMinutes: (json['timeLimitMinutes'] as num).toInt(),
         levels: [for (final l in (json['levels'] as List?) ?? const []) (l as num).toInt()],
         levelNames: ((json['levelNames'] as List?) ?? const []).cast<String>(),
-        endsAt: json['endsAt'] == null ? null : DateTime.parse(json['endsAt'] as String),
+        endsAt: _endFrom(json),
         studentCount: (json['studentCount'] as num?)?.toInt() ?? 0,
         tookCount: (json['tookCount'] as num?)?.toInt() ?? 0,
         countsByLevel: {
@@ -402,7 +411,7 @@ class AssessmentResults {
       name: a['name'] as String,
       status: AssessmentStatus.fromWire(a['status'] as String),
       statusWords: a['statusWords'] as String,
-      endsAt: a['endsAt'] == null ? null : DateTime.parse(a['endsAt'] as String),
+      endsAt: _endFrom(a),
       took: (json['took'] as num).toInt(),
       assigned: (json['assigned'] as num).toInt(),
       average: (json['average'] as num?)?.toDouble(),

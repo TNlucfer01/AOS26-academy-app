@@ -308,7 +308,7 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${widget.choices.creditsLeft} credits left. Each student holds 1.', style: AppText.secondary),
+            Text('${plural(widget.choices.creditsLeft, 'credit')} left. Each student holds 1.', style: AppText.secondary),
             const SizedBox(height: AppSizes.space2),
             Flexible(
               child: ListView(

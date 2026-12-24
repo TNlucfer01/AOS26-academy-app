@@ -354,7 +354,7 @@ class _Review extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'You need ${vm.creditsNeeded} credits and have ${vm.creditsLeft}. '
+                  'You need ${plural(vm.creditsNeeded, 'credit')} and have ${vm.creditsLeft}. '
                   '${plural(missing, 'credit')} ${missing == 1 ? 'is' : 'are'} missing.',
                   style: AppText.body.copyWith(color: AppColors.textWarningStrong),
                 ),
@@ -383,7 +383,7 @@ class _Review extends StatelessWidget {
           )
         else
           Text(
-            'Sending holds ${vm.creditsNeeded} of your ${vm.creditsLeft} credits, and each parent gets a message '
+            'Sending holds ${vm.creditsNeeded} of your ${plural(vm.creditsLeft, 'credit')}, and each parent gets a message '
             'with the test name, end time and a link to the Student app.',
             key: const Key('review-credits'),
             style: AppText.secondary,
@@ -422,7 +422,7 @@ class _Footer extends StatelessWidget {
             // Step 2: how many are picked, over Back and Next, as in the design.
             if (vm.step == 1) ...[
               Text(
-                '${vm.picked.length} selected · ${vm.creditsLeft} credits left',
+                '${vm.picked.length} selected · ${plural(vm.creditsLeft, 'credit')} left',
                 key: const Key('new-picked'),
                 style: AppText.label,
               ),
