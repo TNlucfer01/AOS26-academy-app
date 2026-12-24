@@ -59,3 +59,7 @@ Repositories no longer listen to each other. Each repository action names the fa
 ## Consequences
 
 - Every new ticket adds `domain/models/`, a repository (one concrete class), adds handlers to the matching `testing/fakes/services/fake_api_*.dart` part file, then `ui/<feature>/` with a view model and widgets, and tests under the matching `test/` folders.
+
+## Amendment, 25 Dec 2026: the fake server is checked against the real one
+
+`testing/server_examples.json` holds real answers of the server. It is a copy of `back/src/__tests__/academy-app-examples.json` in the AOS26 repo, where a test checks it against the real server. `test/data/services/api/server_examples_test.dart` checks that the models read every example and that the fake server answers with the same keys and kinds of values. A changed server answer changes the examples first. Nothing compares the two copies, so copy the file in the same change. The Student app does the same.
