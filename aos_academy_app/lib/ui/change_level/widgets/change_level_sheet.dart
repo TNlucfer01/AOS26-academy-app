@@ -46,7 +46,7 @@ class _ChangeLevelSheetState extends State<ChangeLevelSheet> {
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
-    final count = viewModel.studentIds.length;
+    final count = viewModel.students.length;
     return Padding(
       padding: EdgeInsets.only(
         left: AppSizes.space4,

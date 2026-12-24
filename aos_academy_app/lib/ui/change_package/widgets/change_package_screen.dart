@@ -12,7 +12,7 @@ import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
-import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/purchase_refusal.dart';
 import '../../core/ui/warning_box.dart';
 import '../../core/ui/info_row.dart';
 import '../view_models/change_package_viewmodel.dart';
@@ -33,8 +33,8 @@ class ChangePackageScreen extends StatelessWidget {
   Future<void> _change(BuildContext context) async {
     final navigator = Navigator.of(context);
     final name = viewModel.picked?.name ?? '';
-    await viewModel.change.execute();
-    final result = viewModel.change.result;
+    await viewModel.pay.execute();
+    final result = viewModel.pay.result;
     if (result case Ok(:final value)) {
       if (value.applied) {
         navigator.pop(packageChangedWords(name));
@@ -49,9 +49,9 @@ class ChangePackageScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Change package')),
       body: ListenableBuilder(
-        listenable: Listenable.merge([viewModel, viewModel.load, viewModel.change]),
+        listenable: Listenable.merge([viewModel, viewModel.load, viewModel.pay]),
         builder: (context, _) {
-          final choices = viewModel.choices;
+          final choices = viewModel.quote;
           if (choices == null) {
             return AsyncLoadView(
               running: viewModel.load.running,
@@ -62,7 +62,6 @@ class ChangePackageScreen extends StatelessWidget {
           }
           final picked = viewModel.picked;
           final ends = choices.planEndsAt;
-          final refusal = viewModel.refusal;
           return ListView(
             padding: const EdgeInsets.all(AppSizes.space4),
             children: [
@@ -78,25 +77,15 @@ class ChangePackageScreen extends StatelessWidget {
               // Every package as a card, the current one marked (#134).
               for (final p in choices.packages)
                 _PackageTile(choice: p, picked: p.id == picked?.id, onTap: p.current ? null : () => viewModel.pick(p)),
-              if (refusal != null) ...[
-                const SizedBox(height: AppSizes.space4),
-                RefusalPanel(refusal: refusal),
-              ] else if (viewModel.changeError != null) ...[
-                const SizedBox(height: AppSizes.space4),
-                Text(
-                  viewModel.changeError!,
-                  key: const Key('change-package-error'),
-                  style: AppText.body.copyWith(color: AppColors.textDanger),
-                ),
-              ],
+              PurchaseRefusal(purchase: viewModel, errorKey: const Key('change-package-error')),
               const SizedBox(height: AppSizes.space6),
               FilledButton(
                 key: const Key('change-package-confirm'),
-                onPressed: picked == null || viewModel.change.running || viewModel.load.running
+                onPressed: picked == null || viewModel.pay.running || viewModel.load.running
                     ? null
                     : () => _change(context),
                 child: BusyLabel(
-                  busy: viewModel.change.running,
+                  busy: viewModel.pay.running,
                   label: picked == null
                       ? 'Change package'
                       : picked.amountPaise == 0

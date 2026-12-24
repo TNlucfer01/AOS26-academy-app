@@ -63,6 +63,8 @@ void main() {
     await tester.pumpAndSettle();
     final home = services.api.homeCalls;
     final lists = services.api.studentQueries.length;
+    final tests = services.api.assessmentsListCalls;
+    final competitions = services.api.competitionsListCalls;
 
     await tester.tap(find.byKey(const Key('student-menu')));
     await tester.pumpAndSettle();
@@ -74,12 +76,15 @@ void main() {
     expect(services.api.homeCalls, greaterThan(home));
     expect(services.api.studentQueries.length, greaterThan(lists));
     expect(planReloads, greaterThan(0));
+    expect(services.api.assessmentsListCalls, greaterThan(tests), reason: 'taken out of tests not started');
+    expect(services.api.competitionsListCalls, greaterThan(competitions), reason: 'unpaid entries withdrawn');
   });
 
   testWidgets('Send assessment: Home credits and the plan read again', (tester) async {
     await start(tester);
     await openTab(tester, 'Assessments');
     final home = services.api.homeCalls;
+    final messages = services.api.messagesListCalls;
     await tester.tap(find.byKey(const Key('assessments-new')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('new-name')), 'Weekly 14');
@@ -97,6 +102,7 @@ void main() {
 
     expect(services.api.homeCalls, greaterThan(home), reason: 'Home credits');
     expect(planReloads, greaterThan(0), reason: 'plan credits');
+    expect(services.api.messagesListCalls, greaterThan(messages), reason: 'the parents were messaged');
   });
 
   testWidgets('Register: Home unpaid entries and the Competitions list read again', (tester) async {
@@ -119,5 +125,38 @@ void main() {
 
     expect(services.api.homeCalls, greaterThan(home), reason: 'Home unpaid competition');
     expect(services.api.competitionsListCalls, greaterThan(lists), reason: 'competition seats left');
+  });
+
+  testWidgets('A package change with nothing to pay: Home reads its limits again', (tester) async {
+    services.api.academies.first.studentsUsed = 8;
+    await start(tester);
+    await openProfile(tester);
+    await tester.tap(find.byKey(const Key('profile-plan')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('plan-change-package')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('change-package-2')));
+    await tester.pumpAndSettle();
+    final home = services.api.homeCalls;
+    await tester.tap(find.byKey(const Key('change-package-confirm')));
+    await tester.pumpAndSettle();
+    expect(services.api.homeCalls, greaterThan(home));
+  });
+
+  testWidgets('A payment made whose page did not open: the plan reads again', (tester) async {
+    services.links.overAppOpens = false;
+    await start(tester);
+    await openProfile(tester);
+    await tester.tap(find.byKey(const Key('profile-plan')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('plan-addons')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('addon-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Pay ₹').last);
+    await tester.pumpAndSettle();
+    expect(services.api.addonCalls, hasLength(1));
+    expect(find.textContaining("The payment page didn't open"), findsOneWidget);
+    expect(planReloads, greaterThan(0), reason: 'the payment is waiting on the plan');
   });
 }

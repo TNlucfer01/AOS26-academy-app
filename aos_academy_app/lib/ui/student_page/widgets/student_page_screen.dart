@@ -81,7 +81,7 @@ class StudentPageScreen extends StatelessWidget {
                       _HeaderCard(detail: page.detail, onPhone: () => _contact(context, viewModel, page.detail)),
                       const SizedBox(height: AppSizes.space3),
                       _ActionTiles(
-                        onChangeLevel: () => _changeLevel(context, viewModel),
+                        onChangeLevel: () => showChangeLevel(context, [page.detail.student]),
                         onSendLogin: () => _sendLoginAgain(context, viewModel),
                         onEdit: () => Navigator.of(context).pushNamed(Routes.editStudent, arguments: page.detail),
                       ),
@@ -447,14 +447,6 @@ Future<void> _unarchive(BuildContext context, StudentPageViewModel viewModel, St
     showMessage(context, '$name is back.');
   } else {
     await _showRefusal(context, viewModel.unarchive.errorMessage ?? '', const Key('unarchive-blocked'));
-  }
-}
-
-Future<void> _changeLevel(BuildContext context, StudentPageViewModel viewModel) async {
-  final before = viewModel.page?.detail.student.level;
-  final changed = await showChangeLevel(context, studentIds: [viewModel.studentId], currentLevel: before);
-  if (changed != null && context.mounted) {
-    showLevelChanged(context, changed, {viewModel.studentId: ?before});
   }
 }
 

@@ -9,34 +9,22 @@ import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
-import '../assessments/assessments_repository.dart';
+import '../academy_changes.dart';
 import '../auth/auth_repository.dart';
-import '../competitions/competitions_repository.dart';
-import '../students/students_repository.dart';
 
-class HomeRepository extends ChangeNotifier {
+class HomeRepository extends AcademyRepository {
   HomeRepository({
     required ApiClient apiClient,
     required AuthRepository authRepository,
-    required StudentsRepository studentsRepository,
-    required AssessmentsRepository assessmentsRepository,
-    required CompetitionsRepository competitionsRepository,
+    required AcademyChanges changes,
   })  : _api = apiClient,
         _auth = authRepository,
-        _students = studentsRepository,
-        _assessments = assessmentsRepository,
-        _competitions = competitionsRepository {
+        super(changes, shows: const {Fact.students, Fact.assessments, Fact.entries, Fact.plan}) {
     _auth.addListener(_onAuthChanged);
-    _students.addListener(_onPeerChanged);
-    _assessments.addListener(_onPeerChanged);
-    _competitions.addListener(_onPeerChanged);
   }
 
   final ApiClient _api;
   final AuthRepository _auth;
-  final StudentsRepository _students;
-  final AssessmentsRepository _assessments;
-  final CompetitionsRepository _competitions;
 
   HomeSummary? _summary;
   HomeActivity? _activity;
@@ -120,7 +108,9 @@ class HomeRepository extends ChangeNotifier {
     }
   }
 
-  void _onPeerChanged() {
+  /// Home shows a little of everything, so it asks the server again.
+  @override
+  void onChanged() {
     if (_auth.status == AuthStatus.loggedIn) refresh();
   }
 
@@ -138,9 +128,6 @@ class HomeRepository extends ChangeNotifier {
   @override
   void dispose() {
     _auth.removeListener(_onAuthChanged);
-    _students.removeListener(_onPeerChanged);
-    _assessments.removeListener(_onPeerChanged);
-    _competitions.removeListener(_onPeerChanged);
     super.dispose();
   }
 }

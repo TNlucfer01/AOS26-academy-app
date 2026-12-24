@@ -2,6 +2,7 @@
 // on Messages sent, the student page and the one-time login view.
 
 import 'package:aos_academy_app/domain/models/delivery.dart';
+import 'package:aos_academy_app/domain/models/promote.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,6 +52,23 @@ void main() {
       }
     });
 
+    test('a message knows its kind from the code, however it is worded', () {
+      FamilyMessageKind kind(String? trigger) => FamilyMessage.fromJson({
+            'id': 1,
+            'studentName': 'Asha',
+            'trigger': trigger,
+            'triggerWords': 'Any words',
+            'channel': 'email',
+            'status': 'sent',
+            'createdAt': '2026-12-10T05:00:00Z',
+          }).kind;
+      expect(kind('login_details'), FamilyMessageKind.login);
+      expect(kind('promotion'), FamilyMessageKind.levelChange);
+      expect(kind('days_7'), FamilyMessageKind.plan);
+      expect(kind('assessment_sent'), FamilyMessageKind.other);
+      expect(kind(null), FamilyMessageKind.other);
+    });
+
     test('the one-time login view uses the same words', () {
       final login = StudentLogin.fromJson({
         'username': 'stu01',
@@ -60,7 +78,7 @@ void main() {
           {'channel': 'whatsapp', 'to': '98765 43210', 'status': 'failed', 'error': 'number not on WhatsApp'},
         ],
       });
-      expect(login.sentTo, [
+      expect(login.sentTo.map((d) => d.words), [
         'Email · asha.p@gmail.com · Sent',
         'WhatsApp · 98765 43210 · Not sent: number not on WhatsApp',
       ]);
@@ -109,5 +127,28 @@ void main() {
     expect(delivery(2), 'WhatsApp · 98765 43210 · Not sent: number not on WhatsApp');
     expect(delivery(3), 'In-app · Seen 19 Dec');
     expect(find.textContaining('null'), findsNothing);
+  });
+
+  testWidgets('a group says which channels it used and how many really went', (tester) async {
+    final services = FakeServices();
+    FakeFamilyMessage message(int id, String channel, String status) => FakeFamilyMessage(
+          id: id,
+          academyId: 1,
+          studentName: 'Student $id',
+          triggerWords: 'Assessment sent',
+          about: 'Weekly 14',
+          channel: channel,
+          status: status,
+        );
+    services.api.familyMessages.addAll([
+      message(1, 'email', 'sent'),
+      message(2, 'in_app', 'sending'),
+      message(3, 'in_app', 'failed'),
+    ]);
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Messages'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 families · Email, In-app 1 delivered'), findsOneWidget);
   });
 }

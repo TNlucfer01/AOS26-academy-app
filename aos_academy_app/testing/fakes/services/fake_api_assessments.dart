@@ -16,6 +16,9 @@ mixin _FakeAssessments on _FakeApiBase {
   /// Attempt review payloads by attempt id (#82).
   final Map<int, ({int academyId, Map<String, dynamic> payload})> attemptReviews = {};
 
+  /// How many times the Assessments list was read.
+  int assessmentsListCalls = 0;
+
   /// Every draft saved (#16), in order.
   final List<AssessmentDraft> savedDrafts = [];
 
@@ -92,6 +95,7 @@ mixin _FakeAssessments on _FakeApiBase {
 
   http.Response? _routeAssessments(String method, String path, Map<String, dynamic> body, FakeAcademy a) {
     if (method == 'GET' && path == '/assessments') {
+      assessmentsListCalls++;
       const order = {AssessmentStatus.sent: 0, AssessmentStatus.draft: 1, AssessmentStatus.closed: 2};
       final mine = assessments.where((x) => x.academyId == a.id).toList()
         ..sort((x, y) => order[x.status]!.compareTo(order[y.status]!));

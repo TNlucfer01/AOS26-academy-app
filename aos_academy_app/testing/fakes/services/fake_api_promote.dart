@@ -49,6 +49,9 @@ mixin _FakePromote on _FakeApiBase {
   /// The filters the Promote tab asked with, in order.
   final List<Map<String, String>> promoteQueries = [];
 
+  /// How many times messages to families were read.
+  int messagesListCalls = 0;
+
   /// Every Promote sent, in order.
   final List<({List<int> studentIds, String reason})> promotes = [];
 
@@ -141,6 +144,7 @@ mixin _FakePromote on _FakeApiBase {
     }
 
     if (method == 'GET' && path == '/promote/messages') {
+      messagesListCalls++;
       // Same rules as the server: search matches the student's name, the test
       // name (about) or the trigger words; studentId keeps one student's rows.
       final search = (query['search'] ?? '').trim().toLowerCase();

@@ -20,8 +20,8 @@ void main() {
         {'channel': 'email', 'to': null, 'status': 'failed'},
       ],
     });
-    expect(login.sentTo.single, isNot(contains('null')));
-    expect(login.sentTo.single, contains('Not sent'));
+    expect(login.sentTo.single.words, isNot(contains('null')));
+    expect(login.sentTo.single.words, contains('Not sent'));
 
     await tester.pumpWidget(
       MaterialApp(
@@ -128,6 +128,27 @@ void main() {
     await tester.tap(find.byKey(const Key('bulk-move-to-11')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('competition-move-bar')), findsNothing);
+  });
+
+  testWidgets('Select all keeps a picked entry that the search hides', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final services = FakeServices();
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Competitions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('competition-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('competition-bulk-move')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('entry-2'))); // Anitha
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('competition-entries-search')), 'Anu');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    await tester.tap(find.byKey(const Key('competition-move-select-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
   });
 
   testWidgets('GrowthGraph shows dates and axis units', (tester) async {

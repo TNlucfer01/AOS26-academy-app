@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/data/repositories/students/students_repository.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
@@ -37,7 +38,7 @@ void main() {
   test('StudentsViewModel debounces search and cancels timer on dispose', () async {
     final api = FakeApiClient();
     final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final students = StudentsRepository(apiClient: api);
+    final students = StudentsRepository(apiClient: api, changes: AcademyChanges());
     addTearDown(() {
       students.dispose();
       auth.dispose();
@@ -68,7 +69,7 @@ void main() {
   test('StudentsViewModel re-queries with the latest filter when an older request finishes late', () async {
     final api = _RacingStudentsFakeApiClient();
     final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final students = StudentsRepository(apiClient: api);
+    final students = StudentsRepository(apiClient: api, changes: AcademyChanges());
     addTearDown(() {
       students.dispose();
       auth.dispose();

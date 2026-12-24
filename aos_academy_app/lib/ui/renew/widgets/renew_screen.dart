@@ -13,6 +13,7 @@ import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/purchase_refusal.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/renew_viewmodel.dart';
 
@@ -49,7 +50,7 @@ class RenewScreen extends StatelessWidget {
               onRetry: viewModel.load.execute,
             );
           }
-          final chosen = viewModel.chosen;
+          final chosen = viewModel.picked;
           // As in the redesign (#134): one card per length, the picked one
           // outlined in blue, and the amber Pay button fixed at the bottom.
           return Column(
@@ -65,7 +66,7 @@ class RenewScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSizes.space3),
               for (final o in quote.options)
-                _OptionTile(option: o, picked: o.months == viewModel.months, onTap: () => viewModel.choose(o.months)),
+                _OptionTile(option: o, picked: o.months == chosen?.months, onTap: () => viewModel.pick(o)),
               if (chosen != null && chosen.startsAt != null && chosen.endsAt != null) ...[
                 const SizedBox(height: AppSizes.space2),
                 Text(
@@ -91,14 +92,7 @@ class RenewScreen extends StatelessWidget {
                   ),
                 ),
               ],
-              if (viewModel.payError != null) ...[
-                const SizedBox(height: AppSizes.space4),
-                Text(
-                  viewModel.payError!,
-                  key: const Key('renew-error'),
-                  style: AppText.body.copyWith(color: AppColors.textDanger),
-                ),
-              ],
+              PurchaseRefusal(purchase: viewModel, errorKey: const Key('renew-error')),
             ],
                 ),
               ),

@@ -39,8 +39,8 @@ class LoginOnceView extends StatelessWidget {
         // The same words as Messages sent (#116).
         for (final line in login.sentTo)
           Text(
-            line,
-            style: line.contains('Not sent') ? AppText.secondary.copyWith(color: AppColors.textWarning) : AppText.secondary,
+            line.words,
+            style: line.notSent ? AppText.secondary.copyWith(color: AppColors.textWarning) : AppText.secondary,
           ),
         const SizedBox(height: AppSizes.space2),
         const Text(

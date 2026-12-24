@@ -195,7 +195,7 @@ class StudentLogin {
   final String password;
 
   /// Where it was sent and how it went, e.g. "Email · a@b.com · Sent".
-  final List<String> sentTo;
+  final List<Delivery> sentTo;
 
   factory StudentLogin.fromJson(Map<String, dynamic> json) => StudentLogin(
         username: json['username'] as String,
@@ -206,9 +206,9 @@ class StudentLogin {
       );
 
   /// The same words as Messages sent (#116): "Email · a@b.com · Sent".
-  static String _formatDelivery(Map<String, dynamic> s) {
+  static Delivery _formatDelivery(Map<String, dynamic> s) {
     final rawTo = s['to'] ?? s['recipient'] ?? s['email'] ?? s['destination'];
-    return deliveryLine(
+    return delivery(
       channel: s['channel'] as String? ?? 'email',
       to: rawTo is String ? rawTo : null,
       status: s['status'] as String?,

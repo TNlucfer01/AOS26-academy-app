@@ -1,5 +1,6 @@
 // AOS26: focused tests for NewAssessmentViewModel credit math and step routing.
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/data/repositories/assessments/assessments_repository.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
@@ -21,7 +22,7 @@ void main() {
     final api = FakeApiClient();
     api.academies.first.creditsLeft = 1;
     final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final assessments = AssessmentsRepository(apiClient: api);
+    final assessments = AssessmentsRepository(apiClient: api, changes: AcademyChanges());
     addTearDown(() {
       assessments.dispose();
       auth.dispose();

@@ -11,7 +11,7 @@ import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
-import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/purchase_refusal.dart';
 import '../view_models/addons_viewmodel.dart';
 
 /// "+20 students", "+500 credits", or both.
@@ -27,8 +27,8 @@ class AddonsScreen extends StatelessWidget {
 
   Future<void> _buy(BuildContext context) async {
     final navigator = Navigator.of(context);
-    await viewModel.buy.execute();
-    if (viewModel.buy.result case Ok(:final value)) {
+    await viewModel.pay.execute();
+    if (viewModel.pay.result case Ok(:final value)) {
       await showPayment(navigator, value.paymentId);
     }
   }
@@ -38,9 +38,10 @@ class AddonsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Buy add-on')),
       body: ListenableBuilder(
-        listenable: Listenable.merge([viewModel, viewModel.load, viewModel.buy]),
+        listenable: Listenable.merge([viewModel, viewModel.load, viewModel.pay]),
         builder: (context, _) {
-          if (!viewModel.loaded) {
+          final addons = viewModel.quote;
+          if (addons == null) {
             return AsyncLoadView(
               running: viewModel.load.running,
               error: viewModel.loadError,
@@ -48,14 +49,12 @@ class AddonsScreen extends StatelessWidget {
               onRetry: viewModel.load.execute,
             );
           }
-          final addons = viewModel.addons;
           if (addons.isEmpty) {
             return const Center(
               child: Text('No add-ons on offer right now.', key: Key('addons-empty'), style: AppText.secondary),
             );
           }
           final picked = viewModel.picked;
-          final refusal = viewModel.refusal;
           return ListView(
             padding: const EdgeInsets.all(AppSizes.space4),
             children: [
@@ -107,25 +106,15 @@ class AddonsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (refusal != null) ...[
-                const SizedBox(height: AppSizes.space4),
-                RefusalPanel(refusal: refusal),
-              ] else if (viewModel.buyError != null) ...[
-                const SizedBox(height: AppSizes.space4),
-                Text(
-                  viewModel.buyError!,
-                  key: const Key('addons-error'),
-                  style: AppText.body.copyWith(color: AppColors.textDanger),
-                ),
-              ],
+              PurchaseRefusal(purchase: viewModel, errorKey: const Key('addons-error')),
               const SizedBox(height: AppSizes.space6),
               FilledButton(
                 key: const Key('addons-pay'),
                 // Paying is the amber main action, as on Renew.
                 style: FilledButton.styleFrom(backgroundColor: AppColors.bgAccent, foregroundColor: AppColors.textPrimary),
-                onPressed: picked == null || viewModel.buy.running || viewModel.load.running ? null : () => _buy(context),
+                onPressed: picked == null || viewModel.pay.running || viewModel.load.running ? null : () => _buy(context),
                 child: BusyLabel(
-                  busy: viewModel.buy.running,
+                  busy: viewModel.pay.running,
                   label: picked == null ? 'Pay' : 'Pay ${formatRupees(picked.amountPaise)}',
                 ),
               ),

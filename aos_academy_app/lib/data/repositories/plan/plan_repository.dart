@@ -6,35 +6,21 @@
 // students used and credits change with students and assessments, so it
 // reloads when those change as well (#115).
 
-import 'package:flutter/foundation.dart';
-
 import '../../../domain/models/payment.dart';
 import '../../../domain/models/plan.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
-import '../assessments/assessments_repository.dart';
-import '../notify_on_ok.dart';
+import '../academy_changes.dart';
 import '../payments/payments_repository.dart';
-import '../students/students_repository.dart';
 
-class PlanRepository extends ChangeNotifier with NotifyOnOk {
+class PlanRepository extends AcademyRepository {
   PlanRepository({
     required ApiClient apiClient,
     required PaymentsRepository paymentsRepository,
-    StudentsRepository? studentsRepository,
-    AssessmentsRepository? assessmentsRepository,
+    required AcademyChanges changes,
   })  : _api = apiClient,
         _payments = paymentsRepository,
-        _peers = [?studentsRepository, ?assessmentsRepository] {
-    _payments.addListener(notifyListeners);
-    for (final peer in _peers) {
-      peer.addListener(notifyListeners);
-    }
-  }
-
-  /// Students and assessments: adding, approving, archiving or deleting a
-  /// student changes students used, and sending a test changes credits.
-  final List<ChangeNotifier> _peers;
+        super(changes, shows: const {Fact.plan});
 
   final ApiClient _api;
   final PaymentsRepository _payments;
@@ -48,7 +34,7 @@ class PlanRepository extends ChangeNotifier with NotifyOnOk {
   /// Opens the renewal and its payment link over the app (#23). The Waiting
   /// / Paid screen follows the payment.
   Future<Result<PayLink>> renewAndOpen({required int months, required int expectedAmountPaise}) =>
-      notifyOnOk(_payments.openLinkOf(_api.renew(months: months, expectedAmountPaise: expectedAmountPaise)));
+      _payments.openLinkOf(_api.renew(months: months, expectedAmountPaise: expectedAmountPaise));
 
   /// Packages with the Quote to change now (#24).
   Future<Result<PackageChoices>> getPackageChoices() => _api.getPackageChoices();
@@ -56,21 +42,12 @@ class PlanRepository extends ChangeNotifier with NotifyOnOk {
   /// Changes package now (#24). With something to pay, the payment link
   /// opens over the app; with nothing to pay, it is applied at once.
   Future<Result<PackageChange>> changePackageAndOpen({required int packageId, required int expectedAmountPaise}) =>
-      notifyOnOk(_payments.openLinkOf(_api.changePackage(packageId: packageId, expectedAmountPaise: expectedAmountPaise)));
+      _payments.openLinkOf(_api.changePackage(packageId: packageId, expectedAmountPaise: expectedAmountPaise));
 
   /// Add-ons on offer (#24).
   Future<Result<List<AddonChoice>>> getAddons() => _api.getAddons();
 
   /// Buys an add-on (#24): its payment link opens over the app.
   Future<Result<PayLink>> buyAddonAndOpen({required int addonId, required int expectedAmountPaise}) =>
-      notifyOnOk(_payments.openLinkOf(_api.buyAddon(addonId: addonId, expectedAmountPaise: expectedAmountPaise)));
-
-  @override
-  void dispose() {
-    _payments.removeListener(notifyListeners);
-    for (final peer in _peers) {
-      peer.removeListener(notifyListeners);
-    }
-    super.dispose();
-  }
+      _payments.openLinkOf(_api.buyAddon(addonId: addonId, expectedAmountPaise: expectedAmountPaise));
 }

@@ -14,6 +14,7 @@ import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
+import '../../core/student_picker.dart';
 
 class StudentsViewModel extends ChangeNotifier {
   StudentsViewModel({required StudentsRepository studentsRepository, this.searchDelay = const Duration(milliseconds: 350)})
@@ -21,6 +22,7 @@ class StudentsViewModel extends ChangeNotifier {
     load = ScreenLoader<StudentList>(
       () => _students.getStudents(_filter),
       reloadOn: _students,
+      onValue: _remember,
     );
     approve = Command1<SavedStudent, int>(_students.approveStudent);
   }
@@ -47,14 +49,31 @@ class StudentsViewModel extends ChangeNotifier {
         _ => null,
       };
 
-  final Set<int> _selected = {};
+  /// Every row shown since picking began. The server filters the list, so a
+  /// picked student can leave it and must still be here.
+  final Map<int, Student> _seen = {};
+
+  void _remember(StudentList list) {
+    if (!selecting) _seen.clear();
+    for (final s in list.students) {
+      _seen[s.id] = s;
+    }
+  }
+
+  late final _picker = StudentPicker<Student>(
+    all: () => _seen.values.toList(),
+    idOf: (s) => s.id,
+    nameOf: (s) => s.name,
+  );
   bool _selecting = false;
 
-  /// The rows picked for Change level (#12), by student id.
-  Set<int> get selected => Set.unmodifiable(_selected);
+  /// The students picked for Promote and Change level (#12), including any
+  /// the filters now hide.
+  List<Student> get picked => _picker.picked;
+  bool isPicked(int studentId) => _picker.isPicked(studentId);
 
   /// True while rows are being picked: a tap then picks or drops a row.
-  bool get selecting => _selecting || _selected.isNotEmpty;
+  bool get selecting => _selecting;
 
   /// Enters selection mode from the AppBar Select button.
   void startSelecting() {
@@ -66,14 +85,14 @@ class StudentsViewModel extends ChangeNotifier {
   /// Press and hold a row to start picking; tap more rows to add them.
   void toggleSelected(int studentId) {
     _selecting = true;
-    if (!_selected.remove(studentId)) _selected.add(studentId);
+    _picker.toggle(studentId);
     notifyListeners();
   }
 
   void clearSelection() {
-    if (!_selecting && _selected.isEmpty) return;
+    if (!_selecting) return;
     _selecting = false;
-    _selected.clear();
+    _picker.clear();
     notifyListeners();
   }
 

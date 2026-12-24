@@ -1,6 +1,7 @@
 // AOS26: focused tests for AssessmentsRepository.getAddChoices join and
 // mutation notifications.
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/data/repositories/assessments/assessments_repository.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
@@ -18,7 +19,7 @@ void main() {
       ..add(FakeStudent(1, fakeStudent(14, 'Meena', 2)))
       ..add(FakeStudent(1, fakeStudent(15, 'Priya', 5)));
     final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final assessments = AssessmentsRepository(apiClient: api);
+    final assessments = AssessmentsRepository(apiClient: api, changes: AcademyChanges());
     addTearDown(() {
       assessments.dispose();
       auth.dispose();
@@ -36,7 +37,7 @@ void main() {
     final api = FakeApiClient();
     api.students.add(FakeStudent(1, fakeStudent(14, 'Meena', 2)));
     final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final assessments = AssessmentsRepository(apiClient: api);
+    final assessments = AssessmentsRepository(apiClient: api, changes: AcademyChanges());
     addTearDown(() {
       assessments.dispose();
       auth.dispose();

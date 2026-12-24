@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/data/repositories/assessments/assessments_repository.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
@@ -30,7 +31,7 @@ void main() {
   test('AssessmentResultsViewModel sets changing while a mutating action is running', () async {
     final api = _SlowCloseFakeApiClient();
     final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final assessments = AssessmentsRepository(apiClient: api);
+    final assessments = AssessmentsRepository(apiClient: api, changes: AcademyChanges());
     addTearDown(() {
       assessments.dispose();
       auth.dispose();

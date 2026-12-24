@@ -30,7 +30,10 @@ class FamilyMessagesViewModel extends ChangeNotifier with SearchQuery {
     required StudentsRepository studentsRepository,
     this.searchDelay = const Duration(milliseconds: 350),
   }) {
-    load = ScreenLoader<List<FamilyMessage>>(() => studentsRepository.getFamilyMessages(search: searchQuery));
+    load = ScreenLoader<List<FamilyMessage>>(
+      () => studentsRepository.getFamilyMessages(search: searchQuery),
+      reloadOn: studentsRepository,
+    );
   }
 
   /// How long typing must pause before the search is sent.

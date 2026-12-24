@@ -1,5 +1,6 @@
 // AOS26: focused tests for PaymentViewModel polling and settlement notification.
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/data/repositories/competitions/competitions_repository.dart';
 import 'package:aos_academy_app/data/repositories/payments/payments_repository.dart';
@@ -20,11 +21,11 @@ void main() {
   test('CompetitionsRepository notifies listeners on payment settlement and PaymentViewModel stops polling', () async {
     final api = FakeApiClient();
     final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
-    final payments = PaymentsRepository(apiClient: api, links: FakeExternalLinkService());
-    final competitions = CompetitionsRepository(apiClient: api, paymentsRepository: payments);
+    final changes = AcademyChanges();
+    final payments = PaymentsRepository(apiClient: api, links: FakeExternalLinkService(), changes: changes);
+    final competitions = CompetitionsRepository(apiClient: api, paymentsRepository: payments, changes: changes);
     addTearDown(() {
       competitions.dispose();
-      payments.dispose();
       auth.dispose();
     });
     await auth.login(email: api.academies.first.email, password: api.academies.first.password);

@@ -40,9 +40,14 @@ class NewAssessmentViewModel extends ChangeNotifier {
   bool _changed = false;
   bool get hasUnsavedChanges => _changed;
 
-  void _edited() {
+  /// Every edit goes through here: what the server said about the draft
+  /// before it no longer holds.
+  void _edit(void Function() change) {
+    change();
     _changed = true;
     saveDraft.clearResult();
+    send.clearResult();
+    notifyListeners();
   }
 
   /// Set when an existing draft is opened.
@@ -68,6 +73,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
   }
 
   bool get canGoOn => _draft.canGoOn(sending: send.running);
+  bool get canSaveDraft => _draft.canSaveDraft;
 
   void next() {
     _draft.next(sending: send.running);
@@ -87,36 +93,24 @@ class NewAssessmentViewModel extends ChangeNotifier {
   /// Remove students: back to step 2.
   void removeStudents() => goTo(1);
 
-  ApiException? get sendError => send.apiError;
+  /// Reads the credits again, after some may have been bought. Edits stay.
+  Future<void> refreshCredits() => load.execute();
 
-  /// Send refusals shown in the footer (short-of-credits renders inside Review).
-  ApiException? get visibleSendError => sendError?.code == ApiErrorCodes.creditsShort ? null : sendError;
-
-  /// Non-field refusal from Save draft or Send, ready for RefusalPanel.
-  Refusal? get refusal => saveDraft.refusal ?? (sendError?.code == ApiErrorCodes.creditsShort ? null : send.refusal);
+  /// Non-field refusal from Save draft or Send, ready for RefusalPanel
+  /// (short of credits shows inside Review instead).
+  Refusal? get refusal =>
+      saveDraft.refusal ?? (send.apiError?.code == ApiErrorCodes.creditsShort ? null : send.refusal);
 
   // ---- Step 1: details -----------------------------------------------------
 
   String get name => _draft.name;
-  set name(String value) {
-    _draft.name = value;
-    _changed = true;
-    notifyListeners();
-  }
+  set name(String value) => _edit(() => _draft.name = value);
 
   int get timeLimitMinutes => _draft.timeLimitMinutes;
-  set timeLimitMinutes(int value) {
-    _draft.timeLimitMinutes = value;
-    _changed = true;
-    notifyListeners();
-  }
+  set timeLimitMinutes(int value) => _edit(() => _draft.timeLimitMinutes = value);
 
   DateTime get endsAt => _draft.endsAt;
-  set endsAt(DateTime value) {
-    _draft.endsAt = value;
-    _changed = true;
-    notifyListeners();
-  }
+  set endsAt(DateTime value) => _edit(() => _draft.endsAt = value);
 
   // ---- Step 2: students ----------------------------------------------------
 
@@ -138,17 +132,9 @@ class NewAssessmentViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggle(int studentId) {
-    _draft.toggle(studentId);
-    _changed = true;
-    notifyListeners();
-  }
+  void toggle(int studentId) => _edit(() => _draft.toggle(studentId));
 
-  void toggleAllShown() {
-    _draft.toggleAllShown();
-    _changed = true;
-    notifyListeners();
-  }
+  void toggleAllShown() => _edit(() => _draft.toggleAllShown());
 
   // ---- Step 3: counts per level -------------------------------------------
 
@@ -156,15 +142,9 @@ class NewAssessmentViewModel extends ChangeNotifier {
   List<String> typesOf(int level) => _draft.typesOf(level);
   QuestionCounts countsFor(int level) => _draft.countsFor(level);
 
-  void setCount(int level, String type, int value) {
-    _draft.setCount(level, type, value);
-    _edited();
-    notifyListeners();
-  }
+  void setCount(int level, String type, int value) => _edit(() => _draft.setCount(level, type, value));
 
   // ---- Saving --------------------------------------------------------------
-
-  ApiException? get saveError => saveDraft.apiError;
 
   /// The server's words for one field (for example "countsByLevel.2.divide").
   String? fieldError(String field) => saveDraft.fieldError(field) ?? send.fieldError(field);

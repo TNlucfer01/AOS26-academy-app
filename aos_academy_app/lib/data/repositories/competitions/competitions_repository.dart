@@ -2,22 +2,21 @@
 // screens listen and reload after a registration, payment or withdrawal.
 // Competitions keep working with an expired plan (D-64).
 
-import 'package:flutter/foundation.dart';
-
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
-import '../notify_on_ok.dart';
+import '../academy_changes.dart';
 import '../payments/payments_repository.dart';
 
-class CompetitionsRepository extends ChangeNotifier with NotifyOnOk {
-  CompetitionsRepository({required ApiClient apiClient, required PaymentsRepository paymentsRepository})
-      : _api = apiClient,
-        _payments = paymentsRepository {
-    // A finished payment changes which entries are paid.
-    _payments.addListener(notifyListeners);
-  }
+class CompetitionsRepository extends AcademyRepository {
+  CompetitionsRepository({
+    required ApiClient apiClient,
+    required PaymentsRepository paymentsRepository,
+    required AcademyChanges changes,
+  })  : _api = apiClient,
+        _payments = paymentsRepository,
+        super(changes, shows: const {Fact.entries});
 
   final ApiClient _api;
   final PaymentsRepository _payments;
@@ -37,7 +36,7 @@ class CompetitionsRepository extends ChangeNotifier with NotifyOnOk {
 
   /// Register students with their slots (#14). Listening screens reload.
   Future<Result<RegisterResult>> register(int competitionId, List<EntryRequest> entries) =>
-      notifyOnOk(_api.registerStudents(competitionId, entries));
+      changing({Fact.entries}, _api.registerStudents(competitionId, entries));
 
   /// Opens one payment link for these unpaid entries (#15).
   Future<Result<PayLink>> pay(int competitionId, List<int> registrationIds) =>
@@ -49,15 +48,9 @@ class CompetitionsRepository extends ChangeNotifier with NotifyOnOk {
 
   /// Moves an entry to another slot, until registration closes (#15).
   Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot) =>
-      notifyOnOk(_api.moveSlot(competitionId, registrationId, slot));
+      changing({Fact.entries, Fact.messages}, _api.moveSlot(competitionId, registrationId, slot));
 
   /// Withdraws an unpaid entry, until registration closes (#15).
   Future<Result<void>> withdraw(int competitionId, int registrationId) =>
-      notifyOnOk(_api.withdrawEntry(competitionId, registrationId));
-
-  @override
-  void dispose() {
-    _payments.removeListener(notifyListeners);
-    super.dispose();
-  }
+      changing({Fact.entries}, _api.withdrawEntry(competitionId, registrationId));
 }
