@@ -19,6 +19,22 @@ void main() {
       expect(() => AssessmentStatus.fromWire('mystery'), throwsFormatException);
     });
 
+    test('closed early, it ended when it was closed, not at the time it was set to end', () {
+      final json = {
+        'id': 4,
+        'name': 'Weekly 14',
+        'status': 'closed',
+        'statusWords': 'Closed',
+        'timeLimitMinutes': 10,
+        'endsAt': '2027-01-18T14:30:00.000Z',
+        'closedAt': '2027-01-17T09:00:00.000Z',
+      };
+      final results = {'assessment': json, 'took': 0, 'assigned': 0, 'levels': <Object>[], 'notTaken': <Object>[]};
+      expect(Assessment.fromJson(json).endsAt, DateTime.utc(2027, 1, 17, 9));
+      expect(AssessmentResults.fromJson(results).endsAt, DateTime.utc(2027, 1, 17, 9));
+      expect(Assessment.fromJson({...json, 'closedAt': null}).endsAt, DateTime.utc(2027, 1, 18, 14, 30));
+    });
+
     test('canAddStudent and addableStudents exclude existing students and unsupported levels', () {
       const assessment = Assessment(
         id: 10,

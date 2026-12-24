@@ -548,7 +548,7 @@ class _Footer extends StatelessWidget {
               ],
               Text('$students · $cost', key: const Key('register-total'), style: AppText.label),
               Text(
-                '${competition.seatsLeft} seats left',
+                '${plural(competition.seatsLeft, 'seat')} left',
                 key: const Key('register-seats-left'),
                 style: AppText.secondary,
               ),
