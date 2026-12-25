@@ -1,7 +1,9 @@
 // AOS26: the real HTTP client turns the backend's answers into Results and
 // ApiExceptions the screens understand.
 
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
@@ -101,6 +103,33 @@ void main() {
     );
     expect(failureOf(await api.getMe()).isLoggedOut, isTrue);
     expect(endedCount, 1);
+  });
+
+  test('a late refusal of the old token does not end the login that replaced it', () async {
+    var endedCount = 0;
+    final session = ApiSession(token: 'old')..addEndedListener(() => endedCount += 1);
+    final answer = Completer<http.Response>();
+    final api = ApiClient(baseUrl: 'https://api.test', session: session, client: MockClient((_) => answer.future));
+    final call = api.getHome();
+    session.setToken('new'); // Change password gave this phone a fresh token
+    answer.complete(http.Response(jsonEncode({'error': {'code': 'SESSION_EXPIRED', 'message': 'Ended.'}}), 401));
+    expect(failureOf(await call).isLoggedOut, isTrue);
+    expect(endedCount, 0);
+  });
+
+  test("an error that isn't in our format is a failure, not a crash", () async {
+    for (final body in ['["busy"]', '"busy"', '{"error": "busy"}', '<html>busy</html>']) {
+      final api = ApiClient(baseUrl: 'https://api.test', client: MockClient((_) async => http.Response(body, 502)));
+      expect(failureOf(await api.getMe()).code, ApiErrorCodes.serverError, reason: body);
+    }
+  });
+
+  test('a refused secure connection (hotel Wi-Fi) becomes the offline error', () async {
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((_) async => throw const HandshakeException('bad certificate')),
+    );
+    expect(failureOf(await api.getMe()).code, ApiErrorCodes.offline);
   });
 
   test('no connection becomes the offline error', () async {

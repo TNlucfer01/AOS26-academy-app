@@ -13,9 +13,14 @@ import '../../../domain/models/student.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
+import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
 import '../../core/search_query.dart';
 import '../../core/student_picker.dart';
+
+/// What Register did: the [paymentId] whose link has opened, or null and the
+/// [message] to show instead.
+typedef RegisterOutcome = ({RegisterResult saved, int? paymentId, String message});
 
 class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
   RegisterStudentsViewModel({
@@ -23,21 +28,26 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
     required this.competitionId,
   }) : _competitions = competitionsRepository {
     load = ScreenLoader<RegisterChoices>(() => _competitions.getStudentsToRegister(competitionId));
-    register = Command0<RegisterResult>(_register);
-    pay = Command1<PayLink, List<int>>((ids) => _competitions.payAndOpen(competitionId, ids));
+    register = Command1<RegisterOutcome, bool>(_register);
+    _pay = Command1<PayLink, List<int>>((ids) => _competitions.payAndOpen(competitionId, ids));
   }
 
   final CompetitionsRepository _competitions;
 
-  /// After Register and pay (#15): the link for the new entries.
-  late final Command1<PayLink, List<int>> pay;
-
-  /// Why the payment link didn't open, in the server's words.
-  String? get payError => pay.errorMessage;
   final int competitionId;
 
   late final ScreenLoader<RegisterChoices> load;
-  late final Command0<RegisterResult> register;
+
+  /// Registers the ticked students; true also opens the payment link for the
+  /// new entries (#15), when there is a fee.
+  late final Command1<RegisterOutcome, bool> register;
+  late final Command1<PayLink, List<int>> _pay;
+
+  bool _saved = false;
+  bool _disposed = false;
+
+  /// Ticked students who are not registered yet: leaving asks first (#117).
+  bool get unsaved => count > 0 && !_saved;
 
   RegisterChoices? get _choices => load.value;
   Competition? get competition => _choices?.competition;
@@ -138,15 +148,37 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
 
   bool get canRegister => count > 0 && (competition?.canRegister ?? false) && !register.running;
 
-  Future<Result<RegisterResult>> _register() {
+  Future<Result<RegisterOutcome>> _register(bool payNow) async {
     final entries = [
       for (final id in _picker.ids) (studentId: id, slot: slotOf(id)!),
     ];
-    return _competitions.register(competitionId, entries);
+    final RegisterResult saved;
+    switch (await _competitions.register(competitionId, entries)) {
+      case Failure(:final error):
+        return Result.failure(error);
+      case Ok(:final value):
+        saved = value;
+        _saved = true;
+    }
+    final who = '${plural(saved.count, 'student')} registered.';
+    // The screen was closed meanwhile: no payment page out of nowhere.
+    if (!payNow || saved.free || _disposed) {
+      final note = saved.unpaidNote;
+      return Result.ok((saved: saved, paymentId: null, message: note == null ? who : '$who $note'));
+    }
+    await _pay.execute(saved.registrationIds);
+    return Result.ok(switch (_pay.result) {
+      Ok(value: final link) => (saved: saved, paymentId: link.paymentId, message: who),
+      // Registered, but the link didn't open: they can pay from the competition.
+      _ => (saved: saved, paymentId: null, message: '$who ${_pay.errorMessage ?? ''} You can pay from the competition.'),
+    });
   }
 
   @override
   void dispose() {
+    _disposed = true;
+    register.dispose();
+    _pay.dispose();
     load.dispose();
     super.dispose();
   }

@@ -188,8 +188,11 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCom
     super.assessments,
     super.markitechWhatsapp,
   }) : super(transport: _DispatchClient()) {
-    _transport.handler = _handle;
+    _transport.handler = (request) async => lastAnswer = await _handle(request);
   }
+
+  /// The last answer as it went over the wire, for server_examples_test.dart.
+  http.Response? lastAnswer;
 
   Future<http.Response> _handle(http.Request request) async {
     if (offline) throw const SocketException('No internet');

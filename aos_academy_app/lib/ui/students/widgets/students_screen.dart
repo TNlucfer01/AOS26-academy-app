@@ -133,8 +133,7 @@ Future<void> _promote(BuildContext context, StudentsViewModel viewModel) async {
         active: s.status == StudentStatus.active,
       ),
   ];
-  final moved = await showQuickPromote(context, picked);
-  if (moved != null && context.mounted) viewModel.clearSelection();
+  await showQuickPromote(context, picked, onPromoted: viewModel.clearSelection);
 }
 
 Future<void> _changeLevel(BuildContext context, StudentsViewModel viewModel) async {

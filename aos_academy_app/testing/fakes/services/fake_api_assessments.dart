@@ -85,7 +85,8 @@ mixin _FakeAssessments on _FakeApiBase {
       ..endsAt = draft.endsAt
       ..studentIds = draft.studentIds
       ..countsByLevel = draft.countsByLevel;
-    return _jsonOk({'assessment': _assessmentJson(row, full: true)});
+    // The answer to a save names no students, only opening one does.
+    return _jsonOk({'assessment': _assessmentJson(row, full: true)..remove('students')});
   }
 
   Map<String, dynamic> _resultsJson(FakeAssessment t) => WireFixtures.assessmentResults(
@@ -193,7 +194,11 @@ mixin _FakeAssessments on _FakeApiBase {
       for (final s in students.where((s) => ids.contains(s.student.id))) {
         parentMessages.add('${s.student.name}: ${t.name}');
       }
-      return _jsonOk({'added': ids.length});
+      return _jsonOk({
+        'assessment': _assessmentJson(t),
+        'added': ids.length,
+        'messages': {'sent': ids.length, 'failed': 0},
+      });
     }
 
     if (_removeStudentPath.firstMatch(path) case final m? when method == 'DELETE') {
@@ -202,7 +207,7 @@ mixin _FakeAssessments on _FakeApiBase {
       final studentId = int.parse(m.group(2)!);
       t.studentIds = [...t.studentIds]..remove(studentId);
       a.creditsLeft += 1;
-      return _jsonOk({'creditsReturned': 1});
+      return _jsonOk({'assessment': _assessmentJson(t), 'creditsReturned': 1});
     }
 
     if (_attemptPath.firstMatch(path) case final m? when method == 'GET') {

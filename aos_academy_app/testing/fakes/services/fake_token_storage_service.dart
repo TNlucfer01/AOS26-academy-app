@@ -7,12 +7,28 @@ class FakeTokenStorageService implements TokenStorageService {
 
   String? token;
 
-  @override
-  Future<String?> read() async => token;
+  /// Set to play a phone whose storage fails.
+  bool broken = false;
+
+  void _check() {
+    if (broken) throw Exception('storage failed');
+  }
 
   @override
-  Future<void> write(String value) async => token = value;
+  Future<String?> read() async {
+    _check();
+    return token;
+  }
 
   @override
-  Future<void> clear() async => token = null;
+  Future<void> write(String value) async {
+    _check();
+    token = value;
+  }
+
+  @override
+  Future<void> clear() async {
+    _check();
+    token = null;
+  }
 }

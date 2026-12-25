@@ -53,7 +53,7 @@ mixin _FakePromote on _FakeApiBase {
   int messagesListCalls = 0;
 
   /// Every Promote sent, in order.
-  final List<({List<int> studentIds, String reason})> promotes = [];
+  final List<({List<int> studentIds, Map<String, dynamic> fromLevels, String reason})> promotes = [];
 
   /// Messages sent to families, for every academy.
   final List<FakeFamilyMessage> familyMessages = [];
@@ -104,6 +104,7 @@ mixin _FakePromote on _FakeApiBase {
             {
               'id': t.id,
               'name': t.name,
+              'levels': t.countsByLevel.keys.toList(),
               if (t.endsAt != null) 'sentAt': t.endsAt!.toUtc().toIso8601String(),
             },
         ],
@@ -117,7 +118,11 @@ mixin _FakePromote on _FakeApiBase {
       if (rows.length != studentIds.toSet().length) {
         return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
       }
-      promotes.add((studentIds: studentIds, reason: reason));
+      promotes.add((
+        studentIds: studentIds,
+        fromLevels: body['fromLevels'] as Map<String, dynamic>,
+        reason: reason,
+      ));
       final promoted = <Map<String, dynamic>>[];
       for (final row in rows) {
         final s = row.student;

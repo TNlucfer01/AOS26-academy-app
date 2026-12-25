@@ -52,38 +52,24 @@ class RegisterStudentsScreen extends StatelessWidget {
       );
       if (ok != true || !context.mounted) return;
     }
-    await viewModel.register.execute();
+    await viewModel.register.execute(payNow);
     if (!context.mounted) return;
-    final saved = viewModel.register.result;
-    if (saved is! Ok<RegisterResult>) return;
-    final value = saved.value;
-    final who = '${plural(value.count, 'student')} registered.';
-    final navigator = Navigator.of(context);
-    if (payNow && !value.free) {
-      await viewModel.pay.execute(value.registrationIds);
-      if (viewModel.pay.result case Ok(value: final link)) {
-        await showPayment(navigator, link.paymentId);
-        return;
-      }
-      // Registered, but the link didn't open: they can pay from the competition.
-      if (context.mounted) {
-        showMessage(context, '$who ${viewModel.payError ?? ''} You can pay from the competition.');
-      }
-      navigator.pop(value);
-      return;
+    if (viewModel.register.result case Ok(value: (:final saved, :final paymentId, :final message))) {
+      final navigator = Navigator.of(context);
+      if (paymentId != null) return showPayment(navigator, paymentId);
+      showMessage(context, message);
+      navigator.pop(saved);
     }
-    showMessage(context, value.unpaidNote == null ? who : '$who ${value.unpaidNote}');
-    navigator.pop(value);
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.register, viewModel.pay]),
+      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.register]),
       builder: (context, _) {
         final competition = viewModel.competition;
         // #117: X leaves; picks not yet registered ask "Discard this draft?" first.
-        bool unsaved() => viewModel.count > 0 && !viewModel.register.completed;
+        bool unsaved() => viewModel.unsaved;
         return StepFlowBackGuard(
           unsaved: unsaved,
           child: Scaffold(
@@ -562,9 +548,9 @@ class _Footer extends StatelessWidget {
               else ...[
                 FilledButton(
                   key: const Key('register-pay'),
-                  onPressed: viewModel.canRegister && !viewModel.pay.running ? () => onRegister(true) : null,
+                  onPressed: viewModel.canRegister ? () => onRegister(true) : null,
                   child: BusyLabel(
-                    busy: viewModel.register.running || viewModel.pay.running,
+                    busy: viewModel.register.running,
                     // No "₹0" before anyone is picked.
                     label: count == 0 ? 'Register and pay' : 'Register and pay ${formatRupees(viewModel.totalPaise)}',
                   ),
@@ -572,14 +558,14 @@ class _Footer extends StatelessWidget {
                 const SizedBox(height: AppSizes.space2),
                 OutlinedButton(
                   key: const Key('register-save'),
-                  onPressed: viewModel.canRegister && !viewModel.pay.running ? () => onRegister(false) : null,
+                  onPressed: viewModel.canRegister ? () => onRegister(false) : null,
                   child: const Text('Pay later'),
                 ),
               ],
               const SizedBox(height: AppSizes.space2),
               TextButton(
                 key: const Key('register-back'),
-                onPressed: viewModel.register.running || viewModel.pay.running ? null : onBack,
+                onPressed: viewModel.register.running ? null : onBack,
                 child: const Text('Back to students'),
               ),
               if (!viewModel.free) ...[

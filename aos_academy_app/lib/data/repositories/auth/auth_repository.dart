@@ -62,8 +62,13 @@ class AuthRepository extends ChangeNotifier {
   /// app opens, and from Try again.
   Future<void> start() async {
     _set(AuthStatus.checking);
-    final saved = await _tokens.read();
-    if (saved == null) return _forget();
+    String? saved;
+    try {
+      saved = await _tokens.read();
+    } on Exception {
+      // The phone can't read it: show the login page, not a spinner for ever.
+    }
+    if (saved == null) return _end();
     _session.setToken(saved);
     switch (await _api.getMe()) {
       case Ok(:final value):
@@ -74,7 +79,7 @@ class AuthRepository extends ChangeNotifier {
           // Keep the token: the academy is still logged in, the server is just away.
           _set(AuthStatus.offline);
         } else {
-          await _forget();
+          await sessionEnded();
         }
     }
   }
@@ -118,7 +123,14 @@ class AuthRepository extends ChangeNotifier {
   }
 
   /// Call when any request answers that the login has ended.
-  Future<void> sessionEnded() => _forget();
+  Future<void> sessionEnded() async {
+    try {
+      await _forget();
+    } on Exception {
+      // The phone can't clear the token, but the server refuses it anyway.
+      _end();
+    }
+  }
 
   /// Fetches the academy's full profile details (#5).
   Future<Result<AcademyProfile>> getProfile() => _api.getProfile();
@@ -128,6 +140,10 @@ class AuthRepository extends ChangeNotifier {
 
   Future<void> _forget() async {
     await _tokens.clear();
+    _end();
+  }
+
+  void _end() {
     _session.clear();
     _academy = null;
     _set(AuthStatus.loggedOut);

@@ -25,6 +25,22 @@ void main() {
     expect(auth.status, AuthStatus.loggedOut);
   });
 
+  test("a phone that can't read its storage shows the login page, not a spinner", () async {
+    tokens.broken = true;
+    final auth = newRepository();
+    await auth.start();
+    expect(auth.status, AuthStatus.loggedOut);
+  });
+
+  test("an ended session logs out even when the phone can't clear the token", () async {
+    final auth = newRepository();
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    tokens.broken = true;
+    await auth.sessionEnded();
+    expect(auth.status, AuthStatus.loggedOut);
+    expect(api.session.token, isNull);
+  });
+
   test('login keeps the token; a new start finds it again', () async {
     final first = newRepository();
     await first.start();

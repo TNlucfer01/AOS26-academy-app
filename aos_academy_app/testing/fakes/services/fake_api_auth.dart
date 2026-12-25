@@ -60,7 +60,7 @@ mixin _FakeAuth on _FakeApiBase {
 
     if (method == 'POST' && path == '/auth/forgot-password') {
       resetRequests.add(body['email'] as String? ?? '');
-      return _jsonOk(const {});
+      return _jsonOk(const {'ok': true});
     }
 
     return null;

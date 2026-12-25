@@ -187,7 +187,6 @@ class RenewQuote {
     required this.daysLeft,
     required this.creditsLeft,
     this.creditsWarning,
-    this.planEndsAt,
   });
 
   final String packageName;
@@ -199,7 +198,6 @@ class RenewQuote {
 
   /// "Your 340 credits left will end when the new plan starts.", or null.
   final String? creditsWarning;
-  final DateTime? planEndsAt;
 
   factory RenewQuote.fromJson(Map<String, dynamic> json) => RenewQuote(
         packageName: json['packageName'] as String,
@@ -207,7 +205,6 @@ class RenewQuote {
         daysLeft: (json['daysLeft'] as num?)?.toInt() ?? 0,
         creditsLeft: (json['creditsLeft'] as num?)?.toInt() ?? 0,
         creditsWarning: json['creditsWarning'] as String?,
-        planEndsAt: json['planEndsAt'] == null ? null : DateTime.parse(json['planEndsAt'] as String),
       );
 }
 

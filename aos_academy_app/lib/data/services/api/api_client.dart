@@ -83,7 +83,7 @@ class ApiClient {
     final http.Response res;
     try {
       res = await _client.get(uri).timeout(_timeout);
-    } on SocketException {
+    } on IOException {
       return const Result.failure(ApiException.offline());
     } on TimeoutException {
       return const Result.failure(ApiException.offline());
@@ -170,9 +170,15 @@ class ApiClient {
       _get('/promote', PromoteList.fromJson, query: filter.toQuery());
 
   /// POST /api/academy/promote (#21): each student moves up one level.
-  Future<Result<List<Promoted>>> promote(List<int> studentIds, {required String reason}) => _post(
+  /// [fromLevels] maps a student id to the level the screen showed: when one
+  /// has moved since, the server refuses (409 LEVEL_CHANGED).
+  Future<Result<List<Promoted>>> promote(Map<int, int> fromLevels, {required String reason}) => _post(
         '/promote',
-        {'studentIds': studentIds, 'reason': reason},
+        {
+          'studentIds': [...fromLevels.keys],
+          'fromLevels': {for (final e in fromLevels.entries) '${e.key}': e.value},
+          'reason': reason,
+        },
         (json) => [for (final p in json['promoted'] as List<dynamic>) Promoted.fromJson(p as Map<String, dynamic>)],
       );
 
@@ -364,11 +370,11 @@ class ApiClient {
     Future<http.Response> Function() request,
     T Function(Map<String, dynamic>) parse,
   ) async {
-    final sentToken = session.hasToken;
+    final token = session.token;
     final http.Response res;
     try {
       res = await request().timeout(_timeout);
-    } on SocketException {
+    } on IOException {
       return const Result.failure(ApiException.offline());
     } on TimeoutException {
       return const Result.failure(ApiException.offline());
@@ -376,10 +382,11 @@ class ApiClient {
       return const Result.failure(ApiException.offline());
     }
 
+    // Not our JSON (a hotel Wi-Fi login page, a proxy error) reads as empty.
     Map<String, dynamic> body;
     try {
       body = jsonDecode(res.body) as Map<String, dynamic>;
-    } on FormatException {
+    } on Object {
       body = const {};
     }
 
@@ -395,7 +402,10 @@ class ApiClient {
       }
     }
 
-    final error = (body['error'] as Map<String, dynamic>?) ?? const {};
+    final error = switch (body['error']) {
+      final Map<String, dynamic> error => error,
+      _ => const <String, dynamic>{},
+    };
     final details = Map<String, dynamic>.of(error)
       ..removeWhere((k, _) => const {'code', 'message', 'field'}.contains(k));
     final exception = ApiException(
@@ -405,7 +415,9 @@ class ApiClient {
       field: error['field'] as String?,
       details: details,
     );
-    if (exception.isLoggedOut && sentToken) session.notifyEnded();
+    // Only for the token that was refused: a late answer to the old token must
+    // not end the login that has replaced it (Change password, a new login).
+    if (exception.isLoggedOut && token != null && token == session.token) session.notifyEnded();
     return Result.failure(exception);
   }
 }

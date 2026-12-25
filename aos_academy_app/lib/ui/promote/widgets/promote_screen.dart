@@ -11,9 +11,8 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/search_box.dart';
-import '../../core/ui/snackbar.dart';
+import '../show_quick_promote.dart';
 import '../view_models/promote_viewmodel.dart';
-import 'promote_dialog.dart';
 import 'test_picker_sheet.dart';
 
 /// "Average 46/50 over 2 tests" (A-13), out of the paper. When the server
@@ -33,11 +32,6 @@ String marksWords(PromoteStudent s) {
 
 /// 46 or 42.5: whole numbers without a decimal, others to one place.
 String _mark(double n) => n == n.roundToDouble() ? n.toStringAsFixed(0) : n.toStringAsFixed(1);
-
-/// "Asha promoted to Level 3." or "3 students promoted."
-String promotedWords(List<Promoted> promoted) => promoted.length == 1
-    ? '${promoted.single.name} promoted to ${promoted.single.toLevelName}.'
-    : '${plural(promoted.length, 'student')} promoted.';
 
 class PromoteScreen extends StatelessWidget {
   const PromoteScreen({super.key, required this.viewModel});
@@ -233,7 +227,7 @@ class _PromoteBar extends StatelessWidget {
                 key: const Key('promote-open'),
                 // The theme makes buttons full width; inside a Row it must size to its text.
                 style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
-                onPressed: () => _promote(context, viewModel),
+                onPressed: () => showQuickPromote(context, viewModel.ticked, onPromoted: viewModel.clearTicks),
                 child: const Text('Promote'),
               ),
             ],
@@ -242,10 +236,4 @@ class _PromoteBar extends StatelessWidget {
       ),
     );
   }
-}
-
-Future<void> _promote(BuildContext context, PromoteViewModel viewModel) async {
-  final promoted = await showPromoteSheet(context, viewModel: viewModel);
-  if (promoted == null || !context.mounted) return;
-  showMessage(context, promotedWords(promoted));
 }

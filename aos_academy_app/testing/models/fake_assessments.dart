@@ -40,6 +40,9 @@ class FakeAssessment {
   /// copied papers, so removing a level's last student doesn't drop it.
   Set<int>? paperLevels;
 
+  /// When it closed: at its end time.
+  DateTime? get closedAt => status == AssessmentStatus.closed ? endsAt : null;
+
   /// The pretend attempt id of a student's result row (#82), so a results
   /// row can open Attempt review. The server sends the real attempts.id.
   int attemptIdFor(int studentId) => id * 1000 + studentId;

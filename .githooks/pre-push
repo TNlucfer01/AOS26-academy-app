@@ -5,6 +5,8 @@
 # Skip it in an emergency:    git push --no-verify
 set -e
 cd "$(git rev-parse --show-toplevel)/aos_academy_app"
+# In a worktree git sets GIT_DIR here, and Flutter then reads this repo's version as its own.
+unset $(git rev-parse --local-env-vars)
 # pwsh is PowerShell 7; older Windows machines only have powershell (5.1).
 if command -v pwsh >/dev/null 2>&1; then ps=pwsh; else ps=powershell; fi
 "$ps" -NoProfile -ExecutionPolicy Bypass -File tool/check.ps1
