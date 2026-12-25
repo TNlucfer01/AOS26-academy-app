@@ -7,25 +7,6 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:667730019776:android:e95d1533621b289b46b425",
-        "android_client_info": {
-          "package_name": "com.example.aos_academy_app"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyDfhmFh2R6FI5qLJ7TDepyd_hhcP7Zk-KU"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
         "mobilesdk_app_id": "1:667730019776:android:5698bed169821f0c46b425",
         "android_client_info": {
           "package_name": "com.markitech.aos_academy_app"

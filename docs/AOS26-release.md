@@ -21,8 +21,12 @@ Nothing is lost: all data is on the server.
 ## Firebase (Phone alerts)
 
 1. The project is [`aos26-mobileapp`](https://console.firebase.google.com/project/aos26-mobileapp), shared with the Student app. This app is in it as `com.markitech.aos_academy_app`. The older `com.example.aos_academy_app` there is not used any more.
-2. Its file is `aos_academy_app/android/app/google-services.json`. It names the project and is not a secret. To get it again: `firebase apps:sdkconfig ANDROID 1:667730019776:android:5698bed169821f0c46b425 --project aos26-mobileapp`.
+2. Its file is `aos_academy_app/android/app/google-services.json`. It names the project and is not a secret. To get it again: `firebase apps:sdkconfig ANDROID 1:667730019776:android:5698bed169821f0c46b425 --project aos26-mobileapp`, then take out the old `com.example` part.
 3. The server sends with the secret key in `FCM_SERVICE_ACCOUNT` on Render, the same key as for the Student app. How to make it: `docs/AOS26-release.md` in the Student app's repo.
+
+## Known limit
+
+Log out without internet: Google can only be told once the app is opened again with internet, so alerts can still show on that phone until then. The Student app has the same limit.
 
 ## Check Phone alerts on a real phone
 
