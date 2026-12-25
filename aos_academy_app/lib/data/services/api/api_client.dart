@@ -61,6 +61,10 @@ class ApiClient {
         (json) => json['token'] as String,
       );
 
+  /// PUT /api/academy/phone: this phone gets the academy's Phone alerts (#186).
+  Future<Result<void>> registerPhone(String token) =>
+      _send(() => _client.put(_uri('/phone'), headers: _headers(), body: jsonEncode({'token': token})), (_) {});
+
   /// GET /api/academy/profile (#5).
   Future<Result<AcademyProfile>> getProfile() => _get('/profile', AcademyProfile.fromJson);
 

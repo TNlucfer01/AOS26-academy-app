@@ -68,6 +68,7 @@ final _calls = <String, Future<Result<Object?>> Function(ApiClient api)>{
       api.changePassword(currentPassword: 'right password', newPassword: 'second password'),
   'me': (api) => api.getMe(),
   'profile': (api) => api.getProfile(),
+  'phone: register': (api) => api.registerPhone('a phone'),
   'profile: logo': (api) => api.getLogo(),
   'home': (api) => api.getHome(),
   'home: activity': (api) => api.getHomeActivity(),

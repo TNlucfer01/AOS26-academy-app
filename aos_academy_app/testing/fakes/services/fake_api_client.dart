@@ -222,7 +222,8 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCom
       return _jsonError(r.status, r.code, r.message, field: r.field, details: r.details);
     }
 
-    return _routeAuth(method, path, body, academy) ??
+    final login = request.headers['Authorization']!.substring('Bearer '.length);
+    return _routeAuth(method, path, body, academy, login) ??
         _routeStudents(method, path, query, body, academy) ??
         _routeCompetitions(method, path, body, academy) ??
         _routeAssessments(method, path, body, academy) ??

@@ -17,3 +17,7 @@ _Avoid_: Weak questions, problem questions
 **Messages sent**:
 The list of every message the academy's actions sent to students' families (in-app or by email), found under Profile and, for one student, on the student page.
 _Avoid_: Notification log, history
+
+**Phone alert**:
+What Android shows on the academy's phone when there is news for the academy. It is a bonus: the news itself is always in the app, also for an academy that said no to alerts.
+_Avoid_: Push, notification

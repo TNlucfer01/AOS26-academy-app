@@ -6,8 +6,10 @@ import 'package:provider/provider.dart';
 
 import 'config/dependencies.dart';
 import 'config/environment.dart';
+import 'data/repositories/alerts/alerts_repository.dart';
 import 'data/repositories/auth/auth_repository.dart';
 import 'routing/router.dart';
+import 'routing/routes.dart';
 import 'ui/core/themes/app_theme.dart';
 import 'ui/startup/widgets/auth_gate.dart';
 
@@ -37,16 +39,23 @@ class AcademyApp extends StatefulWidget {
 class _AcademyAppState extends State<AcademyApp> {
   final _navigator = GlobalKey<NavigatorState>();
   late final AuthRepository _auth = context.read<AuthRepository>();
+  late final AlertsRepository _alerts = context.read<AlertsRepository>();
+  late final AppLifecycleListener _lifecycle;
   AuthStatus? _lastStatus;
 
   @override
   void initState() {
     super.initState();
     _auth.addListener(_onAuthChanged);
+    _alerts.addListener(_openPressedAlert);
+    // The phone may have had no internet when it had to turn alerts on or off.
+    _lifecycle = AppLifecycleListener(onResume: _alerts.sync);
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _alerts.removeListener(_openPressedAlert);
     _auth.removeListener(_onAuthChanged);
     super.dispose();
   }
@@ -59,6 +68,15 @@ class _AcademyAppState extends State<AcademyApp> {
       _navigator.currentState?.popUntil((route) => route.isFirst);
     }
     _lastStatus = status;
+    _openPressedAlert();
+  }
+
+  /// Opens the page of a pressed Phone alert, once an academy is logged in.
+  void _openPressedAlert() {
+    final navigator = _navigator.currentState;
+    if (navigator == null || _auth.status != AuthStatus.loggedIn) return;
+    final page = Routes.forAlert(_alerts.takePressed() ?? const {});
+    if (page != null) navigator.pushNamed(page);
   }
 
   @override

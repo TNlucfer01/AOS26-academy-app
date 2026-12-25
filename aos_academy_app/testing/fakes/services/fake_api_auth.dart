@@ -8,6 +8,16 @@ mixin _FakeAuth on _FakeApiBase {
   int homeCalls = 0;
   int logoCalls = 0;
 
+  /// Phones the server knows: Firebase token -> the login that registered it.
+  final Map<String, String> _phones = {};
+
+  /// The academy whose alerts this phone gets, or null. As on the server, a phone
+  /// counts only while the login it registered with still works.
+  int? alertsOn(String? phone) {
+    final login = _phones[phone];
+    return login == null || ended.contains(login) ? null : _tokens[login];
+  }
+
   /// Set to make only the Home activity call fail (the tiles still load).
   bool activityFails = false;
 
@@ -66,9 +76,14 @@ mixin _FakeAuth on _FakeApiBase {
     return null;
   }
 
-  http.Response? _routeAuth(String method, String path, Map<String, dynamic> body, FakeAcademy a) {
+  http.Response? _routeAuth(String method, String path, Map<String, dynamic> body, FakeAcademy a, String login) {
     if (method == 'GET' && path == '/auth/me') {
       return _jsonOk({'academy': WireFixtures.academy(a)});
+    }
+
+    if (method == 'PUT' && path == '/phone') {
+      _phones[body['token'] as String] = login;
+      return _jsonOk(const {'ok': true});
     }
 
     if (method == 'GET' && path == '/home') {

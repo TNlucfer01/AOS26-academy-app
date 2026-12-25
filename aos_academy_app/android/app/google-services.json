@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "667730019776",
+    "project_id": "aos26-mobileapp",
+    "storage_bucket": "aos26-mobileapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:667730019776:android:5698bed169821f0c46b425",
+        "android_client_info": {
+          "package_name": "com.markitech.aos_academy_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfhmFh2R6FI5qLJ7TDepyd_hhcP7Zk-KU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:667730019776:android:d68981a3d8c50f1046b425",
+        "android_client_info": {
+          "package_name": "com.markitech.aos_student_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfhmFh2R6FI5qLJ7TDepyd_hhcP7Zk-KU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

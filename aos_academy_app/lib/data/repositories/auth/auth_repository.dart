@@ -110,6 +110,7 @@ class AuthRepository extends ChangeNotifier {
       case Ok(:final value):
         await _tokens.write(value);
         _session.setToken(value);
+        notifyListeners(); // a fresh login: this phone's alerts need it (alerts_repository.dart)
         return const Result.ok(null);
       case Failure(:final error):
         return Result.failure(error);
