@@ -39,6 +39,7 @@ AOS26
 | AD-27 | **Logo on Home** is a bug fix, not a design change: the header must show the academy's logo when the Owner has set one (AD-6). |
 | AD-28 | **No sharing, no Promote on results** (owner, 23 Dec 2026). No Share button or share-as-text on any screen, and Assessment results offers no Promote ("80% or more"). Promote stays on Students. Replaces the Share and Promote parts of earlier screens and mockups. |
 | AD-29 | **No certificates for now** (owner, 23 Dec 2026). No certificate shows anywhere in the app; Level history lists promotions only. To come back later. The server still records certificates. |
+| AD-30 | **Phone alerts to the academy** (spec #184, 25 Dec 2026). Plan and limit Reminders go as a Phone alert as well as by email; Competition news (registration opened, unpaid entries the day before the exam, results out) goes only as a Phone alert. Pressing one opens Plan, the Competition or its results. The phone registers after login; Log out and a paused login stop its alerts. An alert is a bonus: the news is always in the app, and nothing extra shows while the app is open. The server's rules are D-88. |
 
 ## 2. Screen list
 

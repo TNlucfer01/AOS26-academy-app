@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 import '../data/repositories/academy_changes.dart';
+import '../data/repositories/alerts/alerts_repository.dart';
 import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
@@ -18,6 +19,7 @@ import '../data/repositories/plan/plan_repository.dart';
 import '../data/repositories/students/students_repository.dart';
 import '../data/services/api/api_client.dart';
 import '../data/services/external_link_service.dart';
+import '../data/services/phone_alert_service.dart';
 import '../data/services/token_storage_service.dart';
 
 /// Services for a real phone, talking to the backend at [apiBaseUrl].
@@ -25,6 +27,7 @@ List<SingleChildWidget> remoteServices({required String apiBaseUrl}) => [
       Provider<ApiClient>(create: (_) => ApiClient(baseUrl: apiBaseUrl)),
       Provider<TokenStorageService>(create: (_) => SecureTokenStorageService()),
       Provider<ExternalLinkService>(create: (_) => UrlLauncherLinkService()),
+      Provider<PhoneAlertService>(create: (_) => FirebasePhoneAlertService()),
     ];
 
 /// Repositories, built from whichever services are provided above them.
@@ -35,6 +38,13 @@ List<SingleChildWidget> repositories() => [
           tokenStorage: context.read<TokenStorageService>(),
           links: context.read<ExternalLinkService>(),
         )..start(),
+      ),
+      ChangeNotifierProvider<AlertsRepository>(
+        create: (context) => AlertsRepository(
+          apiClient: context.read<ApiClient>(),
+          alerts: context.read<PhoneAlertService>(),
+          auth: context.read<AuthRepository>(),
+        ),
       ),
       ChangeNotifierProvider<AcademyChanges>(create: (_) => AcademyChanges()),
       ChangeNotifierProvider<StudentsRepository>(

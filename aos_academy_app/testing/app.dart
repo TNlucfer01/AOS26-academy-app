@@ -4,6 +4,7 @@ import 'package:aos_academy_app/config/dependencies.dart';
 import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_session.dart';
 import 'package:aos_academy_app/data/services/external_link_service.dart';
+import 'package:aos_academy_app/data/services/phone_alert_service.dart';
 import 'package:aos_academy_app/data/services/token_storage_service.dart';
 import 'package:aos_academy_app/main.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,7 @@ import 'package:provider/provider.dart';
 
 import 'fakes/services/fake_api_client.dart';
 import 'fakes/services/fake_external_link_service.dart';
+import 'fakes/services/fake_phone_alert_service.dart';
 import 'fakes/services/fake_token_storage_service.dart';
 
 /// The fakes behind one test app. They outlive the widgets, so a test can
@@ -25,6 +27,7 @@ class FakeServices {
   final FakeApiClient api;
   final FakeTokenStorageService tokens;
   final FakeExternalLinkService links;
+  final alerts = FakePhoneAlertService();
 }
 
 /// Opens the app on [services] and waits until it settles.
@@ -36,6 +39,7 @@ Future<void> pumpAcademyApp(WidgetTester tester, FakeServices services) async {
         Provider<ApiClient>.value(value: services.api),
         Provider<TokenStorageService>.value(value: services.tokens),
         Provider<ExternalLinkService>.value(value: services.links),
+        Provider<PhoneAlertService>.value(value: services.alerts),
         ...repositories(),
       ],
       child: const AcademyApp(),

@@ -81,6 +81,18 @@ abstract final class Routes {
 
   static int? attemptIdIn(String? name) => matchId('/attempts/:id', name);
 
+  /// The page a Phone alert opens, from the alert's data (the server's
+  /// academyAlert.service.js), or null for an unknown kind or a bad id.
+  static String? forAlert(Map<String, dynamic> data) {
+    final id = data['competitionId'];
+    return switch (data['page']) {
+      'plan' => plan,
+      'competition' when competitionIdIn('/competitions/$id') != null => '/competitions/$id',
+      'competition_results' when competitionIdIn('/competitions/$id') != null => '/competitions/$id/results',
+      _ => null,
+    };
+  }
+
   /// An id as the server makes them: 1 or more, at most 10 digits, no
   /// leading zero.
   static const _id = '([1-9][0-9]{0,9})';

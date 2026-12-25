@@ -2,10 +2,12 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Puts google-services.json in the app, for Phone alerts.
+    id("com.google.gms.google-services")
 }
 
 android {
-    namespace = "com.example.aos_academy_app"
+    namespace = "com.markitech.aos_academy_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +17,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.aos_academy_app"
+        // Never change this: phones would see a different app, and Firebase links to it.
+        applicationId = "com.markitech.aos_academy_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
