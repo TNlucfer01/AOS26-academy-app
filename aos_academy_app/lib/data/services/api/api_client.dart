@@ -204,10 +204,13 @@ class ApiClient {
   /// GET /api/academy/plan/renew (#23): the Quote for 1, 3, 6 and 12 months.
   Future<Result<RenewQuote>> getRenewQuote() => _get('/plan/renew', RenewQuote.fromJson);
 
+  /// Says this app has Razorpay's checkout; without it the server makes a link.
+  static const _inApp = {'inApp': true};
+
   /// POST /api/academy/plan/renew (#23): opens the renewal and its payment
   /// link. [expectedAmountPaise] is the total shown; a changed price is refused.
   Future<Result<PayLink>> renew({required int months, required int expectedAmountPaise}) =>
-      _post('/plan/renew', {'months': months, 'expectedAmountPaise': expectedAmountPaise}, PayLink.fromJson);
+      _post('/plan/renew', {'months': months, 'expectedAmountPaise': expectedAmountPaise, ..._inApp}, PayLink.fromJson);
 
   /// GET /api/academy/plan/packages (#24): packages with the Quote to change now.
   Future<Result<PackageChoices>> getPackageChoices() => _get('/plan/packages', PackageChoices.fromJson);
@@ -216,7 +219,7 @@ class ApiClient {
   /// is nothing to pay, otherwise a payment link.
   Future<Result<PackageChange>> changePackage({required int packageId, required int expectedAmountPaise}) => _post(
         '/plan/change-package',
-        {'packageId': packageId, 'expectedAmountPaise': expectedAmountPaise},
+        {'packageId': packageId, 'expectedAmountPaise': expectedAmountPaise, ..._inApp},
         PackageChange.fromJson,
       );
 
@@ -228,7 +231,7 @@ class ApiClient {
 
   /// POST /api/academy/plan/addons (#24): the add-on's payment link.
   Future<Result<PayLink>> buyAddon({required int addonId, required int expectedAmountPaise}) =>
-      _post('/plan/addons', {'addonId': addonId, 'expectedAmountPaise': expectedAmountPaise}, PayLink.fromJson);
+      _post('/plan/addons', {'addonId': addonId, 'expectedAmountPaise': expectedAmountPaise, ..._inApp}, PayLink.fromJson);
 
   /// GET /api/academy/competitions (#13).
   Future<Result<List<Competition>>> getCompetitions() => _get(
@@ -264,7 +267,7 @@ class ApiClient {
 
   /// POST /api/academy/competitions/:id/pay (#15): one link for the chosen unpaid entries.
   Future<Result<PayLink>> payEntries(int competitionId, List<int> registrationIds) =>
-      _post('/competitions/$competitionId/pay', {'registrationIds': registrationIds}, PayLink.fromJson);
+      _post('/competitions/$competitionId/pay', {'registrationIds': registrationIds, ..._inApp}, PayLink.fromJson);
 
   /// PUT /api/academy/competitions/:id/registrations/:regId (#15).
   Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot) => _send(

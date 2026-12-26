@@ -388,6 +388,14 @@ abstract final class WireFixtures {
         'amountPaise': amountPaise,
       };
 
+  /// A payment paid on Razorpay's checkout: options, and no page.
+  static Map<String, dynamic> checkout(int paymentId, int amountPaise) => {
+        'paymentId': paymentId,
+        'url': null,
+        'amountPaise': amountPaise,
+        'checkout': {'key': 'rzp_test_x', 'order_id': 'order_$paymentId', 'amount': amountPaise, 'currency': 'INR'},
+      };
+
   static Map<String, dynamic> payment({
     required int id,
     required int amountPaise,
