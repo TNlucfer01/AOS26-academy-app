@@ -1,5 +1,9 @@
-// AOS26: opens links outside the app (WhatsApp Markitech, payment pages).
+// AOS26: opens what isn't ours: links outside the app (WhatsApp Markitech,
+// payment pages) and Razorpay's checkout.
 
+import 'dart:async';
+
+import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 abstract class ExternalLinkService {
@@ -9,6 +13,10 @@ abstract class ExternalLinkService {
   /// Opens [url] in a browser view over the app (a Razorpay payment link,
   /// #15), so closing it comes back to the app.
   Future<bool> openOverApp(Uri url);
+
+  /// Opens Razorpay's checkout and waits until it closes. Returns false when it
+  /// could not open. True doesn't mean paid: only the server knows that.
+  Future<bool> openCheckout(Map<String, dynamic> options);
 }
 
 class UrlLauncherLinkService implements ExternalLinkService {
@@ -17,4 +25,23 @@ class UrlLauncherLinkService implements ExternalLinkService {
 
   @override
   Future<bool> openOverApp(Uri url) => launchUrl(url, mode: LaunchMode.inAppBrowserView);
+
+  @override
+  Future<bool> openCheckout(Map<String, dynamic> options) {
+    final closed = Completer<bool>();
+    void close(bool opened) {
+      if (!closed.isCompleted) closed.complete(opened);
+    }
+
+    final razorpay = Razorpay();
+    // The plugin doesn't hand back a failure to open, so it is caught here.
+    runZonedGuarded(() {
+      razorpay
+        ..on(Razorpay.EVENT_PAYMENT_SUCCESS, (PaymentSuccessResponse _) => close(true))
+        ..on(Razorpay.EVENT_EXTERNAL_WALLET, (ExternalWalletResponse _) => close(true))
+        ..on(Razorpay.EVENT_PAYMENT_ERROR, (PaymentFailureResponse r) => close(r.code != Razorpay.INVALID_OPTIONS))
+        ..open(options);
+    }, (_, _) => close(false));
+    return closed.future.whenComplete(razorpay.clear);
+  }
 }

@@ -1,25 +1,34 @@
 // AOS26: a payment as the Academy app follows it (ticket #15, A-17; plan
 // payments use the same screen later).
 
-/// An answer that made a payment, with its link when there is something to pay.
+/// An answer that made a payment, with [checkout] or [url] when there is
+/// something to pay.
 abstract interface class HasPayLink {
   int get paymentId;
+
+  /// A payment link's page, for a payment the owner made a link for.
   Uri? get url;
+
+  /// What Razorpay's checkout opens with, passed on as the server sent it.
+  Map<String, dynamic>? get checkout;
 }
 
-/// The Razorpay link the server opened for a payment.
+/// What the server opened for paying a payment.
 class PayLink implements HasPayLink {
-  const PayLink({required this.paymentId, required this.url, required this.amountPaise});
+  const PayLink({required this.paymentId, required this.amountPaise, this.url, this.checkout});
 
   @override
   final int paymentId;
   @override
-  final Uri url;
+  final Uri? url;
+  @override
+  final Map<String, dynamic>? checkout;
   final int amountPaise;
 
   factory PayLink.fromJson(Map<String, dynamic> json) => PayLink(
         paymentId: (json['paymentId'] as num).toInt(),
-        url: Uri.parse(json['url'] as String),
+        url: json['url'] == null ? null : Uri.parse(json['url'] as String),
+        checkout: json['checkout'] as Map<String, dynamic>?,
         amountPaise: (json['amountPaise'] as num).toInt(),
       );
 }

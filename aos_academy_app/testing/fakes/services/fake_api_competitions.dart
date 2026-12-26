@@ -6,6 +6,9 @@ mixin _FakeCompetitions on _FakeApiBase {
   /// How many times the Competitions list was read (#115).
   int competitionsListCalls = 0;
 
+  /// The server answers Pay with Razorpay's checkout, not a link.
+  bool inAppCheckout = false;
+
   static final _entriesPath = RegExp(r'^/competitions/(\d+)/registrations$');
   static final _resultsPath = RegExp(r'^/competitions/(\d+)/results$');
   static final _entryPath = RegExp(r'^/competitions/(\d+)/registrations/(\d+)$');
@@ -208,7 +211,11 @@ mixin _FakeCompetitions on _FakeApiBase {
         amountPaise: amount,
         state: PaymentState.waiting,
       );
-      return _jsonOk(WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amount));
+      return _jsonOk(
+        inAppCheckout
+            ? WireFixtures.checkout(id, amount)
+            : WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amount),
+      );
     }
 
     if (_paymentPath.firstMatch(path) case final m? when method == 'GET') {
