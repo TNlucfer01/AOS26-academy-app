@@ -6,6 +6,8 @@ AOS26
 
 Every push to `main` builds one. On GitHub: Actions > AOS26 app APK > a run > Artifacts > `aos26-academy-app-apk`. It uses the live server.
 
+That APK is signed with a debug key: for testing only. For real academies, run `flutter build apk --release` on Aathi's PC, where `aos_academy_app/android/key.properties` (git ignores it) points to the permanent key, `AOS26-academy.jks`. Phones accept an update only when it has the same key, so keep a copy of the `.jks` off this PC and its password in a password manager. To move from a debug-key app to this one, uninstall the old app first.
+
 Order: the server goes live first, then the app.
 
 ## Release notes for testers: the first version with Phone alerts
