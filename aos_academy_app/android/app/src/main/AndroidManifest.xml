@@ -26,6 +26,21 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- The page after paying on Razorpay opens aosacademy://payment to come back to
+             the app. The address is also in the backend's payment.controller.js. -->
+        <activity
+            android:name=".PaymentReturnActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="aosacademy" android:host="payment"/>
+            </intent-filter>
+        </activity>
         <!-- Phone alerts. No token before login: the app asks for one then. -->
         <meta-data
             android:name="firebase_messaging_auto_init_enabled"
