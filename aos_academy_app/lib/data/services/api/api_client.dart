@@ -21,6 +21,7 @@ import '../../../domain/models/plan.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/student.dart';
+import '../../../domain/models/student_import.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
 import 'api_exception.dart';
@@ -123,6 +124,24 @@ class ApiClient {
 
   /// POST /api/academy/students/:id/approve (#9).
   Future<Result<SavedStudent>> approveStudent(int id) => _post('/students/$id/approve', const {}, SavedStudent.fromJson);
+
+  /// The Excel template for an import (#199). Public, so the browser can open it.
+  Uri get importTemplateUrl => Uri.parse('$baseUrl/api/public/student-import-template.xlsx');
+
+  /// POST /api/academy/students/import/check (#199): what [file] would add.
+  Future<Result<ImportCheck>> checkStudentImport(Uint8List file) =>
+      _post('/students/import/check', {'file': base64Encode(file)}, ImportCheck.fromJson);
+
+  /// POST /api/academy/students/import (#199): adds the good rows, all or none.
+  Future<Result<ImportResult>> importStudents(Uint8List file) =>
+      _post('/students/import', {'file': base64Encode(file)}, ImportResult.fromJson);
+
+  /// POST /api/academy/students/approve (#200): up to 5 in a call.
+  Future<Result<List<ApprovedStudent>>> approveStudents(List<int> studentIds) => _post(
+        '/students/approve',
+        {'studentIds': studentIds},
+        (json) => [for (final r in json['results'] as List<dynamic>) ApprovedStudent.fromJson(r as Map<String, dynamic>)],
+      );
 
   /// GET /api/academy/students/:id (#10).
   Future<Result<StudentPage>> getStudent(int id) => _get('/students/$id', StudentPage.fromJson);

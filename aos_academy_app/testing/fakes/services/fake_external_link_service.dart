@@ -8,8 +8,11 @@ class FakeExternalLinkService implements ExternalLinkService {
   @override
   Future<bool> open(Uri url) async {
     opened.add(url);
-    return true;
+    return opens;
   }
+
+  /// Set false for a phone with nothing to open a link.
+  bool opens = true;
 
   /// Links opened over the app (payment links, #15).
   final List<Uri> openedOverApp = [];

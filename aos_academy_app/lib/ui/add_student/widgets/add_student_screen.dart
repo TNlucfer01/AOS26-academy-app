@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student.dart';
+import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/login_once_view.dart';
@@ -128,6 +129,14 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
             return ListView(
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
+                // In place of this form, so Done there goes back to Students.
+                OutlinedButton.icon(
+                  key: const Key('add-import'),
+                  onPressed: running ? null : () => Navigator.of(context).pushReplacementNamed(Routes.importStudents),
+                  icon: const Icon(Icons.upload_file_outlined),
+                  label: const Text('Many students? Import from Excel'),
+                ),
+                const SizedBox(height: AppSizes.space4),
                 const Text('Fields marked * are required.', style: AppText.secondary),
                 const SizedBox(height: AppSizes.space3),
                 _group('Student'),

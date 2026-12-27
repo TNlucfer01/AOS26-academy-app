@@ -8,6 +8,9 @@ import '../../utils/command.dart';
 /// Plain UI display data for a server refusal with optional offered actions.
 typedef Refusal = ({String message, List<String> offers});
 
+/// The words to show for a failed call: the server's own, or a fallback.
+String messageOf(Exception error) => error is ApiException ? error.message : defaultErrorMessage;
+
 extension ApiExceptionRefusal on ApiException {
   Refusal get refusal => (message: message, offers: offers);
 }
