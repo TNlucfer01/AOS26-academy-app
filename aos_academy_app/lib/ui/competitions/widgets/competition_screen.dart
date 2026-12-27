@@ -15,6 +15,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/competition_viewmodel.dart';
 import 'competition_tile.dart';
@@ -39,7 +40,9 @@ class CompetitionScreen extends StatelessWidget {
                   retryKey: const Key('competition-retry'),
                   onRetry: viewModel.load.execute,
                 )
-              : RefreshIndicator(
+              : RefreshView(
+                  error: viewModel.loadError,
+                  errorWords: "Couldn't refresh. Showing what loaded before.",
                   onRefresh: viewModel.load.execute,
                   child: ListView(
                     padding: const EdgeInsets.all(AppSizes.space4),
@@ -393,6 +396,7 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
   final chosen = await showModalBottomSheet<List<int>>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (_) => _PaySheet(unpaid: viewModel.unpaid, competition: competition),
   );
   if (chosen == null || chosen.isEmpty || !context.mounted) return;
@@ -427,15 +431,25 @@ class _PaySheetState extends State<_PaySheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text('Pay for entries', style: AppText.heading),
-            for (final r in widget.unpaid)
-              CheckboxListTile(
-                key: Key('pay-entry-${r.id}'),
-                contentPadding: EdgeInsets.zero,
-                value: _chosen.contains(r.id),
-                onChanged: (_) => setState(() => _chosen.contains(r.id) ? _chosen.remove(r.id) : _chosen.add(r.id)),
-                title: Text(r.studentName),
-                subtitle: Text(r.slotLabel),
+            // The names scroll, so Pay stays in reach however many there are.
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [
+                  for (final r in widget.unpaid)
+                    CheckboxListTile(
+                      key: Key('pay-entry-${r.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      value: _chosen.contains(r.id),
+                      onChanged: (_) =>
+                          setState(() => _chosen.contains(r.id) ? _chosen.remove(r.id) : _chosen.add(r.id)),
+                      title: Text(r.studentName),
+                      subtitle: Text(r.slotLabel),
+                    ),
+                ],
               ),
+            ),
             const SizedBox(height: AppSizes.space2),
             FilledButton(
               key: const Key('pay-confirm'),

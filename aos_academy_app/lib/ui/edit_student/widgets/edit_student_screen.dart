@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/student.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/form_view.dart';
+import '../../core/ui/step_flow.dart';
 import '../view_models/edit_student_viewmodel.dart';
 
 class EditStudentScreen extends StatefulWidget {
@@ -25,23 +27,43 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   late final _whatsapp = TextEditingController(text: d.whatsapp ?? '');
   late final _email = TextEditingController(text: d.email ?? '');
 
+  /// Each box with what it held when the form opened.
+  late final Map<TextEditingController, String> _texts;
+
+  /// Each field's cursor, by the server's name for it, in the order they show.
+  final _focus = {
+    for (final field in ['name', 'fatherName', 'motherName', 'parentPhone', 'whatsapp', 'email']) field: FocusNode(),
+  };
+
+  /// Something changed that would be lost. While a save is on its way Back
+  /// leaves at once, so the question can't be up when the save ends.
+  bool _unsaved() => !widget.viewModel.save.running && _texts.entries.any((e) => e.key.text != e.value);
+
   @override
   void initState() {
     super.initState();
-    widget.viewModel.save.addListener(_closeWhenSaved);
+    _texts = {
+      for (final c in [_name, _father, _mother, _phone, _whatsapp, _email]) c: c.text,
+    };
+    widget.viewModel.save.addListener(_onSaved);
   }
 
   @override
   void dispose() {
-    widget.viewModel.save.removeListener(_closeWhenSaved);
-    for (final c in [_name, _father, _mother, _phone, _whatsapp, _email]) {
+    widget.viewModel.save.removeListener(_onSaved);
+    for (final c in _texts.keys) {
       c.dispose();
+    }
+    for (final node in _focus.values) {
+      node.dispose();
     }
     super.dispose();
   }
 
-  void _closeWhenSaved() {
-    if (widget.viewModel.saved && mounted) Navigator.of(context).pop();
+  void _onSaved() {
+    if (!mounted || widget.viewModel.save.running) return;
+    if (widget.viewModel.saved) return Navigator.of(context).pop();
+    showFirstProblem(_focus, widget.viewModel.fieldError);
   }
 
   void _save() => widget.viewModel.save.execute(NewStudent(
@@ -66,6 +88,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
       child: TextField(
         key: Key('edit-$key'),
         controller: c,
+        focusNode: _focus[field],
         keyboardType: type,
         decoration: InputDecoration(labelText: label, errorText: widget.viewModel.fieldError(field)),
       ),
@@ -75,14 +98,16 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
-    return Scaffold(
+    return StepFlowBackGuard(
+      unsaved: _unsaved,
+      child: Scaffold(
       appBar: AppBar(title: const Text('Edit student')),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: viewModel.save,
           builder: (context, _) {
             final error = viewModel.error;
-            return ListView(
+            return FormView(
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
                 // As in the redesign (#134): who you are editing, and where the
@@ -118,6 +143,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
             );
           },
         ),
+      ),
       ),
     );
   }

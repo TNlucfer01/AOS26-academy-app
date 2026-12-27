@@ -111,16 +111,20 @@ class _PromoteDialogState extends State<PromoteDialog> {
                   const Text('Each family gets a message in the Student app.', style: AppText.secondary),
                 ],
                 const SizedBox(height: AppSizes.space4),
-                const Text('Reason', style: AppText.label),
+                // The box carries the name for screen readers.
+                const ExcludeSemantics(child: Text('Reason', style: AppText.label)),
                 const SizedBox(height: AppSizes.space2),
-                TextField(
-                  key: const Key('promote-reason'),
-                  controller: _reason,
-                  maxLength: 300,
-                  decoration: InputDecoration(
-                    hintText: 'For example: term 1 results',
-                    counterText: '',
-                    errorText: viewModel.fieldError('reason'),
+                Semantics(
+                  label: 'Reason',
+                  child: TextField(
+                    key: const Key('promote-reason'),
+                    controller: _reason,
+                    maxLength: 300,
+                    decoration: InputDecoration(
+                      hintText: 'For example: term 1 results',
+                      counterText: '',
+                      errorText: viewModel.fieldError('reason'),
+                    ),
                   ),
                 ),
                 if (studentsError != null)

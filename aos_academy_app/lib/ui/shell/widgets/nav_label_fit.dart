@@ -1,43 +1,26 @@
-// AOS26: how the five bottom tab labels fit (UX review, 21 Dec 2026). Every
-// label stays on one line: when the longest one doesn't fit its fifth of the
-// bar, all labels shrink together, down to [minNavLabelScale]. Narrower than
-// that they hide, and the app bar title still names the tab. The labels never
-// wrap, so the icons stay in one row.
+// AOS26: how the five bottom tab labels fit (UX review, 21 and 27 Dec 2026).
+// Every label always shows, on one line: when the longest one doesn't fit its
+// fifth of the bar, all labels shrink together until it does (about 10 px on
+// a 360 px wide phone). An icon alone doesn't say which tab it is, so they
+// never hide, and they never wrap, so the icons stay in one row.
 
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// The smallest the labels shrink to before they hide: 85 % of their size.
-const minNavLabelScale = 0.85;
-
 /// Room each tab keeps on either side of its label, together.
-const navLabelPadding = 8.0;
+const navLabelPadding = 4.0;
 
-class NavLabelFit {
-  const NavLabelFit({required this.show, required this.scale});
-
-  /// Whether the labels show at all.
-  final bool show;
-
-  /// How much the labels shrink (1 = their own size).
-  final double scale;
-
-  @override
-  String toString() => 'NavLabelFit(show: $show, scale: ${scale.toStringAsFixed(2)})';
-}
-
-/// How [labels] fit side by side in a bar [width] wide, measured in [style]
-/// at the person's own text size ([textScaler]).
-NavLabelFit fitNavLabels({
+/// How much [labels] shrink to sit side by side in a bar [width] wide (1 =
+/// their own size), measured in [style] at the person's own text size
+/// ([textScaler]).
+double navLabelScale({
   required double width,
   required List<String> labels,
   required TextStyle style,
   TextScaler textScaler = TextScaler.noScaling,
   TextDirection textDirection = TextDirection.ltr,
 }) {
-  if (labels.isEmpty) return const NavLabelFit(show: true, scale: 1);
-  final room = width / labels.length - navLabelPadding;
   var widest = 0.0;
   for (final label in labels) {
     final painter = TextPainter(
@@ -49,8 +32,7 @@ NavLabelFit fitNavLabels({
     widest = math.max(widest, painter.width);
     painter.dispose();
   }
-  if (widest <= room) return const NavLabelFit(show: true, scale: 1);
-  final scale = room / widest;
-  if (scale >= minNavLabelScale) return NavLabelFit(show: true, scale: scale);
-  return const NavLabelFit(show: false, scale: 1);
+  if (widest == 0) return 1;
+  final room = width / labels.length - navLabelPadding;
+  return (room / widest).clamp(0.0, 1.0);
 }

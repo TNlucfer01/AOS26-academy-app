@@ -12,6 +12,7 @@ import '../../core/ui/app_card.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/stat_tile.dart';
 import '../view_models/competition_results_viewmodel.dart';
@@ -56,7 +57,9 @@ class _Body extends StatelessWidget {
     final choices = viewModel.levelChoices;
     final query = viewModel.searchQuery.trim();
 
-    return RefreshIndicator(
+    return RefreshView(
+      error: viewModel.loadError,
+      errorWords: "Couldn't refresh. Showing what loaded before.",
       onRefresh: viewModel.load.execute,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),

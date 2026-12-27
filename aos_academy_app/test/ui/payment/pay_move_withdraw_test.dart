@@ -101,6 +101,34 @@ void main() {
     expect(find.byKey(const Key('competition-pay')), findsOneWidget);
   });
 
+  testWidgets('with many unpaid entries the names scroll and Pay stays on the screen', (tester) async {
+    for (var i = 0; i < 20; i += 1) {
+      services.api.registrations.add(
+        FakeRegistration(id: 100 + i, competitionId: 1, academyId: 1, studentId: 100 + i, studentName: 'Student $i'),
+      );
+    }
+    await openCompetition(tester, 1);
+    await tester.binding.setSurfaceSize(const Size(500, 640));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('competition-pay')));
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final pay = find.byKey(const Key('pay-confirm'));
+    expect(tester.getRect(pay).bottom, lessThanOrEqualTo(640));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('pay-entry-119')),
+      200,
+      scrollable: find.descendant(of: find.byKey(const Key('pay-sheet')), matching: find.byType(Scrollable)),
+    );
+    expect(tester.getRect(pay).bottom, lessThanOrEqualTo(640), reason: 'Pay does not scroll away');
+
+    await tester.tap(pay);
+    await pumpWaiting(tester);
+    expect(services.links.openedOverApp, hasLength(1));
+  });
+
   testWidgets('Check now asks again without waiting', (tester) async {
     await openCompetition(tester, 1);
     await tester.tap(find.byKey(const Key('competition-pay')));

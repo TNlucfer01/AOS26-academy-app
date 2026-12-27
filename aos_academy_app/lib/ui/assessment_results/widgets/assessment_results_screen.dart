@@ -17,6 +17,7 @@ import '../../core/ui/busy_label.dart';
 import '../../core/ui/header_button.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/ist_date_time_picker.dart';
+import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
@@ -153,7 +154,9 @@ class AssessmentResultsScreen extends StatelessWidget {
                   : Column(
                       children: [
                         Expanded(
-                          child: RefreshIndicator(
+                          child: RefreshView(
+                            error: viewModel.loadError,
+                            errorWords: "Couldn't refresh. Showing what loaded before.",
                             onRefresh: viewModel.load.execute,
                             child: ListView(
                               padding: const EdgeInsets.symmetric(vertical: AppSizes.space4),
