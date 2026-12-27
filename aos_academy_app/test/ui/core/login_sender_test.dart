@@ -41,7 +41,8 @@ void main() {
     expect([for (final call in api.approveCalls) ...call], [for (final s in twelve) s.id]);
     expect(seen.toSet(), {0, 5, 10, 12});
     expect((sender.finished, sender.approved), (true, 12));
-    expect((sender.notEmailed, sender.refused), (isEmpty, isEmpty));
+    expect(sender.notEmailed, isEmpty);
+    expect(sender.refused, isEmpty);
     expect(reloads, 1);
     sender.dispose();
   });
