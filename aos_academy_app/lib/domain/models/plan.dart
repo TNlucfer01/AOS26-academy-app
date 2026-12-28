@@ -283,9 +283,9 @@ class PackageChoices {
 }
 
 /// What Change package did: applied at once (nothing to pay), or a payment
-/// link to pay first.
+/// to pay first.
 class PackageChange implements HasPayLink {
-  const PackageChange({required this.paymentId, required this.amountPaise, required this.applied, this.url});
+  const PackageChange({required this.paymentId, required this.amountPaise, required this.applied, this.url, this.checkout});
 
   @override
   final int paymentId;
@@ -293,12 +293,15 @@ class PackageChange implements HasPayLink {
   final bool applied;
   @override
   final Uri? url;
+  @override
+  final Map<String, dynamic>? checkout;
 
   factory PackageChange.fromJson(Map<String, dynamic> json) => PackageChange(
         paymentId: (json['paymentId'] as num).toInt(),
         amountPaise: (json['amountPaise'] as num).toInt(),
         applied: json['applied'] as bool? ?? false,
         url: json['url'] == null ? null : Uri.parse(json['url'] as String),
+        checkout: json['checkout'] as Map<String, dynamic>?,
       );
 }
 

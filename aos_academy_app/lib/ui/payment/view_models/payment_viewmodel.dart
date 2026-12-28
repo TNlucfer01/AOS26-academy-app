@@ -27,7 +27,11 @@ class PaymentViewModel extends ChangeNotifier {
         }
       },
     );
-    reopen = Command0<void>(() => _payments.reopen(paymentId));
+    reopen = Command0<void>(() async {
+      final result = await _payments.reopen(paymentId);
+      await check.execute(); // Razorpay's checkout has closed: it may be paid now
+      return result;
+    });
     _timer = Timer.periodic(every, (_) {
       if (!check.running) check.execute();
     });

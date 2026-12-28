@@ -22,4 +22,17 @@ class FakeExternalLinkService implements ExternalLinkService {
     openedOverApp.add(url);
     return overAppOpens;
   }
+
+  /// Razorpay checkouts opened, by their order id.
+  final List<Object?> checkouts = [];
+
+  /// What happens while the checkout is open, such as paying.
+  void Function()? duringCheckout;
+
+  @override
+  Future<bool> openCheckout(Map<String, dynamic> options) async {
+    checkouts.add(options['order_id']);
+    duringCheckout?.call();
+    return overAppOpens;
+  }
 }
