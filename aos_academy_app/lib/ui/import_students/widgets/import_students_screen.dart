@@ -174,9 +174,7 @@ class _Found extends StatelessWidget {
           OutlinedButton(
             key: const Key('import-add-later'),
             onPressed: running ? null : () => viewModel.add.execute(false),
-            child: running && !viewModel.lastWithLogins
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text('Save $ready for later'),
+            child: BusyLabel(busy: running && !viewModel.lastWithLogins, label: 'Save $ready for later'),
           ),
           const SizedBox(height: AppSizes.space2),
           const Text('Students saved for later wait for approval, and still use a student place.', style: AppText.secondary),

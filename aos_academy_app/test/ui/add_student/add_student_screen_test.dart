@@ -237,6 +237,22 @@ void main() {
     expect(find.byKey(const Key('students-search')), findsOneWidget, reason: 'back on Students');
   });
 
+  testWidgets('Import from Excel after typing asks first, as Back does', (tester) async {
+    await openAdd(tester);
+    await tester.enterText(find.byKey(const Key('add-name')), 'Divya');
+    await tester.tap(find.byKey(const Key('add-import')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('flow-keep-editing')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byKey(const Key('add-name'))).controller?.text, 'Divya');
+
+    await tester.tap(find.byKey(const Key('add-import')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('flow-discard')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Import from Excel'), findsOneWidget);
+  });
+
   testWidgets('an empty form flags every blank field without asking the server', (tester) async {
     await openAdd(tester);
     await tester.tap(find.byKey(const Key('add-later')));

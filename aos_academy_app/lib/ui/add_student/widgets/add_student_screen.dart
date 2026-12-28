@@ -138,6 +138,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         child: Semantics(header: true, child: Text(words.toUpperCase(), style: AppText.label)),
       );
 
+  /// Opens in place of this form, so Done there goes back to Students.
+  Future<void> _openImport() async {
+    if (_unsaved() && !await confirmDiscard(context)) return;
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacementNamed(Routes.importStudents);
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
@@ -154,10 +161,9 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
             return FormView(
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
-                // In place of this form, so Done there goes back to Students.
                 OutlinedButton.icon(
                   key: const Key('add-import'),
-                  onPressed: running ? null : () => Navigator.of(context).pushReplacementNamed(Routes.importStudents),
+                  onPressed: running ? null : _openImport,
                   icon: const Icon(Icons.upload_file_outlined),
                   label: const Text('Many students? Import from Excel'),
                 ),
