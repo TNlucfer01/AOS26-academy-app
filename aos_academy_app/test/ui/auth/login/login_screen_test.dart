@@ -20,6 +20,14 @@ void main() {
     expect(services.tokens.token, isNull);
   });
 
+  testWidgets('a screen reader hears what each box is for', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpAcademyApp(tester, services);
+    expect(tester.getSemantics(find.byKey(const Key('login-email'))).label, startsWith('Email'));
+    expect(tester.getSemantics(find.byKey(const Key('login-password'))).label, startsWith('Password'));
+    handle.dispose();
+  });
+
   testWidgets('empty fields are checked before asking the server', (tester) async {
     await pumpAcademyApp(tester, services);
     await logIn(tester, '', '');

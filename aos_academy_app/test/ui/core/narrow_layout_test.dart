@@ -1,5 +1,5 @@
 // AOS26: narrow-screen fixes from the UX review of 21 Dec 2026: bottom tab
-// labels keep to one line (shrinking together, or hiding), the bar has no
+// labels always show on one line (shrinking together), the bar has no
 // tooltips to trip a resize, and the floating button leaves room under the
 // last row and keeps to its icon on narrow screens. (Levels are one dropdown
 // now, so no level chip can be cut to "Lev".)
@@ -14,7 +14,7 @@ import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
 
 void main() {
-  group('fitNavLabels', () {
+  group('navLabelScale', () {
     const style = TextStyle(fontSize: 10);
     const labels = ['Home', 'Competitions'];
 
@@ -30,33 +30,26 @@ void main() {
 
     testWidgets('labels that fit keep their own size', (tester) async {
       final w = widest();
-      final fit = fitNavLabels(width: 2 * (w + navLabelPadding), labels: labels, style: style);
-      expect(fit.show, isTrue);
-      expect(fit.scale, 1);
+      expect(navLabelScale(width: 2 * (w + navLabelPadding), labels: labels, style: style), 1);
     });
 
-    testWidgets('labels a little too long shrink together to fit one line', (tester) async {
+    testWidgets('labels too long shrink together to fit one line, however narrow', (tester) async {
       final w = widest();
-      final fit = fitNavLabels(width: 2 * (0.9 * w + navLabelPadding), labels: labels, style: style);
-      expect(fit.show, isTrue);
-      expect(fit.scale, closeTo(0.9, 0.001));
-    });
-
-    testWidgets('labels that would shrink past 85 % hide instead', (tester) async {
-      final w = widest();
-      final fit = fitNavLabels(width: 2 * (0.6 * w + navLabelPadding), labels: labels, style: style);
-      expect(fit.show, isFalse);
+      for (final part in [0.9, 0.6]) {
+        final scale = navLabelScale(width: 2 * (part * w + navLabelPadding), labels: labels, style: style);
+        expect(scale, closeTo(part, 0.001));
+      }
     });
 
     testWidgets("the person's own larger text counts", (tester) async {
       final w = widest();
-      final fit = fitNavLabels(
+      final scale = navLabelScale(
         width: 2 * (w + navLabelPadding),
         labels: labels,
         style: style,
         textScaler: const TextScaler.linear(2),
       );
-      expect(fit.show, isFalse);
+      expect(scale, closeTo(0.5, 0.001));
     });
   });
 
@@ -96,14 +89,20 @@ void main() {
       }
     });
 
-    testWidgets('wide enough, every tab label shows on one line', (tester) async {
-      await openAt(tester, 1200);
-      final home = tester.getSize(find.descendant(of: bar, matching: find.text('Home'))).height;
-      for (final tab in appTabs) {
-        final label = find.descendant(of: bar, matching: find.text(tab.label));
-        expect(tester.getSize(label).height, home, reason: '${tab.label} keeps to one line');
-      }
-    });
+    for (final width in [360.0, 1200.0]) {
+      testWidgets('at ${width.toInt()} px every tab label shows, on one line', (tester) async {
+        await openAt(tester, width);
+        expect(
+          tester.widget<NavigationBar>(bar).labelBehavior,
+          NavigationDestinationLabelBehavior.alwaysShow,
+        );
+        final home = tester.getSize(find.descendant(of: bar, matching: find.text('Home'))).height;
+        for (final tab in appTabs) {
+          final label = find.descendant(of: bar, matching: find.text(tab.label));
+          expect(tester.getSize(label).height, home, reason: '${tab.label} keeps to one line');
+        }
+      });
+    }
 
     testWidgets('the list leaves room under its last row for the floating button', (tester) async {
       await openAt(tester, 375, tab: 'Assessments');

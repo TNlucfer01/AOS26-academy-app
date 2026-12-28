@@ -23,6 +23,7 @@ import '../../core/ui/async_load_view.dart';
 import '../../core/ui/callout.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/login_once_view.dart';
+import '../../core/ui/refresh_view.dart';
 import '../../core/ui/section_title.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
@@ -72,7 +73,9 @@ class StudentPageScreen extends StatelessWidget {
                   retryKey: const Key('student-retry'),
                   onRetry: viewModel.load.execute,
                 )
-              : RefreshIndicator(
+              : RefreshView(
+                  error: viewModel.loadError,
+                  errorWords: "Couldn't refresh. Showing what loaded before.",
                   onRefresh: viewModel.load.execute,
                   child: ListView(
                     padding: const EdgeInsets.all(AppSizes.space4),

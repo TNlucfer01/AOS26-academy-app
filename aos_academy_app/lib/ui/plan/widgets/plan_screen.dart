@@ -13,6 +13,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/info_row.dart';
+import '../../core/ui/refresh_view.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/plan_viewmodel.dart';
@@ -48,7 +49,9 @@ class PlanScreen extends StatelessWidget {
               onRetry: viewModel.load.execute,
             );
           }
-          return RefreshIndicator(
+          return RefreshView(
+            error: viewModel.loadError,
+            errorWords: "Couldn't refresh. Showing what loaded before.",
             onRefresh: viewModel.load.execute,
             child: ListView(
               padding: const EdgeInsets.all(AppSizes.space4),

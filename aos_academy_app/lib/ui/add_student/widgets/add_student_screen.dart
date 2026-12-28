@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/student.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/form_view.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/snackbar.dart';
+import '../../core/ui/step_flow.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/add_student_viewmodel.dart';
 
@@ -31,6 +33,21 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   bool? _whatsappSameAsPhone;
   bool get _sameAsPhone => _whatsappSameAsPhone ?? false;
 
+  List<TextEditingController> get _texts => [_name, _father, _mother, _phone, _whatsapp, _email];
+
+  /// Each field's cursor, by the server's name for it, in the order they show.
+  final _focus = {
+    for (final field in ['name', 'level', 'fatherName', 'motherName', 'parentPhone', 'whatsapp', 'email'])
+      field: FocusNode(),
+  };
+
+  /// Something is filled in that would be lost. While a save is on its way
+  /// Back leaves at once, so the question can't be up when the save ends.
+  bool _unsaved() =>
+      !widget.viewModel.save.running && (_level != null || _texts.any((c) => c.text.trim().isNotEmpty));
+
+  void _showFirstProblem() => showFirstProblem(_focus, widget.viewModel.fieldError);
+
   @override
   void initState() {
     super.initState();
@@ -42,8 +59,11 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   void dispose() {
     widget.viewModel.save.removeListener(_onSaved);
     _phone.removeListener(_syncWhatsapp);
-    for (final c in [_name, _father, _mother, _phone, _whatsapp, _email]) {
+    for (final c in _texts) {
       c.dispose();
+    }
+    for (final node in _focus.values) {
+      node.dispose();
     }
     super.dispose();
   }
@@ -55,8 +75,9 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   }
 
   Future<void> _onSaved() async {
+    if (!mounted || widget.viewModel.save.running) return;
     final saved = widget.viewModel.saved;
-    if (saved == null || !mounted) return;
+    if (saved == null) return _showFirstProblem();
     final login = saved.login;
     if (login != null) {
       await showLoginOnce(context, studentName: saved.student.name, login: login);
@@ -80,6 +101,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       ),
       approve: approve,
     );
+    if (!widget.viewModel.save.running) _showFirstProblem();
   }
 
   Widget _field(
@@ -96,6 +118,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       child: TextField(
         key: Key('add-$key'),
         controller: c,
+        focusNode: _focus[field],
         keyboardType: type,
         readOnly: readOnly,
         textInputAction: TextInputAction.next,
@@ -117,7 +140,9 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
-    return Scaffold(
+    return StepFlowBackGuard(
+      unsaved: _unsaved,
+      child: Scaffold(
       appBar: AppBar(title: const Text('Add student')),
       body: SafeArea(
         child: ListenableBuilder(
@@ -125,7 +150,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           builder: (context, _) {
             final refusal = viewModel.refusal;
             final running = viewModel.save.running;
-            return ListView(
+            return FormView(
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
                 const Text('Fields marked * are required.', style: AppText.secondary),
@@ -135,6 +160,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 DropdownButtonFormField<int>(
                   key: const Key('add-level'),
                   initialValue: _level,
+                  focusNode: _focus['level'],
                   decoration: InputDecoration(labelText: 'Level *', errorText: viewModel.fieldError('level')),
                   items: [
                     for (final l in AddStudentViewModel.levels) DropdownMenuItem(value: l.value, child: Text(l.name)),
@@ -198,14 +224,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 OutlinedButton(
                   key: const Key('add-later'),
                   onPressed: running ? null : () => _save(approve: false),
-                  child: running && !viewModel.lastWasApprove
-                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Save for later'),
+                  child: BusyLabel(busy: running && !viewModel.lastWasApprove, label: 'Save for later'),
                 ),
               ],
             );
           },
         ),
+      ),
       ),
     );
   }
