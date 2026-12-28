@@ -97,6 +97,10 @@ void main() {
     expect(find.text('Promote 2 students?'), findsOneWidget);
     expect(find.text('Anu: Level 1 to Level 2'), findsOneWidget);
     expect(find.text('Anitha: Level 2 to Level 3'), findsOneWidget);
+    final handle = tester.ensureSemantics();
+    await tester.pump();
+    expect(tester.getSemantics(find.byKey(const Key('promote-reason'))).label, startsWith('Reason'));
+    handle.dispose();
 
     await tester.tap(find.byKey(const Key('promote-confirm')));
     await tester.pumpAndSettle();

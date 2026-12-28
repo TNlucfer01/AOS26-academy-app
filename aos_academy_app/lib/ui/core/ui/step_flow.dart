@@ -1,4 +1,5 @@
-// AOS26: leaving a step flow (New assessment, Register students; #117). The
+// AOS26: leaving a step flow (New assessment, Register students; #117), and
+// the Back question on one-page forms (Add student, Edit student). The
 // app bar shows X: one tap leaves the whole flow, asking "Discard this
 // draft?" first only when something is unsaved. The phone's or browser's
 // Back goes one step back inside the flow, and from the first step leaves it

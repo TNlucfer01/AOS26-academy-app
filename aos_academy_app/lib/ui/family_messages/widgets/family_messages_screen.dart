@@ -12,6 +12,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/empty_state.dart';
 import '../../core/ui/info_row.dart';
+import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/family_messages_viewmodel.dart';
 import 'message_detail_sheet.dart';
@@ -74,7 +75,9 @@ class FamilyMessagesScreen extends StatelessWidget {
                           query: viewModel.searchQuery.trim(),
                           onClear: () => viewModel.search(''),
                         ))
-                  : RefreshIndicator(
+                  : RefreshView(
+                      error: viewModel.loadError,
+                      errorWords: "Couldn't refresh messages. Showing the list from before.",
                       onRefresh: viewModel.load.execute,
                       child: ListView.separated(
                         itemCount: groups.length,

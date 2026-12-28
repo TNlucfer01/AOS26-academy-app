@@ -142,6 +142,101 @@ void main() {
     expect(find.byKey(const Key('offer-renew')), findsOneWidget);
   });
 
+  group('on a phone-sized screen, where the form is longer than the screen', () {
+    const height = 700.0;
+
+    Future<void> openShort(WidgetTester tester) async {
+      await openAdd(tester);
+      await tester.binding.setSurfaceSize(const Size(400, height));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapAdd(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(const Key('add-approve')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('add-approve')));
+      await tester.pumpAndSettle();
+    }
+
+    void expectOnScreen(WidgetTester tester, String key) {
+      final box = tester.getRect(find.byKey(Key(key)));
+      final top = tester.getRect(find.byType(AppBar)).bottom;
+      expect(box.top, greaterThanOrEqualTo(top), reason: '$key is not above the screen');
+      expect(box.bottom, lessThanOrEqualTo(height), reason: '$key is not below the screen');
+    }
+
+    bool hasCursor(WidgetTester tester, String key) =>
+        tester.widget<TextField>(find.byKey(Key(key))).focusNode!.hasFocus;
+
+    testWidgets('a blank form goes up to Full name and puts the cursor in it', (tester) async {
+      await openShort(tester);
+      await tapAdd(tester);
+      expectOnScreen(tester, 'add-name');
+      expect(hasCursor(tester, 'add-name'), isTrue);
+    });
+
+    testWidgets('only the level missing goes to Level', (tester) async {
+      await openShort(tester);
+      for (final (key, words) in [
+        ('add-name', 'Divya'),
+        ('add-father', 'Kumar'),
+        ('add-mother', 'Lata'),
+        ('add-phone', '9876543210'),
+        ('add-whatsapp', '9876543210'),
+        ('add-email', 'parent@test.local'),
+      ]) {
+        await tester.enterText(find.byKey(Key(key)), words);
+      }
+      await tapAdd(tester);
+      expect(find.text('Choose a level.'), findsOneWidget);
+      expectOnScreen(tester, 'add-level');
+    });
+
+    testWidgets("the server's problem with a field goes to that field", (tester) async {
+      services.api.refuse(
+        'POST /students',
+        status: 400,
+        code: ApiErrorCodes.invalid,
+        message: "Enter the father's full name.",
+        field: 'fatherName',
+      );
+      await openAdd(tester);
+      await fill(tester);
+      await tester.binding.setSurfaceSize(const Size(400, height));
+      await tester.pumpAndSettle();
+      await tapAdd(tester);
+      expect(find.text("Enter the father's full name."), findsOneWidget);
+      expectOnScreen(tester, 'add-father');
+      expect(hasCursor(tester, 'add-father'), isTrue);
+    });
+  });
+
+  testWidgets('Back with nothing filled in leaves at once', (tester) async {
+    await openAdd(tester);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('flow-discard-dialog')), findsNothing);
+    expect(find.byKey(const Key('add-name')), findsNothing);
+  });
+
+  testWidgets('Back after typing asks first: Keep editing stays, Discard leaves', (tester) async {
+    await openAdd(tester);
+    await tester.enterText(find.byKey(const Key('add-name')), 'Divya');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Discard this draft?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('flow-keep-editing')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byKey(const Key('add-name'))).controller?.text, 'Divya');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('flow-discard')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('add-name')), findsNothing);
+    expect(find.byKey(const Key('students-search')), findsOneWidget, reason: 'back on Students');
+  });
+
   testWidgets('an empty form flags every blank field without asking the server', (tester) async {
     await openAdd(tester);
     await tester.tap(find.byKey(const Key('add-later')));

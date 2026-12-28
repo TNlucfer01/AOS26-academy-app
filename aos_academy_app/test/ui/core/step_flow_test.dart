@@ -179,6 +179,27 @@ void main() {
       expect(find.byKey(const Key('competition-register')), findsOneWidget, reason: 'back on the competition');
     });
 
+    testWidgets("the phone's Back goes one step back and keeps the picks", (tester) async {
+      await openRegister(tester);
+      await tester.tap(find.byKey(const Key('register-next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('register-student-14')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('register-next')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('register-save')), findsOneWidget, reason: 'on step 3, Pay');
+
+      await systemBack(tester);
+      expect(discardDialog, findsNothing);
+      expect(find.byKey(const Key('register-student-14')), findsOneWidget, reason: 'back on step 2');
+
+      await systemBack(tester);
+      expect(find.byKey(const Key('register-slot-all')), findsOneWidget, reason: 'back on step 1');
+
+      await systemBack(tester);
+      expect(discardDialog, findsOneWidget, reason: 'step 1: Back leaves, as X does, and Bala is still picked');
+    });
+
     testWidgets('after Register, one Back lands on the competition list, not on Register', (tester) async {
       await openRegister(tester);
       await tester.tap(find.byKey(const Key('register-next')));

@@ -57,9 +57,33 @@ void main() {
     await openStudent(tester, 13);
     await menu(tester, 'student-edit');
     await tester.enterText(find.byKey(const Key('edit-email')), 'not an email');
+    await tester.enterText(find.byKey(const Key('edit-name')), 'Anitha R');
     await tester.tap(find.byKey(const Key('edit-save')));
     await tester.pumpAndSettle();
     expect(find.text('Enter a valid email.'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byKey(const Key('edit-email'))).focusNode!.hasFocus,
+      isTrue,
+      reason: 'the cursor goes to the field with the problem',
+    );
+  });
+
+  testWidgets('Back asks first only when something changed', (tester) async {
+    await openStudent(tester, 13);
+    await menu(tester, 'student-edit');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('edit-name')), findsNothing, reason: 'nothing changed, so it leaves at once');
+
+    await menu(tester, 'student-edit');
+    await tester.enterText(find.byKey(const Key('edit-name')), 'Anitha R');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('flow-discard-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('flow-discard')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('edit-name')), findsNothing);
+    expect(find.text('Anitha R'), findsNothing, reason: 'the change was not saved');
   });
 
   testWidgets('Send login again shows the new password once', (tester) async {

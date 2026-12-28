@@ -309,7 +309,7 @@ void main() {
     final payment = (await api.getPayment(9) as Ok).value;
     expect(payment.done, isFalse);
     expect(sent, [
-      'POST /api/academy/competitions/1/pay {"registrationIds":[2,3]}',
+      'POST /api/academy/competitions/1/pay {"registrationIds":[2,3],"inApp":true}',
       'PUT /api/academy/competitions/1/registrations/2 {"slot":14}',
       'DELETE /api/academy/competitions/1/registrations/2',
       'GET /api/academy/payments/9',

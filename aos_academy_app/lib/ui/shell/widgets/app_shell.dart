@@ -120,11 +120,10 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// The five tabs (AD-2). Labels keep to one line and shrink together to
-/// fit (nav_label_fit.dart); on the narrowest screens they hide. No tab has a
-/// tooltip: a label that shows needs none, and a hidden one is named by the
-/// app bar title. That also keeps the bar free of tooltip overlays while the
-/// window is resized (the RawTooltip layout assertion at 280 px).
+/// The five tabs (AD-2). Labels always show, keep to one line and shrink
+/// together to fit (nav_label_fit.dart). No tab has a tooltip: its label says
+/// it. That also keeps the bar free of tooltip overlays while the window is
+/// resized (the RawTooltip layout assertion at 280 px).
 class _BottomTabs extends StatelessWidget {
   const _BottomTabs({required this.viewModel});
 
@@ -137,7 +136,7 @@ class _BottomTabs extends StatelessWidget {
         Theme.of(context).navigationBarTheme.labelTextStyle?.resolve({WidgetState.selected}) ?? AppText.label;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final fit = fitNavLabels(
+        final scale = navLabelScale(
           width: constraints.maxWidth,
           labels: [for (final tab in appTabs) tab.label],
           style: style,
@@ -146,14 +145,12 @@ class _BottomTabs extends StatelessWidget {
         );
         final ownSize = media.textScaler.scale(style.fontSize ?? 12) / (style.fontSize ?? 12);
         return MediaQuery(
-          data: media.copyWith(textScaler: TextScaler.linear(ownSize * fit.scale)),
+          data: media.copyWith(textScaler: TextScaler.linear(ownSize * scale)),
           child: NavigationBar(
             key: const Key('bottom-tabs'),
             selectedIndex: viewModel.tabIndex,
             onDestinationSelected: viewModel.selectTab,
-            labelBehavior: fit.show
-                ? NavigationDestinationLabelBehavior.alwaysShow
-                : NavigationDestinationLabelBehavior.alwaysHide,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             destinations: [
               for (final tab in appTabs)
                 NavigationDestination(

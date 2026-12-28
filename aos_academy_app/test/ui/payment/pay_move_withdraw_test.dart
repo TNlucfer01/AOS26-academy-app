@@ -67,6 +67,35 @@ void main() {
     expect(find.byKey(const Key('competition-pay')), findsNothing);
   });
 
+  testWidgets("paid on Razorpay's checkout: it closes and the app shows Paid at once", (tester) async {
+    services.api.inAppCheckout = true;
+    services.links.duringCheckout = () => services.api.settlePayment(500);
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await tester.pumpAndSettle();
+    expect(services.links.checkouts, ['order_500']);
+    expect(services.links.openedOverApp, isEmpty, reason: 'no browser');
+    expect(find.text('Paid'), findsOneWidget);
+  });
+
+  testWidgets('a checkout closed without paying can be opened again, and paid then', (tester) async {
+    services.api.inAppCheckout = true;
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await pumpWaiting(tester);
+    expect(find.text('Waiting for payment'), findsOneWidget);
+
+    services.links.duringCheckout = () => services.api.settlePayment(500);
+    await tester.tap(find.byKey(const Key('payment-reopen')));
+    await pumpWaiting(tester);
+    expect(services.links.checkouts, ['order_500', 'order_500']);
+    expect(find.text('Paid'), findsOneWidget);
+  });
+
   testWidgets('Open payment link again opens the same link; Pay later goes back to the competition', (tester) async {
     await openCompetition(tester, 1);
     await tester.tap(find.byKey(const Key('competition-pay')));
@@ -99,6 +128,34 @@ void main() {
     await tester.tap(find.byKey(const Key('payment-done')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('competition-pay')), findsOneWidget);
+  });
+
+  testWidgets('with many unpaid entries the names scroll and Pay stays on the screen', (tester) async {
+    for (var i = 0; i < 20; i += 1) {
+      services.api.registrations.add(
+        FakeRegistration(id: 100 + i, competitionId: 1, academyId: 1, studentId: 100 + i, studentName: 'Student $i'),
+      );
+    }
+    await openCompetition(tester, 1);
+    await tester.binding.setSurfaceSize(const Size(500, 640));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('competition-pay')));
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final pay = find.byKey(const Key('pay-confirm'));
+    expect(tester.getRect(pay).bottom, lessThanOrEqualTo(640));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('pay-entry-119')),
+      200,
+      scrollable: find.descendant(of: find.byKey(const Key('pay-sheet')), matching: find.byType(Scrollable)),
+    );
+    expect(tester.getRect(pay).bottom, lessThanOrEqualTo(640), reason: 'Pay does not scroll away');
+
+    await tester.tap(pay);
+    await pumpWaiting(tester);
+    expect(services.links.openedOverApp, hasLength(1));
   });
 
   testWidgets('Check now asks again without waiting', (tester) async {

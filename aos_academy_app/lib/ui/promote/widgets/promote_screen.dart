@@ -10,6 +10,7 @@ import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../show_quick_promote.dart';
 import '../view_models/promote_viewmodel.dart';
@@ -156,7 +157,9 @@ class _Body extends StatelessWidget {
       );
     }
     final eligible = viewModel.eligibleStudents;
-    return RefreshIndicator(
+    return RefreshView(
+      error: viewModel.loadError,
+      errorWords: "Couldn't refresh students. Showing the list from before.",
       onRefresh: viewModel.load.execute,
       child: Column(
         children: [

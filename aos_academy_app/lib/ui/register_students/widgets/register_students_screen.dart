@@ -69,9 +69,13 @@ class RegisterStudentsScreen extends StatelessWidget {
       builder: (context, _) {
         final competition = viewModel.competition;
         // #117: X leaves; picks not yet registered ask "Discard this draft?" first.
+        // The phone's or browser's Back goes one step back.
         bool unsaved() => viewModel.unsaved;
         return StepFlowBackGuard(
           unsaved: unsaved,
+          hasEarlierStep: () => viewModel.step > 0,
+          // As the in-flow Back: not while the registration is being saved.
+          onStepBack: viewModel.register.running ? null : viewModel.previousStep,
           child: Scaffold(
           appBar: AppBar(
             leading: StepFlowCloseButton(unsaved: unsaved),

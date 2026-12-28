@@ -12,6 +12,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/info_row.dart';
+import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/empty_state.dart';
 import '../view_models/competitions_viewmodel.dart';
@@ -48,7 +49,9 @@ class CompetitionsScreen extends StatelessWidget {
             ),
             const Divider(),
             Expanded(
-              child: RefreshIndicator(
+              child: RefreshView(
+                error: viewModel.loadError,
+                errorWords: "Couldn't refresh competitions. Showing the list from before.",
                 onRefresh: viewModel.load.execute,
                 child: list.isEmpty
                     ? (query.isNotEmpty

@@ -10,6 +10,7 @@ import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/refresh_view.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/home_viewmodel.dart';
 import 'home_activity_view.dart';
@@ -39,7 +40,9 @@ class HomeScreen extends StatelessWidget {
             onRetry: viewModel.load.execute,
           );
         }
-        return RefreshIndicator(
+        return RefreshView(
+          error: viewModel.loadError,
+          errorWords: "Couldn't refresh. Showing what loaded before.",
           onRefresh: viewModel.load.execute,
           child: ListView(
             padding: const EdgeInsets.all(AppSizes.space4),
