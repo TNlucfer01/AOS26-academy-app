@@ -30,7 +30,7 @@ void main() {
       ),
     );
 
-    for (final name in [Routes.profile, Routes.changePassword, Routes.plan, Routes.addStudent]) {
+    for (final name in [Routes.profile, Routes.changePassword, Routes.plan, Routes.addStudent, Routes.importStudents, Routes.approveAll]) {
       final route = onGenerateRoute(RouteSettings(name: name)) as MaterialPageRoute<dynamic>;
       expect(route.builder(ctx), isA<AfterLoginCheck>(), reason: '$name must be guarded');
     }

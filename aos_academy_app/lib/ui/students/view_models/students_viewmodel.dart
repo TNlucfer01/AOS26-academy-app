@@ -107,6 +107,14 @@ class StudentsViewModel extends ChangeNotifier {
   /// list loads (or from an older server).
   int? get allCount => _list?.allCount;
 
+  /// How many students wait for approval, whatever the search and level.
+  int get waitingCount =>
+      statusChoices.where((c) => c.value == StudentStatus.waitingApproval.wire).firstOrNull?.count ?? 0;
+
+  /// Approve all (#200) shows while the list is narrowed to Waiting approval.
+  bool get offersApproveAll =>
+      !_selecting && _filter.status == StudentStatus.waitingApproval.wire && waitingCount > 1;
+
   /// Pre-level and Level 1 to 8, worded by the server.
   List<LevelChoice> get levelChoices => _list?.levelChoices ?? const [];
   bool get loaded => load.loaded;

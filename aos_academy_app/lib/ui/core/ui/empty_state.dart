@@ -16,6 +16,7 @@ class EmptyState extends StatelessWidget {
     this.actionLabel,
     this.actionKey,
     this.onAction,
+    this.secondAction,
   });
 
   final String title;
@@ -30,6 +31,9 @@ class EmptyState extends StatelessWidget {
   final String? actionLabel;
   final Key? actionKey;
   final VoidCallback? onAction;
+
+  /// Another way to fill the list, as a quiet button under the main one.
+  final ({Key key, String label, VoidCallback onPressed})? secondAction;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +72,10 @@ class EmptyState extends StatelessWidget {
                   child: Text(body, style: AppText.secondary.copyWith(fontSize: 15, height: 1.45), textAlign: TextAlign.center),
                 ),
                 if (action != null) ...[const SizedBox(height: AppSizes.space5), action],
+                if (secondAction case final second?) ...[
+                  const SizedBox(height: AppSizes.space3),
+                  TextButton(key: second.key, onPressed: second.onPressed, child: Text(second.label)),
+                ],
               ],
             ),
           ),

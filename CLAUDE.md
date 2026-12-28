@@ -21,6 +21,7 @@ Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). O
 - What an action makes out of date (which screens reload): `lib/data/repositories/academy_changes.dart`. Every new repository action names its facts.
 - Buying from a Quote (Renew, Change package, Buy add-on): `lib/ui/core/quote_purchase.dart`.
 - Picking students (level chip, search, ticks, Select all): `lib/ui/core/student_picker.dart`.
+- Approving many students and sending their logins, a few in each call (Import from Excel, Approve all): `lib/ui/core/login_sender.dart` (AD-31).
 - Whose Phone alerts reach this phone: `lib/data/repositories/alerts/alerts_repository.dart`. Which page an alert opens: `Routes.forAlert`.
 - Server rules stay on the server. A test scripts the refusal it needs with `api.refuse(...)`; fakes don't work rules out.
 

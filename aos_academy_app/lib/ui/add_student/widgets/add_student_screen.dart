@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student.dart';
+import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/form_view.dart';
@@ -137,6 +138,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         child: Semantics(header: true, child: Text(words.toUpperCase(), style: AppText.label)),
       );
 
+  /// Opens in place of this form, so Done there goes back to Students.
+  Future<void> _openImport() async {
+    if (_unsaved() && !await confirmDiscard(context)) return;
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacementNamed(Routes.importStudents);
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
@@ -153,6 +161,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
             return FormView(
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
+                OutlinedButton.icon(
+                  key: const Key('add-import'),
+                  onPressed: running ? null : _openImport,
+                  icon: const Icon(Icons.upload_file_outlined),
+                  label: const Text('Many students? Import from Excel'),
+                ),
+                const SizedBox(height: AppSizes.space4),
                 const Text('Fields marked * are required.', style: AppText.secondary),
                 const SizedBox(height: AppSizes.space3),
                 _group('Student'),

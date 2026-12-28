@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/services/external_link_service.dart';
+import '../data/services/file_picker_service.dart';
 import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
@@ -21,6 +22,8 @@ import '../ui/add_student/view_models/add_student_viewmodel.dart';
 import '../ui/add_student/widgets/add_student_screen.dart';
 import '../ui/addons/view_models/addons_viewmodel.dart';
 import '../ui/addons/widgets/addons_screen.dart';
+import '../ui/approve_all/view_models/approve_all_viewmodel.dart';
+import '../ui/approve_all/widgets/approve_all_screen.dart';
 import '../ui/assessment_results/view_models/assessment_results_viewmodel.dart';
 import '../ui/assessment_results/widgets/assessment_results_screen.dart';
 import '../ui/attempt_review/view_models/attempt_review_viewmodel.dart';
@@ -40,6 +43,8 @@ import '../ui/edit_student/view_models/edit_student_viewmodel.dart';
 import '../ui/edit_student/widgets/edit_student_screen.dart';
 import '../ui/family_messages/view_models/family_messages_viewmodel.dart';
 import '../ui/family_messages/widgets/family_messages_screen.dart';
+import '../ui/import_students/view_models/import_students_viewmodel.dart';
+import '../ui/import_students/widgets/import_students_screen.dart';
 import '../ui/new_assessment/view_models/new_assessment_viewmodel.dart';
 import '../ui/new_assessment/widgets/new_assessment_screen.dart';
 import '../ui/payment/view_models/payment_viewmodel.dart';
@@ -208,6 +213,24 @@ final List<_RouteEntry> _routes = [
     (context, _) => OwnedViewModel(
       create: (c) => AddStudentViewModel(studentsRepository: c.read<StudentsRepository>()),
       builder: (vm) => AddStudentScreen(viewModel: vm),
+    ),
+  ),
+  _exactRoute<void>(
+    Routes.importStudents,
+    (context, _) => OwnedViewModel(
+      create: (c) => ImportStudentsViewModel(
+        studentsRepository: c.read<StudentsRepository>(),
+        files: c.read<FilePickerService>(),
+        links: c.read<ExternalLinkService>(),
+      ),
+      builder: (vm) => ImportStudentsScreen(viewModel: vm),
+    ),
+  ),
+  _exactRoute<void>(
+    Routes.approveAll,
+    (context, _) => OwnedViewModel(
+      create: (c) => ApproveAllViewModel(studentsRepository: c.read<StudentsRepository>()),
+      builder: (vm) => ApproveAllScreen(viewModel: vm),
     ),
   ),
   // After a refresh the StudentDetail is gone, so this matches nothing and

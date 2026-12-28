@@ -200,10 +200,13 @@ class StudentLogin {
   factory StudentLogin.fromJson(Map<String, dynamic> json) => StudentLogin(
         username: json['username'] as String,
         password: json['password'] as String,
-        sentTo: [
-          for (final s in ((json['sent'] as List?) ?? const []).cast<Map<String, dynamic>>()) _formatDelivery(s),
-        ],
+        sentTo: sentFromJson(json['sent']),
       );
+
+  /// The server's list of where a login went, as the lines to show.
+  static List<Delivery> sentFromJson(Object? raw) => [
+        for (final s in ((raw as List?) ?? const []).cast<Map<String, dynamic>>()) _formatDelivery(s),
+      ];
 
   /// The same words as Messages sent (#116): "Email · a@b.com · Sent".
   static Delivery _formatDelivery(Map<String, dynamic> s) {

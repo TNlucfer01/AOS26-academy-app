@@ -20,6 +20,12 @@ abstract final class Routes {
   static const addons = '/plan/addons';
   static const addStudent = '/students/add';
 
+  /// Add many students from an Excel file (#199), from Add student.
+  static const importStudents = '/students/import';
+
+  /// Approve every waiting student (#200), from Students.
+  static const approveAll = '/students/approve-all';
+
   /// Messages sent to the academy's families (#21), from the Promote tab.
   static const familyMessages = '/promote/messages';
 

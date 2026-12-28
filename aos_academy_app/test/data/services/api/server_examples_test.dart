@@ -6,6 +6,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
@@ -37,6 +38,8 @@ const _kavin = NewStudent(
   level: 1,
 );
 
+final _excel = Uint8List.fromList(const [80, 75, 3, 4]);
+
 final _draft = AssessmentDraft(
   name: 'Weekly 14',
   timeLimitMinutes: 10,
@@ -56,6 +59,11 @@ final _calls = <String, Future<Result<Object?>> Function(ApiClient api)>{
   'students: unarchive': (api) => api.unarchiveStudent(11),
   'students: change level': (api) => api.changeLevel([11], toLevel: 3, reason: 'Joined late'),
   'students: one': (api) => api.getStudent(11),
+  'students: check an import, no place left': (api) => api.checkStudentImport(_excel),
+  'students: check an import': (api) => api.checkStudentImport(_excel),
+  'students: import': (api) => api.importStudents(_excel),
+  'students: import, not Excel': (api) => api.importStudents(_excel),
+  'students: approve several': (api) => api.approveStudents([12, 11]),
   'students: add, no place left': (api) => api.addStudent(_kavin, approve: false),
   'students: delete, has history': (api) => api.deleteStudent(11, confirmName: 'Anu'),
   'messages: sent': (api) => api.getFamilyMessages(),
@@ -152,6 +160,13 @@ Future<FakeApiClient> _busyFake() async {
       ),
     ),
   );
+  api
+    ..importToFix = [
+      (row: 4, name: 'Gita', reasons: ['Level is missing.']),
+    ]
+    ..importSkipped = [(row: 5, name: 'Divya', reason: 'The same student as row 2.')]
+    // The check that is refused is answered 200, so the fake answers it too.
+    ..importRefusal = (code: 'STUDENT_LIMIT', message: 'No places left.', offers: const ['buy_addon']);
   final signedIn = await api.login(email: 'sri@abacus.test', password: 'right password');
   if (signedIn case Ok(:final value)) api.session.setToken(value.token);
   await api.payEntries(1, [2]); // payment 500

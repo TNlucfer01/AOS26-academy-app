@@ -50,6 +50,15 @@ class StudentsScreen extends StatelessWidget {
               onChanged: viewModel.search,
             ),
           _Filters(viewModel: viewModel),
+          if (viewModel.offersApproveAll)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space3),
+              child: FilledButton(
+                key: const Key('students-approve-all'),
+                onPressed: () => openUnlessPlanEnded(context, Routes.approveAll, planEnded: planEnded),
+                child: Text('Approve all ${viewModel.waitingCount}'),
+              ),
+            ),
           const Divider(),
           if (viewModel.loaded && !viewModel.load.running && viewModel.loadError != null)
             RefreshErrorBanner(
@@ -292,6 +301,11 @@ class _Body extends StatelessWidget {
           actionLabel: 'Add student',
           actionKey: const Key('students-empty-add'),
           onAction: () => openUnlessPlanEnded(context, Routes.addStudent, planEnded: planEnded),
+          secondAction: (
+            key: const Key('students-empty-import'),
+            label: 'Import from Excel',
+            onPressed: () => openUnlessPlanEnded(context, Routes.importStudents, planEnded: planEnded),
+          ),
         );
       }
       return const Center(

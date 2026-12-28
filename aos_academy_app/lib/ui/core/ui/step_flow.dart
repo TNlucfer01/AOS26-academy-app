@@ -10,34 +10,37 @@ import 'package:material_ui/material_ui.dart';
 
 import '../themes/app_theme.dart';
 
-/// Asks "Discard this draft?" when [unsaved], then leaves the flow's screen.
+/// Asks "Discard this draft?". True when the answer is Discard.
+Future<bool> confirmDiscard(BuildContext context) async {
+  final discard = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      key: const Key('flow-discard-dialog'),
+      title: const Text('Discard this draft?'),
+      content: const Text("What you've filled in here isn't saved."),
+      actions: [
+        TextButton(
+          key: const Key('flow-keep-editing'),
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Keep editing'),
+        ),
+        FilledButton(
+          key: const Key('flow-discard'),
+          // The theme makes buttons full width; in a dialog's row it must size to its text.
+          style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Discard'),
+        ),
+      ],
+    ),
+  );
+  return discard ?? false;
+}
+
+/// Asks [confirmDiscard] when [unsaved], then leaves the flow's screen.
 /// Returns whether it left.
 Future<bool> leaveStepFlow(BuildContext context, {required bool unsaved}) async {
-  if (unsaved) {
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const Key('flow-discard-dialog'),
-        title: const Text('Discard this draft?'),
-        content: const Text("What you've filled in here isn't saved."),
-        actions: [
-          TextButton(
-            key: const Key('flow-keep-editing'),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Keep editing'),
-          ),
-          FilledButton(
-            key: const Key('flow-discard'),
-            // The theme makes buttons full width; in a dialog's row it must size to its text.
-            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Discard'),
-          ),
-        ],
-      ),
-    );
-    if (discard != true) return false;
-  }
+  if (unsaved && !await confirmDiscard(context)) return false;
   if (!context.mounted) return false;
   Navigator.of(context).pop();
   return true;

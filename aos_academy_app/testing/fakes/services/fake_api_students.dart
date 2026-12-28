@@ -17,6 +17,28 @@ mixin _FakeStudents on _FakeApiBase {
   /// The passwords handed out by Add and send login and Approve, by student id.
   final Map<int, String> studentPasswords = {};
 
+  /// What the chosen Excel file holds (#199): the good rows, and the rows the
+  /// server leaves out. A test sets them; the fake reads no file.
+  List<({int row, String name, int level})> importRows = [
+    (row: 2, name: 'Divya', level: 2),
+    (row: 3, name: 'Hari', level: 1),
+  ];
+  List<({int row, String name, List<String> reasons})> importToFix = [];
+  List<({int row, String name, String reason})> importSkipped = [];
+
+  /// Why the good rows can't be added, as the check says it; null when they can.
+  ({String code, String message, List<String> offers})? importRefusal;
+
+  /// The sizes in bytes of the files sent, checks and imports alike.
+  final List<int> importFiles = [];
+
+  /// The ids in each Approve several call (#200), in order.
+  final List<List<int>> approveCalls = [];
+
+  /// Students whose login email fails, and students the server won't approve.
+  final Set<int> loginEmailFails = {};
+  final Map<int, ({String code, String message, List<String> offers})> approveRefusals = {};
+
   FakeStudent? _ownStudent(FakeAcademy a, int id) =>
       students.where((s) => s.academyId == a.id && s.student.id == id).firstOrNull;
 
@@ -84,6 +106,41 @@ mixin _FakeStudents on _FakeApiBase {
       return _jsonOk({'changed': changed, 'toLevel': toLevel, 'toLevelName': levelNameOf(toLevel)});
     }
 
+    if (method == 'POST' && path == '/students/import/check') {
+      importFiles.add(base64Decode(body['file'] as String).length);
+      return _jsonOk({
+        ...WireFixtures.importLeftOut(toFix: importToFix, skipped: importSkipped),
+        'ready': [
+          for (final r in importRows) {'row': r.row, 'name': r.name, 'levelName': levelNameOf(r.level)},
+        ],
+        'places': {'used': a.studentsUsed, 'limit': a.studentLimit, 'free': a.studentLimit - a.studentsUsed},
+        'refusal': switch (importRefusal) {
+          final r? => {'code': r.code, 'message': r.message, 'offers': r.offers},
+          null => null,
+        },
+      });
+    }
+
+    if (method == 'POST' && path == '/students/import') {
+      importFiles.add(base64Decode(body['file'] as String).length);
+      final added = <Student>[];
+      for (final r in importRows) {
+        final student = fakeStudent(100 + students.length, r.name, r.level, waiting: true);
+        students.add(FakeStudent(a.id, student));
+        added.add(student);
+      }
+      return _jsonOk({
+        ...WireFixtures.importLeftOut(toFix: importToFix, skipped: importSkipped),
+        'added': [for (final s in added) WireFixtures.student(s)],
+      }, 201);
+    }
+
+    if (method == 'POST' && path == '/students/approve') {
+      final ids = (body['studentIds'] as List).cast<num>().map((n) => n.toInt()).toList();
+      approveCalls.add(ids);
+      return _jsonOk({'results': [for (final id in ids) _approveOneOfSeveral(a, id)]});
+    }
+
     if (_approvePath.firstMatch(path) case final m? when method == 'POST') {
       return _approve(a, int.parse(m.group(1)!));
     }
@@ -140,6 +197,25 @@ mixin _FakeStudents on _FakeApiBase {
     }
 
     return null;
+  }
+
+  Map<String, dynamic> _approveOneOfSeveral(FakeAcademy a, int id) {
+    final row = _ownStudent(a, id);
+    if (row == null) return WireFixtures.notApproved(id, null, code: ApiErrorCodes.notFound, message: 'No such student.');
+    if (approveRefusals[id] case final r?) {
+      return WireFixtures.notApproved(id, row.student.name, code: r.code, message: r.message, offers: r.offers);
+    }
+    if (!row.student.waitingApproval) {
+      final name = row.student.name;
+      return WireFixtures.notApproved(id, name, code: 'ALREADY_APPROVED', message: '$name is already approved.');
+    }
+    row.student = fakeStudent(id, row.student.name, row.student.level);
+    return WireFixtures.approvedOneOfSeveral(
+      row.student,
+      username: 'AB${10000 + id}',
+      email: row.email,
+      emailFails: loginEmailFails.contains(id),
+    );
   }
 
   http.Response _approve(FakeAcademy a, int id) {

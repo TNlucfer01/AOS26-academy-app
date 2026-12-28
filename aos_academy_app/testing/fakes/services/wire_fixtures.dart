@@ -188,6 +188,48 @@ abstract final class WireFixtures {
         if (username != null && password != null) 'login': studentLogin(username, password),
       };
 
+  /// The rows an import leaves out (#199), in a check and in its result.
+  static Map<String, dynamic> importLeftOut({
+    required List<({int row, String name, List<String> reasons})> toFix,
+    required List<({int row, String name, String reason})> skipped,
+  }) => {
+        'toFix': [for (final r in toFix) {'row': r.row, 'name': r.name, 'reasons': r.reasons}],
+        'skipped': [for (final r in skipped) {'row': r.row, 'name': r.name, 'reason': r.reason}],
+      };
+
+  /// One student of Approve several (#200). It sends no password.
+  static Map<String, dynamic> approvedOneOfSeveral(
+    Student s, {
+    required String username,
+    required String email,
+    bool emailFails = false,
+  }) => {
+        'id': s.id,
+        'ok': true,
+        'student': student(s),
+        'username': username,
+        'sent': [
+          if (emailFails)
+            {
+              'channel': 'email',
+              'to': email,
+              'status': 'failed',
+              'error': 'no email provider set up yet',
+              'words': 'Not sent to $email.',
+            }
+          else
+            {'channel': 'email', 'to': email, 'status': 'sent', 'error': null, 'words': 'Email sent to $email.'},
+        ],
+      };
+
+  static Map<String, dynamic> notApproved(
+    int id,
+    String? name, {
+    required String code,
+    required String message,
+    List<String> offers = const [],
+  }) => {'id': id, 'ok': false, 'name': name, 'code': code, 'message': message, 'offers': offers};
+
   /// A lifecycle decision as the server sends it: { ok } or { ok: false, code, reason }.
   static Map<String, dynamic> decision(String? refusal, {String code = 'REFUSED'}) =>
       refusal == null ? {'ok': true} : {'ok': false, 'code': code, 'reason': refusal};

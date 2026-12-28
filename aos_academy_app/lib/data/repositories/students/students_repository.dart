@@ -2,8 +2,11 @@
 // (Students, Home) listen and reload when a student is added or changed.
 // The server narrows every list to the logged-in academy (#2).
 
+import 'dart:typed_data';
+
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
+import '../../../domain/models/student_import.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
@@ -33,6 +36,26 @@ class StudentsRepository extends AcademyRepository {
   /// Approve a waiting student (#9): makes and sends the login.
   Future<Result<SavedStudent>> approveStudent(int id) =>
       changing({Fact.students, Fact.plan, Fact.messages}, _api.approveStudent(id));
+
+  /// The Excel template to fill in for an import (#199).
+  Uri get importTemplateUrl => _api.importTemplateUrl;
+
+  /// What an Excel file would add (#199). Saves nothing.
+  Future<Result<ImportCheck>> checkImport(Uint8List file) => _api.checkStudentImport(file);
+
+  /// Adds the file's good rows (#199), Waiting approval.
+  Future<Result<ImportResult>> importStudents(Uint8List file) =>
+      changing({Fact.students, Fact.plan}, _api.importStudents(file));
+
+  /// How many [approveStudents] takes in one call: the server makes each
+  /// password slowly, so more would time out.
+  static const approveAtOnce = 5;
+
+  /// Approves a few waiting students (#200). Whoever sends one call after
+  /// another says [approvedMany] at the end, so the lists reload once.
+  Future<Result<List<ApprovedStudent>>> approveStudents(List<int> ids) => _api.approveStudents(ids);
+
+  void approvedMany() => changes.tell(const {Fact.students, Fact.plan, Fact.messages});
 
   /// Edit the details (#11). The level is changed only with a reason (#12).
   Future<Result<StudentDetail>> updateStudent(int id, NewStudent details) =>
