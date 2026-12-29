@@ -8,6 +8,7 @@ import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_import.dart';
 import '../../../domain/models/student_page.dart';
+import '../../../domain/models/student_sums.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/api_exception.dart';
@@ -56,6 +57,9 @@ class StudentsRepository extends AcademyRepository {
   Future<Result<List<ApprovedStudent>>> approveStudents(List<int> ids) => _api.approveStudents(ids);
 
   void approvedMany() => changes.tell(const {Fact.students, Fact.plan, Fact.messages});
+
+  /// Accuracy for each type of sum over the latest tests (AD-37).
+  Future<Result<StudentSums>> getStudentSums(int id) => _api.getStudentSums(id);
 
   /// Edit the details (#11). The level is changed only with a reason (#12).
   Future<Result<StudentDetail>> updateStudent(int id, NewStudent details) =>

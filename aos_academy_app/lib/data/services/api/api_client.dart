@@ -14,8 +14,10 @@ import '../../../domain/models/academy.dart';
 import '../../../domain/models/academy_profile.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../domain/models/attempt_review.dart';
+import '../../../domain/models/exam_day.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
+import '../../../domain/models/home_today.dart';
 import '../../../domain/models/payment.dart';
 import '../../../domain/models/plan.dart';
 import '../../../domain/models/promote.dart';
@@ -23,6 +25,7 @@ import '../../../domain/models/competition.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_import.dart';
 import '../../../domain/models/student_page.dart';
+import '../../../domain/models/student_sums.dart';
 import '../../../utils/result.dart';
 import 'api_exception.dart';
 import 'api_session.dart';
@@ -114,6 +117,9 @@ class ApiClient {
   /// GET /api/academy/home/activity (#7).
   Future<Result<HomeActivity>> getHomeActivity() => _get('/home/activity', HomeActivity.fromJson);
 
+  /// GET /api/academy/home/today (AD-35).
+  Future<Result<HomeToday>> getHomeToday() => _get('/home/today', HomeToday.fromJson);
+
   /// GET /api/academy/students with search, level and status (#8).
   Future<Result<StudentList>> getStudents(StudentFilter filter) =>
       _get('/students', StudentList.fromJson, query: filter.toQuery());
@@ -145,6 +151,9 @@ class ApiClient {
 
   /// GET /api/academy/students/:id (#10).
   Future<Result<StudentPage>> getStudent(int id) => _get('/students/$id', StudentPage.fromJson);
+
+  /// GET /api/academy/students/:id/sums (AD-37): accuracy for each type of sum.
+  Future<Result<StudentSums>> getStudentSums(int id) => _get('/students/$id/sums', StudentSums.fromJson);
 
   /// PUT /api/academy/students/:id (#11). The level is kept by the server.
   Future<Result<StudentDetail>> updateStudent(int id, NewStudent details) => _send(
@@ -271,6 +280,10 @@ class ApiClient {
   /// GET /api/academy/competitions/:id/registrations (#13): this academy's only.
   Future<Result<CompetitionEntries>> getCompetitionEntries(int competitionId) =>
       _get('/competitions/$competitionId/registrations', CompetitionEntries.fromJson);
+
+  /// GET /api/academy/competitions/:id/exam-day (AD-36): while the exam is on.
+  Future<Result<ExamDay>> getExamDay(int competitionId) =>
+      _get('/competitions/$competitionId/exam-day', ExamDay.fromJson);
 
   /// GET /api/academy/competitions/:id/results: this academy's released results.
   Future<Result<CompetitionResults>> getCompetitionResults(int competitionId) =>

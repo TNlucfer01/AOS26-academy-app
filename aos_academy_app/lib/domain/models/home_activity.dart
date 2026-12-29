@@ -106,8 +106,6 @@ class HomeActivity {
   final List<TopStudent> topStudents;
   final List<RecentAssessment> recentAssessments;
 
-  bool get needsYou => waitingApproval.isNotEmpty || unpaidEntries.isNotEmpty;
-
   factory HomeActivity.fromJson(Map<String, dynamic> json) {
     final a = json['activity'] as Map<String, dynamic>;
     final needs = a['needsYou'] as Map<String, dynamic>? ?? const {};

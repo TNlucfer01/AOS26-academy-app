@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/home_activity.dart';
+import '../../../domain/models/home_today.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
@@ -111,21 +112,57 @@ final _quick = FilledButton.styleFrom(
 );
 
 /// Needs you (A-05, redesign #130): one orange box at the top of Home,
-/// "2 things need you", with the one action for each thing beside it.
+/// "2 things need you", with the one action for each thing beside it. What
+/// happens today comes first: exams, then tests that end (AD-35).
 class HomeNeedsYou extends StatelessWidget {
-  const HomeNeedsYou({super.key, required this.activity, required this.onOpenTab, this.onOpenWaiting});
+  const HomeNeedsYou({
+    super.key,
+    required this.activity,
+    required this.onOpenTab,
+    this.today = const HomeToday(),
+    this.onOpenWaiting,
+    this.onRemind,
+  });
 
   final HomeActivity activity;
+  final HomeToday today;
+
+  /// Reminds the parents about a test that ends today; null while one is being sent.
+  final ValueChanged<ClosingTest>? onRemind;
   final ValueChanged<int> onOpenTab;
   final VoidCallback? onOpenWaiting;
 
   @override
   Widget build(BuildContext context) {
-    if (!activity.needsYou) return const SizedBox.shrink();
-    final count = activity.waitingApproval.length + activity.unpaidEntries.length;
     final c = Callout.colours(CalloutTone.warning);
     final openWaiting = onOpenWaiting ?? () => onOpenTab(HomeTargets.students);
     final rows = <Widget>[
+      for (final e in today.examsToday)
+        _NeedsRow(
+          key: Key('needs-exam-${e.competitionId}'),
+          title: '${e.name} is today',
+          subtitle: [for (final s in e.slots) '${plural(s.students, 'student')} at ${s.label}'].join(', '),
+          onTap: () => Navigator.of(context).pushNamed(Routes.competition(e.competitionId)),
+          action: OutlinedButton(
+            key: Key('needs-exam-see-${e.competitionId}'),
+            style: _compactOutlined,
+            onPressed: () => Navigator.of(context).pushNamed(Routes.competition(e.competitionId)),
+            child: const Text('See'),
+          ),
+        ),
+      for (final t in today.closingToday)
+        _NeedsRow(
+          key: Key('needs-closing-${t.assessmentId}'),
+          title: '${t.name} ends at ${formatShortTime(t.endsAt)}',
+          subtitle: "${plural(t.notTaken, 'student')} ${t.notTaken == 1 ? "hasn't" : "haven't"} taken it",
+          onTap: () => Navigator.of(context).pushNamed(Routes.assessment(t.assessmentId)),
+          action: FilledButton(
+            key: Key('needs-remind-${t.assessmentId}'),
+            style: _compact,
+            onPressed: onRemind == null ? null : () => onRemind!(t),
+            child: const Text('Remind'),
+          ),
+        ),
       for (final s in activity.waitingApproval)
         _NeedsRow(
           key: Key('needs-student-${s.id}'),
@@ -154,6 +191,8 @@ class HomeNeedsYou extends StatelessWidget {
           ),
         ),
     ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final count = rows.length;
     return Container(
       key: const Key('home-needs-you'),
       padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space1),

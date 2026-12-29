@@ -6,6 +6,7 @@ mixin _FakeStudents on _FakeApiBase {
   static final _studentPath = RegExp(r'^/students/(\d+)$');
   static final _approvePath = RegExp(r'^/students/(\d+)/approve$');
   static final _loginPath = RegExp(r'^/students/(\d+)/login$');
+  static final _sumsPath = RegExp(r'^/students/(\d+)/sums$');
   static final _archivePath = RegExp(r'^/students/(\d+)/(archive|unarchive)$');
 
   /// The filters the Students list asked with, in order.
@@ -152,6 +153,12 @@ mixin _FakeStudents on _FakeApiBase {
       final password = 'again${id}pass';
       studentPasswords[id] = password;
       return _jsonOk({'login': WireFixtures.studentLogin('AB${10000 + id}', password, email: row.email)});
+    }
+
+    if (_sumsPath.firstMatch(path) case final m? when method == 'GET') {
+      final row = _ownStudent(a, int.parse(m.group(1)!));
+      if (row == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
+      return _jsonOk({'sums': WireFixtures.studentSums(row.sums)});
     }
 
     if (_archivePath.firstMatch(path) case final m? when method == 'POST') {

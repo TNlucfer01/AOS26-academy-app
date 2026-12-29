@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
+import '../../../domain/models/home_today.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../academy_changes.dart';
@@ -28,6 +29,7 @@ class HomeRepository extends AcademyRepository {
 
   HomeSummary? _summary;
   HomeActivity? _activity;
+  HomeToday? _today;
   Uint8List? _logo;
   bool _logoLoaded = false;
 
@@ -37,14 +39,17 @@ class HomeRepository extends AcademyRepository {
   /// The last activity from the server, or null before the first load.
   HomeActivity? get activity => _activity;
 
+  /// What needs a look today (AD-35), or null before the first load.
+  HomeToday? get today => _today;
+
   /// The academy's logo for the Home header, or null when none is set or it
   /// hasn't loaded yet. Loaded once per login.
   Uint8List? get logo => _logo;
 
-  /// Asks the server again for both summary and activity.
+  /// Asks the server again for the summary, the activity and today.
   Future<Result<HomeSummary>> refresh() async {
     if (!_logoLoaded) _loadLogo();
-    final results = await (_api.getHome(), _api.getHomeActivity()).wait;
+    final results = await (_api.getHome(), _api.getHomeActivity(), _api.getHomeToday()).wait;
     var changed = false;
     if (results.$1 case Ok(:final value)) {
       _summary = value;
@@ -52,6 +57,10 @@ class HomeRepository extends AcademyRepository {
     }
     if (results.$2 case Ok(:final value)) {
       _activity = value;
+      changed = true;
+    }
+    if (results.$3 case Ok(:final value)) {
+      _today = value;
       changed = true;
     }
     if (changed) notifyListeners();
@@ -117,9 +126,10 @@ class HomeRepository extends AcademyRepository {
   void _onAuthChanged() {
     if (_auth.status == AuthStatus.loggedIn) return;
     _logoLoaded = false;
-    if (_summary != null || _activity != null || _logo != null) {
+    if (_summary != null || _activity != null || _today != null || _logo != null) {
       _summary = null;
       _activity = null;
+      _today = null;
       _logo = null;
       notifyListeners();
     }

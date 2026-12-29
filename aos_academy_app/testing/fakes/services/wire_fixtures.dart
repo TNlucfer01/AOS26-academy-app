@@ -7,10 +7,13 @@
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/domain/models/attempt_review.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
+import 'package:aos_academy_app/domain/models/exam_day.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
+import 'package:aos_academy_app/domain/models/home_today.dart';
 import 'package:aos_academy_app/domain/models/level.dart';
 import 'package:aos_academy_app/domain/models/payment.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
+import 'package:aos_academy_app/domain/models/student_sums.dart';
 
 import '../../models/fake_academy.dart';
 import '../../models/fake_assessments.dart';
@@ -47,6 +50,64 @@ abstract final class WireFixtures {
         'expiredMessage': a.standing == 'expired'
             ? 'Your plan ended on 31 Jan 2027. Renew to add students and send tests again.'
             : null,
+      };
+
+  static Map<String, dynamic> homeToday(HomeToday today) => {
+        'studentsToCheck': {
+          'total': today.studentsToCheckTotal,
+          'students': [
+            for (final s in today.studentsToCheck)
+              {'id': s.id, 'name': s.name, 'level': s.level, 'levelName': s.levelName, 'reasonWords': s.reasonWords},
+          ],
+        },
+        'closingToday': [
+          for (final t in today.closingToday)
+            {
+              'assessmentId': t.assessmentId,
+              'name': t.name,
+              'endsAt': t.endsAt.toUtc().toIso8601String(),
+              'notTaken': t.notTaken,
+            },
+        ],
+        'examsToday': [
+          for (final e in today.examsToday)
+            {
+              'competitionId': e.competitionId,
+              'name': e.name,
+              'slots': [
+                for (final s in e.slots) {'slotLabel': s.label, 'students': s.students},
+              ],
+            },
+        ],
+      };
+
+  static Map<String, dynamic> studentSums(StudentSums sums) => {
+        'tests': sums.tests,
+        'types': [
+          for (final t in sums.types)
+            {'typeWords': t.typeWords, 'right': t.right, 'total': t.total, 'percent': t.percent},
+        ],
+      };
+
+  static Map<String, dynamic> examDay(ExamDay day) => {
+        'live': true,
+        'slots': [
+          for (final s in day.slots)
+            {
+              'slotLabel': s.label,
+              'open': s.open,
+              'students': [
+                for (final p in s.students)
+                  {
+                    'studentId': p.studentId,
+                    'name': p.name,
+                    'status': p.status.wire,
+                    'statusWords': p.statusWords,
+                    'parentPhone': p.parentPhone,
+                  },
+              ],
+            },
+        ],
       };
 
   static Map<String, dynamic> homeActivity(HomeActivity activity) => {

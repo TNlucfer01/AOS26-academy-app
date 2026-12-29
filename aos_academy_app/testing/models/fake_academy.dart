@@ -2,6 +2,7 @@
 
 import 'package:aos_academy_app/domain/models/academy.dart';
 import 'package:aos_academy_app/domain/models/home_activity.dart';
+import 'package:aos_academy_app/domain/models/home_today.dart';
 
 class FakeAcademy {
   FakeAcademy({
@@ -50,6 +51,9 @@ class FakeAcademy {
 
   // Home activity (#7)
   HomeActivity activity = const HomeActivity();
+
+  // What needs a look today (AD-35)
+  HomeToday today = const HomeToday();
 
   final int id;
   final String name;

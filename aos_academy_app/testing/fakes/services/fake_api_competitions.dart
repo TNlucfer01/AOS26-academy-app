@@ -9,6 +9,10 @@ mixin _FakeCompetitions on _FakeApiBase {
   /// The server answers Pay with Razorpay's checkout, not a link.
   bool inAppCheckout = false;
 
+  /// The exam day list (AD-36) by competition; a test sets it.
+  final Map<int, ExamDay> examDays = {};
+
+  static final _examDayPath = RegExp(r'^/competitions/(\d+)/exam-day$');
   static final _entriesPath = RegExp(r'^/competitions/(\d+)/registrations$');
   static final _resultsPath = RegExp(r'^/competitions/(\d+)/results$');
   static final _entryPath = RegExp(r'^/competitions/(\d+)/registrations/(\d+)$');
@@ -83,6 +87,11 @@ mixin _FakeCompetitions on _FakeApiBase {
       return _jsonOk({
         'competitions': [for (final c in [...open, ...later]) _competitionJson(c, a.id)],
       });
+    }
+
+    if (_examDayPath.firstMatch(path) case final m? when method == 'GET') {
+      final day = examDays[int.parse(m.group(1)!)] ?? const ExamDay(slots: []);
+      return _jsonOk({'examDay': WireFixtures.examDay(day)});
     }
 
     if (_resultsPath.firstMatch(path) case final m? when method == 'GET') {

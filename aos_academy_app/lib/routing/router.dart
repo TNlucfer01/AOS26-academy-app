@@ -83,7 +83,11 @@ final List<_RouteEntry> _routes = [
   _idRoute<void>(
     Routes.competitionIdIn,
     (context, id) => OwnedViewModel(
-      create: (c) => CompetitionViewModel(competitionsRepository: c.read<CompetitionsRepository>(), competitionId: id),
+      create: (c) => CompetitionViewModel(
+        competitionsRepository: c.read<CompetitionsRepository>(),
+        competitionId: id,
+        links: c.read<ExternalLinkService>(),
+      ),
       builder: (vm) => CompetitionScreen(viewModel: vm),
     ),
   ),

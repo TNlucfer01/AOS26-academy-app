@@ -29,6 +29,7 @@ import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
 import '../view_models/student_page_viewmodel.dart';
 import 'growth_graph.dart';
+import 'strong_weak_sums.dart';
 
 class StudentPageScreen extends StatelessWidget {
   const StudentPageScreen({super.key, required this.viewModel});
@@ -625,6 +626,10 @@ class _SectionsState extends State<_Sections> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (page.results.isNotEmpty) AppCard(child: GrowthGraph(results: page.results)),
+            if (widget.viewModel.sums case final sums?) ...[
+              const SizedBox(height: AppSizes.space3),
+              StrongWeakSums(sums: sums),
+            ],
             if (page.levelHistory.isNotEmpty) ...[
               const SectionTitle('Level history'),
               _LevelHistoryList(levelHistory: page.levelHistory),
