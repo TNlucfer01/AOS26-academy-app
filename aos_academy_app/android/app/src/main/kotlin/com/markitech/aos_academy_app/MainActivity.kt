@@ -8,6 +8,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private val savedFiles = SavedFiles(this)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Android starts a closed app again with the old intent. If an alert opened it
         // the first time, Firebase would report that alert as pressed once more.
@@ -28,5 +30,14 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        // Called by lib/data/services/file_save_service.dart.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "aos26/files")
+            .setMethodCallHandler(savedFiles::onCall)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!savedFiles.onPlaceChosen(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 }

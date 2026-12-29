@@ -268,7 +268,9 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
       final own = planPayments.any((p) => p.id == id && p.academyId == a.id) || payments[id]?.academyId == a.id;
       if (!own) return _jsonError(404, ApiErrorCodes.notFound, 'No such payment.');
       final receiptNo = 'MT-R-${m.group(1)!.padLeft(6, '0')}';
-      return _jsonOk({'receiptNo': receiptNo, 'path': '/api/public/receipts/$receiptNo.pdf?pass=fake'});
+      final file = '/api/public/receipts/$receiptNo.pdf';
+      hostedFiles[file] = utf8.encode('%PDF-1.3 $receiptNo'); // the download needs no login
+      return _jsonOk({'receiptNo': receiptNo, 'path': '$file?pass=fake'});
     }
     if (method == 'GET' && path == '/plan/renew') {
       final left = a.creditsLeft;

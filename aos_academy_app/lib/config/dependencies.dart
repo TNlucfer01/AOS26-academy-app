@@ -20,6 +20,7 @@ import '../data/repositories/students/students_repository.dart';
 import '../data/services/api/api_client.dart';
 import '../data/services/external_link_service.dart';
 import '../data/services/file_picker_service.dart';
+import '../data/services/file_save_service.dart';
 import '../data/services/phone_alert_service.dart';
 import '../data/services/token_storage_service.dart';
 
@@ -30,6 +31,7 @@ List<SingleChildWidget> remoteServices({required String apiBaseUrl}) => [
       Provider<ExternalLinkService>(create: (_) => UrlLauncherLinkService()),
       Provider<PhoneAlertService>(create: (_) => FirebasePhoneAlertService()),
       Provider<FilePickerService>(create: (_) => SystemFilePickerService()),
+      Provider<FileSaveService>(create: (_) => AndroidFileSaveService()),
     ];
 
 /// Repositories, built from whichever services are provided above them.
@@ -59,6 +61,7 @@ List<SingleChildWidget> repositories() => [
         create: (context) => PaymentsRepository(
           apiClient: context.read<ApiClient>(),
           links: context.read<ExternalLinkService>(),
+          files: context.read<FileSaveService>(),
           changes: context.read<AcademyChanges>(),
         ),
       ),

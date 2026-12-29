@@ -120,7 +120,7 @@ class PaymentScreen extends StatelessWidget {
                   Text(formatRupees(payment.amountPaise), textAlign: TextAlign.center, style: AppText.secondary),
                   const SizedBox(height: AppSizes.space6),
                   if (payment.paid) ...[
-                    ReceiptButton(download: viewModel.downloadReceipt, paymentId: payment.id),
+                    ReceiptButton(receipt: viewModel.receipt, paymentId: payment.id),
                     const SizedBox(height: AppSizes.space2),
                   ],
                   FilledButton(
