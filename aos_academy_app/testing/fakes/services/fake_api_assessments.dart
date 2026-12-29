@@ -104,7 +104,7 @@ mixin _FakeAssessments on _FakeApiBase {
         'assessments': [for (final x in mine) _assessmentJson(x)],
         if (sendAssessmentCounts)
           'statusChoices': [
-            for (final (value, words) in [('sent', 'Running'), ('draft', 'Drafts'), ('closed', 'Closed')])
+            for (final (value, words) in [('sent', 'Running'), ('draft', 'Drafts'), ('closed', 'Ended')])
               {'value': value, 'words': words, 'count': mine.where((x) => x.status.wire == value).length},
           ],
       });

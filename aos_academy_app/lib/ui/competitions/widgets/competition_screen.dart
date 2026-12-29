@@ -64,7 +64,7 @@ class CompetitionScreen extends StatelessWidget {
                           key: const Key('competition-pay'),
                           onPressed: () => _pay(context, viewModel, entries.competition),
                           icon: const Icon(Icons.payments_outlined),
-                          label: Text('Pay for unpaid entries (${viewModel.unpaid.length})'),
+                          label: Text('Pay for unpaid students (${viewModel.unpaid.length})'),
                         ),
                       ],
                       if (entries.unpaidNote != null) ...[
@@ -86,7 +86,7 @@ class CompetitionScreen extends StatelessWidget {
                               key: const Key('competition-bulk-move'),
                               onPressed: () => viewModel.startMoveMode(),
                               icon: const Icon(Icons.swap_horiz, size: 18),
-                              label: const Text('Move slots'),
+                              label: const Text('Change exam times'),
                             ),
                         ],
                       ),
@@ -105,7 +105,7 @@ class CompetitionScreen extends StatelessWidget {
                         SearchBox(
                           fieldKey: const Key('competition-entries-search'),
                           clearKey: const Key('competition-entries-search-clear'),
-                          hintText: 'Search name or roll no',
+                          hintText: 'Search name or roll number',
                           value: viewModel.searchQuery,
                           padding: const EdgeInsets.only(bottom: AppSizes.space2),
                           onChanged: viewModel.search,
@@ -161,7 +161,7 @@ class _Details extends StatelessWidget {
           // One line, as in the design: "Slots 9:00 to 12:00 · 60 min paper".
           const SizedBox(height: AppSizes.space2),
           Text(
-            [if (slots != null) 'Slots $slots', '${c.timeLimitMinutes} min paper'].join(' · '),
+            [if (slots != null) 'Exam times $slots', '${c.timeLimitMinutes} min exam'].join(' · '),
             key: const Key('competition-slots'),
             style: AppText.secondary,
           ),
@@ -224,14 +224,14 @@ class _EntryRow extends StatelessWidget {
                         PopupMenuItem(
                           value: _EntryAction.move,
                           key: Key('entry-move-${r.id}'),
-                          child: const Text('Move slot'),
+                          child: const Text('Change exam time'),
                         ),
                       // Paid entries can't be withdrawn.
                       if (r.canWithdraw(competition))
                         PopupMenuItem(
                           value: _EntryAction.withdraw,
                           key: Key('entry-withdraw-${r.id}'),
-                          child: const Text('Withdraw'),
+                          child: const Text('Remove from competition'),
                         ),
                     ],
                   ),
@@ -277,7 +277,7 @@ class _BulkMoveBar extends StatelessWidget {
             key: const Key('competition-move-apply'),
             style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
             onPressed: count == 0 ? null : () => _moveSelectedSlots(context, viewModel, competition),
-            child: const Text('Move to slot'),
+            child: const Text('Change time'),
           ),
         ],
       ),
@@ -328,7 +328,7 @@ Future<void> _moveSelectedSlots(
   final hour = await _pickSlot(
     context,
     sheetKey: const Key('bulk-move-slot-dialog'),
-    title: 'Move ${ids.length} ${ids.length == 1 ? 'student' : 'students'} to',
+    title: 'New exam time for ${ids.length} ${ids.length == 1 ? 'student' : 'students'}',
     slots: competition.slots,
     keyPrefix: 'bulk-move-to',
   );
@@ -338,8 +338,8 @@ Future<void> _moveSelectedSlots(
     viewModel.moveSlots,
     (registrationIds: ids, slot: hour),
     success: (moved) => moved == 0
-        ? 'Selected students are already in that slot.'
-        : '$moved ${moved == 1 ? 'student' : 'students'} moved.',
+        ? 'These students already have that exam time.'
+        : 'Exam time changed for $moved ${moved == 1 ? 'student' : 'students'}.',
   );
 }
 
@@ -352,7 +352,7 @@ Future<void> _moveSlot(
   final hour = await _pickSlot(
     context,
     sheetKey: const Key('move-slot-dialog'),
-    title: 'Move ${r.studentName} to',
+    title: 'New exam time for ${r.studentName}',
     slots: [for (final s in competition.slots) if (s.hour != r.slot) s],
     keyPrefix: 'move-to',
   );
@@ -361,7 +361,7 @@ Future<void> _moveSlot(
     context,
     viewModel.moveSlot,
     (registrationId: r.id, slot: hour),
-    success: (_) => '${r.studentName} moved.',
+    success: (_) => 'Exam time changed for ${r.studentName}.',
   );
 }
 
@@ -369,14 +369,14 @@ Future<void> _withdraw(BuildContext context, CompetitionViewModel viewModel, Reg
   final sure = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('Withdraw ${r.studentName}?'),
+      title: Text('Remove ${r.studentName} from this competition?'),
       content: const Text('Their seat is given back.'),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
         FilledButton(
           key: const Key('withdraw-confirm'),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Withdraw'),
+          child: const Text('Remove'),
         ),
       ],
     ),
@@ -386,7 +386,7 @@ Future<void> _withdraw(BuildContext context, CompetitionViewModel viewModel, Reg
     context,
     viewModel.withdraw,
     r.id,
-    success: (_) => '${r.studentName} withdrawn.',
+    success: (_) => '${r.studentName} is removed from the competition.',
   );
 }
 
@@ -430,7 +430,7 @@ class _PaySheetState extends State<_PaySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Pay for entries', style: AppText.heading),
+            const Text('Pay for students', style: AppText.heading),
             // The names scroll, so Pay stays in reach however many there are.
             Flexible(
               child: ListView(

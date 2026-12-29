@@ -45,7 +45,7 @@ abstract final class WireFixtures {
         'planEndsAt': a.planEndsAt.toUtc().toIso8601String(),
         'planWarning': a.standing == 'expired' ? null : a.planWarning,
         'expiredMessage': a.standing == 'expired'
-            ? 'Your plan ended on 31 Jan 2027. Renew to add students and send assessments again.'
+            ? 'Your plan ended on 31 Jan 2027. Renew to add students and send tests again.'
             : null,
       };
 
@@ -618,7 +618,7 @@ abstract final class WireFixtures {
   }
 
   /// The server's words for each question type (backend words.js QUESTION_TYPE_WORDS).
-  static const _typeWords = {'add_sub': 'Add/sub', 'multiply': 'Multiply', 'divide': 'Divide'};
+  static const _typeWords = {'add_sub': 'Add / subtract', 'multiply': 'Multiply', 'divide': 'Divide'};
 
   /// GET /attempts/:id (#82, AD-22): the backend's attemptReview shape.
   /// outOf is the paper's length and byType lists only the types on the

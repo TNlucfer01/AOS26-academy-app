@@ -56,7 +56,7 @@ class _Choose extends StatelessWidget {
 
   Future<void> _openTemplate(BuildContext context) async {
     final opened = await viewModel.openTemplate();
-    if (!opened && context.mounted) showMessage(context, "The template didn't open. Check your browser and try again.");
+    if (!opened && context.mounted) showMessage(context, "The sample file didn't open. Check your browser and try again.");
   }
 
   @override
@@ -70,7 +70,7 @@ class _Choose extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('1. Fill in the template', style: AppText.heading),
+              const Text('1. Fill in the sample Excel file', style: AppText.heading),
               const SizedBox(height: AppSizes.space2),
               const Text(
                 'Type one student on each row, up to 500. Every box is needed, but WhatsApp may be empty when it is the same as the parent phone.',
@@ -81,7 +81,7 @@ class _Choose extends StatelessWidget {
                 key: const Key('import-template'),
                 onPressed: () => _openTemplate(context),
                 icon: const Icon(Icons.download_outlined),
-                label: const Text('Download the template'),
+                label: const Text('Download the sample Excel file'),
               ),
             ],
           ),

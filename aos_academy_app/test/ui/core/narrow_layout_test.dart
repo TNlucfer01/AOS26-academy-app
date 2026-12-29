@@ -105,7 +105,7 @@ void main() {
     }
 
     testWidgets('the list leaves room under its last row for the floating button', (tester) async {
-      await openAt(tester, 375, tab: 'Assessments');
+      await openAt(tester, 375, tab: 'Tests');
       final screen = find.byType(AssessmentsScreen);
       final list = tester.widget<ListView>(find.descendant(of: screen, matching: find.byType(ListView)));
       final fab = tester.getSize(find.descendant(of: screen, matching: find.byType(FloatingActionButton)));

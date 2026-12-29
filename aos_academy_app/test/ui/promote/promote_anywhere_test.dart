@@ -31,7 +31,7 @@ void main() {
     await tester.tap(find.byKey(const Key('students-promote')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('promote-dialog')), findsOneWidget);
-    expect(find.text('Each family gets a message in the Student app.'), findsOneWidget);
+    expect(find.text('Each student moves up one level, and each family gets a message in the Student app.'), findsOneWidget);
     expect(find.text('Promote 2'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('promote-reason')), 'Term 1 results');

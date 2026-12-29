@@ -37,7 +37,7 @@ class FakeStudent {
       level: s.level,
       levelName: s.levelName,
       status: at == null ? StudentStatus.active : StudentStatus.archived,
-      statusWords: at == null ? 'Active' : 'Archived',
+      statusWords: at == null ? 'Active' : 'Inactive',
       rollNo: s.rollNo,
     );
   }
@@ -56,7 +56,7 @@ class FakeStudent {
 const studentStatusChoices = [
   StatusChoice(value: 'waiting_approval', words: 'Waiting approval'),
   StatusChoice(value: 'active', words: 'Active'),
-  StatusChoice(value: 'archived', words: 'Archived'),
+  StatusChoice(value: 'archived', words: 'Inactive'),
 ];
 
 final levelChoices = [for (final l in allLevels) LevelChoice(value: l, words: levelNameOf(l))];

@@ -35,7 +35,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Assessments'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Tests'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key('assessment-$id')));
     await tester.pumpAndSettle();

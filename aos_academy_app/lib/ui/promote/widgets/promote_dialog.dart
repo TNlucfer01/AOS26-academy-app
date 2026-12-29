@@ -94,7 +94,7 @@ class _PromoteDialogState extends State<PromoteDialog> {
                 const SizedBox(height: AppSizes.space2),
                 if (sameNextLevel)
                   Text(
-                    '${_namesSummary()}. Each family gets a message in the Student app.',
+                    '${_namesSummary()}. Each student moves up one level, and each family gets a message in the Student app.',
                     style: AppText.body.copyWith(color: AppColors.textSecondary, height: 1.45),
                   )
                 else ...[
@@ -108,7 +108,7 @@ class _PromoteDialogState extends State<PromoteDialog> {
                       ),
                     ),
                   const SizedBox(height: AppSizes.space1),
-                  const Text('Each family gets a message in the Student app.', style: AppText.secondary),
+                  const Text('Each student moves up one level, and each family gets a message in the Student app.', style: AppText.secondary),
                 ],
                 const SizedBox(height: AppSizes.space4),
                 // The box carries the name for screen readers.

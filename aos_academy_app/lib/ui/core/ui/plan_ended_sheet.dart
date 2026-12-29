@@ -29,7 +29,7 @@ Future<void> _showPlanEndedSheet(BuildContext context) async {
             const Text('Your plan has ended', style: AppText.heading),
             const SizedBox(height: AppSizes.space2),
             const Text(
-              'Renew to add students and send assessments again.',
+              'Renew to add students and send tests again.',
               style: AppText.secondary,
             ),
             const SizedBox(height: AppSizes.space6),

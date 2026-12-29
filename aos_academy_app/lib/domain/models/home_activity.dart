@@ -83,7 +83,7 @@ class RecentAssessment {
   final int id;
   final String name;
 
-  /// The server's words for the status ("Running", "Closed").
+  /// The server's words for the status ("Running", "Ended").
   final String statusWords;
   final bool running;
   final int assigned;

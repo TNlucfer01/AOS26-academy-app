@@ -166,7 +166,7 @@ class FamilyMessage {
   /// email | whatsapp | in_app (#98)
   final String channel;
 
-  /// The server's words for the channel ("Email", "WhatsApp", "In-app").
+  /// The server's words for the channel ("Email", "WhatsApp", "Student app").
   final String channelWords;
   final String recipient;
 
@@ -204,7 +204,7 @@ class FamilyMessage {
   String get title => about == null || about!.isEmpty ? studentName : '$studentName · $about';
 
   /// Channel · destination · result (#116), e.g. "Email · a@b.com · Sent" or
-  /// "In-app · Seen 19 Dec". The same words as the student page and the login view.
+  /// "Student app · Seen 19 Dec". The same words as the student page and the login view.
   String get deliveryWords => deliveryLine(
         channel: channel,
         channelWords: channelWords,
@@ -237,6 +237,6 @@ class FamilyMessage {
 extension FamilyMessageGroup on List<FamilyMessage> {
   int get sentCount => where((m) => m.sent).length;
 
-  /// Every channel the send used, in the server's words: "Email, In-app".
+  /// Every channel the send used, in the server's words: "Email, Student app".
   String get channelsLabel => {for (final m in this) m.channelWords}.join(', ');
 }

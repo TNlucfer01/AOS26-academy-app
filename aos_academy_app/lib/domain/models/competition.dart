@@ -198,7 +198,7 @@ class CompetitionEntries {
   final Competition competition;
   final List<Registration> registrations;
 
-  /// "Unpaid entries are removed when the first slot opens.", while any are unpaid.
+  /// "Unpaid students are removed when the first exam starts.", while any are unpaid.
   final String? unpaidNote;
 
   /// This academy's unpaid entries, the ones Pay can choose from.

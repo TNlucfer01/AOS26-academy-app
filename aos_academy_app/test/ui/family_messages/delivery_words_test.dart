@@ -36,8 +36,8 @@ void main() {
     });
 
     test('in-app says when it was seen, or that it is not seen yet', () {
-      expect(deliveryLine(channel: 'in_app', seenAt: DateTime.utc(2026, 12, 19, 5)), 'In-app · Seen 19 Dec');
-      expect(deliveryLine(channel: 'in_app'), 'In-app · Not seen yet');
+      expect(deliveryLine(channel: 'in_app', seenAt: DateTime.utc(2026, 12, 19, 5)), 'Student app · Seen 19 Dec');
+      expect(deliveryLine(channel: 'in_app'), 'Student app · Not seen yet');
     });
 
     test('never null and never an empty destination', () {
@@ -125,7 +125,7 @@ void main() {
     String delivery(int id) => tester.widget<Text>(find.byKey(Key('family-message-delivery-$id'))).data!;
     expect(delivery(1), 'Email · asha.p@gmail.com · Sent');
     expect(delivery(2), 'WhatsApp · 98765 43210 · Not sent: number not on WhatsApp');
-    expect(delivery(3), 'In-app · Seen 19 Dec');
+    expect(delivery(3), 'Student app · Seen 19 Dec');
     expect(find.textContaining('null'), findsNothing);
   });
 
@@ -149,6 +149,6 @@ void main() {
     await logInAsSri(tester);
     await tester.tap(find.widgetWithText(NavigationDestination, 'Messages'));
     await tester.pumpAndSettle();
-    expect(find.text('3 families · Email, In-app 1 delivered'), findsOneWidget);
+    expect(find.text('3 families · Email, Student app 1 delivered'), findsOneWidget);
   });
 }

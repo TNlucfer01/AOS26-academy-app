@@ -15,7 +15,7 @@ void main() {
   Future<void> openAssessments(WidgetTester tester) async {
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Assessments'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Tests'));
     await tester.pumpAndSettle();
   }
 
@@ -53,11 +53,11 @@ void main() {
     expect(find.text('Weekly 13'), findsOneWidget);
   });
 
-  testWidgets('chips read Running, Drafts and Closed with the counts the server sends (#137)', (tester) async {
+  testWidgets('chips read Running, Drafts and Ended with the counts the server sends (#137)', (tester) async {
     await openAssessments(tester);
     expect(find.text('Running 1'), findsOneWidget);
     expect(find.text('Drafts 0'), findsOneWidget);
-    expect(find.text('Closed 1'), findsOneWidget);
+    expect(find.text('Ended 1'), findsOneWidget);
   });
 
   testWidgets('a chip filters the list and the counts stay put; tapping it again shows all (#137)', (tester) async {

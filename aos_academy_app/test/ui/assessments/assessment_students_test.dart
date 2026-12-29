@@ -30,7 +30,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Assessments'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Tests'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('assessment-10')));
     await tester.pumpAndSettle();
@@ -45,7 +45,7 @@ void main() {
     await tester.tap(find.byKey(const Key('results-add')));
     await tester.pumpAndSettle();
     expect(find.text('Add to Weekly 13'), findsOneWidget);
-    expect(find.text('$before credits left. Each student holds 1.'), findsOneWidget);
+    expect(find.text('$before credits left. Each student uses 1.'), findsOneWidget);
     // Only students not in it yet, in a level it has a paper for.
     expect(find.byKey(const Key('add-14')), findsOneWidget);
     expect(find.byKey(const Key('add-15')), findsNothing, reason: 'Level 5 has no paper');

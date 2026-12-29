@@ -10,6 +10,7 @@ import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../../utils/text.dart';
 import '../../core/receipt_download.dart';
+import '../../core/credit_words.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
@@ -59,6 +60,11 @@ class PlanScreen extends StatelessWidget {
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
                 _PlanCard(plan: plan),
+                const SizedBox(height: AppSizes.space2),
+                const Text(
+                  'Your package sets how many students and credits you get. Your plan is how long you have it.',
+                  style: AppText.secondary,
+                ),
                 const SizedBox(height: AppSizes.space4),
                 // Renew and Buy add-on side by side, Change package as a link (#134).
                 Row(
@@ -75,7 +81,7 @@ class PlanScreen extends StatelessWidget {
                       child: OutlinedButton(
                         key: const Key('plan-addons'),
                         onPressed: () => Navigator.of(context).pushNamed(Routes.addons),
-                        child: const Text('Buy add-on'),
+                        child: const Text('Buy extras'),
                       ),
                     ),
                   ],
@@ -173,6 +179,7 @@ class _PlanCard extends StatelessWidget {
             used: plan.creditsLeft,
             total: plan.creditsTotal,
           ),
+          const Text(creditMeans, style: AppText.secondary),
           if (warning != null) ...[
             const SizedBox(height: AppSizes.space4),
             WarningBox(

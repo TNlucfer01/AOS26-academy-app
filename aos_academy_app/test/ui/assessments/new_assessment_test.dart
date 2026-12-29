@@ -23,7 +23,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Assessments'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Tests'));
     await tester.pumpAndSettle();
   }
 
@@ -48,7 +48,7 @@ void main() {
     expect(find.byKey(const Key('assessment-9')), findsOneWidget);
     expect(find.byKey(const Key('assessment-30')), findsNothing);
     expect(find.text('Running'), findsOneWidget);
-    expect(find.text('Closed'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
     expect(find.textContaining('1 of 2 took it'), findsOneWidget);
     final running = tester.getTopLeft(find.byKey(const Key('assessment-10'))).dy;
     final closed = tester.getTopLeft(find.byKey(const Key('assessment-9'))).dy;

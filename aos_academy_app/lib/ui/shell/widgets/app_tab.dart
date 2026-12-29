@@ -16,7 +16,7 @@ const studentsTabIndex = 1;
 const appTabs = [
   AppTab('Home', Icons.home_outlined, Icons.home),
   AppTab('Students', Icons.people_outline, Icons.people),
-  AppTab('Assessments', Icons.assignment_outlined, Icons.assignment),
+  AppTab('Tests', Icons.assignment_outlined, Icons.assignment),
   AppTab('Competitions', Icons.emoji_events_outlined, Icons.emoji_events),
   // Messages took Promote's place (#142); Promote opens from Students.
   AppTab('Messages', Icons.forum_outlined, Icons.forum),

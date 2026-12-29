@@ -231,7 +231,7 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
           'creditsLeft': a.creditsLeft,
           'planWarning': expired ? null : a.planWarning,
           'expiredMessage': expired
-              ? 'Your plan ended on 31 Jan 2027. Renew to add students and send assessments again.'
+              ? 'Your plan ended on 31 Jan 2027. Renew to add students and send tests again.'
               : null,
         },
         'creditHistory': [
@@ -385,7 +385,7 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
       final expected = (body['expectedAmountPaise'] as num?)?.toInt() ?? -1;
       addonCalls.add((addonId: addonId, expectedAmountPaise: expected));
       final addon = addons.where((x) => x.id == addonId).firstOrNull;
-      if (addon == null) return _jsonError(400, ApiErrorCodes.required, 'Choose an add-on.', field: 'addonId');
+      if (addon == null) return _jsonError(400, ApiErrorCodes.required, 'Choose one to buy.', field: 'addonId');
       final amount = _withGst(addon.pricePaise);
       final id = _openFakePayment(a, 'Add-on · ${addon.name}', amount);
       addonBuys[id] = (academyId: a.id, addonId: addon.id);

@@ -82,7 +82,7 @@ class _Body extends StatelessWidget {
               padding: EdgeInsets.all(AppSizes.space6),
               child: Center(
                 child: Text(
-                  'None of your students entered this competition.',
+                  'None of your students were registered for this competition.',
                   key: Key('competition-results-empty'),
                   style: AppText.secondary,
                 ),
@@ -96,7 +96,7 @@ class _Body extends StatelessWidget {
             SearchBox(
               fieldKey: const Key('competition-results-search'),
               clearKey: const Key('competition-results-search-clear'),
-              hintText: 'Search name or roll no',
+              hintText: 'Search name or roll number',
               value: viewModel.searchQuery,
               onChanged: viewModel.search,
             ),
@@ -153,7 +153,7 @@ class _Header extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${formatDay(competition.examOpensAt)} · ${competition.timeLimitMinutes} minutes per paper',
+                  '${formatDay(competition.examOpensAt)} · ${competition.timeLimitMinutes} minute exam',
                   style: AppText.secondary,
                 ),
               ),
@@ -206,15 +206,15 @@ class _SummaryRow extends StatelessWidget {
         tiles: [
           StatTile(
             key: const Key('competition-tile-entered'),
-            label: 'Entered',
+            label: 'Registered',
             value: '${summary.totalEntries}',
-            onTap: () => _show(context, 'Entered', rows),
+            onTap: () => _show(context, 'Registered', rows),
           ),
           StatTile(
             key: const Key('competition-tile-sat'),
-            label: 'Sat',
+            label: 'Took exam',
             value: '${summary.satCount}',
-            onTap: () => _show(context, 'Sat', sat),
+            onTap: () => _show(context, 'Took exam', sat),
           ),
           StatTile(
             key: const Key('competition-tile-absent'),

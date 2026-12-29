@@ -186,10 +186,10 @@ void main() {
     );
     expect(find.text('100%'), findsOneWidget);
     expect(find.text('0%'), findsOneWidget);
-    expect(find.text('0m'), findsOneWidget);
+    expect(find.text('0 min'), findsOneWidget);
     expect(find.text('10 Jan'), findsOneWidget);
     expect(find.text('15 Feb'), findsOneWidget);
-    expect(find.text('Accuracy (%)'), findsOneWidget);
+    expect(find.text('Correct answers (%)'), findsOneWidget);
     expect(find.text('Time taken (min)'), findsOneWidget);
   });
 

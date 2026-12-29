@@ -51,7 +51,7 @@ void main() {
     expect(find.text("Ravi S.'s family, in the Student app"), findsOneWidget);
     expect(find.text('Weekly 14: a test for Ravi S.'), findsOneWidget);
     expect(find.text('Hello,\n\nSri Abacus has sent Ravi S. a test: Weekly 14 (10 minutes).'), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const Key('message-detail-delivery'))).data, startsWith('In-app'));
+    expect(tester.widget<Text>(find.byKey(const Key('message-detail-delivery'))).data, startsWith('Student app'));
   });
 
   testWidgets("a login says its text isn't kept, and names the address", (tester) async {

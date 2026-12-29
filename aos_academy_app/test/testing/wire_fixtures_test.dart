@@ -133,7 +133,7 @@ void main() {
     expect(parsedReview.attemptId, 101);
     expect(parsedReview.outOf, 2);
     expect(parsedReview.rankWords, 'Rank 1 in Level 2');
-    expect(parsedReview.byType.map((t) => '${t.typeWords} ${t.right}/${t.total}'), ['Add/sub 1/1', 'Divide 0/1']);
+    expect(parsedReview.byType.map((t) => '${t.typeWords} ${t.right}/${t.total}'), ['Add / subtract 1/1', 'Divide 0/1']);
     expect(parsedReview.questions.first.sum, '45 + 12 - 8');
     expect(parsedReview.questions.last.answerGiven, isNull);
     expect(parsedReview.questions.last.timeTakenMs, isNull);

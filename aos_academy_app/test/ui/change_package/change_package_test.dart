@@ -123,7 +123,7 @@ void main() {
     });
   });
 
-  group('Buy add-on', () {
+  group('Buy extras', () {
     testWidgets('each add-on shows what it gives and its price before paying', (tester) async {
       await open(tester, 'plan-addons');
       expect(find.text('+500 credits · ₹590'), findsOneWidget);

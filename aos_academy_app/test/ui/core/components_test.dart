@@ -8,6 +8,7 @@ import 'package:aos_academy_app/ui/core/ui/header_button.dart';
 import 'package:aos_academy_app/ui/core/ui/info_row.dart';
 import 'package:aos_academy_app/ui/core/ui/section_title.dart';
 import 'package:aos_academy_app/ui/core/ui/stat_tile.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,15 +93,15 @@ void main() {
 
   group('StatTileRow', () {
     for (final width in [280.0, 375.0]) {
-      testWidgets('at ${width.toInt()} px the tiles share the width and nothing overflows', (tester) async {
+      testWidgets('at ${width.toInt()} px four tiles make two rows of two, labels whole', (tester) async {
         await pump(
           tester,
           const StatTileRow(
             tiles: [
-              StatTile(key: Key('t1'), value: '12', label: 'tests'),
-              StatTile(key: Key('t2'), value: '86.5%', label: 'avg'),
-              StatTile(key: Key('t3'), value: '1,234,567', label: 'acc.'),
-              StatTile(key: Key('t4'), value: 'Dec 2026', label: 'last'),
+              StatTile(key: Key('t1'), value: '12', label: 'Tests'),
+              StatTile(key: Key('t2'), value: '86.5%', label: 'Average marks'),
+              StatTile(key: Key('t3'), value: '1,234,567', label: 'Correct answers'),
+              StatTile(key: Key('t4'), value: 'Dec 2026', label: 'Last test'),
             ],
           ),
           width: width,
@@ -108,7 +109,15 @@ void main() {
         expect(tester.takeException(), isNull);
         final w1 = tester.getSize(find.byKey(const Key('t1'))).width;
         expect(tester.getSize(find.byKey(const Key('t4'))).width, w1);
-        expect(w1 * 4 + AppSizes.space2 * 3, closeTo(width, 0.5));
+        expect(w1 * 2 + AppSizes.space2, closeTo(width, 0.5));
+        double top(String key) => tester.getTopLeft(find.byKey(Key(key))).dy;
+        expect(top('t2'), top('t1'));
+        expect(top('t4'), top('t3'));
+        expect(top('t3'), greaterThan(top('t1')));
+        for (final label in ['Average marks', 'Correct answers']) {
+          final text = tester.renderObject<RenderParagraph>(find.text(label));
+          expect(text.didExceedMaxLines, isFalse, reason: '$label is cut');
+        }
       });
     }
 
