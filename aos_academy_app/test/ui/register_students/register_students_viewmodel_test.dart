@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../testing/fakes/services/fake_api_client.dart';
 import '../../../testing/fakes/services/fake_external_link_service.dart';
+import '../../../testing/fakes/services/fake_file_save_service.dart';
 import '../../../testing/fakes/services/fake_token_storage_service.dart';
 import '../../../testing/models/fake_students.dart';
 
@@ -32,7 +33,7 @@ void main() {
       vm = RegisterStudentsViewModel(
         competitionsRepository: CompetitionsRepository(
           apiClient: api,
-          paymentsRepository: PaymentsRepository(apiClient: api, links: links, changes: changes),
+          paymentsRepository: PaymentsRepository(apiClient: api, links: links, files: FakeFileSaveService(), changes: changes),
           changes: changes,
         ),
         competitionId: 1,
@@ -95,7 +96,7 @@ void main() {
     final changes = AcademyChanges();
     final competitions = CompetitionsRepository(
       apiClient: api,
-      paymentsRepository: PaymentsRepository(apiClient: api, links: FakeExternalLinkService(), changes: changes),
+      paymentsRepository: PaymentsRepository(apiClient: api, links: FakeExternalLinkService(), files: FakeFileSaveService(), changes: changes),
       changes: changes,
     );
     addTearDown(() {

@@ -11,6 +11,7 @@ import '../../../domain/models/payment.dart';
 import '../../../utils/command.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
+import '../../core/receipt_download.dart';
 
 class PaymentViewModel extends ChangeNotifier {
   PaymentViewModel({
@@ -18,7 +19,7 @@ class PaymentViewModel extends ChangeNotifier {
     required this.paymentId,
     this.every = const Duration(seconds: 5),
   })  : _payments = paymentsRepository,
-        downloadReceipt = Command1<void, int>(paymentsRepository.downloadReceipt) {
+        receipt = ReceiptDownload(paymentsRepository) {
     check = ScreenLoader<AcademyPayment>(
       () => _payments.getPayment(paymentId),
       onValue: (payment) {
@@ -53,8 +54,8 @@ class PaymentViewModel extends ChangeNotifier {
   /// waits for payment.
   late final Command0<void> reopen;
 
-  /// Download receipt once it is paid, by payment id (AD-32).
-  final Command1<void, int> downloadReceipt;
+  /// Download receipt once it is paid (AD-32).
+  final ReceiptDownload receipt;
 
   /// True while waiting, when this payment's link can be opened again.
   bool get canReopen => waiting && _payments.canReopen(paymentId);
@@ -77,7 +78,7 @@ class PaymentViewModel extends ChangeNotifier {
     _timer?.cancel();
     check.dispose();
     reopen.dispose();
-    downloadReceipt.dispose();
+    receipt.dispose();
     super.dispose();
   }
 }

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../testing/fakes/services/fake_api_client.dart';
 import '../../../testing/fakes/services/fake_external_link_service.dart';
+import '../../../testing/fakes/services/fake_file_save_service.dart';
 import '../../../testing/fakes/services/fake_token_storage_service.dart';
 
 Future<void> _pumpMicrotasks([int ticks = 5]) async {
@@ -22,7 +23,7 @@ void main() {
     final api = FakeApiClient();
     final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
     final changes = AcademyChanges();
-    final payments = PaymentsRepository(apiClient: api, links: FakeExternalLinkService(), changes: changes);
+    final payments = PaymentsRepository(apiClient: api, links: FakeExternalLinkService(), files: FakeFileSaveService(), changes: changes);
     final competitions = CompetitionsRepository(apiClient: api, paymentsRepository: payments, changes: changes);
     addTearDown(() {
       competitions.dispose();

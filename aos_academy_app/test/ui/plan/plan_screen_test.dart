@@ -1,6 +1,9 @@
 // AOS26: widget tests for A-15 Plan and payments (ticket #22), opened from
 // Profile, against the fake API (seam 2).
 
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -104,15 +107,50 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a paid payment has Download receipt, which the browser downloads (AD-32)', (tester) async {
+  testWidgets('a paid payment has Download receipt, saved without leaving the app, then opened (AD-32)', (tester) async {
     await openPlan(tester);
     await openPayment(tester, 41);
     await tester.tap(find.byKey(const Key('receipt-download')));
     await tester.pumpAndSettle();
 
-    expect(services.links.opened.single.toString(), 'https://fake.test/api/public/receipts/MT-R-000041.pdf?pass=fake');
-    expect(services.links.openedOverApp, isEmpty, reason: 'the browser itself saves the file');
+    expect(utf8.decode(services.savedFiles.saved['MT-R-000041.pdf']!), '%PDF-1.3 MT-R-000041');
+    expect(services.links.opened, isEmpty, reason: 'no browser');
+    expect(textOf(tester, 'receipt-saved'), 'Receipt saved in Downloads.');
+    expect(find.byKey(const Key('receipt-download')), findsNothing, reason: 'it is saved already');
+
+    await tester.tap(find.byKey(const Key('receipt-open')));
+    await tester.pumpAndSettle();
+    expect(services.savedFiles.opened, [Uri.parse('content://saved/MT-R-000041.pdf')]);
     expect(find.byKey(const Key('receipt-error')), findsNothing);
+  });
+
+  testWidgets('on an older phone the academy chooses the place, and may go back', (tester) async {
+    services.savedFiles
+      ..inDownloads = false
+      ..goesBack = true;
+    await openPlan(tester);
+    await openPayment(tester, 41);
+    await tester.tap(find.byKey(const Key('receipt-download')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('receipt-saved')), findsNothing);
+    expect(find.byKey(const Key('receipt-error')), findsNothing, reason: 'going back is not an error');
+
+    services.savedFiles.goesBack = false;
+    await tester.tap(find.byKey(const Key('receipt-download')));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, 'receipt-saved'), 'Receipt saved.');
+  });
+
+  testWidgets('a phone with no PDF app says so, and keeps the receipt', (tester) async {
+    services.savedFiles.opens = false;
+    await openPlan(tester);
+    await openPayment(tester, 41);
+    await tester.tap(find.byKey(const Key('receipt-download')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('receipt-open')));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, 'receipt-error'), 'No app on this phone could open the PDF. The receipt is still saved.');
+    expect(find.byKey(const Key('receipt-saved')), findsOneWidget);
   });
 
   testWidgets('a waiting or failed payment has no receipt', (tester) async {
@@ -141,16 +179,22 @@ void main() {
     await tester.tap(find.byKey(const Key('receipt-download')));
     await tester.pumpAndSettle();
     expect(textOf(tester, 'receipt-error'), "This payment isn't paid, so it has no receipt.");
-    expect(services.links.opened, isEmpty);
+    expect(services.savedFiles.saved, isEmpty);
     Navigator.of(tester.element(find.byKey(const Key('list-sheet')))).pop();
     await tester.pumpAndSettle();
 
     await openPayment(tester, 45);
     expect(find.byKey(const Key('receipt-error')), findsNothing);
-    services.links.opens = false;
+    services.savedFiles.failure = PlatformException(code: 'NOT_SAVED');
     await tester.tap(find.byKey(const Key('receipt-download')));
     await tester.pumpAndSettle();
-    expect(textOf(tester, 'receipt-error'), "The receipt didn't open. Check your browser and try again.");
+    expect(textOf(tester, 'receipt-error'), "The receipt couldn't be saved. Check that this phone has free space and try again.");
+
+    services.savedFiles.failure = null;
+    await tester.tap(find.byKey(const Key('receipt-download')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('receipt-error')), findsNothing);
+    expect(services.savedFiles.saved.keys, ['MT-R-000045.pdf']);
   });
 
   testWidgets('payments show without a search box, as in the design', (tester) async {

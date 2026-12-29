@@ -2,18 +2,28 @@
 // payments alike (or Razorpay's checkout in its place): open it over the app, keep it so it can be opened again,
 // and read the payment until the server settles it (#15). Then its receipt (AD-32).
 
+import 'package:flutter/foundation.dart';
+
 import '../../../domain/models/payment.dart';
+import '../../../domain/models/saved_file.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/api_exception.dart';
 import '../../services/external_link_service.dart';
+import '../../services/file_save_service.dart';
 import '../academy_changes.dart';
 
 class PaymentsRepository {
-  PaymentsRepository({required ApiClient apiClient, required this._links, required this._changes}) : _api = apiClient;
+  PaymentsRepository({
+    required ApiClient apiClient,
+    required this._links,
+    required this._files,
+    required this._changes,
+  }) : _api = apiClient;
 
   final ApiClient _api;
   final ExternalLinkService _links;
+  final FileSaveService _files;
   final AcademyChanges _changes;
 
   /// What was opened since the app started, by payment id. Not saved: after a
@@ -54,23 +64,43 @@ class PaymentsRepository {
     );
   }
 
-  /// Opens a paid payment's receipt in the browser, which downloads it (AD-32).
-  /// A new address each time: the last one may have ended.
-  Future<Result<void>> downloadReceipt(int id) async {
+  /// Saves a paid payment's receipt on this phone, without leaving the app
+  /// (AD-32). A new address each time: the last one may have ended. Null when
+  /// the academy went back without choosing a place.
+  Future<Result<SavedFile?>> downloadReceipt(int id) async {
+    final Uri url;
     switch (await _api.getReceiptUrl(id)) {
       case Failure(:final error):
         return Result.failure(error);
       case Ok(:final value):
-        if (await _links.open(value)) return const Result.ok(null);
-        return const Result.failure(
-          ApiException(
-            status: 0,
-            code: 'RECEIPT_NOT_OPENED',
-            message: "The receipt didn't open. Check your browser and try again.",
-          ),
-        );
+        url = value;
+    }
+    switch (await _api.fetchBytes('$url')) {
+      case Failure(:final error):
+        return Result.failure(error);
+      case Ok(value: null):
+        return _receiptFailure('RECEIPT_NOT_DOWNLOADED', "The receipt didn't download. Please try again.");
+      case Ok(:final value?):
+        try {
+          return Result.ok(await _files.savePdf(url.pathSegments.last, value));
+        } on Exception catch (e) {
+          debugPrint('A receipt was not saved: $e');
+          return _receiptFailure(
+            'RECEIPT_NOT_SAVED',
+            "The receipt couldn't be saved. Check that this phone has free space and try again.",
+          );
+        }
     }
   }
+
+  /// Shows a saved receipt in the phone's PDF app.
+  Future<Result<void>> openReceipt(SavedFile file) async {
+    if (await _files.openPdf(file.uri)) return const Result.ok(null);
+    return _receiptFailure('RECEIPT_NOT_OPENED', 'No app on this phone could open the PDF. The receipt is still saved.');
+  }
+
+  Result<T> _receiptFailure<T>(String code, String message) =>
+      Result.failure(ApiException(status: 0, code: code, message: message));
 
   /// Reads one payment. Once it has finished, the plan or the entries it paid
   /// for have changed, and families hear about paid entries.

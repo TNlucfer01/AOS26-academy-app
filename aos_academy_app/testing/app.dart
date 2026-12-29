@@ -5,6 +5,7 @@ import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_session.dart';
 import 'package:aos_academy_app/data/services/external_link_service.dart';
 import 'package:aos_academy_app/data/services/file_picker_service.dart';
+import 'package:aos_academy_app/data/services/file_save_service.dart';
 import 'package:aos_academy_app/data/services/phone_alert_service.dart';
 import 'package:aos_academy_app/data/services/token_storage_service.dart';
 import 'package:aos_academy_app/main.dart';
@@ -15,6 +16,7 @@ import 'package:provider/provider.dart';
 import 'fakes/services/fake_api_client.dart';
 import 'fakes/services/fake_external_link_service.dart';
 import 'fakes/services/fake_file_picker_service.dart';
+import 'fakes/services/fake_file_save_service.dart';
 import 'fakes/services/fake_phone_alert_service.dart';
 import 'fakes/services/fake_token_storage_service.dart';
 
@@ -31,6 +33,7 @@ class FakeServices {
   final FakeExternalLinkService links;
   final alerts = FakePhoneAlertService();
   final files = FakeFilePickerService();
+  final savedFiles = FakeFileSaveService();
 }
 
 /// Opens the app on [services] and waits until it settles.
@@ -44,6 +47,7 @@ Future<void> pumpAcademyApp(WidgetTester tester, FakeServices services) async {
         Provider<ExternalLinkService>.value(value: services.links),
         Provider<PhoneAlertService>.value(value: services.alerts),
         Provider<FilePickerService>.value(value: services.files),
+        Provider<FileSaveService>.value(value: services.savedFiles),
         ...repositories(),
       ],
       child: const AcademyApp(),

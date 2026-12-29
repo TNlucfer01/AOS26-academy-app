@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing/fakes/services/fake_api_client.dart';
 import '../../../../testing/fakes/services/fake_external_link_service.dart';
+import '../../../../testing/fakes/services/fake_file_save_service.dart';
 import '../../../../testing/fakes/services/fake_token_storage_service.dart';
 
 Future<void> _pumpMicrotasks([int ticks = 5]) async {
@@ -33,7 +34,7 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
   final links = FakeExternalLinkService();
   final auth = AuthRepository(apiClient: api, tokenStorage: tokens);
   final students = StudentsRepository(apiClient: api, changes: changes);
-  final payments = PaymentsRepository(apiClient: api, links: links, changes: changes);
+  final payments = PaymentsRepository(apiClient: api, links: links, files: FakeFileSaveService(), changes: changes);
   final competitions = CompetitionsRepository(apiClient: api, paymentsRepository: payments, changes: changes);
   final assessments = AssessmentsRepository(apiClient: api, changes: changes);
   final home = HomeRepository(

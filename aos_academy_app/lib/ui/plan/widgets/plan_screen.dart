@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ui/list_sheet.dart';
 import '../../../domain/models/plan.dart';
 import '../../../routing/routes.dart';
-import '../../../utils/command.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../../utils/text.dart';
+import '../../core/receipt_download.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
@@ -95,8 +95,7 @@ class PlanScreen extends StatelessWidget {
                   const Text('No payments yet.', key: Key('plan-payments-empty'), style: AppText.secondary)
                 else ...[
                   // No search box, as in the design: the list is short.
-                  for (final p in viewModel.allPayments)
-                    _PaymentRow(payment: p, downloadReceipt: viewModel.downloadReceipt),
+                  for (final p in viewModel.allPayments) _PaymentRow(payment: p, receipt: viewModel.receipt),
                 ],
                 const SizedBox(height: AppSizes.space6),
                 const Text('Credit history', style: AppText.heading),
@@ -265,10 +264,10 @@ class _CreditRow extends StatelessWidget {
 }
 
 class _PaymentRow extends StatelessWidget {
-  const _PaymentRow({required this.payment, required this.downloadReceipt});
+  const _PaymentRow({required this.payment, required this.receipt});
 
   final PlanPayment payment;
-  final Command1<void, int> downloadReceipt;
+  final ReceiptDownload receipt;
 
   @override
   Widget build(BuildContext context) {
@@ -294,14 +293,14 @@ class _PaymentRow extends StatelessWidget {
           const Icon(Icons.chevron_right, color: AppColors.textMuted),
         ],
       ),
-      onTap: () => _showPayment(context, payment, downloadReceipt),
+      onTap: () => _showPayment(context, payment, receipt),
     );
   }
 }
 
 /// Everything the app knows about one payment, and its receipt once paid (AD-32).
-Future<void> _showPayment(BuildContext context, PlanPayment p, Command1<void, int> downloadReceipt) {
-  downloadReceipt.clearResult(); // what went wrong for the last payment opened
+Future<void> _showPayment(BuildContext context, PlanPayment p, ReceiptDownload receipt) {
+  receipt.clearError(); // from the last time it was opened
   return showListSheet(
     context,
     title: p.description,
@@ -325,7 +324,7 @@ Future<void> _showPayment(BuildContext context, PlanPayment p, Command1<void, in
         ),
       if (p.isPaid) ...[
         const SizedBox(height: AppSizes.space4),
-        ReceiptButton(download: downloadReceipt, paymentId: p.id),
+        ReceiptButton(receipt: receipt, paymentId: p.id),
       ],
     ],
   );

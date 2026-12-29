@@ -64,7 +64,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('receipt-download')));
     await tester.pumpAndSettle();
-    expect(services.links.opened.single.path, '/api/public/receipts/MT-R-000500.pdf', reason: 'AD-32');
+    expect(services.savedFiles.saved.keys, ['MT-R-000500.pdf'], reason: 'AD-32');
+    expect(find.byKey(const Key('receipt-open')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('payment-done')));
     await tester.pumpAndSettle();
