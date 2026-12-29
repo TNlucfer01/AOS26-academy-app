@@ -13,6 +13,8 @@ The Flutter project in `aos_academy_app/` follows Flutter's Compass sample layou
 
 Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). On Windows PowerShell, from `aos_academy_app/`, run `.\tool\check.ps1 -SkipTests` before every commit (runs architecture guardrails + `flutter analyze`), and `.\tool\check.ps1` for the full suite. During iteration, use targeted `flutter test <path>`, since `git push` runs the full suite in its pre-push hook.
 
+The checks on a pull request don't compile the Android code. When a branch changes `aos_academy_app/android/`, start `AOS26 app APK` (`.github/workflows/AOS26-apk.yml`) on that branch from the Actions tab before merging. Don't start it while main's own build runs: only one runs at a time, and the newer one cancels the other.
+
 ## One place for each rule
 - Who can be promoted from a list: `lib/domain/models/promotion_candidate.dart`.
 - No sharing anywhere in the app, and no Promote on assessment results (AD-28).
