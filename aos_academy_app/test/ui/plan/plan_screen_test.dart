@@ -99,6 +99,60 @@ void main() {
     expect(find.byKey(const Key('plan-credits-empty')), findsOneWidget);
   });
 
+  Future<void> openPayment(WidgetTester tester, int id) async {
+    await tester.tap(find.byKey(Key('plan-payment-$id')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a paid payment has Download receipt, which the browser downloads (AD-32)', (tester) async {
+    await openPlan(tester);
+    await openPayment(tester, 41);
+    await tester.tap(find.byKey(const Key('receipt-download')));
+    await tester.pumpAndSettle();
+
+    expect(services.links.opened.single.toString(), 'https://fake.test/api/public/receipts/MT-R-000041.pdf?pass=fake');
+    expect(services.links.openedOverApp, isEmpty, reason: 'the browser itself saves the file');
+    expect(find.byKey(const Key('receipt-error')), findsNothing);
+  });
+
+  testWidgets('a waiting or failed payment has no receipt', (tester) async {
+    for (final (id, status) in [(42, 'pending'), (44, 'failed')]) {
+      services.api.planPayments.add(
+        FakePlanPayment(id: id, academyId: 1, description: 'Add-on $id', amountPaise: 59000, status: status),
+      );
+    }
+    await openPlan(tester);
+    for (final id in [42, 44]) {
+      await openPayment(tester, id);
+      expect(find.byKey(const Key('payment-Status')), findsOneWidget);
+      expect(find.byKey(const Key('receipt-download')), findsNothing);
+      Navigator.of(tester.element(find.byKey(const Key('list-sheet')))).pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('a receipt that fails says why in the sheet, and not again on the next payment', (tester) async {
+    services.api.planPayments.add(
+      FakePlanPayment(id: 45, academyId: 1, description: 'Add-on · +20 students', amountPaise: 47200),
+    );
+    services.api.refuse('GET /payments/41/receipt', code: 'NO_RECEIPT', message: "This payment isn't paid, so it has no receipt.");
+    await openPlan(tester);
+    await openPayment(tester, 41);
+    await tester.tap(find.byKey(const Key('receipt-download')));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, 'receipt-error'), "This payment isn't paid, so it has no receipt.");
+    expect(services.links.opened, isEmpty);
+    Navigator.of(tester.element(find.byKey(const Key('list-sheet')))).pop();
+    await tester.pumpAndSettle();
+
+    await openPayment(tester, 45);
+    expect(find.byKey(const Key('receipt-error')), findsNothing);
+    services.links.opens = false;
+    await tester.tap(find.byKey(const Key('receipt-download')));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, 'receipt-error'), "The receipt didn't open. Check your browser and try again.");
+  });
+
   testWidgets('payments show without a search box, as in the design', (tester) async {
     await openPlan(tester);
     expect(find.text('Renew · Standard'), findsOneWidget);

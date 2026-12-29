@@ -53,6 +53,7 @@ void main() {
     await pumpWaiting(tester);
     expect(services.links.openedOverApp.single.toString(), 'https://rzp.io/i/fake500');
     expect(find.text('Waiting for payment'), findsOneWidget);
+    expect(find.byKey(const Key('receipt-download')), findsNothing, reason: 'no receipt before it is paid');
 
     // Razorpay's webhook settles it; the screen sees it on its next check.
     services.api.settlePayment(500);
@@ -60,6 +61,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('payment-state')), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('receipt-download')));
+    await tester.pumpAndSettle();
+    expect(services.links.opened.single.path, '/api/public/receipts/MT-R-000500.pdf', reason: 'AD-32');
 
     await tester.tap(find.byKey(const Key('payment-done')));
     await tester.pumpAndSettle();

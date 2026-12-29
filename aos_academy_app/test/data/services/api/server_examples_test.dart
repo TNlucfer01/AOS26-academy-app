@@ -108,6 +108,7 @@ final _calls = <String, Future<Result<Object?>> Function(ApiClient api)>{
   'competitions: pay': (api) => api.payEntries(1, [2]),
   'competitions: results': (api) => api.getCompetitionResults(3),
   'payments: waiting': (api) => api.getPayment(500),
+  'payments: receipt': (api) => api.getReceiptUrl(41),
   'plan': (api) => api.getPlan(),
   'plan: renew quote': (api) => api.getRenewQuote(),
   'plan: renew, the price changed': (api) => api.renew(months: 1, expectedAmountPaise: 1),

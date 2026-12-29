@@ -4,19 +4,26 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/payments/payments_repository.dart';
 import '../../../data/repositories/plan/plan_repository.dart';
 import '../../../domain/models/plan.dart';
+import '../../../utils/command.dart';
 import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
 
 class PlanViewModel extends ChangeNotifier {
-  PlanViewModel({required PlanRepository planRepository}) : _plan = planRepository {
+  PlanViewModel({required PlanRepository planRepository, required PaymentsRepository paymentsRepository})
+      : _plan = planRepository,
+        downloadReceipt = Command1<void, int>(paymentsRepository.downloadReceipt) {
     load = ScreenLoader<PlanPage>(_plan.getPlan, reloadOn: _plan);
   }
 
   final PlanRepository _plan;
 
   late final ScreenLoader<PlanPage> load;
+
+  /// Download receipt on a paid payment, by payment id (AD-32).
+  final Command1<void, int> downloadReceipt;
 
   String _paymentQuery = '';
   String get paymentQuery => _paymentQuery;
@@ -45,6 +52,7 @@ class PlanViewModel extends ChangeNotifier {
   @override
   void dispose() {
     load.dispose();
+    downloadReceipt.dispose();
     super.dispose();
   }
 }

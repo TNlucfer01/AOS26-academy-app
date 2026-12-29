@@ -308,6 +308,11 @@ class ApiClient {
   Future<Result<AcademyPayment>> getPayment(int id) =>
       _get('/payments/$id', (json) => AcademyPayment.fromJson(json['payment'] as Map<String, dynamic>));
 
+  /// GET /api/academy/payments/:id/receipt (AD-32): where the browser downloads
+  /// a paid payment's receipt. The address needs no login and ends after 10 minutes.
+  Future<Result<Uri>> getReceiptUrl(int id) =>
+      _get('/payments/$id/receipt', (json) => Uri.parse('$baseUrl${json['path'] as String}'));
+
   /// GET /api/academy/assessments (#16).
   Future<Result<AssessmentList>> getAssessments() => _get('/assessments', AssessmentList.fromJson);
 

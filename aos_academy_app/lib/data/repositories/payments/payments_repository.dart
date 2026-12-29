@@ -1,6 +1,6 @@
 // AOS26: the whole life of a Razorpay pay link, for plan and competition
 // payments alike (or Razorpay's checkout in its place): open it over the app, keep it so it can be opened again,
-// and read the payment until the server settles it (#15).
+// and read the payment until the server settles it (#15). Then its receipt (AD-32).
 
 import '../../../domain/models/payment.dart';
 import '../../../utils/result.dart';
@@ -52,6 +52,24 @@ class PaymentsRepository {
     return const Result.failure(
       ApiException(status: 0, code: 'LINK_NOT_OPENED', message: "The payment page didn't open. Please try again."),
     );
+  }
+
+  /// Opens a paid payment's receipt in the browser, which downloads it (AD-32).
+  /// A new address each time: the last one may have ended.
+  Future<Result<void>> downloadReceipt(int id) async {
+    switch (await _api.getReceiptUrl(id)) {
+      case Failure(:final error):
+        return Result.failure(error);
+      case Ok(:final value):
+        if (await _links.open(value)) return const Result.ok(null);
+        return const Result.failure(
+          ApiException(
+            status: 0,
+            code: 'RECEIPT_NOT_OPENED',
+            message: "The receipt didn't open. Check your browser and try again.",
+          ),
+        );
+    }
   }
 
   /// Reads one payment. Once it has finished, the plan or the entries it paid
