@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/receipt_button.dart';
 import '../view_models/payment_viewmodel.dart';
 
 class PaymentScreen extends StatelessWidget {
@@ -118,6 +119,10 @@ class PaymentScreen extends StatelessWidget {
                   const SizedBox(height: AppSizes.space1),
                   Text(formatRupees(payment.amountPaise), textAlign: TextAlign.center, style: AppText.secondary),
                   const SizedBox(height: AppSizes.space6),
+                  if (payment.paid) ...[
+                    ReceiptButton(download: viewModel.downloadReceipt, paymentId: payment.id),
+                    const SizedBox(height: AppSizes.space2),
+                  ],
                   FilledButton(
                     key: const Key('payment-done'),
                     onPressed: () => Navigator.of(context).pop(),

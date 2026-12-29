@@ -72,6 +72,8 @@ class FakePlanPayment {
 }
 
 mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
+  static final _receiptPath = RegExp(r'^/payments/(\d+)/receipt$');
+
   /// Renewals waiting for payment (#23), by payment id.
   final Map<int, ({int academyId, int months})> renewals = {};
 
@@ -259,6 +261,14 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
               },
         ],
       });
+    }
+    // A payment with no receipt is a refusal, which a test scripts (AD-32).
+    if (_receiptPath.firstMatch(path) case final m? when method == 'GET') {
+      final id = int.parse(m.group(1)!);
+      final own = planPayments.any((p) => p.id == id && p.academyId == a.id) || payments[id]?.academyId == a.id;
+      if (!own) return _jsonError(404, ApiErrorCodes.notFound, 'No such payment.');
+      final receiptNo = 'MT-R-${m.group(1)!.padLeft(6, '0')}';
+      return _jsonOk({'receiptNo': receiptNo, 'path': '/api/public/receipts/$receiptNo.pdf?pass=fake'});
     }
     if (method == 'GET' && path == '/plan/renew') {
       final left = a.creditsLeft;

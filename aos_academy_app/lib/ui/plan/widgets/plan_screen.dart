@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ui/list_sheet.dart';
 import '../../../domain/models/plan.dart';
 import '../../../routing/routes.dart';
+import '../../../utils/command.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../../utils/text.dart';
@@ -13,6 +14,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/info_row.dart';
+import '../../core/ui/receipt_button.dart';
 import '../../core/ui/refresh_view.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/warning_box.dart';
@@ -93,7 +95,8 @@ class PlanScreen extends StatelessWidget {
                   const Text('No payments yet.', key: Key('plan-payments-empty'), style: AppText.secondary)
                 else ...[
                   // No search box, as in the design: the list is short.
-                  for (final p in viewModel.allPayments) _PaymentRow(payment: p),
+                  for (final p in viewModel.allPayments)
+                    _PaymentRow(payment: p, downloadReceipt: viewModel.downloadReceipt),
                 ],
                 const SizedBox(height: AppSizes.space6),
                 const Text('Credit history', style: AppText.heading),
@@ -262,9 +265,10 @@ class _CreditRow extends StatelessWidget {
 }
 
 class _PaymentRow extends StatelessWidget {
-  const _PaymentRow({required this.payment});
+  const _PaymentRow({required this.payment, required this.downloadReceipt});
 
   final PlanPayment payment;
+  final Command1<void, int> downloadReceipt;
 
   @override
   Widget build(BuildContext context) {
@@ -290,32 +294,39 @@ class _PaymentRow extends StatelessWidget {
           const Icon(Icons.chevron_right, color: AppColors.textMuted),
         ],
       ),
-      onTap: () => _showPayment(context, payment),
+      onTap: () => _showPayment(context, payment, downloadReceipt),
     );
   }
 }
 
-/// Everything the app knows about one payment.
-Future<void> _showPayment(BuildContext context, PlanPayment p) => showListSheet(
-      context,
-      title: p.description,
-      children: (_) => [
-        for (final (label, value) in [
-          ('Amount', '${formatRupees(p.amountPaise)} (with GST)'),
-          ('Status', p.statusWords),
-          ('Started', formatDayTime(p.createdAt)),
-          if (p.paidAt case final paid?) ('Paid', formatDayTime(paid)),
-          ('Payment no.', '${p.id}'),
-        ])
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSizes.space2),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 110, child: Text(label, style: AppText.secondary)),
-                Expanded(child: Text(value, key: Key('payment-$label'), style: AppText.body)),
-              ],
-            ),
+/// Everything the app knows about one payment, and its receipt once paid (AD-32).
+Future<void> _showPayment(BuildContext context, PlanPayment p, Command1<void, int> downloadReceipt) {
+  downloadReceipt.clearResult(); // what went wrong for the last payment opened
+  return showListSheet(
+    context,
+    title: p.description,
+    children: (_) => [
+      for (final (label, value) in [
+        ('Amount', '${formatRupees(p.amountPaise)} (with GST)'),
+        ('Status', p.statusWords),
+        ('Started', formatDayTime(p.createdAt)),
+        if (p.paidAt case final paid?) ('Paid', formatDayTime(paid)),
+        ('Payment no.', '${p.id}'),
+      ])
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSizes.space2),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 110, child: Text(label, style: AppText.secondary)),
+              Expanded(child: Text(value, key: Key('payment-$label'), style: AppText.body)),
+            ],
           ),
+        ),
+      if (p.isPaid) ...[
+        const SizedBox(height: AppSizes.space4),
+        ReceiptButton(download: downloadReceipt, paymentId: p.id),
       ],
-    );
+    ],
+  );
+}

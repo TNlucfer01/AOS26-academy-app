@@ -169,7 +169,10 @@ final List<_RouteEntry> _routes = [
   _exactRoute<void>(
     Routes.plan,
     (context, _) => OwnedViewModel(
-      create: (c) => PlanViewModel(planRepository: c.read<PlanRepository>()),
+      create: (c) => PlanViewModel(
+        planRepository: c.read<PlanRepository>(),
+        paymentsRepository: c.read<PaymentsRepository>(),
+      ),
       builder: (vm) => PlanScreen(viewModel: vm),
     ),
   ),

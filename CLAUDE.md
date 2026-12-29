@@ -17,6 +17,7 @@ Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). O
 - Who can be promoted from a list: `lib/domain/models/promotion_candidate.dart`.
 - No sharing anywhere in the app, and no Promote on assessment results (AD-28).
 - Pay links (open, reopen, poll): `PaymentsRepository`. Showing the payment screen: `lib/ui/core/show_payment.dart`.
+- Download receipt (AD-32): `ReceiptButton` in `lib/ui/core/ui/receipt_button.dart`, over `PaymentsRepository.downloadReceipt`.
 - Buttons an ended plan blocks: `openUnlessPlanEnded` in `lib/ui/core/ui/plan_ended_sheet.dart` (AD-4).
 - What an action makes out of date (which screens reload): `lib/data/repositories/academy_changes.dart`. Every new repository action names its facts.
 - Buying from a Quote (Renew, Change package, Buy add-on): `lib/ui/core/quote_purchase.dart`.
