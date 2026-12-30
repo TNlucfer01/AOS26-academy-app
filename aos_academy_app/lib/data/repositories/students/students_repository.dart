@@ -112,8 +112,9 @@ class StudentsRepository extends AcademyRepository {
     return result;
   }
 
-  /// An announcement (#140) to all families, or only to [level]'s.
-  Future<Result<AnnouncementSent>> sendAnnouncement(String text, {int? level}) =>
+  /// An announcement (#140) to all families, or only to [level]'s. Returns how
+  /// many it reached.
+  Future<Result<int>> sendAnnouncement(String text, {int? level}) =>
       changing({Fact.messages}, _api.sendAnnouncement(text, level: level));
 
   /// Messages sent to this academy's families (#21), or one student's (A-09).

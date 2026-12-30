@@ -218,11 +218,11 @@ class ApiClient {
       );
 
   /// POST /api/academy/announcements (#140): one text to every active student's
-  /// family, or only to [level]'s.
-  Future<Result<AnnouncementSent>> sendAnnouncement(String text, {int? level}) => _post(
+  /// family, or only to [level]'s. Returns how many it reached.
+  Future<Result<int>> sendAnnouncement(String text, {int? level}) => _post(
         '/announcements',
         {'text': text, 'level': ?level},
-        (json) => (sent: (json['sent'] as num).toInt(), failed: (json['failed'] as num).toInt()),
+        (json) => (json['sent'] as num).toInt(),
       );
 
   /// GET /api/academy/plan (#22): the plan, credit history and payments.

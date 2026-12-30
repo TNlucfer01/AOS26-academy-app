@@ -171,7 +171,7 @@ mixin _FakePromote on _FakeApiBase {
             text: body['text'] as String,
           ),
       ]);
-      return _jsonOk({'sent': families.length, 'failed': 0, 'about': about}, 201);
+      return _jsonOk({'sent': families.length, 'about': about}, 201);
     }
 
     if (method == 'GET' && path == '/promote/messages') {
