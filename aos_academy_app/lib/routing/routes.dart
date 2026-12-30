@@ -26,6 +26,19 @@ abstract final class Routes {
   /// Approve every waiting student (#200), from Students.
   static const approveAll = '/students/approve-all';
 
+  /// The student groups (AD-38), from Students.
+  static const groups = '/students/groups';
+  static const newGroup = '/students/groups/new';
+
+  /// A group's page, e.g. `/students/groups/7`, and its form under it.
+  static String group(int id) => '/students/groups/$id';
+
+  static int? groupIdIn(String? name) => matchId('/students/groups/:id', name);
+
+  static String editGroup(int id) => '/students/groups/$id/edit';
+
+  static int? editGroupIdIn(String? name) => matchId('/students/groups/:id/edit', name);
+
   /// Messages sent to the academy's families (#21), from the Promote tab.
   static const familyMessages = '/promote/messages';
 

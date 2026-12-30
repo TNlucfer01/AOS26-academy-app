@@ -24,6 +24,7 @@ import '../../models/fake_students.dart';
 import 'wire_fixtures.dart';
 
 part 'fake_api_students.dart';
+part 'fake_api_groups.dart';
 part 'fake_api_auth.dart';
 part 'fake_api_competitions.dart';
 part 'fake_api_assessments.dart';
@@ -179,7 +180,7 @@ abstract class _FakeApiBase extends ApiClient {
   }
 }
 
-class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCompetitions, _FakeAssessments, _FakePromote, _FakePlan {
+class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeGroups, _FakeCompetitions, _FakeAssessments, _FakePromote, _FakePlan {
   FakeApiClient({
     super.academies,
     super.students,
@@ -226,6 +227,7 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeCom
     final login = request.headers['Authorization']!.substring('Bearer '.length);
     return _routeAuth(method, path, body, academy, login) ??
         _routeStudents(method, path, query, body, academy) ??
+        _routeGroups(method, path, body, academy) ??
         _routeCompetitions(method, path, body, academy) ??
         _routeAssessments(method, path, body, academy) ??
         _routePromote(method, path, query, body, academy) ??

@@ -281,6 +281,28 @@ class ApiClient {
   Future<Result<CompetitionEntries>> getCompetitionEntries(int competitionId) =>
       _get('/competitions/$competitionId/registrations', CompetitionEntries.fromJson);
 
+  /// GET /api/academy/groups (AD-38): the groups, and who can be in one.
+  Future<Result<GroupList>> getGroups() => _get('/groups', GroupList.fromJson);
+
+  /// GET /api/academy/groups/:id: how it is doing, and its students.
+  Future<Result<GroupPage>> getGroup(int id) =>
+      _get('/groups/$id', (json) => GroupPage.fromJson(json['group'] as Map<String, dynamic>));
+
+  /// POST /api/academy/groups, or PUT /api/academy/groups/:id with an [id]: this
+  /// name and exactly these students.
+  Future<Result<void>> saveGroup(int? id, {required String name, required List<int> studentIds}) {
+    final body = {'name': name, 'studentIds': studentIds};
+    return id == null ? _post('/groups', body, (_) {}) : _put('/groups/$id', body, (_) {});
+  }
+
+  /// DELETE /api/academy/groups/:id. Its students stay.
+  Future<Result<void>> deleteGroup(int id) =>
+      _send(() => _client.delete(_uri('/groups/$id'), headers: _headers()), (_) {});
+
+  /// PUT /api/academy/students/:id/group: into a group, or out of theirs (null).
+  Future<Result<void>> moveStudentToGroup(int studentId, int? groupId) =>
+      _put('/students/$studentId/group', {'groupId': groupId}, (_) {});
+
   /// GET /api/academy/competitions/:id/exam-day (AD-36): while the exam is on.
   Future<Result<ExamDay>> getExamDay(int competitionId) =>
       _get('/competitions/$competitionId/exam-day', ExamDay.fromJson);
@@ -417,6 +439,9 @@ class ApiClient {
 
   Future<Result<T>> _post<T>(String path, Object body, T Function(Map<String, dynamic>) parse) =>
       _send(() => _client.post(_uri(path), headers: _headers(), body: jsonEncode(body)), parse);
+
+  Future<Result<T>> _put<T>(String path, Object body, T Function(Map<String, dynamic>) parse) =>
+      _send(() => _client.put(_uri(path), headers: _headers(), body: jsonEncode(body)), parse);
 
   Future<Result<T>> _send<T>(
     Future<http.Response> Function() request,

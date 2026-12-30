@@ -258,6 +258,18 @@ class _Filters extends StatelessWidget {
                 }
               },
             ),
+            // The groups the academy teaches together (AD-38).
+            OutlinedButton.icon(
+              key: const Key('students-groups'),
+              // The theme makes buttons full width; beside the lists it must size to its text.
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 40),
+                padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
+              ),
+              onPressed: () => Navigator.of(context).pushNamed(Routes.groups),
+              icon: const Icon(Icons.groups_outlined, size: 18),
+              label: const Text('Groups'),
+            ),
           ],
         ),
       ),

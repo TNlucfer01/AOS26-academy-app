@@ -13,6 +13,7 @@ import '../data/repositories/alerts/alerts_repository.dart';
 import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
+import '../data/repositories/groups/groups_repository.dart';
 import '../data/repositories/home/home_repository.dart';
 import '../data/repositories/payments/payments_repository.dart';
 import '../data/repositories/plan/plan_repository.dart';
@@ -53,6 +54,12 @@ List<SingleChildWidget> repositories() => [
       ChangeNotifierProvider<AcademyChanges>(create: (_) => AcademyChanges()),
       ChangeNotifierProvider<StudentsRepository>(
         create: (context) => StudentsRepository(
+          apiClient: context.read<ApiClient>(),
+          changes: context.read<AcademyChanges>(),
+        ),
+      ),
+      ChangeNotifierProvider<GroupsRepository>(
+        create: (context) => GroupsRepository(
           apiClient: context.read<ApiClient>(),
           changes: context.read<AcademyChanges>(),
         ),

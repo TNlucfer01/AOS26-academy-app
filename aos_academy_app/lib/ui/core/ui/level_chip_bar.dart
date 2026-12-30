@@ -1,4 +1,5 @@
 // AOS26: shared level filter dropdown (with optional leading filter chips).
+// A group is chosen the same way (AD-38), with its own [label].
 
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,8 @@ class LevelChipBar extends StatelessWidget {
     required this.keyPrefix,
     required this.onSelected,
     this.leading = const [],
+    this.label = 'Level',
+    this.allWords = 'All levels',
     this.padding = const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space1),
   });
 
@@ -21,6 +24,10 @@ class LevelChipBar extends StatelessWidget {
   final String keyPrefix;
   final ValueChanged<int> onSelected;
   final List<Widget> leading;
+  final String label;
+
+  /// The choice that narrows nothing.
+  final String allWords;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -45,9 +52,9 @@ class LevelChipBar extends StatelessWidget {
           ],
           if (choices.isNotEmpty)
             InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'Level',
-                contentPadding: EdgeInsets.symmetric(
+              decoration: InputDecoration(
+                labelText: label,
+                contentPadding: const EdgeInsets.symmetric(
                   horizontal: AppSizes.space3,
                   vertical: AppSizes.space1,
                 ),
@@ -62,11 +69,11 @@ class LevelChipBar extends StatelessWidget {
                     DropdownMenuItem<int?>(
                       value: null,
                       key: Key('$keyPrefix-menu-all'),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: double.infinity,
                         child: ColoredBox(
                           color: Colors.transparent,
-                          child: Text('All levels'),
+                          child: Text(allWords),
                         ),
                       ),
                     ),

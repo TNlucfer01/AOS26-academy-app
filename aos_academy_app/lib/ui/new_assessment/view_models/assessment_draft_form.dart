@@ -4,6 +4,7 @@
 import '../../../domain/models/assessment.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/student.dart';
+import '../../../domain/models/student_group.dart';
 import '../../../utils/dates.dart';
 import '../../core/student_picker.dart';
 
@@ -17,6 +18,9 @@ class AssessmentDraftForm {
   static const stepCount = 4;
 
   AssessmentForm? form;
+
+  /// The academy's groups (AD-38), or null when they didn't load.
+  GroupList? groups;
   int? serverCreditsLeft;
 
   int _step = 0;
@@ -35,11 +39,13 @@ class AssessmentDraftForm {
     nameOf: (s) => s.name,
     rollNoOf: (s) => s.rollNo,
     levelOf: (s) => s.level,
+    groupOf: (s) => groups?.groupIdOf(s.id),
     query: () => searchQuery,
   );
   Set<int> get picked => _picker.ids;
 
   int? get levelFilter => _picker.level;
+  int? get groupFilter => _picker.group;
 
   String searchQuery = '';
 
@@ -86,6 +92,8 @@ class AssessmentDraftForm {
   }
 
   void chooseLevel(int level) => _picker.chooseLevel(level);
+
+  void chooseGroup(int groupId) => _picker.chooseGroup(groupId);
 
   List<AssessmentStudent> get students => _picker.shown;
 
