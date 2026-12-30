@@ -126,9 +126,6 @@ class Promoted {
       );
 }
 
-/// How many families an announcement reached (#140), and how many it didn't.
-typedef AnnouncementSent = ({int sent, int failed});
-
 /// What a message was for; the screen picks the colour.
 enum FamilyMessageKind { login, levelChange, plan, announcement, other }
 

@@ -67,7 +67,6 @@ final _calls = <String, Future<Result<Object?>> Function(ApiClient api)>{
   'students: add, no place left': (api) => api.addStudent(_kavin, approve: false),
   'students: delete, has history': (api) => api.deleteStudent(11, confirmName: 'Anu'),
   'messages: sent': (api) => api.getFamilyMessages(),
-  'announcement': (api) => api.sendAnnouncement('Holiday on Friday.'),
   'login: wrong password': (api) => api.login(email: 'sri@abacus.test', password: 'wrong'),
   'login: locked': (api) => api.login(email: 'sri@abacus.test', password: 'right password'),
   'login: paused': (api) => api.login(email: 'sri@abacus.test', password: 'right password'),

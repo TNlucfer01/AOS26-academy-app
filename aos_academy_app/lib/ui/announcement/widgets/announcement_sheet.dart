@@ -2,7 +2,6 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/promote.dart';
 import '../../../utils/result.dart';
 import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
@@ -10,13 +9,10 @@ import '../../core/ui/busy_label.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../view_models/announcement_viewmodel.dart';
 
-/// "Announcement sent to 18 families.", and how many it didn't reach.
-String announcementSentWords(AnnouncementSent result) {
-  final failed = plural(result.failed, 'family', 'families');
-  if (result.sent == 0) return "The announcement didn't reach $failed. Please try again.";
-  final sent = 'Announcement sent to ${plural(result.sent, 'family', 'families')}.';
-  return result.failed == 0 ? sent : "$sent It didn't reach $failed.";
-}
+/// "Announcement sent to 18 families."
+String announcementSentWords(int sent) => sent == 0
+    ? "The announcement didn't reach any family. Please try again."
+    : 'Announcement sent to ${plural(sent, 'family', 'families')}.';
 
 class AnnouncementSheet extends StatefulWidget {
   const AnnouncementSheet({super.key, required this.viewModel});
@@ -42,7 +38,7 @@ class _AnnouncementSheetState extends State<AnnouncementSheet> {
 
   void _closeWhenSent() {
     final result = widget.viewModel.send.result;
-    if (result is Ok<AnnouncementSent> && mounted) Navigator.of(context).pop(result.value);
+    if (result is Ok<int> && mounted) Navigator.of(context).pop(result.value);
   }
 
   @override

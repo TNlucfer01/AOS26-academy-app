@@ -4,14 +4,13 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../domain/models/level.dart';
-import '../../../domain/models/promote.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../core/command_api_error.dart';
 
 class AnnouncementViewModel extends ChangeNotifier {
   AnnouncementViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
-    send = Command0<AnnouncementSent>(_send);
+    send = Command0<int>(_send);
   }
 
   final StudentsRepository _students;
@@ -19,7 +18,7 @@ class AnnouncementViewModel extends ChangeNotifier {
   /// The server's limit. Dart and the server count a text's length the same way.
   static const maxLength = 500;
 
-  late final Command0<AnnouncementSent> send;
+  late final Command0<int> send;
 
   String _text = '';
   int? _level;
@@ -53,7 +52,7 @@ class AnnouncementViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<Result<AnnouncementSent>> _send() => _students.sendAnnouncement(_text, level: _level);
+  Future<Result<int>> _send() => _students.sendAnnouncement(_text, level: _level);
 
   @override
   void dispose() {
