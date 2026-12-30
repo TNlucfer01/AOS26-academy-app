@@ -8,7 +8,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/assessments/assessments_repository.dart';
+import '../../../data/repositories/groups/groups_repository.dart';
 import '../../../domain/models/assessment.dart';
+import '../../../domain/models/student_group.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
@@ -19,6 +21,7 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   AssessmentResultsViewModel({
     required AssessmentsRepository assessmentsRepository,
     required this.assessmentId,
+    this._groupsRepository,
   }) : _assessments = assessmentsRepository {
     load = ScreenLoader<AssessmentResults>(
       () => _assessments.getResults(assessmentId),
@@ -27,12 +30,13 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
     remind = Command0<int>(() => _assessments.remind(assessmentId));
     close = Command0<int>(_close);
     moveEnd = Command1<DateTime, DateTime>(_moveEnd);
-    loadChoices = Command0<AddChoices>(() => _assessments.getAddChoices(assessmentId));
+    loadChoices = Command0<AddChoices>(_loadChoices);
     addStudents = Command1<int, List<int>>((ids) => _assessments.addStudents(assessmentId, ids));
     removeStudent = Command1<int, int>((studentId) => _assessments.removeStudent(assessmentId, studentId));
   }
 
   final AssessmentsRepository _assessments;
+  final GroupsRepository? _groupsRepository;
   final int assessmentId;
 
   late final ScreenLoader<AssessmentResults> load;
@@ -49,6 +53,19 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   /// Who can be added (#20): active students not in it yet, in a level it
   /// has a paper for (the server copied one per level at Send).
   late final Command0<AddChoices> loadChoices;
+
+  /// The academy's groups for Add students (AD-39), or null when they didn't load.
+  GroupList? get groups => _groupList;
+  GroupList? _groupList;
+
+  Future<Result<AddChoices>> _loadChoices() async {
+    final (choices, groups) = await (
+      _assessments.getAddChoices(assessmentId),
+      _groupsRepository?.groupsIfAny() ?? Future<GroupList?>.value(),
+    ).wait;
+    _groupList = groups;
+    return choices;
+  }
 
   /// Adds students (#20). Returns how many.
   late final Command1<int, List<int>> addStudents;

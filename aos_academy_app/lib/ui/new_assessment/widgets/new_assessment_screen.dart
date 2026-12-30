@@ -209,12 +209,29 @@ class _Students extends StatelessWidget {
           keyPrefix: 'new-level',
           onSelected: vm.chooseLevel,
         ),
+        // "Saturday 4 pm", then Select all shown (AD-39).
+        if (vm.groupChoices.isNotEmpty)
+          LevelChipBar(
+            choices: vm.groupChoices,
+            selected: vm.groupFilter,
+            keyPrefix: 'new-group',
+            label: 'Group',
+            allWords: 'All students',
+            onSelected: vm.chooseGroup,
+          ),
         const Divider(),
         Expanded(
           child: students.isEmpty
               ? (vm.searchQuery.trim().isNotEmpty
                   ? NoSearchMatches(query: vm.searchQuery.trim(), onClear: () => vm.search(''))
-                  : const Center(child: Text('No active students at this level.', style: AppText.secondary)))
+                  : Center(
+                      child: Text(
+                        vm.groupFilter == null
+                            ? 'No active students at this level.'
+                            : 'No active students of this group at this level.',
+                        style: AppText.secondary,
+                      ),
+                    ))
               : ListView.builder(
                   itemCount: students.length,
                   itemBuilder: (context, i) {

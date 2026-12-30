@@ -3,8 +3,10 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/list_sheet.dart';
 import '../../../domain/models/assessment.dart';
+import '../../../domain/models/student_group.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
@@ -81,7 +83,7 @@ class AssessmentResultsScreen extends StatelessWidget {
     }
     final picked = await showDialog<List<int>>(
       context: context,
-      builder: (context) => _AddStudentsDialog(name: r.name, choices: choices),
+      builder: (context) => _AddStudentsDialog(name: r.name, choices: choices, groups: viewModel.groups),
     );
     if (picked == null || picked.isEmpty || !context.mounted) return;
     await runAndReport1(
@@ -283,10 +285,13 @@ class AssessmentResultsScreen extends StatelessWidget {
 
 /// Add students (#20): pick from those not in it yet. Returns the picked ids.
 class _AddStudentsDialog extends StatefulWidget {
-  const _AddStudentsDialog({required this.name, required this.choices});
+  const _AddStudentsDialog({required this.name, required this.choices, required this.groups});
 
   final String name;
   final AddChoices choices;
+
+  /// Null when they didn't load.
+  final GroupList? groups;
 
   @override
   State<_AddStudentsDialog> createState() => _AddStudentsDialogState();
@@ -297,11 +302,13 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
     all: () => widget.choices.students,
     idOf: (s) => s.id,
     nameOf: (s) => s.name,
+    groupOf: (s) => widget.groups?.groupIdOf(s.id),
   );
 
   @override
   Widget build(BuildContext context) {
     final n = _picker.ids.length;
+    final groupChoices = widget.groups?.choices ?? const [];
     return AlertDialog(
       title: Text('Add to ${widget.name}'),
       content: SizedBox(
@@ -312,12 +319,30 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${plural(widget.choices.creditsLeft, 'credit')} left. Each student uses 1.', style: AppText.secondary),
+            // One group at a time, then all of it (AD-39).
+            if (groupChoices.isNotEmpty) ...[
+              const SizedBox(height: AppSizes.space3),
+              LevelChipBar(
+                choices: groupChoices,
+                selected: _picker.group,
+                keyPrefix: 'add-group',
+                label: 'Group',
+                allWords: 'All students',
+                padding: EdgeInsets.zero,
+                onSelected: (id) => setState(() => _picker.chooseGroup(id)),
+              ),
+              TextButton(
+                key: const Key('add-pick-all'),
+                onPressed: _picker.shown.isEmpty ? null : () => setState(_picker.toggleAllShown),
+                child: const Text('Select all shown'),
+              ),
+            ],
             const SizedBox(height: AppSizes.space2),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  for (final s in widget.choices.students)
+                  for (final s in _picker.shown)
                     CheckboxListTile(
                       key: Key('add-${s.id}'),
                       contentPadding: EdgeInsets.zero,

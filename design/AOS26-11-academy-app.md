@@ -48,6 +48,7 @@ AOS26
 | AD-36 | **Home points at today** (owner, 29 Dec 2026; server D-95). **Needs you** also lists today's exams ("Winter Cup is today · 3 students at 10:00–11:00", See) and tests that end today with students who haven't taken them (Remind). Under the last test, **Students to check on** lists who missed their last two tests, or whose last two are 15 points or more below the tests before; three show first. The server picks them and words the reason. |
 | AD-37 | **Exam day list** (owner, 29 Dec 2026). While a competition's exam is on, its page shows each paid student by exam time: Not open yet, Not started yet, Taking it now, Handed in or Absent. Not started has a call button for the parent. Pull down or Refresh asks again. |
 | AD-38 | **Strong and weak sums** (owner, 29 Dec 2026). A student's page, under Progress, shows the accuracy for add and subtract, multiply and divide over the last 5 tests. Skipped sums count as not right, as in the marks. |
+| AD-39 | **Student groups** (owner, 29 Dec 2026; server D-96). An academy puts students it teaches together in a group, such as "Saturday 4 pm". A student is in one group or none, so taking one from another group moves them, and the app names who moves before it saves. Groups opens from the Students tab: each group with its students and its average for the last 30 days against the 30 days before. Its page lists the students, lowest average first, with Edit and Delete; deleting a group keeps its students, tests and marks. New test and Add students get a Group list beside the level, then Select all; a sent test keeps its students whatever happens to the group. The student page shows the group and changes it. Without groups, or on an older server, those screens look as before. |
 
 ## 2. Screen list
 
@@ -59,9 +60,9 @@ AOS26
 | A-04 | Profile | Home (icon) | AD-2 |
 | A-05 | Plan and payments | Profile | AD-17, AD-5 |
 | A-06 | Renew / Change package / Buy add-on | Profile | AD-17 |
-| A-07 | Students list | Students | AD-3, AD-7 |
+| A-07 | Students list | Students | AD-3, AD-7, AD-39 |
 | A-08 | Add / Edit student | Students | AD-7 |
-| A-09 | Student page | Students | AD-8, AD-9, AD-21, AD-24, AD-38 |
+| A-09 | Student page | Students | AD-8, AD-9, AD-21, AD-24, AD-38, AD-39 |
 | A-10 | Assessments list | Assessments | AD-3 |
 | A-11 | New assessment (4 steps) | Assessments | AD-10 to AD-13 |
 | A-12 | Assessment page and results | Assessments | AD-12, AD-14, AD-15, AD-23 |
@@ -73,6 +74,7 @@ AOS26
 | A-18 | Attempt review | Students, Assessments | AD-22 |
 | A-19 | Messages sent | Profile | AD-20, AD-25 |
 | A-20 | Test picker (sheet) | Promote | AD-25 |
+| A-21 | Groups, a group's page, New / Edit group | Students | AD-39 |
 
 ## 3. Main flows
 
@@ -168,6 +170,20 @@ flowchart TD
 | Level 1 · Waiting approval   |
 +------------------------------+
 Press and hold a row to select many > [Change level]
+```
+
+### A-21 · Groups (AD-39)
+```
++------------------------------+  +------------------------------+
+| < Groups                     |  | < Saturday 4 pm    [/] [del] |
+| Saturday 4 pm              > |  | 84%  Average   78% Before    |
+| 12 students · 84% average,   |  | 30   Taken     4   Missed    |
+| up from 78%                  |  | Students (12)                |
+|------------------------------|  | Ravi M.                    > |
+| Sunday 10 am               > |  | Level 1 · 61% average ·      |
+| 8 students · No marks in ... |  | 2 tests missed               |
+|               [+ New group]  |  | Asha K.                    > |
++------------------------------+  +------------------------------+
 ```
 
 ### A-09 · Student page
