@@ -1,4 +1,4 @@
-// AOS26: "Students to check on" on Home (AD-35): who missed their last tests or
+// AOS26: "Students to check on" on Home (AD-36): who missed their last tests or
 // fell well below their usual accuracy. Tapping one opens their page.
 
 import 'package:material_ui/material_ui.dart';

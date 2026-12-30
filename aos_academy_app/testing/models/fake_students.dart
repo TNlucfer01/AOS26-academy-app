@@ -43,7 +43,7 @@ class FakeStudent {
     );
   }
 
-  /// Strong and weak sums (AD-37).
+  /// Strong and weak sums (AD-38).
   StudentSums sums = const StudentSums(tests: 0, types: []);
 
   /// Level changes with their reasons (#12), newest first.

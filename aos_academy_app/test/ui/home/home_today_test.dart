@@ -1,4 +1,4 @@
-// AOS26: widget tests for what Home points at today (AD-35), run against the
+// AOS26: widget tests for what Home points at today (AD-36), run against the
 // fake API client (seam 2).
 
 import 'package:aos_academy_app/domain/models/home_today.dart';

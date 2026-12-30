@@ -1,4 +1,4 @@
-// AOS26: the exam day list (AD-36, server D-94): while a competition's exam is
+// AOS26: the exam day list (AD-37, server D-95): while a competition's exam is
 // on, where each of the academy's paid students is, slot by slot.
 
 enum ExamDayStatus {

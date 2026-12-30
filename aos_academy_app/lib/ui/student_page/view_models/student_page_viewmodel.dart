@@ -9,6 +9,7 @@ import '../../../data/services/external_link_service.dart';
 import '../../../utils/whatsapp.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
+import '../../../domain/models/login_channel.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_group.dart';
@@ -27,7 +28,7 @@ class StudentPageViewModel extends ChangeNotifier {
     this._links,
   }) : _students = studentsRepository {
     moveToGroup = Command1<void, int?>(_moveToGroup);
-    sendLoginAgain = Command0<StudentLogin>(() => _students.sendLoginAgain(studentId));
+    sendLoginAgain = Command1<StudentLogin, Set<LoginChannel>>((channels) => _students.sendLoginAgain(studentId, channels));
     archive = Command0<StudentDetail>(() => _students.archiveStudent(studentId));
     unarchive = Command0<StudentDetail>(() => _students.unarchiveStudent(studentId));
     delete = Command1<void, String>((typed) => _students.deleteStudent(studentId, confirmName: typed));
@@ -54,7 +55,9 @@ class StudentPageViewModel extends ChangeNotifier {
   }
 
   late final ScreenLoader<StudentPage> load;
-  late final Command0<StudentLogin> sendLoginAgain;
+
+  /// Send login, on the channels the academy ticked (AD-35).
+  late final Command1<StudentLogin, Set<LoginChannel>> sendLoginAgain;
 
   /// Archive / Unarchive (#92). The page reloads through the repository.
   late final Command0<StudentDetail> archive;
@@ -72,7 +75,7 @@ class StudentPageViewModel extends ChangeNotifier {
 
   StudentSums? _sums;
 
-  /// Strong and weak sums (AD-37); null when there is nothing to show yet.
+  /// Strong and weak sums (AD-38); null when there is nothing to show yet.
   StudentSums? get sums => _sums == null || _sums!.types.isEmpty ? null : _sums;
 
   GroupList? _groupList;

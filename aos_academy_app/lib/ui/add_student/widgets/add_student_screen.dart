@@ -208,6 +208,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   'whatsapp',
                   type: TextInputType.phone,
                   readOnly: _sameAsPhone,
+                  helper: 'The login is sent here.',
                 ),
                 _field(
                   'email',
@@ -215,7 +216,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   _email,
                   'email',
                   type: TextInputType.emailAddress,
-                  helper: 'The login is sent here.',
                 ),
                 const SizedBox(height: AppSizes.space4),
                 const WarningBox(

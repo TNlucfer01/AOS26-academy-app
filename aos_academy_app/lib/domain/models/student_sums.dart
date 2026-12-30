@@ -1,4 +1,4 @@
-// AOS26: Strong and weak sums (AD-37, server D-94): a student's accuracy for
+// AOS26: Strong and weak sums (AD-38, server D-95): a student's accuracy for
 // each type of sum over their latest tests.
 
 class SumType {

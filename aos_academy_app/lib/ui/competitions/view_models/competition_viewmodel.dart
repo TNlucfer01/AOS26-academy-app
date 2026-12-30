@@ -2,7 +2,7 @@
 // own registrations, paid or not, with the slot. Register (#14). Pay for
 // chosen unpaid entries through a Razorpay link, move an entry's slot, or
 // withdraw an unpaid one until registration closes (#15). While the exam is
-// on, the exam day list (AD-36).
+// on, the exam day list (AD-37).
 
 import 'package:flutter/foundation.dart';
 
@@ -40,7 +40,7 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
 
   ExamDay? _examDay;
 
-  /// Who has started and who hasn't, while the exam is on (AD-36); else null.
+  /// Who has started and who hasn't, while the exam is on (AD-37); else null.
   ExamDay? get examDay => _examDay;
 
   Future<Result<CompetitionEntries>> _fetch() async {

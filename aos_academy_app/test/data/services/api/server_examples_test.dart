@@ -12,6 +12,7 @@ import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/domain/models/attempt_review.dart';
+import 'package:aos_academy_app/domain/models/login_channel.dart';
 import 'package:aos_academy_app/domain/models/promote.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
@@ -54,7 +55,7 @@ final _calls = <String, Future<Result<Object?>> Function(ApiClient api)>{
   'students: approve': (api) => api.approveStudent(12),
   'students: list': (api) => api.getStudents(const StudentFilter()),
   'students: change details': (api) => api.updateStudent(11, _kavin),
-  'students: send the login again': (api) => api.sendLoginAgain(11),
+  'students: send the login again': (api) => api.sendLoginAgain(11, const {LoginChannel.whatsapp}),
   'students: archive': (api) => api.archiveStudent(11),
   'students: unarchive': (api) => api.unarchiveStudent(11),
   'students: change level': (api) => api.changeLevel([11], toLevel: 3, reason: 'Joined late'),
