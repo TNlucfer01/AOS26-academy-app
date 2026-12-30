@@ -56,7 +56,7 @@ class _SendLoginDialogState extends State<_SendLoginDialog> {
             ),
           if (_ticked.isEmpty)
             const Text(
-              'With nothing ticked, the login only shows here for you to pass on.',
+              'With nothing selected, the login only shows here for you to pass on.',
               key: Key('send-login-only-here'),
               style: AppText.secondary,
             ),
