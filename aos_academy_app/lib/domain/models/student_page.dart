@@ -67,6 +67,13 @@ class StudentDetail {
 /// How good an accuracy is; the screen picks the colour.
 enum AccuracyBand { good, warning, danger }
 
+/// 75% and up is good, 50% and up a warning.
+AccuracyBand accuracyBandOf(double percent) => switch (percent) {
+      >= 75 => AccuracyBand.good,
+      >= 50 => AccuracyBand.warning,
+      _ => AccuracyBand.danger,
+    };
+
 /// One finished test (oldest first in the list).
 class StudentResult {
   const StudentResult({
@@ -96,12 +103,10 @@ class StudentResult {
   final int? timeTakenSeconds;
   final bool autoSubmitted;
 
-  /// 75% and up is good, 50% and up a warning; null without an accuracy.
+  /// Null without an accuracy.
   AccuracyBand? get accuracyBand => switch (accuracyPercent) {
         null => null,
-        >= 75 => AccuracyBand.good,
-        >= 50 => AccuracyBand.warning,
-        _ => AccuracyBand.danger,
+        final percent => accuracyBandOf(percent),
       };
 
   factory StudentResult.fromJson(Map<String, dynamic> json) => StudentResult(

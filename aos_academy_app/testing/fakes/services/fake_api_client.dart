@@ -10,6 +10,7 @@ import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/data/services/api/api_session.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
+import 'package:aos_academy_app/domain/models/exam_day.dart';
 import 'package:aos_academy_app/domain/models/level.dart';
 import 'package:aos_academy_app/domain/models/payment.dart';
 import 'package:aos_academy_app/domain/models/student.dart';

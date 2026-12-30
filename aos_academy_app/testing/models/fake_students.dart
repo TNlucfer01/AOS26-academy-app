@@ -3,6 +3,7 @@
 import 'package:aos_academy_app/domain/models/level.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
+import 'package:aos_academy_app/domain/models/student_sums.dart';
 
 class FakeStudent {
   FakeStudent(
@@ -41,6 +42,9 @@ class FakeStudent {
       rollNo: s.rollNo,
     );
   }
+
+  /// Strong and weak sums (AD-38).
+  StudentSums sums = const StudentSums(tests: 0, types: []);
 
   /// Level changes with their reasons (#12), newest first.
   List<LevelChange> levelHistory = [];

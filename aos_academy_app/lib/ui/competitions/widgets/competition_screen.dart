@@ -19,6 +19,7 @@ import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/competition_viewmodel.dart';
 import 'competition_tile.dart';
+import 'exam_day_card.dart';
 
 class CompetitionScreen extends StatelessWidget {
   const CompetitionScreen({super.key, required this.viewModel});
@@ -48,6 +49,10 @@ class CompetitionScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSizes.space4),
                     children: [
                       _Details(competition: entries.competition),
+                      if (viewModel.examDay case final day?) ...[
+                        const SizedBox(height: AppSizes.space4),
+                        ExamDayCard(day: day, viewModel: viewModel),
+                      ],
                       if (entries.competition.canRegister) ...[
                         const SizedBox(height: AppSizes.space4),
                         FilledButton.icon(

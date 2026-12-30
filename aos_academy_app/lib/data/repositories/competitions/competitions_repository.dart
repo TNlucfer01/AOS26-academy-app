@@ -3,6 +3,7 @@
 // Competitions keep working with an expired plan (D-64).
 
 import '../../../domain/models/competition.dart';
+import '../../../domain/models/exam_day.dart';
 import '../../../domain/models/payment.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
@@ -26,6 +27,9 @@ class CompetitionsRepository extends AcademyRepository {
 
   /// One competition with this academy's own registrations.
   Future<Result<CompetitionEntries>> getEntries(int competitionId) => _api.getCompetitionEntries(competitionId);
+
+  /// While the exam is on: where each paid student is, slot by slot (AD-37).
+  Future<Result<ExamDay>> getExamDay(int competitionId) => _api.getExamDay(competitionId);
 
   /// Released competition results for this academy.
   Future<Result<CompetitionResults>> getResults(int competitionId) => _api.getCompetitionResults(competitionId);

@@ -12,6 +12,7 @@ import '../../../domain/models/login_channel.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
+import '../../../domain/models/student_sums.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
@@ -37,8 +38,7 @@ class StudentPageViewModel extends ChangeNotifier {
   final ExternalLinkService? _links;
 
   /// Opens the phone's dialler with [number] filled in.
-  Future<bool> call(String number) async =>
-      await _links?.open(Uri(scheme: 'tel', path: number.replaceAll(' ', ''))) ?? false;
+  Future<bool> call(String number) async => await _links?.open(phoneLink(number)) ?? false;
 
   /// Opens the WhatsApp chat with [number].
   Future<bool> openWhatsApp(String number) async {
@@ -65,11 +65,18 @@ class StudentPageViewModel extends ChangeNotifier {
   List<FamilyMessage> get messages => _messages;
   String? get messagesError => _messagesError;
 
+  StudentSums? _sums;
+
+  /// Strong and weak sums (AD-38); null when there is nothing to show yet.
+  StudentSums? get sums => _sums == null || _sums!.types.isEmpty ? null : _sums;
+
   Future<Result<StudentPage>> _fetch() async {
-    final (pageResult, messagesResult) = await (
+    final (pageResult, messagesResult, sumsResult) = await (
       _students.getStudent(studentId),
       _students.getFamilyMessages(studentId: studentId),
+      _students.getStudentSums(studentId),
     ).wait;
+    if (sumsResult case Ok(:final value)) _sums = value;
     switch (messagesResult) {
       case Ok<List<FamilyMessage>>(:final value):
         _messages = value;

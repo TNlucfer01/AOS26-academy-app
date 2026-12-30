@@ -4,9 +4,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/home_summary.dart';
+import '../../../domain/models/home_today.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/text.dart';
+import '../../core/action_outcome.dart';
 import '../../core/credit_words.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
@@ -15,6 +17,7 @@ import '../../core/ui/refresh_view.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/home_viewmodel.dart';
 import 'home_activity_view.dart';
+import 'students_to_check.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.viewModel, required this.onOpenTab, this.onOpenWaiting});
@@ -27,10 +30,19 @@ class HomeScreen extends StatelessWidget {
   /// Opens the Students tab showing only students waiting approval.
   final VoidCallback? onOpenWaiting;
 
+  Future<void> _remind(BuildContext context, ClosingTest test) async {
+    await runAndReport1(
+      context,
+      viewModel.remind,
+      test.assessmentId,
+      success: (n) => 'Reminder sent to the parents of ${plural(n, 'student')}.',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([viewModel, viewModel.load]),
+      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.remind]),
       builder: (context, _) {
         final summary = viewModel.summary;
         if (summary == null) {
@@ -56,8 +68,10 @@ class HomeScreen extends StatelessWidget {
               if (viewModel.activity != null)
                 HomeNeedsYou(
                   activity: viewModel.activity!,
+                  today: viewModel.today ?? const HomeToday(),
                   onOpenTab: onOpenTab,
                   onOpenWaiting: onOpenWaiting,
+                  onRemind: viewModel.remind.running ? null : (test) => _remind(context, test),
                 ),
               _Tiles(summary: summary, onOpenTab: onOpenTab),
               if (viewModel.activity != null)
@@ -67,6 +81,7 @@ class HomeScreen extends StatelessWidget {
                   onOpenWaiting: onOpenWaiting,
                   planEnded: summary.isExpired,
                 ),
+              if (viewModel.today != null) StudentsToCheckCard(today: viewModel.today!),
               const SizedBox(height: AppSizes.space6),
             ],
           ),

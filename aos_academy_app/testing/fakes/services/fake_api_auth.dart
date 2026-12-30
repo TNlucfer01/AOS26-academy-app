@@ -98,6 +98,10 @@ mixin _FakeAuth on _FakeApiBase {
       return _jsonOk({'activity': WireFixtures.homeActivity(a.activity)});
     }
 
+    if (method == 'GET' && path == '/home/today') {
+      return _jsonOk({'today': WireFixtures.homeToday(a.today)});
+    }
+
     if (method == 'GET' && path == '/profile/logo') {
       logoCalls += 1;
       return _jsonOk({'logoUrl': a.logoUrl});

@@ -29,6 +29,9 @@ String formatDayTime(DateTime moment) {
 /// "18 Dec, 8 pm", or "18 Dec, 8:30 pm" off the hour: the short line on narrow rows (#114).
 String formatDayShortTime(DateTime moment) => formatDayTime(moment).replaceFirst(':00 ', ' ');
 
+/// "8 pm", or "8:30 pm" off the hour.
+String formatShortTime(DateTime moment) => formatDayShortTime(moment).split(', ').last;
+
 /// [moment] as India's wall clock (a UTC DateTime whose fields read as IST).
 DateTime toIst(DateTime moment) => moment.toUtc().add(const Duration(hours: 5, minutes: 30));
 
