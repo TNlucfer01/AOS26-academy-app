@@ -50,7 +50,7 @@ class ApproveAllScreen extends StatelessWidget {
     return [
       Text('Approve ${plural(count, 'student')}?', style: AppText.heading),
       const SizedBox(height: AppSizes.space2),
-      const Text("Each one gets a login, emailed to the parent's address.", style: AppText.secondary),
+      const Text('Each one gets a login, sent to the parent.', style: AppText.secondary),
       const SizedBox(height: AppSizes.space4),
       FilledButton(
         key: const Key('approve-all-confirm'),

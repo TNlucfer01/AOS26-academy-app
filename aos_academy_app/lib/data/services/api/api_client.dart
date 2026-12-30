@@ -16,6 +16,7 @@ import '../../../domain/models/assessment.dart';
 import '../../../domain/models/attempt_review.dart';
 import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
+import '../../../domain/models/login_channel.dart';
 import '../../../domain/models/payment.dart';
 import '../../../domain/models/plan.dart';
 import '../../../domain/models/promote.dart';
@@ -152,10 +153,11 @@ class ApiClient {
         (json) => StudentDetail.fromJson(json['student'] as Map<String, dynamic>),
       );
 
-  /// POST /api/academy/students/:id/login (#11): a new password, shown once.
-  Future<Result<StudentLogin>> sendLoginAgain(int id) => _post(
+  /// POST /api/academy/students/:id/login (#11): a new password, sent on
+  /// [channels] (AD-35) and shown once.
+  Future<Result<StudentLogin>> sendLoginAgain(int id, Set<LoginChannel> channels) => _post(
         '/students/$id/login',
-        const {},
+        {'sendBy': [for (final c in channels) c.wire]},
         (json) => StudentLogin.fromJson(json['login'] as Map<String, dynamic>),
       );
 

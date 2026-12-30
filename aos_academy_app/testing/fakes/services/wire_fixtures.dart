@@ -175,17 +175,32 @@ abstract final class WireFixtures {
         'archivedAt': row.archivedAt?.toUtc().toIso8601String(),
       };
 
-  static Map<String, dynamic> studentLogin(String username, String password, {String email = 'parent@test.local'}) => {
-        'username': username,
-        'password': password,
-        'sent': [
-          {'channel': 'email', 'to': email, 'status': 'sent', 'error': null, 'words': 'Email sent to $email.'},
-        ],
-      };
+  static Map<String, dynamic> studentLogin(
+    String username,
+    String password, {
+    List<Map<String, dynamic>> sent = const [],
+  }) => {'username': username, 'password': password, 'sent': sent};
 
-  static Map<String, dynamic> savedStudent(Student s, {String? username, String? password}) => {
+  /// How a login went on one channel.
+  static Map<String, dynamic> loginSent(String channel, String to, {bool fails = false}) {
+    final name = channel == 'email' ? 'Email' : 'WhatsApp';
+    return {
+      'channel': channel,
+      'to': to,
+      'status': fails ? 'failed' : 'sent',
+      'error': fails ? 'the provider refused it' : null,
+      'words': fails ? '$name not sent: the provider refused it.' : '$name sent to $to.',
+    };
+  }
+
+  static Map<String, dynamic> savedStudent(
+    Student s, {
+    String? username,
+    String? password,
+    List<Map<String, dynamic>> sent = const [],
+  }) => {
         'student': student(s),
-        if (username != null && password != null) 'login': studentLogin(username, password),
+        if (username != null && password != null) 'login': studentLogin(username, password, sent: sent),
       };
 
   /// The rows an import leaves out (#199), in a check and in its result.
@@ -201,26 +216,8 @@ abstract final class WireFixtures {
   static Map<String, dynamic> approvedOneOfSeveral(
     Student s, {
     required String username,
-    required String email,
-    bool emailFails = false,
-  }) => {
-        'id': s.id,
-        'ok': true,
-        'student': student(s),
-        'username': username,
-        'sent': [
-          if (emailFails)
-            {
-              'channel': 'email',
-              'to': email,
-              'status': 'failed',
-              'error': 'no email provider set up yet',
-              'words': 'Not sent to $email.',
-            }
-          else
-            {'channel': 'email', 'to': email, 'status': 'sent', 'error': null, 'words': 'Email sent to $email.'},
-        ],
-      };
+    required List<Map<String, dynamic>> sent,
+  }) => {'id': s.id, 'ok': true, 'student': student(s), 'username': username, 'sent': sent};
 
   static Map<String, dynamic> notApproved(
     int id,
@@ -234,7 +231,7 @@ abstract final class WireFixtures {
   static Map<String, dynamic> decision(String? refusal, {String code = 'REFUSED'}) =>
       refusal == null ? {'ok': true} : {'ok': false, 'code': code, 'reason': refusal};
 
-  static Map<String, dynamic> studentPage(FakeStudent row) => {
+  static Map<String, dynamic> studentPage(FakeStudent row, {List<String> loginChannels = const ['whatsapp']}) => {
         'student': studentDetail(row),
         'results': [
           for (final r in row.results)
@@ -272,6 +269,7 @@ abstract final class WireFixtures {
               'changedAt': h.changedAt.toUtc().toIso8601String(),
             },
         ],
+        'loginChannels': loginChannels,
         'canDelete': decision(row.deleteBlockedReason, code: 'STUDENT_HAS_HISTORY'),
         'canArchive': decision(row.archiveBlockedReason),
         'canUnarchive': decision(

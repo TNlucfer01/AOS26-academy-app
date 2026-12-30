@@ -86,11 +86,65 @@ void main() {
     expect(find.text('Anitha R'), findsNothing, reason: 'the change was not saved');
   });
 
-  testWidgets('Send login again shows the new password once', (tester) async {
+  Future<void> tap(WidgetTester tester, String key) async {
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
+
+  bool? ticked(WidgetTester tester, String channel) =>
+      tester.widget<CheckboxListTile>(find.byKey(Key('send-login-$channel'))).value;
+
+  testWidgets("Send login asks where, with the server's channel ticked, then shows the password once", (tester) async {
     await openStudent(tester, 13);
     await menu(tester, 'student-login');
+    expect((ticked(tester, 'email'), ticked(tester, 'whatsapp')), (false, true));
+    expect(find.text('parent@test.local'), findsOneWidget);
+    expect(services.api.loginSendBy, isEmpty, reason: 'nothing goes before Send login');
+
+    await tap(tester, 'send-login-confirm');
+    expect(services.api.loginSendBy, [
+      ['whatsapp'],
+    ]);
     expect(find.byKey(const Key('login-once')), findsOneWidget);
     expect(find.text(services.api.studentPasswords[13]!), findsOneWidget);
+    expect(find.text('WhatsApp · 9876543210 · Sent'), findsOneWidget);
+  });
+
+  testWidgets('Send login goes by email and WhatsApp when both are ticked', (tester) async {
+    await openStudent(tester, 13);
+    await menu(tester, 'student-login');
+    await tap(tester, 'send-login-email');
+    await tap(tester, 'send-login-confirm');
+    expect(services.api.loginSendBy.single, unorderedEquals(['email', 'whatsapp']));
+  });
+
+  testWidgets('Send login with nothing ticked only shows the login', (tester) async {
+    await openStudent(tester, 13);
+    await menu(tester, 'student-login');
+    expect(find.byKey(const Key('send-login-only-here')), findsNothing);
+    await tap(tester, 'send-login-whatsapp');
+    expect(find.byKey(const Key('send-login-only-here')), findsOneWidget);
+    await tap(tester, 'send-login-confirm');
+    expect(services.api.loginSendBy.single, isEmpty);
+    expect(find.byKey(const Key('login-once')), findsOneWidget);
+  });
+
+  testWidgets('Cancel on Send login changes nothing', (tester) async {
+    await openStudent(tester, 13);
+    await menu(tester, 'student-login');
+    await tap(tester, 'send-login-cancel');
+    expect(services.api.loginSendBy, isEmpty);
+    expect(services.api.studentPasswords, isEmpty);
+    expect(find.byKey(const Key('login-once')), findsNothing);
+  });
+
+  testWidgets('a parent with no email saved cannot be sent one', (tester) async {
+    services.api.loginChannels = const ['email', 'whatsapp'];
+    services.api.students.firstWhere((s) => s.student.id == 13).email = '';
+    await openStudent(tester, 13);
+    await menu(tester, 'student-login');
+    expect((ticked(tester, 'email'), ticked(tester, 'whatsapp')), (false, true));
+    expect(tester.widget<CheckboxListTile>(find.byKey(const Key('send-login-email'))).onChanged, isNull);
   });
 
   testWidgets('Delete needs the name typed exactly, then returns to the list', (tester) async {
