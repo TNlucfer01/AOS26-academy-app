@@ -23,6 +23,7 @@ import '../../../domain/models/plan.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/student.dart';
+import '../../../domain/models/student_group.dart';
 import '../../../domain/models/student_import.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../domain/models/student_sums.dart';
