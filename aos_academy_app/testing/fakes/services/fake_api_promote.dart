@@ -148,6 +148,32 @@ mixin _FakePromote on _FakeApiBase {
       return _jsonOk({'promoted': promoted});
     }
 
+    if (method == 'POST' && path == '/announcements') {
+      final level = body['level'] as int?;
+      final about = level == null ? 'All families' : levelNameOf(level);
+      final families = [
+        for (final s in students)
+          if (s.academyId == a.id && s.student.status == StudentStatus.active && (level == null || s.student.level == level))
+            s.student,
+      ];
+      // Newest first, like the server's list.
+      familyMessages.insertAll(0, [
+        for (final s in families)
+          FakeFamilyMessage(
+            id: 9000 + familyMessages.length + s.id,
+            academyId: a.id,
+            studentId: s.id,
+            studentName: s.name,
+            trigger: 'announcement',
+            triggerWords: 'Announcement',
+            about: about,
+            subject: 'Announcement',
+            text: body['text'] as String,
+          ),
+      ]);
+      return _jsonOk({'sent': families.length, 'failed': 0, 'about': about}, 201);
+    }
+
     if (method == 'GET' && path == '/promote/messages') {
       messagesListCalls++;
       // Same rules as the server: search matches the student's name, the test

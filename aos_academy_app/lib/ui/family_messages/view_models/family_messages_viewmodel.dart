@@ -56,15 +56,17 @@ class FamilyMessagesViewModel extends ChangeNotifier with SearchQuery {
   }
 
   /// Messages grouped by each send (same kind, subject/about, and IST day),
-  /// matching the redesign.
+  /// matching the redesign. Two announcements to one audience on one day differ
+  /// only in their text (#140).
   List<List<FamilyMessage>> get groupedMessages {
     final groups = <String, List<FamilyMessage>>{};
     for (final m in messages) {
       final d = toIst(m.createdAt);
       final aboutKey = (m.about ?? m.subject ?? '').trim();
+      final text = m.kind == FamilyMessageKind.announcement ? m.text : '';
       final key = aboutKey.isEmpty
           ? 'single-${m.id}'
-          : '${m.triggerWords}|$aboutKey|${d.year}-${d.month}-${d.day}';
+          : '${m.triggerWords}|$aboutKey|${d.year}-${d.month}-${d.day}|$text';
       (groups[key] ??= []).add(m);
     }
     return groups.values.toList();
