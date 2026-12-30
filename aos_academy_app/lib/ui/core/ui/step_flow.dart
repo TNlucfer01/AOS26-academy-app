@@ -10,13 +10,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../themes/app_theme.dart';
 
-/// Asks "Discard this draft?". True when the answer is Discard.
+/// Asks "Leave without saving?". True when the answer is Discard.
 Future<bool> confirmDiscard(BuildContext context) async {
   final discard = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       key: const Key('flow-discard-dialog'),
-      title: const Text('Discard this draft?'),
+      title: const Text('Leave without saving?'),
       content: const Text("What you've filled in here isn't saved."),
       actions: [
         TextButton(
@@ -29,7 +29,7 @@ Future<bool> confirmDiscard(BuildContext context) async {
           // The theme makes buttons full width; in a dialog's row it must size to its text.
           style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Discard'),
+          child: const Text('Leave'),
         ),
       ],
     ),

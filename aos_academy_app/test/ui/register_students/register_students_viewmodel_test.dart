@@ -58,7 +58,7 @@ void main() {
     test('Pay later opens no link and says what happens to unpaid entries', () async {
       await vm.register.execute(false);
       expect(outcome().paymentId, isNull);
-      expect(outcome().message, startsWith('1 student registered. Unpaid entries'));
+      expect(outcome().message, startsWith('1 student registered. Unpaid students'));
       expect(links.openedOverApp, isEmpty);
     });
 

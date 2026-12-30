@@ -40,22 +40,23 @@ void main() {
     await openStudent(tester, 13);
     await chooseFromMenu(tester, 'student-archive');
 
-    expect(find.text('Archive Anitha?'), findsOneWidget);
-    expect(
-      find.text(
-        "They can't log in, and one student place is freed. This also takes them out of tests they "
-        "haven't started (the credit comes back) and withdraws unpaid competition entries. "
-        'Their results are kept.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Make Anitha inactive?'), findsOneWidget);
+    for (final line in [
+      "They can't log in.",
+      'You get one student place back.',
+      "They leave tests they haven't started, and those credits come back.",
+      "They leave competitions that aren't paid for.",
+      'Their results are kept.',
+    ]) {
+      expect(find.text(line), findsOneWidget);
+    }
     await tester.tap(find.byKey(const Key('archive-confirm')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Anitha is archived.'), findsOneWidget);
+    expect(find.text('Anitha is now inactive.'), findsOneWidget);
     expect(find.byKey(const Key('student-archived-banner')), findsOneWidget);
-    expect(find.text('Archived on 20 Dec 2026'), findsOneWidget);
-    expect(find.text('R-13 · Archived'), findsOneWidget);
+    expect(find.text('Inactive since 20 Dec 2026'), findsOneWidget);
+    expect(find.text('R-13 · Inactive'), findsOneWidget);
 
     // The menu now offers Unarchive instead of Archive.
     await tester.tap(find.byKey(const Key('student-menu')));
@@ -84,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await chooseFromMenu(tester, 'student-unarchive');
-    expect(find.text('Anitha is back.'), findsOneWidget);
+    expect(find.text('Anitha is active again.'), findsOneWidget);
     expect(find.byKey(const Key('student-archived-banner')), findsNothing);
   });
 
@@ -93,7 +94,7 @@ void main() {
     services.api.refuse(
       'POST /students/13/unarchive',
       code: ApiErrorCodes.studentLimit,
-      message: "You're at 2 of 2 students. Archive someone or buy an add-on first.",
+      message: "You're at 2 of 2 students. Make someone inactive or buy extras first.",
       details: const {
         'offers': ['buy_addon', 'change_package'],
       },
@@ -108,7 +109,7 @@ void main() {
 
     await chooseFromMenu(tester, 'student-unarchive');
     expect(
-      find.text("You're at 2 of 2 students. Archive someone or buy an add-on first."),
+      find.text("You're at 2 of 2 students. Make someone inactive or buy extras first."),
       findsOneWidget,
     );
     expect(find.byKey(const Key('student-archived-banner')), findsOneWidget);
@@ -116,13 +117,13 @@ void main() {
 
   testWidgets('a student who cannot be archived gets the server reason, not the dialog', (tester) async {
     services.api.students.firstWhere((s) => s.student.id == 13).archiveBlockedReason =
-        'Anitha has a paid place in Winter Cup. You can archive them after its results are out.';
+        'Anitha has a paid place in Winter Cup. You can make them inactive after its results are out.';
     await openStudent(tester, 13);
     await chooseFromMenu(tester, 'student-archive');
-    expect(find.text('Archive Anitha?'), findsNothing);
-    expect(find.text("Can't archive Anitha yet"), findsOneWidget);
+    expect(find.text('Make Anitha inactive?'), findsNothing);
+    expect(find.text("Can't make Anitha inactive yet"), findsOneWidget);
     expect(
-      find.text('Anitha has a paid place in Winter Cup. You can archive them after its results are out.'),
+      find.text('Anitha has a paid place in Winter Cup. You can make them inactive after its results are out.'),
       findsOneWidget,
     );
     await tester.tap(find.text('OK'));
@@ -136,7 +137,7 @@ void main() {
     expect(find.byKey(const Key('student-13')), findsNothing);
     await tester.tap(find.byKey(const Key('students-status-dropdown')));
     await tester.pumpAndSettle();
-    expect(find.text('Archived 1'), findsOneWidget);
+    expect(find.text('Inactive 1'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('students-status-archived')).last);
     await tester.pumpAndSettle();

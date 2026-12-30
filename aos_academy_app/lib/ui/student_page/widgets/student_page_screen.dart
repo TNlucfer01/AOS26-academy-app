@@ -57,9 +57,9 @@ class StudentPageScreen extends StatelessWidget {
                   // now (#143); the menu keeps what is used rarely.
                   itemBuilder: (_) => [
                     if (page.detail.student.archived)
-                      const PopupMenuItem(value: _Action.unarchive, key: Key('student-unarchive'), child: Text('Unarchive'))
+                      const PopupMenuItem(value: _Action.unarchive, key: Key('student-unarchive'), child: Text('Make active again'))
                     else
-                      const PopupMenuItem(value: _Action.archive, key: Key('student-archive'), child: Text('Archive')),
+                      const PopupMenuItem(value: _Action.archive, key: Key('student-archive'), child: Text('Make inactive')),
                     if (page.canDelete.ok)
                       const PopupMenuItem(value: _Action.delete, key: Key('student-delete'), child: Text('Delete')),
                   ],
@@ -112,7 +112,7 @@ class _ArchivedBanner extends StatelessWidget {
         child: Callout(
           key: const Key('student-archived-banner'),
           icon: Icons.archive_outlined,
-          child: Text('Archived on ${formatDay(at)}', style: AppText.label),
+          child: Text('Inactive since ${formatDay(at)}', style: AppText.label),
         ),
       );
 }
@@ -258,26 +258,26 @@ class _SummaryTiles extends StatelessWidget {
         StatTile(
           key: const Key('student-tile-tests'),
           value: '${results.length}',
-          label: 'tests',
+          label: 'Tests',
           onTap: () => onTab(0),
         ),
         // One number, as in the design ("42.5 avg").
         StatTile(
           key: const Key('student-tile-avg'),
           value: score == null ? '—' : formatNumber(score),
-          label: 'avg',
+          label: 'Average marks',
           onTap: () => onTab(1),
         ),
         StatTile(
           key: const Key('student-tile-acc'),
           value: accuracy == null ? '—' : '${formatNumber(accuracy)}%',
-          label: 'acc.',
+          label: 'Correct answers',
           onTap: () => onTab(1),
         ),
         StatTile(
           key: const Key('student-tile-last'),
           value: last == null ? '—' : formatMonth(last.takenAt),
-          label: 'last',
+          label: 'Last test',
           onTap: last == null ? null : () => Navigator.of(context).pushNamed(Routes.attemptReview(last.attemptId)),
         ),
       ],
@@ -360,7 +360,7 @@ class _LevelHistoryList extends StatelessWidget {
       );
 }
 
-/// Messages sent to this family (A-09): In-app · Seen / Not seen, or Email · Sent.
+/// Messages sent to this family (A-09): Student app · Seen / Not seen, or Email · Sent.
 class _MessagesList extends StatelessWidget {
   const _MessagesList({required this.messages, this.error});
 
@@ -406,38 +406,60 @@ Future<void> _showRefusal(BuildContext context, String reason, Key key, {String?
       ),
     );
 
+/// What making a student inactive does, one short line each (AD-33).
+const _inactiveMeans = [
+  "They can't log in.",
+  'You get one student place back.',
+  "They leave tests they haven't started, and those credits come back.",
+  "They leave competitions that aren't paid for.",
+  'Their results are kept.',
+];
+
 /// Archive (#92, #93, A-07): refused with the server's reason while they hold
 /// a paid competition place whose results aren't out; otherwise confirmed in
 /// the A-07 dialog, which says what else the archive does.
 Future<void> _archive(BuildContext context, StudentPageViewModel viewModel, StudentPage page) async {
   final name = page.detail.student.name;
   if (viewModel.archiveRefusal case final reason?) {
-    await _showRefusal(context, reason, const Key('archive-blocked'), title: "Can't archive $name yet");
+    await _showRefusal(context, reason, const Key('archive-blocked'), title: "Can't make $name inactive yet");
     return;
   }
   final sure = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('Archive $name?'),
-      content: const Text(
-        "They can't log in, and one student place is freed. This also takes them out of tests they "
-        "haven't started (the credit comes back) and withdraws unpaid competition entries. "
-        'Their results are kept.',
-        key: Key('archive-explain'),
-        style: AppText.body,
+      title: Text('Make $name inactive?'),
+      content: SingleChildScrollView(
+        key: const Key('archive-explain'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final line in _inactiveMeans)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSizes.space2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ExcludeSemantics(child: Text('•  ', style: AppText.body)),
+                    Expanded(child: Text(line, style: AppText.body)),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
         FilledButton(
           key: const Key('archive-confirm'),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Archive'),
+          child: const Text('Make inactive'),
         ),
       ],
     ),
   );
   if (sure != true || !context.mounted) return;
-  await runAndReport(context, viewModel.archive, success: (_) => '$name is archived.');
+  await runAndReport(context, viewModel.archive, success: (_) => '$name is now inactive.');
 }
 
 /// Unarchive (#92): back as Active; at the student limit the server's reason
@@ -447,7 +469,7 @@ Future<void> _unarchive(BuildContext context, StudentPageViewModel viewModel, St
   await viewModel.unarchive.execute();
   if (!context.mounted) return;
   if (viewModel.unarchive.completed) {
-    showMessage(context, '$name is back.');
+    showMessage(context, '$name is active again.');
   } else {
     await _showRefusal(context, viewModel.unarchive.errorMessage ?? '', const Key('unarchive-blocked'));
   }
@@ -596,7 +618,7 @@ class _SectionsState extends State<_Sections> {
   Widget build(BuildContext context) {
     final page = widget.page;
     final tab = widget.tab;
-    const tabs = ['Tests', 'Growth', 'Messages'];
+    const tabs = ['Tests', 'Progress', 'Messages'];
     final body = switch (tab) {
       0 => _TestsList(results: page.results),
       1 => Column(
@@ -608,7 +630,7 @@ class _SectionsState extends State<_Sections> {
               _LevelHistoryList(levelHistory: page.levelHistory),
             ],
             if (page.results.isEmpty && page.levelHistory.isEmpty)
-              const Text('No growth to show yet.', key: Key('student-no-growth'), style: AppText.secondary),
+              const Text('No progress to show yet.', key: Key('student-no-growth'), style: AppText.secondary),
           ],
         ),
       _ => _MessagesList(messages: widget.viewModel.messages, error: widget.viewModel.messagesError),

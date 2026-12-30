@@ -3,7 +3,7 @@
 //   "Email · asha.p@gmail.com · Sent"
 //   "Email · Not sent: no address on file"
 //   "WhatsApp · 98765 43210 · Not sent: number not on WhatsApp"
-//   "In-app · Seen 19 Dec" or "In-app · Not seen yet"
+//   "Student app · Seen 19 Dec" or "Student app · Not seen yet"
 // It never shows "null" or an empty destination.
 
 import '../../utils/dates.dart';
@@ -11,7 +11,7 @@ import '../../utils/dates.dart';
 /// The channel's own words when the server sent none.
 String channelName(String channel) => switch (channel) {
       'whatsapp' => 'WhatsApp',
-      'in_app' => 'In-app',
+      'in_app' => 'Student app',
       _ => 'Email',
     };
 

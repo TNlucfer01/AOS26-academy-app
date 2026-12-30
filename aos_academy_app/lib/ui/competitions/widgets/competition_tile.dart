@@ -21,12 +21,12 @@ String? myEntriesWords(Competition c) {
   return c.myUnpaidCount == 0 ? students : '$students, ${c.myUnpaidCount} not paid';
 }
 
-/// "12 of your students sat", once results are out; null from an older server
+/// "12 of your students took the exam", once results are out; null from an older server
 /// or when none were entered.
 String? mySatWords(Competition c) {
   final sat = c.mySatCount;
   if (sat == null || c.myCount == 0) return null;
-  return sat == 1 ? '1 of your students sat' : '$sat of your students sat';
+  return sat == 1 ? '1 of your students took the exam' : '$sat of your students took the exam';
 }
 
 /// The card's last line: "Registration closes 20 Jan, 9 am", "Results come by

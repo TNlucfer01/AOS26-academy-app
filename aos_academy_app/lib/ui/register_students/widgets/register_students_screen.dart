@@ -68,7 +68,7 @@ class RegisterStudentsScreen extends StatelessWidget {
       listenable: Listenable.merge([viewModel, viewModel.load, viewModel.register]),
       builder: (context, _) {
         final competition = viewModel.competition;
-        // #117: X leaves; picks not yet registered ask "Discard this draft?" first.
+        // #117: X leaves; picks not yet registered ask "Leave without saving?" first.
         // The phone's or browser's Back goes one step back.
         bool unsaved() => viewModel.unsaved;
         return StepFlowBackGuard(
@@ -83,7 +83,7 @@ class RegisterStudentsScreen extends StatelessWidget {
             bottom: competition == null
                 ? null
                 : StepBar(
-                    names: const ['Level and slot', 'Students', 'Pay'],
+                    names: const ['Level and time', 'Students', 'Pay'],
                     current: viewModel.step,
                   ),
           ),
@@ -230,7 +230,7 @@ class _StepStudents extends StatelessWidget {
                 ),
                 dropdownPill(
                   key: const Key('register-step2-slot'),
-                  label: 'Slot $shortSlot for everyone',
+                  label: 'Exam at $shortSlot for everyone',
                   items: [
                     for (final s in viewModel.slots)
                       PopupMenuItem<Object?>(value: s.hour, child: Text(s.label)),
@@ -246,7 +246,7 @@ class _StepStudents extends StatelessWidget {
         SearchBox(
           fieldKey: const Key('register-search'),
           clearKey: const Key('register-search-clear'),
-          hintText: 'Search name or roll no',
+          hintText: 'Search name or roll number',
           value: viewModel.searchQuery,
           onChanged: viewModel.search,
           padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space2),
@@ -375,7 +375,7 @@ class _SlotForAll extends StatelessWidget {
     return DropdownButtonFormField<int>(
       key: const Key('register-slot-all'),
       initialValue: viewModel.slotForAll,
-      decoration: const InputDecoration(labelText: 'Slot for everyone'),
+      decoration: const InputDecoration(labelText: 'Exam time for everyone'),
       items: [
         for (final s in viewModel.slots) DropdownMenuItem(value: s.hour, child: Text(s.label)),
       ],
@@ -575,7 +575,7 @@ class _Footer extends StatelessWidget {
               if (!viewModel.free) ...[
                 const SizedBox(height: AppSizes.space1),
                 const Text(
-                  'Unpaid entries are removed when the first slot opens.',
+                  'Unpaid students are removed when the first exam starts.',
                   style: AppText.secondary,
                 ),
               ],

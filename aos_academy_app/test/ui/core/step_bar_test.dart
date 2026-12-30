@@ -10,7 +10,7 @@ Widget _host(int current, {double scale = 1}) => MediaQuery(
       child: MaterialApp(
         home: Scaffold(
           appBar: AppBar(
-            title: const Text('New assessment'),
+            title: const Text('New test'),
             bottom: StepBar(names: const ['Details', 'Students', 'Questions', 'Review'], current: current),
           ),
         ),

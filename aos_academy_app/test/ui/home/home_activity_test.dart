@@ -31,7 +31,7 @@ void main() {
     expect(find.text('2 things need you'), findsOneWidget);
     expect(find.text('Kavin is waiting for approval'), findsOneWidget);
     expect(find.byKey(const Key('needs-approve-31')), findsOneWidget);
-    expect(find.text('3 unpaid entries · ₹750'), findsOneWidget);
+    expect(find.text('3 unpaid students · ₹750'), findsOneWidget);
     expect(find.byKey(const Key('needs-pay-4')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('needs-student-31')));
@@ -77,7 +77,7 @@ void main() {
     services.api.academies.first.standing = 'expired';
     await openHome(tester);
 
-    for (final (tab, button) in [('Students', 'students-add'), ('Assessments', 'assessments-new')]) {
+    for (final (tab, button) in [('Students', 'students-add'), ('Tests', 'assessments-new')]) {
       await tester.tap(find.widgetWithText(NavigationDestination, tab));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(Key(button)));
@@ -94,7 +94,7 @@ void main() {
     services.api.assessments.clear();
     await openHome(tester);
 
-    for (final (tab, button) in [('Students', 'students-empty-add'), ('Assessments', 'assessments-empty-new')]) {
+    for (final (tab, button) in [('Students', 'students-empty-add'), ('Tests', 'assessments-empty-new')]) {
       await tester.tap(find.widgetWithText(NavigationDestination, tab));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(Key(button)));

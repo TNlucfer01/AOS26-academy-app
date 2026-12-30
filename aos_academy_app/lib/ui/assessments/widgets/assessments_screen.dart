@@ -43,7 +43,7 @@ class AssessmentsScreen extends StatelessWidget {
               const Divider(),
               if (viewModel.loaded && !viewModel.load.running && viewModel.loadError != null)
                 RefreshErrorBanner(
-                  message: "Couldn't refresh assessments. Showing the list from before.",
+                  message: "Couldn't refresh tests. Showing the list from before.",
                   retryKey: const Key('assessments-refresh-retry'),
                   onRetry: viewModel.load.execute,
                 ),
@@ -58,7 +58,7 @@ class AssessmentsScreen extends StatelessWidget {
             heroTag: 'assessments-new',
             onPressed: () => openUnlessPlanEnded(context, Routes.newAssessment, planEnded: planEnded),
             icon: Icons.add,
-            label: 'New assessment',
+            label: 'New test',
           ),
         ],
       ),
@@ -132,11 +132,11 @@ class _Body extends StatelessWidget {
       }
       return EmptyState(
         titleKey: const Key('assessments-empty'),
-        title: 'No assessments yet',
+        title: 'No tests yet',
         body: 'Send a test to one level or a few students. Results come in as they finish.',
         icon: Icons.assignment_outlined,
         actionIcon: Icons.add_task,
-        actionLabel: 'New assessment',
+        actionLabel: 'New test',
         actionKey: const Key('assessments-empty-new'),
         onAction: () => openUnlessPlanEnded(context, Routes.newAssessment, planEnded: planEnded),
       );

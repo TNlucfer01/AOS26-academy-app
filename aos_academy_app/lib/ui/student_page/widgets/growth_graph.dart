@@ -23,9 +23,9 @@ class GrowthGraph extends StatelessWidget {
   }
 
   String _timeLabel(int seconds) {
-    if (seconds <= 0) return '0m';
+    if (seconds <= 0) return '0 min';
     final mins = seconds / 60;
-    return mins == mins.roundToDouble() ? '${mins.toStringAsFixed(0)}m' : '${mins.toStringAsFixed(1)}m';
+    return mins == mins.roundToDouble() ? '${mins.toStringAsFixed(0)} min' : '${mins.toStringAsFixed(1)} min';
   }
 
   @override
@@ -65,7 +65,7 @@ class GrowthGraph extends StatelessWidget {
                 children: [
                   Text(_timeLabel(maxSeconds), style: AppText.axis),
                   Text(_timeLabel((maxSeconds / 2).round()), style: AppText.axis),
-                  Text('0m', style: AppText.axis),
+                  Text('0 min', style: AppText.axis),
                 ],
               ),
             ],
@@ -85,7 +85,7 @@ class GrowthGraph extends StatelessWidget {
         const Wrap(
           spacing: AppSizes.space4,
           children: [
-            _Legend(color: AppColors.bgBrand, label: 'Accuracy (%)'),
+            _Legend(color: AppColors.bgBrand, label: 'Correct answers (%)'),
             _Legend(color: AppColors.bgAccent, label: 'Time taken (min)'),
           ],
         ),

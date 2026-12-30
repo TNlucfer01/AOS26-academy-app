@@ -42,9 +42,9 @@ void main() {
     var tapped = false;
     await tester.pumpWidget(_host(EmptyState(
       titleKey: const Key('empty-title'),
-      title: 'No assessments yet',
+      title: 'No tests yet',
       body: 'Send a test to one level or a few students.',
-      actionLabel: 'New assessment',
+      actionLabel: 'New test',
       actionKey: const Key('empty-action'),
       onAction: () => tapped = true,
     )));
@@ -83,9 +83,9 @@ void main() {
 
   testWidgets('the empty look has an icon circle and an amber main button', (tester) async {
     await tester.pumpWidget(_host(EmptyState(
-      title: 'No assessments yet',
+      title: 'No tests yet',
       body: 'Send a test.',
-      actionLabel: 'New assessment',
+      actionLabel: 'New test',
       actionKey: const Key('a'),
       onAction: () {},
     )));

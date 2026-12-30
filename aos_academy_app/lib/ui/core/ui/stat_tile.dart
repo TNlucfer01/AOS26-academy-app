@@ -1,6 +1,7 @@
-// AOS26: a row of small number tiles, such as tests / avg / acc. / last on a
-// student's page. The number is large and royal blue, the label sits under
-// it, and the tiles share the width equally.
+// AOS26: a row of small number tiles, such as Tests / Average marks / Correct answers
+// / Last test on a student's page. The number is large and royal blue, the label sits under
+// it, and the tiles share the width equally. Four tiles make two rows of two, so
+// the labels need no short forms (AD-33).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,7 @@ class StatTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Flexible(child: Text(label, style: AppText.secondary, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              Flexible(child: Text(label, style: AppText.secondary, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis)),
               if (onTap != null) const Icon(Icons.chevron_right, size: 14, color: AppColors.textBrand),
             ],
           ),
@@ -45,7 +46,7 @@ class StatTile extends StatelessWidget {
   }
 }
 
-/// Tiles side by side, sharing the width, 8 px apart.
+/// Tiles side by side, sharing the width, 8 px apart; four make two rows of two.
 class StatTileRow extends StatelessWidget {
   const StatTileRow({super.key, required this.tiles});
 
@@ -53,14 +54,23 @@ class StatTileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    if (tiles.length != 4) return _row(tiles);
+    return Column(
       children: [
-        for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: AppSizes.space2),
-          Expanded(child: tiles[i]),
-        ],
+        _row(tiles.sublist(0, 2)),
+        const SizedBox(height: AppSizes.space2),
+        _row(tiles.sublist(2)),
       ],
     );
   }
+
+  Widget _row(List<StatTile> tiles) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < tiles.length; i++) ...[
+            if (i > 0) const SizedBox(width: AppSizes.space2),
+            Expanded(child: tiles[i]),
+          ],
+        ],
+      );
 }

@@ -135,7 +135,7 @@ mixin _FakeCompetitions on _FakeApiBase {
             _competitionJson(c, a.id),
             mine,
             unpaidNote: c.status == CompetitionStatus.registrationOpen && mine.any((r) => !r.paid)
-                ? 'Unpaid entries are removed when the first slot opens.'
+                ? 'Unpaid students are removed when the first exam starts.'
                 : null,
           ),
         );
@@ -171,7 +171,7 @@ mixin _FakeCompetitions on _FakeApiBase {
             registrationIds: createdIds,
             free: free,
             totalPaise: free ? 0 : createdIds.length * c.feePerStudentPaise,
-            unpaidNote: free ? null : 'Unpaid entries are removed when the first slot opens.',
+            unpaidNote: free ? null : 'Unpaid students are removed when the first exam starts.',
           ),
         );
       }

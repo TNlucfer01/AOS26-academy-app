@@ -27,5 +27,5 @@ class AddonsViewModel extends QuotePurchase<List<AddonChoice>, AddonChoice, PayL
       _plan.buyAddonAndOpen(addonId: choice.id, expectedAmountPaise: choice.amountPaise);
 
   @override
-  ApiException get nothingPicked => const ApiException.invalid(field: 'addonId', message: 'Choose an add-on.');
+  ApiException get nothingPicked => const ApiException.invalid(field: 'addonId', message: 'Choose one to buy.');
 }

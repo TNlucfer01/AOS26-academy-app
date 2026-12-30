@@ -16,7 +16,7 @@ import '../view_models/attempt_review_viewmodel.dart';
 String _formatMs(int? ms) {
   if (ms == null) return '—';
   final seconds = (ms / 1000).round();
-  return seconds < 60 ? '$seconds s' : formatMinutesSeconds(seconds);
+  return seconds < 60 ? '$seconds sec' : formatMinutesSeconds(seconds);
 }
 
 class AttemptReviewScreen extends StatelessWidget {
@@ -32,7 +32,7 @@ class AttemptReviewScreen extends StatelessWidget {
         final review = viewModel.review;
         return Scaffold(
           appBar: AppBar(
-            title: Text(review == null ? 'Attempt review' : '${review.studentName} · ${review.assessmentName}'),
+            title: Text(review == null ? 'Test answers' : '${review.studentName} · ${review.assessmentName}'),
           ),
           body: review == null
               ? AsyncLoadView(

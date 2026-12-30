@@ -1,5 +1,5 @@
 // AOS26: leaving and finishing step flows (#117), run against the fake API
-// client (seam 2). X leaves in one tap, asking "Discard this draft?" only
+// client (seam 2). X leaves in one tap, asking "Leave without saving?" only
 // when something is unsaved; the in-flow Back and the phone's Back go one
 // step back; after Send or Register one Back lands on the list.
 
@@ -42,7 +42,7 @@ void main() {
   }
 
   Future<void> openNewAssessment(WidgetTester tester) async {
-    await openTab(tester, 'Assessments');
+    await openTab(tester, 'Tests');
     await tester.tap(find.byKey(const Key('assessments-new')));
     await tester.pumpAndSettle();
   }
@@ -50,7 +50,7 @@ void main() {
   final stepTitle = find.byKey(const Key('new-step'));
   final discardDialog = find.byKey(const Key('flow-discard-dialog'));
 
-  group('New assessment', () {
+  group('New test', () {
     testWidgets('X with nothing changed leaves in one tap, with no question', (tester) async {
       await openNewAssessment(tester);
       await tester.tap(find.byKey(const Key('flow-close')));
@@ -66,7 +66,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const Key('flow-close')));
       await tester.pumpAndSettle();
-      expect(find.text('Discard this draft?'), findsOneWidget);
+      expect(find.text('Leave without saving?'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('flow-keep-editing')));
       await tester.pumpAndSettle();
@@ -124,7 +124,7 @@ void main() {
       expect(find.byKey(const Key('step-current-1')), findsOneWidget);
 
       await systemBack(tester);
-      expect(find.text('Discard this draft?'), findsOneWidget, reason: 'step 1: Back leaves, as X does');
+      expect(find.text('Leave without saving?'), findsOneWidget, reason: 'step 1: Back leaves, as X does');
     });
 
     testWidgets('after Send, one Back lands on Home, not on the last step', (tester) async {
@@ -172,7 +172,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('flow-close')));
       await tester.pumpAndSettle();
-      expect(find.text('Discard this draft?'), findsOneWidget);
+      expect(find.text('Leave without saving?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('flow-discard')));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, 'Register students'), findsNothing);

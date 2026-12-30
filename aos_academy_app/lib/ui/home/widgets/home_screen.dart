@@ -7,6 +7,7 @@ import '../../../domain/models/home_summary.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/text.dart';
+import '../../core/credit_words.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
@@ -87,7 +88,7 @@ class _Tiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final ends = summary.planEndsAt;
     // Three tiles in one row, as in the redesign (#130).
-    return Row(
+    final tiles = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
@@ -119,6 +120,14 @@ class _Tiles extends StatelessWidget {
             onTap: () => _openPlan(context),
           ),
         ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        tiles,
+        const SizedBox(height: AppSizes.space2),
+        const Text(creditMeans, style: AppText.secondary),
       ],
     );
   }

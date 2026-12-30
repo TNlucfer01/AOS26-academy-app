@@ -60,7 +60,7 @@ class NewAssessmentScreen extends StatelessWidget {
           child: Scaffold(
           appBar: AppBar(
             leading: StepFlowCloseButton(unsaved: () => viewModel.hasUnsavedChanges),
-            title: const Text('New assessment', key: Key('new-step')),
+            title: const Text('New test', key: Key('new-step')),
             bottom: StepBar(names: newAssessmentSteps, current: step),
           ),
           body: form == null
@@ -160,7 +160,7 @@ class _DetailsState extends State<_Details> {
           ),
           trailing: TextButton(key: const Key('new-ends-change'), onPressed: _pickEnd, child: const Text('Change')),
         ),
-        const Text('It closes by itself at the end time.', style: AppText.secondary),
+        const Text('It ends by itself at the end time.', style: AppText.secondary),
       ],
     );
   }
@@ -199,7 +199,7 @@ class _Students extends StatelessWidget {
         SearchBox(
           fieldKey: const Key('new-search'),
           clearKey: const Key('new-search-clear'),
-          hintText: 'Search name or roll no',
+          hintText: 'Search name or roll number',
           value: vm.searchQuery,
           onChanged: vm.search,
         ),
@@ -374,7 +374,7 @@ class _Review extends StatelessWidget {
                         await Navigator.of(context).pushNamed(Routes.plan);
                         await vm.refreshCredits();
                       },
-                      child: const Text('Buy add-on'),
+                      child: const Text('Buy extras'),
                     ),
                   ],
                 ),
@@ -383,8 +383,9 @@ class _Review extends StatelessWidget {
           )
         else
           Text(
-            'Sending holds ${vm.creditsNeeded} of your ${plural(vm.creditsLeft, 'credit')}, and each parent gets a message '
-            'with the test name, end time and a link to the Student app.',
+            'This will use ${vm.creditsNeeded} of your ${plural(vm.creditsLeft, 'credit')}. '
+            "You get back the credits of students who don't take it.\n"
+            'Each parent gets a message with the test name, end time and a link to the Student app.',
             key: const Key('review-credits'),
             style: AppText.secondary,
           ),

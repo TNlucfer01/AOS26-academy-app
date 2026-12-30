@@ -27,7 +27,7 @@ class RefusalPanel extends StatelessWidget {
   final Map<String, ({String label, VoidCallback onPressed})> handled;
 
   static const _labels = {
-    'buy_addon': 'Buy add-on',
+    'buy_addon': 'Buy extras',
     'change_package': 'Change package',
     'renew': 'Renew',
   };

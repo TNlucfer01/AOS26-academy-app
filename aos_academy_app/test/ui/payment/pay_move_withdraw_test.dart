@@ -204,7 +204,7 @@ void main() {
     await entryMenu(tester, 2, 'entry-move');
     await tester.tap(find.byKey(const Key('move-to-14')));
     await tester.pumpAndSettle();
-    expect(find.text('Anitha moved.'), findsOneWidget);
+    expect(find.text('Exam time changed for Anitha.'), findsOneWidget);
     expect(find.text('Level 2 · 14:00–15:00'), findsOneWidget);
   });
 
@@ -219,7 +219,7 @@ void main() {
     await entryMenu(tester, 2, 'entry-withdraw');
     await tester.tap(find.byKey(const Key('withdraw-confirm')));
     await tester.pumpAndSettle();
-    expect(find.text('Anitha withdrawn.'), findsOneWidget);
+    expect(find.text('Anitha is removed from the competition.'), findsOneWidget);
     expect(find.byKey(const Key('entry-2')), findsNothing);
   });
 

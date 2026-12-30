@@ -8,8 +8,8 @@ void main() {
     expect(plural(0, 'student'), '0 students');
     expect(plural(1, 'student'), '1 student');
     expect(plural(3, 'student'), '3 students');
-    expect(plural(1, 'unpaid entry', 'unpaid entries'), '1 unpaid entry');
-    expect(plural(2, 'unpaid entry', 'unpaid entries'), '2 unpaid entries');
+    expect(plural(1, 'unpaid student', 'unpaid students'), '1 unpaid student');
+    expect(plural(2, 'unpaid student', 'unpaid students'), '2 unpaid students');
   });
 
   test('initialsOf takes the first letters of the first two words', () {
