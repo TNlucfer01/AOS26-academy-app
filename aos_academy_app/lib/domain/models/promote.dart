@@ -126,8 +126,11 @@ class Promoted {
       );
 }
 
+/// How many families an announcement reached (#140), and how many it didn't.
+typedef AnnouncementSent = ({int sent, int failed});
+
 /// What a message was for; the screen picks the colour.
-enum FamilyMessageKind { login, levelChange, plan, other }
+enum FamilyMessageKind { login, levelChange, plan, announcement, other }
 
 /// A message sent to a student's family (the notification log).
 class FamilyMessage {
@@ -195,6 +198,7 @@ class FamilyMessage {
   FamilyMessageKind get kind => switch (trigger) {
         'login_details' => FamilyMessageKind.login,
         'promotion' => FamilyMessageKind.levelChange,
+        'announcement' => FamilyMessageKind.announcement,
         'manual_whatsapp' || 'usage_80' || 'usage_100' || 'days_7' || 'days_3' || 'days_1' || 'expired' =>
           FamilyMessageKind.plan,
         _ => FamilyMessageKind.other,

@@ -21,7 +21,7 @@ BadgeTone messageTone(FamilyMessageKind kind) => switch (kind) {
       FamilyMessageKind.login => BadgeTone.neutral,
       FamilyMessageKind.levelChange => BadgeTone.accent,
       FamilyMessageKind.plan => BadgeTone.warning,
-      FamilyMessageKind.other => BadgeTone.brand,
+      FamilyMessageKind.announcement || FamilyMessageKind.other => BadgeTone.brand,
     };
 
 class MessageDetailSheet extends StatelessWidget {

@@ -112,6 +112,10 @@ class StudentsRepository extends AcademyRepository {
     return result;
   }
 
+  /// An announcement (#140) to all families, or only to [level]'s.
+  Future<Result<AnnouncementSent>> sendAnnouncement(String text, {int? level}) =>
+      changing({Fact.messages}, _api.sendAnnouncement(text, level: level));
+
   /// Messages sent to this academy's families (#21), or one student's (A-09).
   Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = '', int? studentId}) =>
       _api.getFamilyMessages(search: search, studentId: studentId);

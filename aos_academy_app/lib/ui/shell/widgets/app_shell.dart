@@ -108,7 +108,7 @@ class AppShell extends StatelessWidget {
                   StudentsScreen(viewModel: studentsViewModel, planEnded: viewModel.planEnded),
                   AssessmentsScreen(viewModel: assessmentsViewModel, planEnded: viewModel.planEnded),
                   CompetitionsScreen(viewModel: competitionsViewModel),
-                  FamilyMessagesScreen(viewModel: messagesViewModel, embedded: true),
+                  FamilyMessagesScreen(viewModel: messagesViewModel, embedded: true, canAnnounce: !viewModel.planEnded),
                 ],
               ),
             ),

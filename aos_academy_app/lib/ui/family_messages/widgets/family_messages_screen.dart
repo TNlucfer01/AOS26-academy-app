@@ -8,26 +8,31 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/promote.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/text.dart';
+import '../../announcement/show_announcement.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/empty_state.dart';
 import '../../core/ui/info_row.dart';
+import '../../core/ui/list_fab.dart';
 import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../view_models/family_messages_viewmodel.dart';
 import 'message_detail_sheet.dart';
 
 class FamilyMessagesScreen extends StatelessWidget {
-  const FamilyMessagesScreen({super.key, required this.viewModel, this.embedded = false});
+  const FamilyMessagesScreen({super.key, required this.viewModel, this.embedded = false, this.canAnnounce = false});
 
   final FamilyMessagesViewModel viewModel;
 
   /// True inside the tab bar, where the shell draws the app bar.
   final bool embedded;
 
+  /// Shows New announcement (#140): on the tab, while the plan is running.
+  final bool canAnnounce;
+
   @override
   Widget build(BuildContext context) {
-    final body = ListenableBuilder(
+    final list = ListenableBuilder(
       listenable: Listenable.merge([viewModel, viewModel.load]),
       builder: (context, _) {
         if (!viewModel.loaded) {
@@ -43,7 +48,7 @@ class FamilyMessagesScreen extends StatelessWidget {
             titleKey: Key('family-messages-empty'),
             icon: Icons.forum_outlined,
             title: 'No messages yet',
-            body: 'Results, level changes and logins sent to families show here.',
+            body: 'Results, level changes, logins and announcements sent to families show here.',
           );
         }
         final groups = viewModel.groupedMessages;
@@ -80,6 +85,7 @@ class FamilyMessagesScreen extends StatelessWidget {
                       errorWords: "Couldn't refresh messages. Showing the list from before.",
                       onRefresh: viewModel.load.execute,
                       child: ListView.separated(
+                        padding: canAnnounce ? EdgeInsets.only(bottom: listFabRoom(context)) : null,
                         itemCount: groups.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, i) => _MessageGroupRow(group: groups[i], now: viewModel.clock()),
@@ -90,6 +96,20 @@ class FamilyMessagesScreen extends StatelessWidget {
         );
       },
     );
+    final body = canAnnounce
+        ? Stack(
+            children: [
+              list,
+              ListFab(
+                buttonKey: const Key('messages-announce'),
+                heroTag: 'messages-announce',
+                onPressed: () => showAnnouncement(context),
+                icon: Icons.add,
+                label: 'New announcement',
+              ),
+            ],
+          )
+        : list;
     if (embedded) return body;
     return Scaffold(appBar: AppBar(title: const Text('Messages')), body: body);
   }
@@ -168,18 +188,19 @@ class _MessageGroupRow extends StatelessWidget {
     final m = group.first;
     final about = m.about;
     final grouped = group.length > 1;
-    final title = grouped
-        ? (about == null || about.isEmpty ? m.triggerWords : about)
-        : m.title;
+    final groupTitle = about == null || about.isEmpty ? m.triggerWords : about;
+    // An announcement's row shows what it says (#140), even with one family.
+    final announced = m.kind == FamilyMessageKind.announcement ? m.text : null;
+    final title = announced ?? (grouped ? groupTitle : m.title);
     final subtitle = grouped
-        ? '${plural(group.length, 'family', 'families')} · ${group.channelsLabel} ${group.sentCount} delivered'
-        : m.deliveryWords;
+        ? '${announced == null ? '' : '$groupTitle · '}${plural(group.length, 'family', 'families')} · ${group.channelsLabel} ${group.sentCount} delivered'
+        : '${announced == null ? '' : '${m.title} · '}${m.deliveryWords}';
 
     return Material(
       color: AppColors.bgSurface,
       child: InkWell(
         key: Key('family-message-${m.id}'),
-        onTap: () => grouped ? _showGroupSheet(context, title, group) : showMessageDetail(context, m),
+        onTap: () => grouped ? _showGroupSheet(context, groupTitle, group) : showMessageDetail(context, m),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space3),
           child: Column(
@@ -202,7 +223,7 @@ class _MessageGroupRow extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSizes.space1),
-              Text(title, style: AppText.label),
+              Text(title, style: AppText.label, maxLines: announced == null ? null : 2, overflow: announced == null ? null : TextOverflow.ellipsis),
               Text(
                 subtitle,
                 key: Key('family-message-delivery-${m.id}'),
