@@ -43,7 +43,7 @@ class PaymentScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'Finish paying on Razorpay',
+                    'Finish paying on the payment page (Razorpay)',
                     textAlign: TextAlign.center,
                     style: AppText.title,
                   ),

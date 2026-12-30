@@ -60,7 +60,7 @@ void main() {
     expect(find.text('Announcement sent to 2 families.'), findsOneWidget);
     expect(find.text('Announcement'), findsOneWidget, reason: 'the kind as a badge');
     expect(find.text('Holiday on Friday.'), findsOneWidget);
-    expect(find.text('All families · 2 families · In-app 2 delivered'), findsOneWidget);
+    expect(find.text('All families · 2 families · Student app 2 delivered'), findsOneWidget);
   });
 
   testWidgets('two announcements on one day are two rows', (tester) async {
@@ -94,7 +94,7 @@ void main() {
     expect(services.api.familyMessages.map((m) => m.studentName), ['Anitha'], reason: 'Kavin waits for approval');
     expect(find.text('Announcement sent to 1 family.'), findsOneWidget);
     expect(find.text('Level 2 test on Monday.'), findsOneWidget);
-    expect(find.textContaining('In-app · Not seen yet'), findsOneWidget);
+    expect(find.textContaining('Student app · Not seen yet'), findsOneWidget);
   });
 
   testWidgets('a refusal shows in the sheet and keeps the text', (tester) async {

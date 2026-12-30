@@ -82,7 +82,7 @@ void main() {
 
   testWidgets('Send assessment: Home credits and the plan read again', (tester) async {
     await start(tester);
-    await openTab(tester, 'Assessments');
+    await openTab(tester, 'Tests');
     final home = services.api.homeCalls;
     final messages = services.api.messagesListCalls;
     await tester.tap(find.byKey(const Key('assessments-new')));

@@ -50,7 +50,7 @@ void main() {
   });
 
   test('a refusal without a reason gets fallback words', () async {
-    const fallback = "This student can't be archived right now. Please try again later.";
+    const fallback = "This student can't be made inactive right now. Please try again later.";
     expect(await _refusalFor(const StudentDecision(ok: false)), fallback);
     expect(await _refusalFor(const StudentDecision(ok: false, reason: '')), fallback);
   });

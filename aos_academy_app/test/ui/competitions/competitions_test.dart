@@ -50,7 +50,7 @@ void main() {
 
     expect(find.byKey(const Key('competition-note-1')), findsOneWidget);
     expect(find.text('Registration closes 20 Jan, 9 am'), findsNWidgets(2), reason: 'both open cups open at 9');
-    expect(find.text('1 of your students sat'), findsOneWidget, reason: 'Anu sat the Autumn Cup');
+    expect(find.text('1 of your students took the exam'), findsOneWidget, reason: 'Anu sat the Autumn Cup');
     expect(find.text('Best: Anu, rank 1'), findsOneWidget);
     expect(find.text('Results come by 30 Jan'), findsOneWidget, reason: 'the Winter Cup is marked');
   });
@@ -91,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Spring Cup'), findsWidgets);
-    expect(find.text('Slots 09:00 to 21:00 · 30 min paper'), findsOneWidget);
+    expect(find.text('Exam times 09:00 to 21:00 · 30 min exam'), findsOneWidget);
     expect(find.byKey(const Key('entry-1')), findsOneWidget);
     expect(find.byKey(const Key('entry-2')), findsOneWidget);
     expect(find.byKey(const Key('entry-3')), findsNothing, reason: "another academy's student");
@@ -99,7 +99,7 @@ void main() {
     expect(find.text('Level 2 · 10:00–11:00'), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
     expect(find.text('Not paid'), findsOneWidget);
-    expect(find.text('Unpaid entries are removed when the first slot opens.'), findsOneWidget);
+    expect(find.text('Unpaid students are removed when the first exam starts.'), findsOneWidget);
   });
 
   testWidgets('a competition with none of your students says so', (tester) async {
@@ -134,7 +134,7 @@ void main() {
     expect(find.byKey(const Key('competition-1')), findsOneWidget);
   });
 
-  testWidgets('competition registrations search filters by student name or roll no', (tester) async {
+  testWidgets('competition registrations search filters by student name or roll number', (tester) async {
     await openCompetitions(tester);
     await tester.tap(find.byKey(const Key('competition-1')));
     await tester.pumpAndSettle();

@@ -69,7 +69,7 @@ class _Filters extends StatelessWidget {
         SearchBox(
           fieldKey: const Key('promote-search'),
           clearKey: const Key('promote-search-clear'),
-          hintText: 'Search name or roll no',
+          hintText: 'Search name or roll number',
           value: viewModel.searchQuery,
           onChanged: viewModel.search,
         ),
@@ -169,7 +169,7 @@ class _Body extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('${eligible.length} eligible', style: AppText.secondary),
+                    child: Text('${eligible.length} can be promoted', style: AppText.secondary),
                   ),
                   TextButton(
                     key: const Key('promote-select-all'),

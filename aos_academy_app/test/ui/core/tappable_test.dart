@@ -53,7 +53,7 @@ void main() {
   });
 
   testWidgets('results tiles list who took it and open the best attempt', (tester) async {
-    await openTabNamed(tester, 'Assessments');
+    await openTabNamed(tester, 'Tests');
     await tapKey(tester, 'assessment-10');
 
     await tapKey(tester, 'results-tile-best');

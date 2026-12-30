@@ -26,7 +26,7 @@ void main() {
     'Competitions': (tab: 'Competitions', tap: null),
     'One competition': (tab: 'Competitions', tap: 'competition-1'),
     'Competition results': (tab: 'Competitions', tap: 'competition-3'),
-    'Assessment results': (tab: 'Assessments', tap: 'assessment-10'),
+    'Assessment results': (tab: 'Tests', tap: 'assessment-10'),
     'Student page': (tab: 'Students', tap: 'student-11'),
     'Promote': (tab: 'Students', tap: 'shell-promote'),
     'Messages': (tab: 'Messages', tap: null),

@@ -50,7 +50,7 @@ class FakeAssessment {
   String get statusWords => switch (status) {
         AssessmentStatus.draft => 'Draft',
         AssessmentStatus.sent => 'Running',
-        AssessmentStatus.closed => 'Closed',
+        AssessmentStatus.closed => 'Ended',
       };
 }
 

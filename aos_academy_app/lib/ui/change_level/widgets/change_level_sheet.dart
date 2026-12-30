@@ -64,6 +64,7 @@ class _ChangeLevelSheetState extends State<ChangeLevelSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(count == 1 ? 'Change level' : 'Change level for ${plural(count, 'student')}', style: AppText.heading),
+              const Text('Pick any level, higher or lower. To move up one level, use Promote.', style: AppText.secondary),
               const SizedBox(height: AppSizes.space4),
               DropdownButtonFormField<int>(
                 key: const Key('change-level-to'),

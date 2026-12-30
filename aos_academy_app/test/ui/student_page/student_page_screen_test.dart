@@ -40,13 +40,13 @@ void main() {
     // 4 tiles: tests taken, average marks, average accuracy, last test
     expect(find.byKey(const Key('student-tiles')), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('tests'), findsOneWidget);
+    expect(find.text('Tests'), findsNWidgets(2), reason: 'the tile and the tab');
     expect(find.text('42.5'), findsOneWidget);
-    expect(find.text('avg'), findsOneWidget);
+    expect(find.text('Average marks'), findsOneWidget);
     expect(find.text('85%'), findsOneWidget);
-    expect(find.text('acc.'), findsOneWidget);
+    expect(find.text('Correct answers'), findsOneWidget);
     expect(find.text('Dec'), findsOneWidget);
-    expect(find.text('last'), findsOneWidget);
+    expect(find.text('Last test'), findsOneWidget);
 
     // Tests is the first tab; Growth shows the graph
     expect(find.byKey(const Key('student-tests')), findsOneWidget);
@@ -54,7 +54,7 @@ void main() {
     expect(find.text('10 Dec 2026 · Level 1 · 45/50 · 10:00 (time up)'), findsOneWidget);
     expect(find.text('Weekly test 1'), findsOneWidget);
     expect(find.text('10 Nov 2026 · Pre-level · 40/50 · 09:00'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('student-tab-growth')));
+    await tester.tap(find.byKey(const Key('student-tab-progress')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('growth-graph')), findsOneWidget);
   });
@@ -77,7 +77,7 @@ void main() {
       ),
     ];
     await openStudent(tester, 11);
-    await tester.tap(find.byKey(const Key('student-tab-growth')));
+    await tester.tap(find.byKey(const Key('student-tab-progress')));
     await tester.pumpAndSettle();
     expect(find.text('Level history'), findsOneWidget);
     expect(find.text('Pre-level > Level 1'), findsOneWidget);
@@ -137,8 +137,8 @@ void main() {
     expect(find.byKey(const Key('student-message-4')), findsNothing);
     expect(find.text('Weekly 14'), findsNWidgets(2));
     expect(find.text('Login details'), findsOneWidget);
-    expect(find.textContaining('In-app · Seen'), findsOneWidget);
-    expect(find.textContaining('In-app · Not seen'), findsOneWidget);
+    expect(find.textContaining('Student app · Seen'), findsOneWidget);
+    expect(find.textContaining('Student app · Not seen'), findsOneWidget);
     expect(find.textContaining('Email · anu@test.local · Sent'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(const Key('student-message-1')));
@@ -162,7 +162,7 @@ void main() {
     }
     expect(find.byKey(const Key('student-tests')), findsOneWidget, reason: 'Tests is the first tab');
     expect(find.byKey(const Key('growth-graph')), findsNothing);
-    await tester.tap(find.byKey(const Key('student-tab-growth')));
+    await tester.tap(find.byKey(const Key('student-tab-progress')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('growth-graph')), findsOneWidget);
     expect(find.byKey(const Key('student-tests')), findsNothing);

@@ -197,7 +197,7 @@ class Assessment {
 
   final AssessmentStatus status;
 
-  /// The server's words: "Draft", "Running", "Closed".
+  /// The server's words: "Draft", "Running", "Ended".
   final String statusWords;
   final int timeLimitMinutes;
 
@@ -260,7 +260,7 @@ class SendResult {
   /// One credit per student, held until each takes it or it closes.
   final int creditsHeld;
 
-  /// In-app messages to families that went (#98).
+  /// Student app messages to families that went (#98).
   final int messagesSent;
 
   factory SendResult.fromJson(Map<String, dynamic> json) => SendResult(
@@ -438,7 +438,7 @@ class AssessmentList {
   static const defaultChoices = [
     StatusChoice(value: 'sent', words: 'Running'),
     StatusChoice(value: 'draft', words: 'Drafts'),
-    StatusChoice(value: 'closed', words: 'Closed'),
+    StatusChoice(value: 'closed', words: 'Ended'),
   ];
 
   factory AssessmentList.fromJson(Map<String, dynamic> json) {

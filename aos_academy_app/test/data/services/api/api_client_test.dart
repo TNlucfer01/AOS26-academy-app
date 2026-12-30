@@ -207,7 +207,7 @@ void main() {
                   'paidWords': 'Not paid',
                 },
               ],
-              'unpaidNote': 'Unpaid entries are removed when the first slot opens.',
+              'unpaidNote': 'Unpaid students are removed when the first exam starts.',
             }),
             200,
             headers: _utf8Json,
@@ -240,7 +240,7 @@ void main() {
             'count': 2,
             'free': false,
             'totalPaise': 30000,
-            'unpaidNote': 'Unpaid entries are removed when the first slot opens.',
+            'unpaidNote': 'Unpaid students are removed when the first exam starts.',
           }),
           201,
         );
@@ -405,7 +405,7 @@ void main() {
         if (req.url.path == '/api/academy/assessments/4/close') {
           return http.Response(
             jsonEncode({
-              'assessment': {...row, 'status': 'closed', 'statusWords': 'Closed'},
+              'assessment': {...row, 'status': 'closed', 'statusWords': 'Ended'},
               'creditsReturned': 2,
             }),
             200,

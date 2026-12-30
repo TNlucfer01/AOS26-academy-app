@@ -43,7 +43,7 @@ class StudentsScreen extends StatelessWidget {
             SearchBox(
               fieldKey: const Key('students-search'),
               clearKey: const Key('students-search-clear'),
-              hintText: 'Search name, phone or roll no',
+              hintText: 'Search name, phone or roll number',
               value: viewModel.filter.search,
               // StudentsViewModel already owns the 350 ms debounce timer.
               delay: Duration.zero,
@@ -297,7 +297,7 @@ class _Body extends StatelessWidget {
           icon: Icons.groups_outlined,
           actionIcon: Icons.person_add_alt_1_outlined,
           title: 'No students yet',
-          body: 'Add your first student, then send them tests from Assessments.',
+          body: 'Add your first student, then send them tests from the Tests tab.',
           actionLabel: 'Add student',
           actionKey: const Key('students-empty-add'),
           onAction: () => openUnlessPlanEnded(context, Routes.addStudent, planEnded: planEnded),
@@ -367,13 +367,13 @@ Future<void> _approve(BuildContext context, StudentsViewModel viewModel, Student
         children: [
           Text(
             student.rollNo != null && student.rollNo!.isNotEmpty
-                ? '${student.levelName} · Roll ${student.rollNo}'
+                ? '${student.levelName} · Roll number ${student.rollNo}'
                 : student.levelName,
             style: AppText.label,
           ),
           const SizedBox(height: AppSizes.space2),
           const Text(
-            'This will activate the student account and generate a one-time login password.',
+            'They can log in after this. The password is shown only once.',
             style: AppText.body,
           ),
           const SizedBox(height: AppSizes.space2),

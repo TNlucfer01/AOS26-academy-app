@@ -26,6 +26,6 @@ const busyHomeActivity = HomeActivity(
       took: 2,
       averageScore: 18.5,
     ),
-    RecentAssessment(id: 9, name: 'Weekly test 6', statusWords: 'Closed', running: false, assigned: 8, took: 8),
+    RecentAssessment(id: 9, name: 'Weekly test 6', statusWords: 'Ended', running: false, assigned: 8, took: 8),
   ],
 );

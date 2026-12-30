@@ -66,7 +66,7 @@ class HomeActivityView extends StatelessWidget {
                 style: _quick,
                 onPressed: () => openUnlessPlanEnded(context, Routes.newAssessment, planEnded: planEnded),
                 icon: const Icon(Icons.add_task),
-                label: const Text('New assessment'),
+                label: const Text('New test'),
               ),
             ),
           ],
@@ -143,7 +143,7 @@ class HomeNeedsYou extends StatelessWidget {
         _NeedsRow(
           key: Key('needs-competition-${e.competitionId}'),
           title: e.competitionName,
-          subtitle: '${plural(e.entries, 'unpaid entry', 'unpaid entries')} · ${formatRupees(e.amountPaise)}',
+          subtitle: '${plural(e.entries, 'unpaid student', 'unpaid students')} · ${formatRupees(e.amountPaise)}',
           // Opens that competition's entries (#13), where they are paid.
           onTap: () => Navigator.of(context).pushNamed(Routes.competition(e.competitionId)),
           action: OutlinedButton(

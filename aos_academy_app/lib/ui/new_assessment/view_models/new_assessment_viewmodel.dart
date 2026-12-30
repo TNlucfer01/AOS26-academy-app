@@ -36,7 +36,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
   final AssessmentDraftForm _draft;
 
   /// Something was changed since the draft was opened or last saved (#117):
-  /// leaving then asks "Discard this draft?" first.
+  /// leaving then asks "Leave without saving?" first.
   bool _changed = false;
   bool get hasUnsavedChanges => _changed;
 

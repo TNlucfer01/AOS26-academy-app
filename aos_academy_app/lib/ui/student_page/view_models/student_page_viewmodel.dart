@@ -90,7 +90,7 @@ class StudentPageViewModel extends ChangeNotifier {
     final decision = page?.canArchive;
     if (decision == null || decision.ok) return null;
     final reason = decision.reason ?? '';
-    return reason.isEmpty ? "This student can't be archived right now. Please try again later." : reason;
+    return reason.isEmpty ? "This student can't be made inactive right now. Please try again later." : reason;
   }
 
   StudentPage? get page => load.value;

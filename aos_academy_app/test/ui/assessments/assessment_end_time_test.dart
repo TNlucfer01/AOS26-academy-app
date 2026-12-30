@@ -24,7 +24,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Assessments'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Tests'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key('assessment-$id')));
     await tester.pumpAndSettle();
@@ -37,7 +37,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('results-close')));
     await tester.pumpAndSettle();
-    expect(find.text('Close Weekly 13 now?'), findsOneWidget);
+    expect(find.text('End Weekly 13 now?'), findsOneWidget);
     expect(
       find.text(
         "Students who haven't started get their credit back. "
@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.byKey(const Key('close-confirm')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Closed. 1 credit came back.'), findsOneWidget);
+    expect(find.text('Test ended. 1 credit came back.'), findsOneWidget);
     expect(find.textContaining('Ended '), findsOneWidget);
     expect(find.byKey(const Key('results-close')), findsNothing);
     expect(find.byKey(const Key('results-remind')), findsNothing);
@@ -112,7 +112,7 @@ void main() {
       outOf: 10,
     );
     await openResults(tester, 10);
-    expect(find.textContaining('Ended'), findsOneWidget);
+    expect(find.textContaining('Ended '), findsOneWidget);
     expect(find.text('Anitha · Level 2'), findsOneWidget, reason: 'still taking it');
 
     // Her minutes are up, and the server hands it in.

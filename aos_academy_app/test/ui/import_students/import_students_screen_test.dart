@@ -41,7 +41,7 @@ void main() {
 
     services.links.opens = false;
     await tapKey(tester, 'import-template');
-    expect(find.textContaining("The template didn't open."), findsOneWidget);
+    expect(find.textContaining("The sample file didn't open."), findsOneWidget);
   });
 
   testWidgets('Add and send logins: the students are in the list, approved', (tester) async {

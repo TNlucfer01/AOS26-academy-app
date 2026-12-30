@@ -36,7 +36,7 @@ class AddonsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Buy add-on')),
+      appBar: AppBar(title: const Text('Buy extra students or credits')),
       body: ListenableBuilder(
         listenable: Listenable.merge([viewModel, viewModel.load, viewModel.pay]),
         builder: (context, _) {
@@ -51,7 +51,7 @@ class AddonsScreen extends StatelessWidget {
           }
           if (addons.isEmpty) {
             return const Center(
-              child: Text('No add-ons on offer right now.', key: Key('addons-empty'), style: AppText.secondary),
+              child: Text('No extra students or credits to buy right now.', key: Key('addons-empty'), style: AppText.secondary),
             );
           }
           final picked = viewModel.picked;

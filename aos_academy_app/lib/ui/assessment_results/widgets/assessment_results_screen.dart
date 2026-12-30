@@ -40,7 +40,7 @@ class AssessmentResultsScreen extends StatelessWidget {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Close ${r.name} now?'),
+        title: Text('End ${r.name} now?'),
         content: const Text(
           "Students who haven't started get their credit back. Anyone taking it now keeps their full minutes.",
         ),
@@ -49,7 +49,7 @@ class AssessmentResultsScreen extends StatelessWidget {
           FilledButton(
             key: const Key('close-confirm'),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Close'),
+            child: const Text('End test'),
           ),
         ],
       ),
@@ -58,7 +58,7 @@ class AssessmentResultsScreen extends StatelessWidget {
     await runAndReport(
       context,
       viewModel.close,
-      success: (n) => 'Closed. ${plural(n, 'credit')} came back.',
+      success: (n) => 'Test ended. ${plural(n, 'credit')} came back.',
     );
   }
 
@@ -134,13 +134,13 @@ class AssessmentResultsScreen extends StatelessWidget {
         final r = viewModel.results;
         return Scaffold(
           appBar: AppBar(
-            title: Text(r?.name ?? 'Assessment'),
+            title: Text(r?.name ?? 'Test'),
             actions: [
               if (r != null && r.canClose)
                 HeaderButton(
                   key: const Key('results-close'),
                   onPressed: viewModel.changing ? null : () => _close(context, r),
-                  child: BusyLabel(busy: viewModel.close.running, label: 'Close'),
+                  child: BusyLabel(busy: viewModel.close.running, label: 'End test'),
                 ),
             ],
           ),
@@ -230,7 +230,7 @@ class AssessmentResultsScreen extends StatelessWidget {
                                   SearchBox(
                                     fieldKey: const Key('results-search'),
                                     clearKey: const Key('results-search-clear'),
-                                    hintText: 'Search name or roll no',
+                                    hintText: 'Search name or roll number',
                                     value: viewModel.searchQuery,
                                     onChanged: viewModel.search,
                                   ),
@@ -311,7 +311,7 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${plural(widget.choices.creditsLeft, 'credit')} left. Each student holds 1.', style: AppText.secondary),
+            Text('${plural(widget.choices.creditsLeft, 'credit')} left. Each student uses 1.', style: AppText.secondary),
             const SizedBox(height: AppSizes.space2),
             Flexible(
               child: ListView(
@@ -403,20 +403,20 @@ class _SummaryTiles extends StatelessWidget {
         StatTile(
           key: const Key('results-tile-took'),
           value: '${results.took}/${results.assigned}',
-          label: 'took',
+          label: 'Took test',
           onTap: () => _showTook(context),
         ),
-        StatTile(key: const Key('results-tile-avg'), value: results.averageWords ?? '-', label: 'avg'),
+        StatTile(key: const Key('results-tile-avg'), value: results.averageWords ?? '-', label: 'Average marks'),
         StatTile(
           key: const Key('results-tile-best'),
           value: results.bestWords ?? '-',
-          label: 'best',
+          label: 'Best marks',
           onTap: best == null ? null : () => Navigator.of(context).pushNamed(Routes.attemptReview(best.attemptId)),
         ),
         StatTile(
           key: const Key('results-tile-time'),
           value: formatDuration(results.averageTimeSeconds),
-          label: 'time',
+          label: 'Average time',
         ),
       ],
     );

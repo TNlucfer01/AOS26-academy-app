@@ -50,14 +50,14 @@ void main() {
     expect(find.text('50%'), findsOneWidget, reason: 'the accuracy in the ring (#144)');
     expect(find.text('1 / 3'), findsOneWidget);
     expect(find.text('Rank 1 in Level 2 · 8:12'), findsOneWidget);
-    expect(find.text('Add/sub 1/1'), findsOneWidget);
+    expect(find.text('Add / subtract 1/1'), findsOneWidget);
     expect(find.text('Multiply 0/1'), findsOneWidget);
     expect(find.text('Divide 0/1'), findsOneWidget);
 
     expect(find.textContaining('45 + 12 - 8 = 49'), findsOneWidget);
     expect(find.textContaining('34 × 7 = 238'), findsOneWidget);
     expect(find.textContaining('96 ÷ 8 = 12'), findsOneWidget);
-    expect(find.text('answered 228 · 21 s'), findsOneWidget);
+    expect(find.text('answered 228 · 21 sec'), findsOneWidget);
     expect(find.byIcon(Icons.cancel), findsWidgets, reason: 'wrong shows as a red cross');
   });
 

@@ -34,8 +34,8 @@ void main() {
 
     expect(find.text('Autumn Cup'), findsOneWidget);
     expect(find.text('Results out'), findsOneWidget);
-    expect(find.text('Entered'), findsOneWidget);
-    expect(find.text('Sat'), findsOneWidget);
+    expect(find.text('Registered'), findsOneWidget);
+    expect(find.text('Took exam'), findsOneWidget);
     expect(find.text('Absent'), findsNWidgets(2)); // summary label + Anitha's row
     expect(find.text('Top rank'), findsOneWidget);
 

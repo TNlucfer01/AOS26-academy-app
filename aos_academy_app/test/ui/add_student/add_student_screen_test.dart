@@ -123,7 +123,7 @@ void main() {
     expect(find.byKey(const Key('offer-change_package')), findsOneWidget);
     await tester.tap(find.byKey(const Key('offer-buy_addon')));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Buy add-on'), findsOneWidget, reason: 'opens Buy add-on, as in the prototype');
+    expect(find.widgetWithText(AppBar, 'Buy extra students or credits'), findsOneWidget, reason: 'opens Buy extras, as in the prototype');
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('offer-change_package')));
@@ -224,7 +224,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('add-name')), 'Divya');
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Discard this draft?'), findsOneWidget);
+    expect(find.text('Leave without saving?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('flow-keep-editing')));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byKey(const Key('add-name'))).controller?.text, 'Divya');

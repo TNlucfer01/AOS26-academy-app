@@ -43,7 +43,7 @@ class FakeFamilyMessage {
 }
 
 /// The server's words for each channel (back/src/services/words.js CHANNEL_WORDS).
-const _fakeChannelWords = {'email': 'Email', 'whatsapp': 'WhatsApp', 'in_app': 'In-app'};
+const _fakeChannelWords = {'email': 'Email', 'whatsapp': 'WhatsApp', 'in_app': 'Student app'};
 
 mixin _FakePromote on _FakeApiBase {
   /// The filters the Promote tab asked with, in order.
