@@ -77,7 +77,7 @@ class StudentPageViewModel extends ChangeNotifier {
 
   GroupList? _groupList;
 
-  /// The academy's groups (AD-38); null when there are none, or this student
+  /// The academy's groups (AD-39); null when there are none, or this student
   /// can't be in one.
   GroupList? get groups {
     final list = _groupList;

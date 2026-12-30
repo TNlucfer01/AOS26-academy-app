@@ -1,5 +1,5 @@
 // AOS26: shared level filter dropdown (with optional leading filter chips).
-// A group is chosen the same way (AD-38), with its own [label].
+// A group is chosen the same way (AD-39), with its own [label].
 
 import 'package:material_ui/material_ui.dart';
 

@@ -209,7 +209,7 @@ class _Students extends StatelessWidget {
           keyPrefix: 'new-level',
           onSelected: vm.chooseLevel,
         ),
-        // "Saturday 4 pm", then Select all shown (AD-38).
+        // "Saturday 4 pm", then Select all shown (AD-39).
         if (vm.groupChoices.isNotEmpty)
           LevelChipBar(
             choices: vm.groupChoices,

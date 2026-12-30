@@ -1,4 +1,4 @@
-// AOS26: Groups (AD-38): "Saturday 4 pm", how many are in it and its average.
+// AOS26: Groups (AD-39): "Saturday 4 pm", how many are in it and its average.
 
 import 'package:material_ui/material_ui.dart';
 

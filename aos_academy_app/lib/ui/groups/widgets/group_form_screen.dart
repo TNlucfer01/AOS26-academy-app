@@ -1,4 +1,4 @@
-// AOS26: New group and Edit group (AD-38): a name, and the students in it.
+// AOS26: New group and Edit group (AD-39): a name, and the students in it.
 
 import 'package:material_ui/material_ui.dart';
 

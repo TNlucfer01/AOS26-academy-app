@@ -1,4 +1,4 @@
-// AOS26: Groups (AD-38), opened from Students: each group with its students and
+// AOS26: Groups (AD-39), opened from Students: each group with its students and
 // how it is doing. Reloads after one is made, changed or deleted.
 
 import 'package:flutter/foundation.dart';

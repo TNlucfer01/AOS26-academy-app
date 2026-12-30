@@ -124,7 +124,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
   String get searchQuery => _draft.searchQuery;
   List<LevelChoice> get levelChoices => _draft.levelChoices;
 
-  /// Empty while the academy has no groups (AD-38).
+  /// Empty while the academy has no groups (AD-39).
   List<LevelChoice> get groupChoices => _draft.groups?.choices ?? const [];
   List<AssessmentStudent> get students => _draft.students;
   int get creditsLeft => _draft.creditsLeft;

@@ -319,7 +319,7 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${plural(widget.choices.creditsLeft, 'credit')} left. Each student uses 1.', style: AppText.secondary),
-            // One group at a time, then all of it (AD-38).
+            // One group at a time, then all of it (AD-39).
             if (groupChoices.isNotEmpty) ...[
               const SizedBox(height: AppSizes.space3),
               LevelChipBar(

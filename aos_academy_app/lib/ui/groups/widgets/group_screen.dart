@@ -1,4 +1,4 @@
-// AOS26: one group's page (AD-38): the last 30 days in four numbers, and its
+// AOS26: one group's page (AD-39): the last 30 days in four numbers, and its
 // students with the lowest average first.
 
 import 'package:material_ui/material_ui.dart';

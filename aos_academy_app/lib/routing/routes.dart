@@ -26,7 +26,7 @@ abstract final class Routes {
   /// Approve every waiting student (#200), from Students.
   static const approveAll = '/students/approve-all';
 
-  /// The student groups (AD-38), from Students.
+  /// The student groups (AD-39), from Students.
   static const groups = '/students/groups';
   static const newGroup = '/students/groups/new';
 

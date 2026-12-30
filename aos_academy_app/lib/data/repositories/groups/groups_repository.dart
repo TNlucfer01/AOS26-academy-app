@@ -1,4 +1,4 @@
-// AOS26: the academy's student groups (AD-38). The screens that show them
+// AOS26: the academy's student groups (AD-39). The screens that show them
 // reload when a group, a student or a test changes.
 
 import '../../../domain/models/student_group.dart';

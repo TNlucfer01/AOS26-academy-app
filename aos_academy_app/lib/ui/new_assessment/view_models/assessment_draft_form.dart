@@ -19,7 +19,7 @@ class AssessmentDraftForm {
 
   AssessmentForm? form;
 
-  /// The academy's groups (AD-38), or null when they didn't load.
+  /// The academy's groups (AD-39), or null when they didn't load.
   GroupList? groups;
   int? serverCreditsLeft;
 

@@ -25,7 +25,7 @@ class StudentPicker<T> {
   /// Needed for the level chip to narrow the list.
   final int Function(T student)? levelOf;
 
-  /// Needed for the group list to narrow it (AD-38).
+  /// Needed for the group list to narrow it (AD-39).
   final int? Function(T student)? groupOf;
 
   /// Null means anyone can be picked.

@@ -1,4 +1,4 @@
-// AOS26: New group and Edit group (AD-38): its name, and which students are in
+// AOS26: New group and Edit group (AD-39): its name, and which students are in
 // it. A student is in one group, so ticking one of another group moves them.
 
 import 'package:flutter/foundation.dart';

@@ -282,7 +282,7 @@ class ApiClient {
   Future<Result<CompetitionEntries>> getCompetitionEntries(int competitionId) =>
       _get('/competitions/$competitionId/registrations', CompetitionEntries.fromJson);
 
-  /// GET /api/academy/groups (AD-38): the groups, and who can be in one.
+  /// GET /api/academy/groups (AD-39): the groups, and who can be in one.
   Future<Result<GroupList>> getGroups() => _get('/groups', GroupList.fromJson);
 
   /// GET /api/academy/groups/:id: how it is doing, and its students.

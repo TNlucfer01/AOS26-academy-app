@@ -1,4 +1,4 @@
-// AOS26: student group routes (AD-38) for FakeApiClient.
+// AOS26: student group routes (AD-39) for FakeApiClient.
 
 part of 'fake_api_client.dart';
 

@@ -1,4 +1,4 @@
-// AOS26: student groups (AD-38, server D-95), such as "Saturday 4 pm": who is
+// AOS26: student groups (AD-39, server D-96), such as "Saturday 4 pm": who is
 // in them and how each one is doing. A student is in one group or none.
 
 import 'student.dart';

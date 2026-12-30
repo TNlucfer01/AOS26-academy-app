@@ -54,7 +54,7 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   /// has a paper for (the server copied one per level at Send).
   late final Command0<AddChoices> loadChoices;
 
-  /// The academy's groups for Add students (AD-38), or null when they didn't load.
+  /// The academy's groups for Add students (AD-39), or null when they didn't load.
   GroupList? get groups => _groupList;
   GroupList? _groupList;
 

@@ -1,4 +1,4 @@
-// AOS26: widget tests for student groups (AD-38) against the fake API client
+// AOS26: widget tests for student groups (AD-39) against the fake API client
 // (seam 2): make, change and delete one, and use it to pick students.
 
 import 'package:aos_academy_app/data/services/api/api_exception.dart';

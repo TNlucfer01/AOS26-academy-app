@@ -194,7 +194,7 @@ class _HeaderCard extends StatelessWidget {
   }
 }
 
-/// The student's group (AD-38), and the way to change it.
+/// The student's group (AD-39), and the way to change it.
 class _GroupCard extends StatelessWidget {
   const _GroupCard({required this.group, required this.onTap});
 

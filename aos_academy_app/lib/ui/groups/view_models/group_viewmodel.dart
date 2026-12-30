@@ -1,4 +1,4 @@
-// AOS26: one group's page (AD-38): how it is doing, its students, and Delete.
+// AOS26: one group's page (AD-39): how it is doing, its students, and Delete.
 
 import 'package:flutter/foundation.dart';
 
