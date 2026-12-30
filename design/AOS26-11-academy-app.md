@@ -44,9 +44,10 @@ AOS26
 | AD-32 | **Download receipt** (owner, 29 Dec 2026). A paid payment has Download receipt, on its details in Plan and payments and on the Paid screen. It is a one-page PDF, the same receipt Markitech prints. **Changed the same day:** the app saves the PDF itself instead of opening the browser, then says so and offers Open receipt. On Android 10 and newer it goes to Downloads; on Android 9 and older the phone's own Save screen asks where. No permission is asked for. A waiting or failed payment has none. It is a file for the academy itself, so AD-28 (no sharing) stays. The server's rules are D-91. |
 | AD-33 | **Simple words** (Aathi, 29 Dec 2026). The app uses words a first-time user knows, with no short forms. On screen: **Test** (not Assessment), **Ended** and End test (not Closed, Close), **Registered** and unpaid students (not Entered, entries), **Exam time** (not Slot), **Remove from competition** (not Withdraw), **Inactive**, Make inactive and Make active again (not Archived, Archive, Unarchive), **Buy extras** (not Buy add-on), **Student app** (not In-app), Progress (not Growth). Credits, Plan and package, and Promote and Change level each have one line that explains them. Four number tiles make two rows of two, so their labels are whole words. Code, routes and the glossary's terms keep their names. Older screens and mockups in this file show the earlier words. |
 | AD-34 | **New announcement** (#140, server #129, 30 Dec 2026). The Messages tab has New announcement: a text of up to 500 characters, sent to the Student app of all families or one level's. The Send button names who gets it, because it can't be taken back. The row in Messages shows the text, who it went to and how many were delivered. With an ended plan the button is hidden, not blocked by the sheet of AD-4 (the ticket asks so). |
-| AD-35 | **Home points at today** (owner, 29 Dec 2026; server D-94). **Needs you** also lists today's exams ("Winter Cup is today · 3 students at 10:00–11:00", See) and tests that end today with students who haven't taken them (Remind). Under the last test, **Students to check on** lists who missed their last two tests, or whose last two are 15 points or more below the tests before; three show first. The server picks them and words the reason. |
-| AD-36 | **Exam day list** (owner, 29 Dec 2026). While a competition's exam is on, its page shows each paid student by exam time: Not open yet, Not started yet, Taking it now, Handed in or Absent. Not started has a call button for the parent. Pull down or Refresh asks again. |
-| AD-37 | **Strong and weak sums** (owner, 29 Dec 2026). A student's page, under Progress, shows the accuracy for add and subtract, multiply and divide over the last 5 tests. Skipped sums count as not right, as in the marks. |
+| AD-35 | **Send login asks where it goes** (30 Dec 2026). Send login on a student opens a question with check boxes for Email and WhatsApp, each with the parent's address, like the owner's website. The ways the server really sends on start ticked (WhatsApp today; email too once it is set up), and one with nothing saved can't be ticked. With nothing ticked the login only shows on the screen. Approve, Approve all, Add and send login and the logins after an import have no check boxes: the server picks, and Approve says where the login goes. At the end of many logins the app names the parents whose login went nowhere (AD-31). The server's rules are D-93. |
+| AD-36 | **Home points at today** (owner, 29 Dec 2026; server D-95). **Needs you** also lists today's exams ("Winter Cup is today · 3 students at 10:00–11:00", See) and tests that end today with students who haven't taken them (Remind). Under the last test, **Students to check on** lists who missed their last two tests, or whose last two are 15 points or more below the tests before; three show first. The server picks them and words the reason. |
+| AD-37 | **Exam day list** (owner, 29 Dec 2026). While a competition's exam is on, its page shows each paid student by exam time: Not open yet, Not started yet, Taking it now, Handed in or Absent. Not started has a call button for the parent. Pull down or Refresh asks again. |
+| AD-38 | **Strong and weak sums** (owner, 29 Dec 2026). A student's page, under Progress, shows the accuracy for add and subtract, multiply and divide over the last 5 tests. Skipped sums count as not right, as in the marks. |
 
 ## 2. Screen list
 
@@ -54,19 +55,19 @@ AOS26
 |----|--------|-----|-----------|
 | A-01 | Login | – | AD-1, AD-4 |
 | A-02 | Forgot password | – | AD-1 |
-| A-03 | Home | Home | AD-6, AD-35 |
+| A-03 | Home | Home | AD-6, AD-36 |
 | A-04 | Profile | Home (icon) | AD-2 |
 | A-05 | Plan and payments | Profile | AD-17, AD-5 |
 | A-06 | Renew / Change package / Buy add-on | Profile | AD-17 |
 | A-07 | Students list | Students | AD-3, AD-7 |
 | A-08 | Add / Edit student | Students | AD-7 |
-| A-09 | Student page | Students | AD-8, AD-9, AD-21, AD-24, AD-37 |
+| A-09 | Student page | Students | AD-8, AD-9, AD-21, AD-24, AD-38 |
 | A-10 | Assessments list | Assessments | AD-3 |
 | A-11 | New assessment (4 steps) | Assessments | AD-10 to AD-13 |
 | A-12 | Assessment page and results | Assessments | AD-12, AD-14, AD-15, AD-23 |
 | A-13 | Promote | Promote | AD-16, AD-25 |
 | A-14 | Competitions list | Competitions | AD-18 |
-| A-15 | Competition page (my registrations) | Competitions | AD-18, AD-36 |
+| A-15 | Competition page (my registrations) | Competitions | AD-18, AD-37 |
 | A-16 | Register students | Competitions | AD-18 |
 | A-17 | Payment waiting / paid | any | AD-5 |
 | A-18 | Attempt review | Students, Assessments | AD-22 |
@@ -135,13 +136,13 @@ flowchart TD
 | |students| credits| ends   | |
 | +--------+--------+--------+ |
 | Needs you                    |
-|  Winter Cup is today   [See] |  <- AD-35
+|  Winter Cup is today   [See] |  <- AD-36
 |  Weekly 14 ends 8 pm [Remind]|
 |  3 waiting approval       >  |
 |  5 unpaid competition     >  |
 | Last test: Monthly Dec       |
 |  [ bar graph by level ]      |
-| Students to check on (4)     |  <- AD-35
+| Students to check on (4)     |  <- AD-36
 |  Ravi · Missed the last 2  > |
 | Top in each level            |
 |  L1 Asha K. 98   L2 Ravi 95  |
@@ -178,7 +179,7 @@ Press and hold a row to select many > [Change level]
 | [ Change level ]             |
 | Growth                       |
 |  [ accuracy and time graph ] |
-| Strong and weak sums (AD-37) |
+| Strong and weak sums (AD-38) |
 |  Add/sub 92%   Multiply 40%  |
 | Tests                        |
 |  Monthly Dec  L2 46/50 08:12 |

@@ -28,7 +28,7 @@ class CompetitionsRepository extends AcademyRepository {
   /// One competition with this academy's own registrations.
   Future<Result<CompetitionEntries>> getEntries(int competitionId) => _api.getCompetitionEntries(competitionId);
 
-  /// While the exam is on: where each paid student is, slot by slot (AD-36).
+  /// While the exam is on: where each paid student is, slot by slot (AD-37).
   Future<Result<ExamDay>> getExamDay(int competitionId) => _api.getExamDay(competitionId);
 
   /// Released competition results for this academy.

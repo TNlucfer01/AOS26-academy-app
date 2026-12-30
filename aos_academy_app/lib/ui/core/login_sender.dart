@@ -31,11 +31,11 @@ class LoginSender extends ChangeNotifier {
 
   int get approved => _done.where((d) => d.result.approved).length;
 
-  /// Approved, but the email with the login did not go, and why.
-  List<({Student student, String words})> get notEmailed => [
-        for (final d in _done)
-          for (final sent in d.result.sentTo)
-            if (sent.notSent) (student: d.student, words: sent.words),
+  /// Approved, but the login did not go on any channel (AD-35), and why.
+  List<({Student student, String words})> get notSent => [
+        for (final (:student, :result) in _done)
+          if (result.sentTo.isNotEmpty && result.sentTo.every((sent) => sent.notSent))
+            (student: student, words: [for (final sent in result.sentTo) sent.words].join('\n')),
       ];
 
   /// Refused by the server, with its reason.

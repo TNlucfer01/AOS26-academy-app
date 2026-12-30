@@ -1,5 +1,5 @@
 // AOS26: sending many logins (#200): a bar while they go, a way to go on when
-// it stopped, and at the end whose email did not go.
+// it stopped, and at the end whose login did not go.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -57,7 +57,7 @@ class SendLoginsView extends StatelessWidget {
   }
 
   List<Widget> _end(BuildContext context) {
-    final notEmailed = sender.notEmailed;
+    final notSent = sender.notSent;
     final refused = sender.refused;
     return [
       Callout(
@@ -71,13 +71,13 @@ class SendLoginsView extends StatelessWidget {
       ),
       const SizedBox(height: AppSizes.space4),
       _close(context, 'Done'),
-      if (notEmailed.isNotEmpty) ...[
-        SectionTitle('${plural(notEmailed.length, 'login')} not emailed'),
+      if (notSent.isNotEmpty) ...[
+        SectionTitle('${plural(notSent.length, 'login')} not sent'),
         const Text(
           "You can tell these parents yourself. The username is the roll number. The password is the first 4 letters of the child's name in small letters, then the last 4 digits of the parent's phone.",
           style: AppText.secondary,
         ),
-        for (final n in notEmailed) _StudentLine(name: n.student.name, rollNo: n.student.rollNo, words: n.words),
+        for (final n in notSent) _StudentLine(name: n.student.name, rollNo: n.student.rollNo, words: n.words),
       ],
       if (refused.isNotEmpty) ...[
         const SectionTitle('Not approved'),

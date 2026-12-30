@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
+import '../../../domain/models/student_page.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
@@ -42,12 +43,20 @@ class StudentsViewModel extends ChangeNotifier {
 
   Refusal? get approveRefusal => approve.refusal;
 
-  /// Where Approve emails the login (the server sends email only): the
-  /// parent email, '' when none is on file, null when it could not be loaded.
-  Future<String?> loginEmailOf(int studentId) async => switch (await _students.getStudent(studentId)) {
-        Ok(:final value) => value.detail.email ?? '',
-        _ => null,
-      };
+  /// Where Approve sends the login, in words for its question. The server
+  /// picks the channels (AD-35).
+  Future<String> approveSendsTo(int studentId) async {
+    final result = await _students.getStudent(studentId);
+    if (result is! Ok<StudentPage>) return 'The login will be sent to the parent.';
+    final StudentPage(:detail, :loginChannels) = result.value;
+    final ways = [
+      for (final c in loginChannels)
+        if (detail.loginAddress(c) case final to?) '${c.inSentence} to $to',
+    ];
+    return ways.isEmpty
+        ? 'There is nowhere saved to send the login, so it will not be sent. It shows once here.'
+        : 'The login will be sent ${ways.join(' and ')}.';
+  }
 
   /// Every row shown since picking began. The server filters the list, so a
   /// picked student can leave it and must still be here.

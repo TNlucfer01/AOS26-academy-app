@@ -41,7 +41,7 @@ void main() {
     expect([for (final call in api.approveCalls) ...call], [for (final s in twelve) s.id]);
     expect(seen.toSet(), {0, 5, 10, 12});
     expect((sender.finished, sender.approved), (true, 12));
-    expect(sender.notEmailed, isEmpty);
+    expect(sender.notSent, isEmpty);
     expect(sender.refused, isEmpty);
     expect(reloads, 1);
     sender.dispose();
@@ -89,13 +89,23 @@ void main() {
     sender.dispose();
   });
 
-  test('says whose email did not go, and who was not approved', () async {
-    api.loginEmailFails.add(202);
+  test('a login that went on one channel is not listed, even when the other failed', () async {
+    api.loginChannels = const ['email', 'whatsapp'];
+    api.loginFails[201] = const ['email'];
+    api.loginFails[202] = const ['email', 'whatsapp'];
+    await sender.start(twelve);
+    expect([for (final n in sender.notSent) n.student.id], [202]);
+    expect(sender.notSent.single.words, allOf(contains('Email · '), contains('WhatsApp · ')));
+    sender.dispose();
+  });
+
+  test('says whose login did not go, and who was not approved', () async {
+    api.loginFails[202] = const ['whatsapp'];
     api.approveRefusals[203] = (code: 'INVALID', message: 'No level.', offers: const []);
     await sender.start(twelve);
     expect((sender.finished, sender.approved), (true, 11));
-    expect([for (final n in sender.notEmailed) n.student.id], [202]);
-    expect(sender.notEmailed.single.words, contains('Not sent: no email provider set up yet'));
+    expect([for (final n in sender.notSent) n.student.id], [202]);
+    expect(sender.notSent.single.words, 'WhatsApp · 9876543210 · Not sent: the provider refused it');
     expect([for (final r in sender.refused) (r.student.id, r.words)], [(203, 'No level.')]);
     sender.dispose();
   });

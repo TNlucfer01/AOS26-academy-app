@@ -52,7 +52,7 @@ class FakeAcademy {
   // Home activity (#7)
   HomeActivity activity = const HomeActivity();
 
-  // What needs a look today (AD-35)
+  // What needs a look today (AD-36)
   HomeToday today = const HomeToday();
 
   final int id;

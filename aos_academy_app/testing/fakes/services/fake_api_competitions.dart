@@ -9,7 +9,7 @@ mixin _FakeCompetitions on _FakeApiBase {
   /// The server answers Pay with Razorpay's checkout, not a link.
   bool inAppCheckout = false;
 
-  /// The exam day list (AD-36) by competition; a test sets it.
+  /// The exam day list (AD-37) by competition; a test sets it.
   final Map<int, ExamDay> examDays = {};
 
   static final _examDayPath = RegExp(r'^/competitions/(\d+)/exam-day$');

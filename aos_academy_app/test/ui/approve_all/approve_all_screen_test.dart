@@ -49,14 +49,14 @@ void main() {
     expect(find.text('Approve all 3'), findsOneWidget);
   });
 
-  testWidgets('approves everyone, and names the one whose email did not go', (tester) async {
-    services.api.loginEmailFails.add(14);
+  testWidgets('approves everyone, and names the one whose login did not go', (tester) async {
+    services.api.loginFails[14] = const ['whatsapp'];
     await openWaiting(tester);
     await tapKey(tester, 'students-approve-all');
     await tapKey(tester, 'approve-all-confirm');
 
     expect(find.text('3 students are approved and have a login.'), findsOneWidget);
-    expect(find.text('1 login not emailed'), findsOneWidget);
+    expect(find.text('1 login not sent'), findsOneWidget);
     expect(find.text('Divya · R-14'), findsOneWidget);
     expect(find.textContaining('The username is the roll number.'), findsOneWidget);
 

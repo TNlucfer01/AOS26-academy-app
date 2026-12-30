@@ -1,4 +1,4 @@
-// AOS26: the exam day list on a competition's page (AD-36): while the exam is
+// AOS26: the exam day list on a competition's page (AD-37): while the exam is
 // on, who has started, handed in or not started yet in each slot, with Call for
 // the ones to hurry up.
 

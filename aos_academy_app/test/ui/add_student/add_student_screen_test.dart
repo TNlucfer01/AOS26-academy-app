@@ -37,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('fields come in Student, Parents and Contact groups; Email says the login goes there (#134)', (tester) async {
+  testWidgets('fields come in Student, Parents and Contact groups; WhatsApp says the login goes there (AD-35)', (tester) async {
     await openAdd(tester);
     for (final g in ['STUDENT', 'PARENTS', 'CONTACT']) {
       expect(find.text(g), findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
     expect(find.byKey(const Key('login-once')), findsOneWidget);
     final id = services.api.students.last.student.id;
     expect(find.text(services.api.studentPasswords[id]!), findsOneWidget);
-    expect(find.text('Email · parent@test.local · Sent'), findsOneWidget);
+    expect(find.text('WhatsApp · 9876543210 · Sent'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('login-once-done')));
     await tester.pumpAndSettle();
@@ -85,7 +85,7 @@ void main() {
     await tester.tap(find.byKey(const Key('student-approve-12'))); // Kavin, waiting
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('approve-confirm-dialog')), findsOneWidget);
-    expect(find.text('The login will be emailed to parent@test.local.'), findsOneWidget);
+    expect(find.text('The login will be sent by WhatsApp to 9876543210.'), findsOneWidget);
 
     // Cancelling leaves the student waiting without creating a login.
     await tester.tap(find.byKey(const Key('approve-cancel')));

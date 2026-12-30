@@ -39,7 +39,7 @@ class HomeRepository extends AcademyRepository {
   /// The last activity from the server, or null before the first load.
   HomeActivity? get activity => _activity;
 
-  /// What needs a look today (AD-35), or null before the first load.
+  /// What needs a look today (AD-36), or null before the first load.
   HomeToday? get today => _today;
 
   /// The academy's logo for the Home header, or null when none is set or it

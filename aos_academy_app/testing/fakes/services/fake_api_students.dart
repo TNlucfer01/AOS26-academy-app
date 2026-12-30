@@ -36,8 +36,16 @@ mixin _FakeStudents on _FakeApiBase {
   /// The ids in each Approve several call (#200), in order.
   final List<List<int>> approveCalls = [];
 
-  /// Students whose login email fails, and students the server won't approve.
-  final Set<int> loginEmailFails = {};
+  /// Where a login goes when nobody picks (AD-35): WhatsApp, with no email
+  /// provider set up, as on the live server.
+  List<String> loginChannels = const ['whatsapp'];
+
+  /// The channels ticked in each Send login, in order.
+  final List<List<String>> loginSendBy = [];
+
+  /// The channels a student's login does not go on, and students the server
+  /// won't approve.
+  final Map<int, List<String>> loginFails = {};
   final Map<int, ({String code, String message, List<String> offers})> approveRefusals = {};
 
   FakeStudent? _ownStudent(FakeAcademy a, int id) =>
@@ -152,7 +160,9 @@ mixin _FakeStudents on _FakeApiBase {
       if (row == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
       final password = 'again${id}pass';
       studentPasswords[id] = password;
-      return _jsonOk({'login': WireFixtures.studentLogin('AB${10000 + id}', password, email: row.email)});
+      final sendBy = (body['sendBy'] as List?)?.cast<String>() ?? loginChannels;
+      loginSendBy.add(sendBy);
+      return _jsonOk({'login': WireFixtures.studentLogin('AB${10000 + id}', password, sent: _loginSent(row, sendBy))});
     }
 
     if (_sumsPath.firstMatch(path) case final m? when method == 'GET') {
@@ -174,7 +184,7 @@ mixin _FakeStudents on _FakeApiBase {
       if (row == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such student.');
 
       if (method == 'GET') {
-        return _jsonOk(WireFixtures.studentPage(row));
+        return _jsonOk(WireFixtures.studentPage(row, loginChannels: loginChannels));
       }
 
       if (method == 'PUT') {
@@ -220,10 +230,18 @@ mixin _FakeStudents on _FakeApiBase {
     return WireFixtures.approvedOneOfSeveral(
       row.student,
       username: 'AB${10000 + id}',
-      email: row.email,
-      emailFails: loginEmailFails.contains(id),
+      sent: _loginSent(row, loginChannels),
     );
   }
+
+  List<Map<String, dynamic>> _loginSent(FakeStudent row, List<String> channels) => [
+        for (final channel in channels)
+          WireFixtures.loginSent(
+            channel,
+            channel == 'email' ? row.email : row.whatsapp,
+            fails: loginFails[row.student.id]?.contains(channel) ?? false,
+          ),
+      ];
 
   http.Response _approve(FakeAcademy a, int id) {
     final row = _ownStudent(a, id);
@@ -231,6 +249,11 @@ mixin _FakeStudents on _FakeApiBase {
     final password = 'pass${id}word';
     studentPasswords[id] = password;
     row.student = fakeStudent(id, row.student.name, row.student.level);
-    return _jsonOk(WireFixtures.savedStudent(row.student, username: 'AB${10000 + id}', password: password));
+    return _jsonOk(WireFixtures.savedStudent(
+      row.student,
+      username: 'AB${10000 + id}',
+      password: password,
+      sent: _loginSent(row, loginChannels),
+    ));
   }
 }

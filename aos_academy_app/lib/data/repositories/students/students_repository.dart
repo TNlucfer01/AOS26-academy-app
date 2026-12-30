@@ -4,6 +4,7 @@
 
 import 'dart:typed_data';
 
+import '../../../domain/models/login_channel.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_import.dart';
@@ -58,15 +59,16 @@ class StudentsRepository extends AcademyRepository {
 
   void approvedMany() => changes.tell(const {Fact.students, Fact.plan, Fact.messages});
 
-  /// Accuracy for each type of sum over the latest tests (AD-37).
+  /// Accuracy for each type of sum over the latest tests (AD-38).
   Future<Result<StudentSums>> getStudentSums(int id) => _api.getStudentSums(id);
 
   /// Edit the details (#11). The level is changed only with a reason (#12).
   Future<Result<StudentDetail>> updateStudent(int id, NewStudent details) =>
       changing({Fact.students}, _api.updateStudent(id, details));
 
-  /// Send login again (#11): a new password, sent and shown once.
-  Future<Result<StudentLogin>> sendLoginAgain(int id) => changing({Fact.students, Fact.messages}, _api.sendLoginAgain(id));
+  /// Send login again (#11): a new password, sent on [channels] and shown once.
+  Future<Result<StudentLogin>> sendLoginAgain(int id, Set<LoginChannel> channels) =>
+      changing({Fact.students, Fact.messages}, _api.sendLoginAgain(id, channels));
 
   /// Archive (#92, AD-21): the student can't log in and frees a place;
   /// every result stays. Refused with the server's reason.

@@ -1,4 +1,4 @@
-// AOS26: what Home points at today (AD-35, server D-94): students to check
+// AOS26: what Home points at today (AD-36, server D-95): students to check
 // on, tests that end today with students who haven't taken them, and today's
 // exams. The server decides who and says why; the app only shows it.
 

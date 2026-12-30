@@ -1,4 +1,4 @@
-// AOS26: widget tests for Strong and weak sums on a student's page (AD-37), run
+// AOS26: widget tests for Strong and weak sums on a student's page (AD-38), run
 // against the fake API client (seam 2).
 
 import 'package:aos_academy_app/domain/models/student_sums.dart';

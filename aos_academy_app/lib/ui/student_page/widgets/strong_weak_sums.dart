@@ -1,4 +1,4 @@
-// AOS26: Strong and weak sums on a student's page (AD-37): accuracy for each
+// AOS26: Strong and weak sums on a student's page (AD-38): accuracy for each
 // type of sum over the latest tests, so the academy knows what to practise.
 
 import 'package:material_ui/material_ui.dart';

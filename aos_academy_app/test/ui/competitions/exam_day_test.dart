@@ -1,4 +1,4 @@
-// AOS26: widget tests for the exam day list on a competition's page (AD-36),
+// AOS26: widget tests for the exam day list on a competition's page (AD-37),
 // run against the fake API client (seam 2).
 
 import 'package:aos_academy_app/domain/models/competition.dart';

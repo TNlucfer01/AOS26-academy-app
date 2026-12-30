@@ -29,6 +29,7 @@ import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
 import '../view_models/student_page_viewmodel.dart';
 import 'growth_graph.dart';
+import 'send_login_dialog.dart';
 import 'strong_weak_sums.dart';
 
 class StudentPageScreen extends StatelessWidget {
@@ -86,7 +87,7 @@ class StudentPageScreen extends StatelessWidget {
                       const SizedBox(height: AppSizes.space3),
                       _ActionTiles(
                         onChangeLevel: () => showChangeLevel(context, [page.detail.student]),
-                        onSendLogin: () => _sendLoginAgain(context, viewModel),
+                        onSendLogin: () => _sendLoginAgain(context, viewModel, page),
                         onEdit: () => Navigator.of(context).pushNamed(Routes.editStudent, arguments: page.detail),
                       ),
                       const SizedBox(height: AppSizes.space3),
@@ -476,10 +477,13 @@ Future<void> _unarchive(BuildContext context, StudentPageViewModel viewModel, St
   }
 }
 
-Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewModel) async {
-  final login = await runAndReport(context, viewModel.sendLoginAgain);
+/// Send login (#11): asks where it goes (AD-35), then shows it once.
+Future<void> _sendLoginAgain(BuildContext context, StudentPageViewModel viewModel, StudentPage page) async {
+  final channels = await askLoginChannels(context, page);
+  if (channels == null || !context.mounted) return;
+  final login = await runAndReport1(context, viewModel.sendLoginAgain, channels);
   if (login != null && context.mounted) {
-    await showLoginOnce(context, studentName: viewModel.page?.detail.student.name ?? 'Student', login: login);
+    await showLoginOnce(context, studentName: page.detail.student.name, login: login);
   }
 }
 
