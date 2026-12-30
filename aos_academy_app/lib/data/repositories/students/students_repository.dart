@@ -4,6 +4,7 @@
 
 import 'dart:typed_data';
 
+import '../../../domain/models/login_channel.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_import.dart';
@@ -61,8 +62,9 @@ class StudentsRepository extends AcademyRepository {
   Future<Result<StudentDetail>> updateStudent(int id, NewStudent details) =>
       changing({Fact.students}, _api.updateStudent(id, details));
 
-  /// Send login again (#11): a new password, sent and shown once.
-  Future<Result<StudentLogin>> sendLoginAgain(int id) => changing({Fact.students, Fact.messages}, _api.sendLoginAgain(id));
+  /// Send login again (#11): a new password, sent on [channels] and shown once.
+  Future<Result<StudentLogin>> sendLoginAgain(int id, Set<LoginChannel> channels) =>
+      changing({Fact.students, Fact.messages}, _api.sendLoginAgain(id, channels));
 
   /// Archive (#92, AD-21): the student can't log in and frees a place;
   /// every result stays. Refused with the server's reason.

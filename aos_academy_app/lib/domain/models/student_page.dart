@@ -1,6 +1,7 @@
 // AOS26: A-08 Student page (ticket #10): every detail, the marks history for
 // the growth graph and table, and level changes. The app shows no certificates for now (AD-29).
 
+import 'login_channel.dart';
 import 'student.dart';
 
 class StudentDetail {
@@ -36,6 +37,12 @@ class StudentDetail {
 
   /// The number to open WhatsApp with.
   String? get whatsappNumber => _firstNonEmpty(whatsapp, parentPhone);
+
+  /// Where a login sent on [channel] goes, or null with nothing saved.
+  String? loginAddress(LoginChannel channel) => switch (channel) {
+        LoginChannel.email => _firstNonEmpty(email, null),
+        LoginChannel.whatsapp => whatsappNumber,
+      };
 
   /// An empty string counts as missing.
   static String? _firstNonEmpty(String? a, String? b) =>
@@ -149,6 +156,7 @@ class StudentPage {
     this.canDelete = const StudentDecision(ok: true),
     this.canArchive = const StudentDecision(ok: true),
     this.canUnarchive = const StudentDecision(ok: false),
+    this.loginChannels = const {},
   });
 
   final StudentDetail detail;
@@ -157,6 +165,9 @@ class StudentPage {
   /// Archive / Unarchive (#92, AD-21): the server decides, with a reason.
   final StudentDecision canArchive;
   final StudentDecision canUnarchive;
+
+  /// Where the server sends a login when nobody picks (AD-35).
+  final Set<LoginChannel> loginChannels;
   final List<StudentResult> results;
   final List<LevelChange> levelHistory;
 
@@ -181,6 +192,7 @@ class StudentPage {
       canUnarchive: json['canUnarchive'] == null
           ? const StudentDecision(ok: false)
           : StudentDecision.fromJson(json['canUnarchive']),
+      loginChannels: LoginChannel.setFromJson(json['loginChannels']),
     );
   }
 }

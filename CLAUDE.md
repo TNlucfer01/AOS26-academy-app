@@ -25,6 +25,7 @@ The checks on a pull request don't compile the Android code. When a branch chang
 - Buying from a Quote (Renew, Change package, Buy add-on): `lib/ui/core/quote_purchase.dart`.
 - Picking students (level chip, search, ticks, Select all): `lib/ui/core/student_picker.dart`.
 - Approving many students and sending their logins, a few in each call (Import from Excel, Approve all): `lib/ui/core/login_sender.dart` (AD-31).
+- Where a student's login goes: the server's `loginChannels` start ticked in `lib/ui/student_page/widgets/send_login_dialog.dart` (AD-35).
 - Whose Phone alerts reach this phone: `lib/data/repositories/alerts/alerts_repository.dart`. Which page an alert opens: `Routes.forAlert`.
 - Server rules stay on the server. A test scripts the refusal it needs with `api.refuse(...)`; fakes don't work rules out.
 
