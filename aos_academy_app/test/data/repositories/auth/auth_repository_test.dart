@@ -1,6 +1,8 @@
 // AOS26: the auth repository keeps the login on the phone until Log out, and
 // keeps it when the server is only away.
 
+import 'dart:async';
+
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +71,25 @@ void main() {
     await again.start();
     expect(again.status, AuthStatus.offline);
     expect(tokens.token, isNotNull);
+  });
+
+  test('a new password keeps this phone logged in while it stores the new token', () async {
+    final auth = newRepository();
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    final old = tokens.token!;
+    final stored = Completer<void>();
+    tokens.slow = stored.future;
+    final change = auth.changePassword(currentPassword: 'right password', newPassword: 'another password 1');
+    for (var i = 0; i < 5; i += 1) {
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    api.ended.add(old); // the server ends every login from before
+    await api.getHome(); // a screen loads meanwhile
+    stored.complete();
+    expect(await change, isA<Ok<void>>());
+    expect(auth.status, AuthStatus.loggedIn);
+    expect(tokens.token, isNot(old));
   });
 
   test('an ended session forgets the token', () async {
