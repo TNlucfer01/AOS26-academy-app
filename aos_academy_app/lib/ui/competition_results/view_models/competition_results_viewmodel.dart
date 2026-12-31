@@ -5,8 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/student.dart';
-import '../../../utils/command.dart';
-import '../../../utils/result.dart';
+import '../../../utils/screen_loader.dart';
 import '../../core/command_api_error.dart';
 import '../../core/search_query.dart';
 
@@ -21,24 +20,26 @@ class CompetitionResultsViewModel extends ChangeNotifier with SearchQuery {
     required CompetitionsRepository competitionsRepository,
     required this.competitionId,
   }) : _competitions = competitionsRepository {
-    load = Command0(_load)..execute();
+    load = ScreenLoader<CompetitionResults>(
+      () => _competitions.getResults(competitionId),
+      reloadOn: _competitions,
+    );
   }
 
   final CompetitionsRepository _competitions;
   final int competitionId;
 
-  late final Command0<void> load;
+  late final ScreenLoader<CompetitionResults> load;
 
-  CompetitionResults? _data;
-  CompetitionResults? get data => _data;
-  bool get loaded => _data != null;
+  CompetitionResults? get data => load.value;
+  bool get loaded => load.loaded;
   String? get loadError => load.errorMessage;
 
   int? _selectedLevel;
   int? get selectedLevel => _selectedLevel;
 
   List<LevelChoice> get levelChoices {
-    final rows = _data?.results ?? const <CompetitionResultRow>[];
+    final rows = data?.results ?? const <CompetitionResultRow>[];
     final seen = <int, String>{};
     for (final r in rows) {
       seen.putIfAbsent(r.level, () => r.levelName);
@@ -48,7 +49,7 @@ class CompetitionResultsViewModel extends ChangeNotifier with SearchQuery {
   }
 
   List<CompetitionLevelGroup> get groupedResults {
-    final rows = _data?.results ?? const <CompetitionResultRow>[];
+    final rows = data?.results ?? const <CompetitionResultRow>[];
     final groups = <int, List<CompetitionResultRow>>{};
     final names = <int, String>{};
     for (final r in rows) {
@@ -89,13 +90,9 @@ class CompetitionResultsViewModel extends ChangeNotifier with SearchQuery {
     return name.toLowerCase().contains(q) || (rollNo?.toLowerCase().contains(q) ?? false);
   }
 
-  Future<Result<void>> _load() async {
-    final result = await _competitions.getResults(competitionId);
-    if (result case Ok(:final value)) {
-      _data = value;
-      notifyListeners();
-      return const Result.ok(null);
-    }
-    return Result.failure((result as Failure<CompetitionResults>).error);
+  @override
+  void dispose() {
+    load.dispose();
+    super.dispose();
   }
 }

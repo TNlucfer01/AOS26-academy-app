@@ -54,7 +54,8 @@ class CompetitionsRepository extends AcademyRepository {
   Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot) =>
       changing({Fact.entries, Fact.messages}, _api.moveSlot(competitionId, registrationId, slot));
 
-  /// Withdraws an unpaid entry, until registration closes (#15).
+  /// Withdraws an unpaid entry, until registration closes (#15). The server also
+  /// cancels a payment that waits for it.
   Future<Result<void>> withdraw(int competitionId, int registrationId) =>
-      changing({Fact.entries}, _api.withdrawEntry(competitionId, registrationId));
+      changing({Fact.entries, Fact.plan}, _api.withdrawEntry(competitionId, registrationId));
 }
