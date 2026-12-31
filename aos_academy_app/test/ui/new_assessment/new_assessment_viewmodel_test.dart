@@ -1,11 +1,15 @@
 // AOS26: focused tests for NewAssessmentViewModel credit math and step routing.
 
+import 'dart:io';
+
 import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/data/repositories/assessments/assessments_repository.dart';
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/ui/core/command_api_error.dart';
 import 'package:aos_academy_app/ui/new_assessment/view_models/assessment_draft_form.dart';
 import 'package:aos_academy_app/ui/new_assessment/view_models/new_assessment_viewmodel.dart';
+import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../testing/fakes/services/fake_api_client.dart';
@@ -18,6 +22,41 @@ Future<void> _pumpMicrotasks([int ticks = 5]) async {
 }
 
 void main() {
+  // The server has it and told the parents, but the answer was lost. It refuses a save of a sent test.
+  test('Send again after a lost answer sends again, and does not save the draft first', () async {
+    final api = FakeApiClient();
+    final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
+    final assessments = AssessmentsRepository(apiClient: api, changes: AcademyChanges());
+    addTearDown(() {
+      assessments.dispose();
+      auth.dispose();
+    });
+    await auth.login(email: api.academies.first.email, password: api.academies.first.password);
+    final vm = NewAssessmentViewModel(assessmentsRepository: assessments);
+    await _pumpMicrotasks();
+    addTearDown(vm.dispose);
+    vm.name = 'Friday test';
+    vm.toggle(13);
+    await vm.saveDraft.execute();
+    final id = vm.assessmentId!;
+
+    final gate = api.hold('POST /assessments/$id/send');
+    final sending = vm.send.execute();
+    await _pumpMicrotasks();
+    gate.completeError(const SocketException('lost'));
+    await sending;
+    expect(vm.send.result, isA<Failure<SendResult>>());
+
+    api.refuse('PUT /assessments/$id', code: 'NOT_DRAFT', message: 'This assessment was already sent.');
+    await vm.send.execute();
+    expect(vm.send.result, isA<Ok<SendResult>>());
+    expect(api.savedDrafts, hasLength(1), reason: 'nothing changed since the first save');
+
+    vm.name = 'Saturday test';
+    await vm.send.execute();
+    expect(vm.send.apiError?.code, 'NOT_DRAFT', reason: 'an edit is saved first');
+  });
+
   test('NewAssessmentViewModel computes creditsNeeded, missingCredits, and canGoOn', () async {
     final api = FakeApiClient();
     api.academies.first.creditsLeft = 1;
