@@ -48,6 +48,9 @@ class NewAssessmentViewModel extends ChangeNotifier {
   int _edits = 0;
   int _savedEdits = 0;
 
+  /// This screen has saved the draft: until the next edit, the server's is the one shown.
+  bool _savedHere = false;
+
   /// Every edit goes through here: what the server said about the draft
   /// before it no longer holds.
   void _edit(void Function() change) {
@@ -64,7 +67,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
   late final ScreenLoader<LoadedDraft> load;
   late final Command0<Assessment> saveDraft;
 
-  /// Saves the draft as it stands, then sends it (#17).
+  /// Saves the draft if it changed, then sends it (#17).
   late final Command0<SendResult> send;
 
   AssessmentForm? get form => _draft.form;
@@ -184,6 +187,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
     if (result case Ok(:final value)) {
       assessmentId = value.id;
       _savedEdits = edits;
+      _savedHere = true;
     } else if (result case Failure(error: final ApiException e) when e.field != null) {
       _draft.jumpToErrorField(e.field!);
     }
@@ -191,21 +195,20 @@ class NewAssessmentViewModel extends ChangeNotifier {
   }
 
   Future<Result<SendResult>> _send() async {
-    final saved = await _saveDraft();
-    switch (saved) {
-      case Ok(:final value):
-        final result = await _assessments.send(value.id);
-        if (result case Failure(error: final ApiException e) when e.code == ApiErrorCodes.creditsShort) {
-          _draft.serverCreditsLeft = e.creditsHave;
-          notifyListeners();
-        } else if (result case Failure(error: final ApiException e) when e.field != null) {
-          _draft.jumpToErrorField(e.field!);
-          notifyListeners();
-        }
-        return result;
-      case Failure(:final error):
-        return Result.failure(error);
+    // After a lost answer the test may be sent already, and a save of it is
+    // refused: with nothing to save, only the send is tried again.
+    if (!_savedHere || hasUnsavedChanges) {
+      if (await _saveDraft() case Failure(:final error)) return Result.failure(error);
     }
+    final result = await _assessments.send(assessmentId!);
+    if (result case Failure(error: final ApiException e) when e.code == ApiErrorCodes.creditsShort) {
+      _draft.serverCreditsLeft = e.creditsHave;
+      notifyListeners();
+    } else if (result case Failure(error: final ApiException e) when e.field != null) {
+      _draft.jumpToErrorField(e.field!);
+      notifyListeners();
+    }
+    return result;
   }
 
   Future<Result<LoadedDraft>> _load() async {
