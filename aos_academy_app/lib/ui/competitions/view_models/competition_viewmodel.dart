@@ -106,21 +106,12 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
   }
 
   Future<Result<int>> _moveSlots(({List<int> registrationIds, int slot}) req) async {
-    final byId = {for (final r in entries?.registrations ?? const <Registration>[]) r.id: r};
-    var moved = 0;
-    for (final id in req.registrationIds) {
-      final reg = byId[id];
-      if (reg != null && reg.slot == req.slot) continue;
-      final res = await _competitions.moveSlot(competitionId, id, req.slot);
-      if (res is Failure<void>) {
-        return Result.failure(res.error);
-      }
-      moved++;
-    }
+    final result = await _competitions.moveSlots(competitionId, req.registrationIds, req.slot);
+    if (result is Failure<int>) return result; // nobody has moved: the picks stay
     _moveMode = false;
     _picker.clear();
     notifyListeners();
-    return Result.ok(moved);
+    return result;
   }
 
   /// This academy's unpaid entries, the ones Pay can choose from.

@@ -345,6 +345,14 @@ class ApiClient {
         (_) {},
       );
 
+  /// PUT /api/academy/competitions/:id/registrations: one new exam time for many
+  /// entries, all of them or none. Returns how many really moved.
+  Future<Result<int>> moveSlots(int competitionId, List<int> registrationIds, int slot) => _put(
+        '/competitions/$competitionId/registrations',
+        {'registrationIds': registrationIds, 'slot': slot},
+        (json) => (json['moved'] as num).toInt(),
+      );
+
   /// DELETE /api/academy/competitions/:id/registrations/:regId (#15): unpaid only.
   Future<Result<void>> withdrawEntry(int competitionId, int registrationId) => _send(
         () => _client.delete(_uri('/competitions/$competitionId/registrations/$registrationId'), headers: _headers()),
