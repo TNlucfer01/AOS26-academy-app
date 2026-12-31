@@ -10,6 +10,11 @@ class ApiSession {
   String? _token;
   final List<VoidCallback> _endedListeners = [];
 
+  /// Why the server ended the last login, in its words; null after Log out and
+  /// once somebody has logged in.
+  String? get endedReason => _endedReason;
+  String? _endedReason;
+
   /// Current bearer token, or null when logged out.
   String? get token => _token;
 
@@ -18,6 +23,7 @@ class ApiSession {
 
   void setToken(String? token) {
     _token = token;
+    if (token != null) _endedReason = null;
   }
 
   void clear() {
@@ -33,7 +39,8 @@ class ApiSession {
   }
 
   /// Signals that the backend rejected the active token as ended/expired.
-  void notifyEnded() {
+  void notifyEnded([String? reason]) {
+    _endedReason = reason;
     for (final listener in List<VoidCallback>.of(_endedListeners)) {
       listener();
     }

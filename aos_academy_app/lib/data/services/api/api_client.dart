@@ -532,7 +532,7 @@ class ApiClient {
     );
     // Only for the token that was refused: a late answer to the old token must
     // not end the login that has replaced it (Change password, a new login).
-    if (exception.isLoggedOut && token != null && token == session.token) session.notifyEnded();
+    if (exception.isLoggedOut && token != null && token == session.token) session.notifyEnded(exception.message);
     return Result.failure(exception);
   }
 }

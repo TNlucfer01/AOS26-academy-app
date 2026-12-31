@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -21,10 +22,18 @@ abstract class ExternalLinkService {
 
 class UrlLauncherLinkService implements ExternalLinkService {
   @override
-  Future<bool> open(Uri url) => launchUrl(url, mode: LaunchMode.externalApplication);
+  Future<bool> open(Uri url) => _launch(url, LaunchMode.externalApplication);
 
   @override
-  Future<bool> openOverApp(Uri url) => launchUrl(url, mode: LaunchMode.inAppBrowserView);
+  Future<bool> openOverApp(Uri url) => _launch(url, LaunchMode.inAppBrowserView);
+
+  Future<bool> _launch(Uri url, LaunchMode mode) async {
+    try {
+      return await launchUrl(url, mode: mode);
+    } on PlatformException {
+      return false; // Android says "no app for this" with an error
+    }
+  }
 
   @override
   Future<bool> openCheckout(Map<String, dynamic> options) {

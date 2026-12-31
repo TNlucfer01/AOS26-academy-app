@@ -8,8 +8,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../routing/routes.dart';
+import '../../../../utils/whatsapp.dart';
 import '../../../core/themes/app_theme.dart';
 import '../../../core/ui/busy_label.dart';
+import '../../../core/ui/snackbar.dart';
 import '../../../core/ui/warning_box.dart';
 import '../view_models/login_viewmodel.dart';
 
@@ -156,7 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                onPressed: viewModel.openHelpWhatsapp,
+                                onPressed: () => _openWhatsApp(context, viewModel.openHelpWhatsapp),
                                 child: const Text('WhatsApp Markitech'),
                               ),
                             ],
@@ -173,6 +175,10 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+}
+
+Future<void> _openWhatsApp(BuildContext context, Future<bool> Function() open) async {
+  if (!await open() && context.mounted) showMessage(context, noWhatsAppMessage);
 }
 
 /// What went wrong, in the server's words, plus the WhatsApp link when paused.
@@ -203,7 +209,7 @@ class _LoginProblem extends StatelessWidget {
             const SizedBox(height: AppSizes.space3),
             OutlinedButton.icon(
               key: const Key('login-whatsapp'),
-              onPressed: viewModel.openWhatsapp,
+              onPressed: () => _openWhatsApp(context, viewModel.openWhatsapp),
               icon: const Icon(Icons.chat_outlined),
               label: const Text('WhatsApp Markitech'),
             ),

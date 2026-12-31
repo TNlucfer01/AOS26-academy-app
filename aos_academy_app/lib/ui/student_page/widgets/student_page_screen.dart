@@ -15,6 +15,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
 import '../../../utils/text.dart';
+import '../../../utils/whatsapp.dart';
 import '../../change_level/show_change_level.dart';
 import '../../core/action_outcome.dart';
 import '../../core/command_api_error.dart';
@@ -267,7 +268,7 @@ Future<void> _contact(BuildContext context, StudentPageViewModel viewModel, Stud
         key: const Key('contact-whatsapp'),
         leading: const Icon(Icons.chat_outlined),
         title: Text('WhatsApp $whatsapp'),
-        onTap: () => open(sheet, () => viewModel.openWhatsApp(whatsapp), "WhatsApp didn't open. Is it on this phone?"),
+        onTap: () => open(sheet, () => viewModel.openWhatsApp(whatsapp), noWhatsAppMessage),
       ),
     ],
   );
