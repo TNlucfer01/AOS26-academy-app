@@ -8,6 +8,7 @@ import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_today.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
+import '../../../utils/format.dart';
 import '../../../utils/money.dart';
 import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
@@ -292,7 +293,7 @@ class _LastTestRow extends StatelessWidget {
     final sent = test.sentAt;
     final parts = [
       assigned == null ? '$took took it' : '$took of $assigned took it',
-      if (average != null) 'average ${average.round()}%',
+      if (average != null) 'average ${formatPercent(average)}',
     ];
     return AppCard(
       key: const Key('home-last-test'),
@@ -327,5 +328,5 @@ double? lastTestAverage(LastTest test) {
     total += a * l.took;
     count += l.took;
   }
-  return count == 0 ? null : total / count;
+  return count == 0 ? null : floorPercent(total / count);
 }

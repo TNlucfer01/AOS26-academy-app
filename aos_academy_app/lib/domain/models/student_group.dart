@@ -1,6 +1,7 @@
 // AOS26: student groups (AD-39, server D-96), such as "Saturday 4 pm": who is
 // in them and how each one is doing. A student is in one group or none.
 
+import '../../utils/format.dart';
 import 'student.dart';
 
 int _n(Object? v) => (v as num).toInt();
@@ -10,8 +11,8 @@ class GroupResults {
   const GroupResults({this.averagePercent, this.beforePercent, this.taken = 0, this.missed = 0});
 
   /// Null without a test taken in those days.
-  final int? averagePercent;
-  final int? beforePercent;
+  final double? averagePercent;
+  final double? beforePercent;
   final int taken;
   final int missed;
 
@@ -21,16 +22,16 @@ class GroupResults {
     if (now == null) return 'No marks in the last 30 days';
     final change = switch (before) {
       null => '',
-      final int b when now > b => ', up from $b%',
-      final int b when now < b => ', down from $b%',
+      final double b when now > b => ', up from ${formatPercent(b)}',
+      final double b when now < b => ', down from ${formatPercent(b)}',
       _ => ', the same as before',
     };
-    return '$now% average$change';
+    return '${formatPercent(now)} average$change';
   }
 
   factory GroupResults.fromJson(Map<String, dynamic> json) => GroupResults(
-        averagePercent: (json['averagePercent'] as num?)?.toInt(),
-        beforePercent: (json['beforePercent'] as num?)?.toInt(),
+        averagePercent: (json['averagePercent'] as num?)?.toDouble(),
+        beforePercent: (json['beforePercent'] as num?)?.toDouble(),
         taken: _n(json['taken']),
         missed: _n(json['missed']),
       );

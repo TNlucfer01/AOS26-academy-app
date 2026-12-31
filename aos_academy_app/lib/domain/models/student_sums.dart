@@ -8,7 +8,7 @@ class SumType {
   final String typeWords;
   final int right;
   final int total;
-  final int percent;
+  final double percent;
 }
 
 class StudentSums {
@@ -29,7 +29,7 @@ class StudentSums {
             typeWords: t['typeWords'] as String,
             right: n(t['right']),
             total: n(t['total']),
-            percent: n(t['percent']),
+            percent: (t['percent'] as num).toDouble(),
           ),
       ],
     );

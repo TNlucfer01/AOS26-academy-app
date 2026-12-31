@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student_page.dart';
 import '../../../domain/models/student_sums.dart';
+import '../../../utils/format.dart';
 import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
@@ -35,7 +36,7 @@ class StrongWeakSums extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(child: Text(t.typeWords, style: AppText.label)),
-                      Text('${t.right} of ${t.total} right · ${t.percent}%', style: AppText.secondary),
+                      Text('${t.right} of ${t.total} right · ${formatPercent(t.percent)}', style: AppText.secondary),
                     ],
                   ),
                   const SizedBox(height: AppSizes.space1),
@@ -46,7 +47,7 @@ class StrongWeakSums extends StatelessWidget {
                       minHeight: 8,
                       borderRadius: BorderRadius.circular(AppSizes.radiusPill),
                       backgroundColor: AppColors.bgSubtle,
-                      color: switch (accuracyBandOf(t.percent.toDouble())) {
+                      color: switch (accuracyBandOf(t.percent)) {
                         AccuracyBand.good => AppColors.bgSuccess,
                         AccuracyBand.warning => AppColors.bgAccent,
                         AccuracyBand.danger => AppColors.bgDanger,
