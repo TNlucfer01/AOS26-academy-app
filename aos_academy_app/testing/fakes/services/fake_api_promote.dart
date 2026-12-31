@@ -12,6 +12,7 @@ class FakeFamilyMessage {
     required this.studentName,
     required this.triggerWords,
     this.studentId = 0,
+    int? sendId,
     this.trigger = 'assessment_sent',
     this.channel = 'in_app',
     String? recipient,
@@ -23,9 +24,13 @@ class FakeFamilyMessage {
     this.text,
     DateTime? createdAt,
   })  : recipient = recipient ?? (channel == 'in_app' ? 'Student app' : '+919876543210'),
+        sendId = sendId ?? id,
         createdAt = createdAt ?? DateTime.utc(2026, 12, 10, 5);
 
   final int id;
+
+  /// The same for every family one send went to.
+  final int sendId;
   final int academyId;
   final int studentId;
   final String studentName;
@@ -48,6 +53,9 @@ const _fakeChannelWords = {'email': 'Email', 'whatsapp': 'WhatsApp', 'in_app': '
 mixin _FakePromote on _FakeApiBase {
   /// The filters the Promote tab asked with, in order.
   final List<Map<String, String>> promoteQueries = [];
+
+  /// How many sends one part of the Messages list holds; the rest is asked for with olderThan.
+  int messageSendsAtOnce = 100;
 
   /// How many times messages to families were read.
   int messagesListCalls = 0;
@@ -161,6 +169,7 @@ mixin _FakePromote on _FakeApiBase {
         for (final s in families)
           FakeFamilyMessage(
             id: 9000 + familyMessages.length + s.id,
+            sendId: 9000 + familyMessages.length,
             academyId: a.id,
             studentId: s.id,
             studentName: s.name,
@@ -180,15 +189,34 @@ mixin _FakePromote on _FakeApiBase {
       // name (about) or the trigger words; studentId keeps one student's rows.
       final search = (query['search'] ?? '').trim().toLowerCase();
       final studentId = int.tryParse(query['studentId'] ?? '');
+      final (kind, from) = (query['kind'], query['from']);
+      final olderThan = int.tryParse(query['olderThan'] ?? '');
       bool has(String? text) => text != null && text.toLowerCase().contains(search);
+      final own = [
+        for (final m in familyMessages)
+          if (m.academyId == a.id) m,
+      ];
+      final found = [
+        for (final m in own)
+          if ((studentId == null || m.studentId == studentId) &&
+              (kind == null || m.triggerWords == kind) &&
+              (from == null || !toIst(m.createdAt).isBefore(DateTime.parse('${from}T00:00:00Z'))) &&
+              (search.isEmpty || has(m.studentName) || has(m.about) || has(m.triggerWords)))
+            m,
+      ];
+      // In the order of the list, as the tests add them: newest first.
+      final sends = {for (final m in found) m.sendId}.toList();
+      final start = olderThan == null ? 0 : sends.indexOf(olderThan) + 1;
+      final part = sends.skip(start).take(messageSendsAtOnce).toSet();
       return _jsonOk({
+        'older': start + part.length < sends.length ? part.last : null,
+        'kinds': {for (final m in own) m.triggerWords}.toList()..sort(),
         'data': [
-          for (final m in familyMessages)
-            if (m.academyId == a.id &&
-                (studentId == null || m.studentId == studentId) &&
-                (search.isEmpty || has(m.studentName) || has(m.about) || has(m.triggerWords)))
+          for (final m in found)
+            if (part.contains(m.sendId))
               {
                 'id': m.id,
+                'sendId': m.sendId,
                 'studentId': m.studentId,
                 'studentName': m.studentName,
                 'trigger': m.trigger,
