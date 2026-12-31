@@ -42,6 +42,7 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
     rollNoOf: (s) => s.rollNo,
     canPick: (s) => s.canPromote,
     query: () => searchQuery,
+    keepsHidden: true,
   );
 
   List<PromoteStudent> get students => _picker.shown;
@@ -58,7 +59,7 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
     return list;
   }
 
-  /// The ticked students, by id, in list order (including any hidden by search).
+  /// The ticked students, by id, in list order (those the filters hide come last).
   List<PromoteStudent> get ticked => _picker.picked;
 
   List<PromoteStudent> get eligibleStudents => _picker.shownPickable;

@@ -14,6 +14,7 @@ class StudentPicker<T> {
     this.groupOf,
     this.canPick,
     this.query,
+    this.keepsHidden = false,
   });
 
   /// Every student the list could show, read again each time.
@@ -31,19 +32,35 @@ class StudentPicker<T> {
   /// Null means anyone can be picked.
   final bool Function(T student)? canPick;
 
+  /// True when the server filters the list: a picked student can then leave
+  /// [all] and stays picked. False when leaving it means that they are gone.
+  final bool keepsHidden;
+
   /// The search box's words.
   final String Function()? query;
 
   final Set<int> _ids = {};
 
+  /// The picked students as they were when picked, by id.
+  final Map<int, T> _asPicked = {};
+
   /// The picked ids, in the order they were picked.
   Set<int> get ids => Set.unmodifiable(_ids);
 
   /// The picked students in list order, including any the chip or search hides.
-  List<T> get picked => [
-        for (final s in all())
-          if (_ids.contains(idOf(s))) s,
-      ];
+  List<T> get picked {
+    final here = [
+      for (final s in all())
+        if (_ids.contains(idOf(s))) s,
+    ];
+    if (!keepsHidden) return here;
+    final shownIds = {for (final s in here) idOf(s)};
+    return [
+      ...here,
+      for (final MapEntry(key: id, value: s) in _asPicked.entries)
+        if (_ids.contains(id) && !shownIds.contains(id)) s,
+    ];
+  }
 
   int? _level;
   int? get level => _level;
@@ -82,7 +99,9 @@ class StudentPicker<T> {
   void toggle(int id) {
     if (_ids.remove(id)) return;
     for (final s in all()) {
-      if (idOf(s) == id && !_allowed(s)) return;
+      if (idOf(s) != id) continue;
+      if (!_allowed(s)) return;
+      _asPicked[id] = s;
     }
     _ids.add(id);
   }
@@ -91,7 +110,12 @@ class StudentPicker<T> {
   void toggleAllShown() {
     final drop = allShownPicked;
     for (final s in shownPickable) {
-      drop ? _ids.remove(idOf(s)) : _ids.add(idOf(s));
+      if (drop) {
+        _ids.remove(idOf(s));
+      } else {
+        _ids.add(idOf(s));
+        _asPicked[idOf(s)] = s;
+      }
     }
   }
 
@@ -99,7 +123,10 @@ class StudentPicker<T> {
     ..clear()
     ..addAll(ids);
 
-  void clear() => _ids.clear();
+  void clear() {
+    _ids.clear();
+    _asPicked.clear();
+  }
 
   bool _allowed(T student) => canPick?.call(student) ?? true;
 }
