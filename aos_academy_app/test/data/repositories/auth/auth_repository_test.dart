@@ -116,6 +116,20 @@ void main() {
     expect(tokens.token, isNot(old));
   });
 
+  test('Log out while a new password is on its way: the late answer does not log in again', () async {
+    final auth = newRepository();
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    final gate = api.hold('POST /auth/change-password');
+    final change = auth.changePassword(currentPassword: 'right password', newPassword: 'another password 1');
+    await Future<void>.delayed(Duration.zero);
+    await auth.logout();
+    gate.complete();
+    await change;
+    expect(auth.status, AuthStatus.loggedOut);
+    expect(api.session.token, isNull);
+    expect(tokens.token, isNull);
+  });
+
   test('an ended session forgets the token', () async {
     final auth = newRepository();
     await auth.login(email: 'sri@abacus.test', password: 'right password');

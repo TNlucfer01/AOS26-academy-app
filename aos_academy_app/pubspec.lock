@@ -77,7 +77,7 @@ packages:
     dependency: transitive
     description:
       name: cross_file
-      sha256: "f141ea4f277af142a0356955707f6556f37b03947d39d55585981a06ca437bd6"
+      sha256: f141ea4f277af142a0356955707f6556f37b03947d39d55585981a06ca437bd6
       url: "https://pub.dev"
     source: hosted
     version: "0.3.5+5"
@@ -133,7 +133,7 @@ packages:
     dependency: "direct main"
     description:
       name: file_selector
-      sha256: "bd15e43e9268db636b53eeaca9f56324d1622af30e5c34d6e267649758c84d9a"
+      sha256: bd15e43e9268db636b53eeaca9f56324d1622af30e5c34d6e267649758c84d9a
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
@@ -157,7 +157,7 @@ packages:
     dependency: transitive
     description:
       name: file_selector_linux
-      sha256: "da76400e7872ce7637ffdce12749ec24169c25f6195c28372208e65a24bcd2ab"
+      sha256: da76400e7872ce7637ffdce12749ec24169c25f6195c28372208e65a24bcd2ab
       url: "https://pub.dev"
     source: hosted
     version: "0.9.4+1"
@@ -165,7 +165,7 @@ packages:
     dependency: transitive
     description:
       name: file_selector_macos
-      sha256: "d785431f1910aac8a50e5c492cae912320158030a88703c67b9ef7f1f96fd7ba"
+      sha256: d785431f1910aac8a50e5c492cae912320158030a88703c67b9ef7f1f96fd7ba
       url: "https://pub.dev"
     source: hosted
     version: "0.9.5+2"
@@ -189,7 +189,7 @@ packages:
     dependency: transitive
     description:
       name: file_selector_windows
-      sha256: "fbefc5fb92c6d3cbe8d284a2cd971b593bb07d2cd6da8557b81a862250b4acec"
+      sha256: fbefc5fb92c6d3cbe8d284a2cd971b593bb07d2cd6da8557b81a862250b4acec
       url: "https://pub.dev"
     source: hosted
     version: "0.9.3+6"
