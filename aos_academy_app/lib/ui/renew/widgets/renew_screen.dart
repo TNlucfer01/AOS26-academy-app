@@ -26,11 +26,10 @@ class RenewScreen extends StatelessWidget {
   final RenewViewModel viewModel;
 
   Future<void> _pay(BuildContext context) async {
-    final navigator = Navigator.of(context);
     await viewModel.pay.execute();
-    final link = viewModel.pay.result;
-    if (link case Ok(:final value)) {
-      await showPayment(navigator, value.paymentId);
+    if (!context.mounted) return;
+    if (viewModel.pay.result case Ok(:final value)) {
+      await showPayment(context, value.paymentId);
     }
   }
 

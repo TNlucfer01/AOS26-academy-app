@@ -109,6 +109,21 @@ void main() {
       expect(textOf(tester, 'plan-students'), '8 of 10');
     });
 
+    testWidgets('Back while a change with nothing to pay runs: only its own page closes', (tester) async {
+      services.api.academies.first.studentsUsed = 8;
+      await open(tester, 'plan-change-package');
+      await tester.tap(find.byKey(const Key('change-package-2')));
+      await tester.pumpAndSettle();
+      final gate = services.api.hold('POST /plan/change-package');
+      await tester.tap(find.byKey(const Key('change-package-confirm')));
+      await tester.pump();
+      await tester.pageBack();
+      await tester.pump(const Duration(seconds: 1));
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plan-change-package')), findsOneWidget);
+    });
+
     testWidgets("with an ended plan the server's reason shows with Renew", (tester) async {
       services.api.academies.first.standing = 'expired';
       services.api.refusePlanEnded('POST /plan/change-package', 'change package now');
@@ -150,6 +165,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(textOf(tester, 'plan-students'), '12 of 70');
       expect(find.text('Add-on · +20 students'), findsOneWidget, reason: 'in the payments list');
+    });
+
+    testWidgets('Back while Pay runs: the answer leaves the page underneath alone', (tester) async {
+      await open(tester, 'plan-addons');
+      await tester.tap(find.byKey(const Key('addon-1')));
+      await tester.pumpAndSettle();
+      final gate = services.api.hold('POST /plan/addons');
+      await tester.tap(find.byKey(const Key('addons-pay')));
+      await tester.pump();
+      await tester.pageBack();
+      await tester.pump(const Duration(seconds: 1));
+      gate.complete();
+      await pumpWaiting(tester);
+      expect(find.byKey(const Key('plan-addons')), findsOneWidget);
+      expect(find.byKey(const Key('payment-state')), findsNothing, reason: 'the payment page');
     });
 
     testWidgets('a changed price is refused and the new price shows', (tester) async {
