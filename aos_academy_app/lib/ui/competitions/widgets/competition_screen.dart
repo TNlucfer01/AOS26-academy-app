@@ -407,7 +407,7 @@ Future<void> _pay(BuildContext context, CompetitionViewModel viewModel, Competit
   if (chosen == null || chosen.isEmpty || !context.mounted) return;
   final link = await runAndReport1(context, viewModel.pay, chosen);
   if (link != null && context.mounted) {
-    await showPayment(Navigator.of(context), link.paymentId, keepScreen: true);
+    await showPayment(context, link.paymentId, keepScreen: true);
   }
 }
 

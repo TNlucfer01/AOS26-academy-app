@@ -64,6 +64,23 @@ void main() {
     expect(find.text('Your plan runs from 1 Jan 2027 to 1 May 2027.'), findsOneWidget, reason: '3 months + 30 days');
   });
 
+  // The answer can come long after Back, or while the page is still sliding away.
+  for (final wait in const [Duration(seconds: 1), Duration(milliseconds: 50)]) {
+    testWidgets('Back while Pay runs: the answer leaves the page underneath alone ($wait)', (tester) async {
+      await openRenew(tester);
+      final gate = services.api.hold('POST /plan/renew');
+      await tester.tap(find.byKey(const Key('renew-pay')));
+      await tester.pump();
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(wait);
+      gate.complete();
+      await pumpWaiting(tester);
+      expect(find.byKey(const Key('plan-renew')), findsOneWidget);
+      expect(find.byKey(const Key('payment-state')), findsNothing, reason: 'the payment page');
+    });
+  }
+
   testWidgets('Pay opens the link, then Waiting for payment, then Paid; the plan shows the new end', (tester) async {
     await openRenew(tester);
     await tester.tap(find.byKey(const Key('renew-months-3')));

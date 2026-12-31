@@ -26,10 +26,10 @@ class AddonsScreen extends StatelessWidget {
   final AddonsViewModel viewModel;
 
   Future<void> _buy(BuildContext context) async {
-    final navigator = Navigator.of(context);
     await viewModel.pay.execute();
+    if (!context.mounted) return;
     if (viewModel.pay.result case Ok(:final value)) {
-      await showPayment(navigator, value.paymentId);
+      await showPayment(context, value.paymentId);
     }
   }
 

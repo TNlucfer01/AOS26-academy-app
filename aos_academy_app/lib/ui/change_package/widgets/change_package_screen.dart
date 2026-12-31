@@ -31,15 +31,15 @@ class ChangePackageScreen extends StatelessWidget {
   final ChangePackageViewModel viewModel;
 
   Future<void> _change(BuildContext context) async {
-    final navigator = Navigator.of(context);
     final name = viewModel.picked?.name ?? '';
     await viewModel.pay.execute();
+    if (!context.mounted || !isScreenOpen(context)) return;
     final result = viewModel.pay.result;
     if (result case Ok(:final value)) {
       if (value.applied) {
-        navigator.pop(packageChangedWords(name));
+        Navigator.of(context).pop(packageChangedWords(name));
       } else {
-        await showPayment(navigator, value.paymentId);
+        await showPayment(context, value.paymentId);
       }
     }
   }

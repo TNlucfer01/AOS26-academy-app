@@ -53,12 +53,11 @@ class RegisterStudentsScreen extends StatelessWidget {
       if (ok != true || !context.mounted) return;
     }
     await viewModel.register.execute(payNow);
-    if (!context.mounted) return;
+    if (!context.mounted || !isScreenOpen(context)) return;
     if (viewModel.register.result case Ok(value: (:final saved, :final paymentId, :final message))) {
-      final navigator = Navigator.of(context);
-      if (paymentId != null) return showPayment(navigator, paymentId);
+      if (paymentId != null) return showPayment(context, paymentId);
       showMessage(context, message);
-      navigator.pop(saved);
+      Navigator.of(context).pop(saved);
     }
   }
 
