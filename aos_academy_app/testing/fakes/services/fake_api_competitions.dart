@@ -13,8 +13,8 @@ mixin _FakeCompetitions on _FakeApiBase {
   final Map<int, ExamDay> examDays = {};
 
   static final _examDayPath = RegExp(r'^/competitions/(\d+)/exam-day$');
-  static final _entriesPath = RegExp(r'^/competitions/(\d+)/registrations$');
   static final _resultsPath = RegExp(r'^/competitions/(\d+)/results$');
+  static final _entriesPath = RegExp(r'^/competitions/(\d+)/registrations$');
   static final _entryPath = RegExp(r'^/competitions/(\d+)/registrations/(\d+)$');
   static final _studentsPath = RegExp(r'^/competitions/(\d+)/students$');
   static final _payPath = RegExp(r'^/competitions/(\d+)/pay$');
@@ -239,6 +239,21 @@ mixin _FakeCompetitions on _FakeApiBase {
           state: p.state,
         ),
       });
+    }
+
+    if (_entriesPath.firstMatch(path) case final m? when method == 'PUT') {
+      final ids = (body['registrationIds'] as List).cast<num>().map((n) => n.toInt()).toSet();
+      final slot = (body['slot'] as num).toInt();
+      final moving = [
+        for (final r in registrations)
+          if (ids.contains(r.id) && r.competitionId == int.parse(m.group(1)!) && r.academyId == a.id) r,
+      ];
+      if (moving.length != ids.length) return _jsonError(404, ApiErrorCodes.notFound, 'No such registration.');
+      final moved = moving.where((r) => r.slot != slot).length;
+      for (final r in moving) {
+        r.slot = slot;
+      }
+      return _jsonOk({'ok': true, 'moved': moved, 'slot': slot});
     }
 
     if (_entryPath.firstMatch(path) case final m?) {
