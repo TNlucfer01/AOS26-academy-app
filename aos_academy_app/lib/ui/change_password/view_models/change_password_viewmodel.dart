@@ -4,7 +4,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/auth/auth_repository.dart';
-import '../../../data/services/api/api_exception.dart';
 import '../../../utils/command.dart';
 import '../../core/command_api_error.dart';
 import '../../../utils/result.dart';
@@ -20,7 +19,8 @@ class ChangePasswordViewModel extends ChangeNotifier {
 
   late final Command1<void, PasswordChange> save;
 
-  ApiException? get error => save.apiError;
+  /// What went wrong beside the boxes, in words, or null.
+  String? get problem => save.refusalBeside(const {'currentPassword', 'newPassword'}.contains)?.message;
 
   Map<String, String> _local = {};
 

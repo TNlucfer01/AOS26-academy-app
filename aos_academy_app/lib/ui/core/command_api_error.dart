@@ -36,10 +36,16 @@ extension CommandApiError on Command<Object?> {
     return e?.field == field ? e?.message : null;
   }
 
-  /// Non-field [ApiException] as a [Refusal], or null.
-  Refusal? get refusal {
-    final e = apiError;
-    if (e == null || e.field != null) return null;
-    return e.refusal;
-  }
+  /// The last failure for a screen without boxes: always shown, whatever it is about.
+  Refusal? get refusal => refusalBeside((_) => false);
+
+  /// What is left to show beside the screen's own boxes. [hasBox] says whether
+  /// the screen shows [fieldError] for that field; a refusal about any other
+  /// field ("These students are inactive.") comes back here, so none is dropped.
+  Refusal? refusalBeside(bool Function(String field) hasBox) => switch (error) {
+        null => null,
+        ApiException(:final field?) when hasBox(field) => null,
+        final ApiException e => e.refusal,
+        _ => (message: defaultErrorMessage, offers: const []),
+      };
 }

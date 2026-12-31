@@ -106,7 +106,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         child: ListenableBuilder(
           listenable: viewModel.save,
           builder: (context, _) {
-            final error = viewModel.error;
+            final problem = viewModel.problem;
             return FormView(
               padding: const EdgeInsets.all(AppSizes.space4),
               children: [
@@ -129,9 +129,9 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 _field('phone', 'Parent phone', _phone, 'parentPhone', type: TextInputType.phone),
                 _field('whatsapp', 'WhatsApp', _whatsapp, 'whatsapp', type: TextInputType.phone),
                 _field('email', 'Parent email', _email, 'email', type: TextInputType.emailAddress),
-                if (error != null && error.field == null) ...[
+                if (problem != null) ...[
                   const SizedBox(height: AppSizes.space4),
-                  Text(error.message, key: const Key('edit-error'), style: AppText.error),
+                  Text(problem, key: const Key('edit-error'), style: AppText.error),
                 ],
                 const SizedBox(height: AppSizes.space6),
                 FilledButton(

@@ -25,6 +25,7 @@ import '../../core/ui/callout.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refresh_view.dart';
+import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/section_title.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
@@ -531,7 +532,13 @@ Future<void> _unarchive(BuildContext context, StudentPageViewModel viewModel, St
   if (viewModel.unarchive.completed) {
     showMessage(context, '$name is active again.');
   } else {
-    await _showRefusal(context, viewModel.unarchive.errorMessage ?? '', const Key('unarchive-blocked'));
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: RefusalPanel(key: const Key('unarchive-blocked'), refusal: viewModel.unarchive.refusal!),
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+      ),
+    );
   }
 }
 

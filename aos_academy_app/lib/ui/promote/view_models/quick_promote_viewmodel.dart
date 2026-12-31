@@ -37,7 +37,7 @@ class QuickPromoteViewModel extends ChangeNotifier {
   /// Promotes [ticked] with a reason.
   late final Command1<List<Promoted>, String> promote;
 
-  Refusal? get refusal => promote.refusal;
+  Refusal? get refusal => promote.refusalBeside(const {'studentIds', 'reason'}.contains);
 
   String? fieldError(String field) => promote.fieldError(field);
 
