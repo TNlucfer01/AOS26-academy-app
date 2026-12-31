@@ -6,13 +6,17 @@ enum ExamDayStatus {
   notStarted('not_started'),
   taking('taking'),
   handedIn('handed_in'),
-  absent('absent');
+  absent('absent'),
+
+  /// One that a newer server knows and this app doesn't: its words are shown,
+  /// and nothing is offered for it.
+  unknown('');
 
   const ExamDayStatus(this.wire);
   final String wire;
 
   static ExamDayStatus fromWire(String value) =>
-      values.firstWhere((s) => s.wire == value, orElse: () => throw FormatException('Unknown exam day status: $value'));
+      values.firstWhere((s) => s.wire == value, orElse: () => unknown);
 }
 
 class ExamDayStudent {
