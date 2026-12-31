@@ -44,6 +44,19 @@ void main() {
     expect(links.openedOverApp, [url, url]);
   });
 
+  test('a waiting payment can be paid after the app was closed', () async {
+    final api = FakeApiClient();
+    await AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService())
+        .login(email: 'sri@abacus.test', password: 'right password');
+    await api.payEntries(1, [2]); // payment 500, then the app is closed
+
+    final opened = PaymentsRepository(apiClient: api, links: links, files: FakeFileSaveService(), changes: changes);
+    expect(await opened.getPayment(500), isA<Ok<AcademyPayment>>());
+    expect(opened.canReopen(500), isTrue);
+    expect(await opened.reopen(500), isA<Ok<void>>());
+    expect(links.openedOverApp.single.toString(), 'https://rzp.io/i/fake500');
+  });
+
   test('a link that does not open is kept, says so, and the plan still hears of the payment', () async {
     links.overAppOpens = false;
     final told = <Set<Fact>>[];
