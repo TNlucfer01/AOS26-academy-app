@@ -32,11 +32,12 @@ class StudentPageViewModel extends ChangeNotifier {
     archive = Command0<StudentDetail>(() => _students.archiveStudent(studentId));
     unarchive = Command0<StudentDetail>(() => _students.unarchiveStudent(studentId));
     delete = Command1<void, String>((typed) => _students.deleteStudent(studentId, confirmName: typed));
-    // After a delete the page is gone: don't ask for it again.
+    // From the moment it is deleted the page is gone: don't ask for it again.
+    // The change is told before Delete has finished, so running counts too.
     load = ScreenLoader<StudentPage>(
       _fetch,
       reloadOn: _students,
-      shouldReload: () => !delete.completed,
+      shouldReload: () => !delete.running && !delete.completed,
     );
   }
 
