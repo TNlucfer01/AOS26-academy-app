@@ -134,6 +134,7 @@ void main() {
     FakeFamilyMessage message(int id, String channel, String status) => FakeFamilyMessage(
           id: id,
           academyId: 1,
+          sendId: 1,
           studentName: 'Student $id',
           triggerWords: 'Assessment sent',
           about: 'Weekly 14',
