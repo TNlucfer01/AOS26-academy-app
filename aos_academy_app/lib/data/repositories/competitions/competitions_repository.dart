@@ -38,9 +38,10 @@ class CompetitionsRepository extends AcademyRepository {
   Future<Result<RegisterChoices>> getStudentsToRegister(int competitionId) =>
       _api.getStudentsToRegister(competitionId);
 
-  /// Register students with their slots (#14). Listening screens reload.
+  /// Register students with their slots (#14). With no fee the families get
+  /// a message at once. Listening screens reload.
   Future<Result<RegisterResult>> register(int competitionId, List<EntryRequest> entries) =>
-      changing({Fact.entries}, _api.registerStudents(competitionId, entries));
+      changing({Fact.entries, Fact.messages}, _api.registerStudents(competitionId, entries));
 
   /// Opens one payment link for these unpaid entries (#15).
   Future<Result<PayLink>> pay(int competitionId, List<int> registrationIds) =>

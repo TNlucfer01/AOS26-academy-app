@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/academy_changes.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
@@ -22,7 +23,7 @@ class StudentsViewModel extends ChangeNotifier {
       : _students = studentsRepository {
     load = ScreenLoader<StudentList>(
       () => _students.getStudents(_filter),
-      reloadOn: _students,
+      reloadOn: _students.when(const {Fact.students}),
       onValue: _remember,
     );
     approve = Command1<SavedStudent, int>(_students.approveStudent);

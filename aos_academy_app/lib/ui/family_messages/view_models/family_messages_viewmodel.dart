@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/academy_changes.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../domain/models/promote.dart';
 import '../../../utils/dates.dart';
@@ -32,7 +33,7 @@ class FamilyMessagesViewModel extends ChangeNotifier with SearchQuery {
   }) {
     load = ScreenLoader<List<FamilyMessage>>(
       () => studentsRepository.getFamilyMessages(search: searchQuery),
-      reloadOn: studentsRepository,
+      reloadOn: studentsRepository.when(const {Fact.messages, Fact.students}),
     );
   }
 

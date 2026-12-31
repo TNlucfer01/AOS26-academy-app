@@ -5,6 +5,7 @@ part of 'fake_api_client.dart';
 mixin _FakeCompetitions on _FakeApiBase {
   /// How many times the Competitions list was read (#115).
   int competitionsListCalls = 0;
+  int competitionEntriesCalls = 0;
 
   /// The server answers Pay with Razorpay's checkout, not a link.
   bool inAppCheckout = false;
@@ -140,6 +141,7 @@ mixin _FakeCompetitions on _FakeApiBase {
       if (c == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such competition.');
 
       if (method == 'GET') {
+        competitionEntriesCalls++;
         final mine = [
           for (final r in registrations)
             if (r.competitionId == c.id && r.academyId == a.id) r,

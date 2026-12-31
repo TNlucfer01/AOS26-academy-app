@@ -6,6 +6,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/academy_changes.dart';
 import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../data/services/external_link_service.dart';
 import '../../../domain/models/competition.dart';
@@ -25,7 +26,7 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
     required this.competitionId,
     this._links,
   }) : _competitions = competitionsRepository {
-    load = ScreenLoader<CompetitionEntries>(_fetch, reloadOn: _competitions);
+    load = ScreenLoader<CompetitionEntries>(_fetch, reloadOn: _competitions.when(const {Fact.entries, Fact.students}));
     pay = Command1<PayLink, List<int>>((ids) => _competitions.payAndOpen(competitionId, ids));
     moveSlot = Command1<void, ({int registrationId, int slot})>(
       (m) => _competitions.moveSlot(competitionId, m.registrationId, m.slot),

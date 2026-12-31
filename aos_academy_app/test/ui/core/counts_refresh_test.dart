@@ -5,6 +5,7 @@
 // title, the Competitions list and the Plan page.
 
 import 'package:aos_academy_app/data/repositories/plan/plan_repository.dart';
+import 'package:aos_academy_app/data/repositories/students/students_repository.dart';
 import 'package:aos_academy_app/ui/shell/widgets/app_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -110,6 +111,7 @@ void main() {
     await openTab(tester, 'Competitions');
     final home = services.api.homeCalls;
     final lists = services.api.competitionsListCalls;
+    final messages = services.api.messagesListCalls;
     await tester.tap(find.byKey(const Key('competition-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('competition-register')));
@@ -125,6 +127,37 @@ void main() {
 
     expect(services.api.homeCalls, greaterThan(home), reason: 'Home unpaid competition');
     expect(services.api.competitionsListCalls, greaterThan(lists), reason: 'competition seats left');
+    expect(services.api.messagesListCalls, greaterThan(messages), reason: 'with no fee, the parents were messaged');
+  });
+
+  testWidgets('A student edited from a competition: its entries read again', (tester) async {
+    await start(tester);
+    await openTab(tester, 'Competitions');
+    await tester.tap(find.byKey(const Key('competition-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('entry-1'))); // Anu
+    await tester.pumpAndSettle();
+    final entries = services.api.competitionEntriesCalls;
+    final students = tester.element(find.byType(AppShell, skipOffstage: false)).read<StudentsRepository>();
+    await students.changeLevel([11], toLevel: 2, reason: 'Finished the book');
+    await tester.pumpAndSettle();
+    expect(services.api.competitionEntriesCalls, greaterThan(entries), reason: "the entry shows the student's Level");
+  });
+
+  testWidgets('An announcement: only Messages reads again', (tester) async {
+    await start(tester);
+    await openTab(tester, 'Students');
+    await tester.tap(find.byKey(const Key('shell-promote')));
+    await tester.pumpAndSettle();
+    final lists = services.api.studentQueries.length;
+    final promote = services.api.promoteQueries.length;
+    final messages = services.api.messagesListCalls;
+    final students = tester.element(find.byType(AppShell, skipOffstage: false)).read<StudentsRepository>();
+    await students.sendAnnouncement('No class on Friday.');
+    await tester.pumpAndSettle();
+    expect(services.api.messagesListCalls, greaterThan(messages));
+    expect(services.api.studentQueries.length, lists);
+    expect(services.api.promoteQueries.length, promote);
   });
 
   testWidgets('A package change with nothing to pay: Home reads its limits again', (tester) async {
