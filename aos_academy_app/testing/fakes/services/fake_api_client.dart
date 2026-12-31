@@ -2,6 +2,7 @@
 // http.Client so every test runs through the real ApiClient, ApiSession, and
 // every model's fromJson parser.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -157,6 +158,10 @@ abstract class _FakeApiBase extends ApiClient {
   /// External or relative files served by the fake HTTP transport (e.g. logo URLs).
   final Map<String, List<int>> hostedFiles = {};
 
+  /// Holds back the next answer to a call ("GET /home") until the test completes it.
+  final Map<String, Completer<void>> _held = {};
+  Completer<void> hold(String call) => _held[call] = Completer<void>();
+
   /// Tokens handed out (token -> academy id), and the ones the server ended.
   final Map<String, int> _tokens = {};
   final Set<String> ended = {};
@@ -190,7 +195,12 @@ class FakeApiClient extends _FakeApiBase with _FakeAuth, _FakeStudents, _FakeGro
     super.assessments,
     super.markitechWhatsapp,
   }) : super(transport: _DispatchClient()) {
-    _transport.handler = (request) async => lastAnswer = await _handle(request);
+    _transport.handler = (request) async {
+      final answer = await _handle(request);
+      final path = request.url.path.replaceFirst('/api/academy', '');
+      await _held.remove('${request.method} $path')?.future;
+      return lastAnswer = answer;
+    };
   }
 
   /// The last answer as it went over the wire, for server_examples_test.dart.

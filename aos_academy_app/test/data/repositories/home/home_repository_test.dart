@@ -88,6 +88,41 @@ void main() {
     expect(api.homeCalls, before + 3);
   });
 
+  test('an answer that comes after Log out is dropped, so the next academy never sees it', () async {
+    final api = FakeApiClient();
+    final repos = _wireRepositories(api);
+    final [sri, star] = api.academies;
+    await repos.auth.login(email: sri.email, password: sri.password);
+
+    final late = api.hold('GET /home');
+    final refresh = repos.home.refresh();
+    await _pumpMicrotasks();
+    await repos.auth.logout();
+    await repos.auth.login(email: star.email, password: star.password);
+    late.complete();
+    await refresh;
+    expect(repos.home.summary, isNull);
+
+    await repos.home.refresh();
+    expect(repos.home.summary?.academyName, star.name);
+  });
+
+  test('of two loads the newer answer stays, whichever comes last', () async {
+    final api = FakeApiClient();
+    final repos = _wireRepositories(api);
+    final sri = api.academies.first;
+    await repos.auth.login(email: sri.email, password: sri.password);
+
+    final slow = api.hold('GET /home');
+    final first = repos.home.refresh();
+    await _pumpMicrotasks();
+    sri.studentsUsed += 1;
+    await repos.home.refresh();
+    slow.complete();
+    await first;
+    expect(repos.home.summary?.studentsUsed, sri.studentsUsed);
+  });
+
   test('HomeRepository loads the logo once per login and forgets it on Log out', () async {
     final api = FakeApiClient();
     api.academies.first.logoUrl = 'data:image/png;base64,iVBORw0KGgo=';
