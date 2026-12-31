@@ -54,6 +54,10 @@ class CompetitionsRepository extends AcademyRepository {
   Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot) =>
       changing({Fact.entries, Fact.messages}, _api.moveSlot(competitionId, registrationId, slot));
 
+  /// Moves many entries to one slot, all of them or none. Returns how many moved.
+  Future<Result<int>> moveSlots(int competitionId, List<int> registrationIds, int slot) =>
+      changing({Fact.entries, Fact.messages}, _api.moveSlots(competitionId, registrationIds, slot));
+
   /// Withdraws an unpaid entry, until registration closes (#15).
   Future<Result<void>> withdraw(int competitionId, int registrationId) =>
       changing({Fact.entries}, _api.withdrawEntry(competitionId, registrationId));
