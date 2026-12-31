@@ -25,7 +25,7 @@ enum AuthStatus {
   /// Logged in: show the 5 tabs.
   loggedIn,
 
-  /// A token is saved but the server can't be reached: show Try again.
+  /// A token is saved but the server gave no answer we can use: show Try again.
   offline,
 }
 
@@ -75,11 +75,12 @@ class AuthRepository extends ChangeNotifier {
         _academy = value;
         _set(AuthStatus.loggedIn);
       case Failure(:final error):
-        if (error is ApiException && error.isServerAway) {
-          // Keep the token: the academy is still logged in, the server is just away.
-          _set(AuthStatus.offline);
-        } else {
+        if (error is ApiException && error.isLoggedOut) {
           await sessionEnded();
+        } else {
+          // Keep the token. Only the server ends a login (AD-1): no internet, a
+          // failed server or an answer we can't read (a hotel's Wi-Fi page) doesn't.
+          _set(AuthStatus.offline);
         }
     }
   }
