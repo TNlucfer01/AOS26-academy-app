@@ -7,6 +7,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/academy_changes.dart';
 import '../../../data/repositories/assessments/assessments_repository.dart';
 import '../../../data/repositories/groups/groups_repository.dart';
 import '../../../domain/models/assessment.dart';
@@ -25,7 +26,7 @@ class AssessmentResultsViewModel extends ChangeNotifier with SearchQuery {
   }) : _assessments = assessmentsRepository {
     load = ScreenLoader<AssessmentResults>(
       () => _assessments.getResults(assessmentId),
-      reloadOn: _assessments,
+      reloadOn: _assessments.when(const {Fact.assessments, Fact.students}),
     );
     remind = Command0<int>(() => _assessments.remind(assessmentId));
     close = Command0<int>(_close);

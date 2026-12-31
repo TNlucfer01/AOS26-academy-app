@@ -5,6 +5,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/academy_changes.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/promote.dart';
@@ -16,7 +17,7 @@ import '../../core/student_picker.dart';
 
 class PromoteViewModel extends ChangeNotifier with SearchQuery {
   PromoteViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
-    load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students);
+    load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students.when(const {Fact.students, Fact.assessments}));
   }
 
   final StudentsRepository _students;
