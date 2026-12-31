@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -440,8 +441,29 @@ class ApiClient {
   Future<Result<T>> _get<T>(String path, T Function(Map<String, dynamic>) parse, {Map<String, String>? query}) =>
       _send(() => _client.get(_uri(path, query), headers: _headers()), parse);
 
-  Future<Result<T>> _post<T>(String path, Object body, T Function(Map<String, dynamic>) parse) =>
-      _send(() => _client.post(_uri(path), headers: _headers(), body: jsonEncode(body)), parse);
+  /// Presses that got no answer yet, by address and words. Nobody knows whether
+  /// they arrived, so trying one again sends the same key, and the server
+  /// answers it with what the first try did.
+  final _unanswered = <String, String>{};
+
+  Future<Result<T>> _post<T>(String path, Object body, T Function(Map<String, dynamic>) parse) async {
+    final words = jsonEncode(body);
+    final press = '$path $words';
+    final key = _unanswered[press] ??= _newKey();
+    final result = await _send(
+      () => _client.post(_uri(path), headers: {..._headers(), 'X-Press-Key': key}, body: words),
+      parse,
+    );
+    final noAnswer = switch (result) {
+      Failure(error: ApiException(:final isServerAway)) => isServerAway,
+      _ => false,
+    };
+    if (!noAnswer) _unanswered.remove(press);
+    return result;
+  }
+
+  static final _random = Random.secure();
+  static String _newKey() => List.generate(4, (_) => _random.nextInt(1 << 32).toRadixString(16)).join('-');
 
   Future<Result<T>> _put<T>(String path, Object body, T Function(Map<String, dynamic>) parse) =>
       _send(() => _client.put(_uri(path), headers: _headers(), body: jsonEncode(body)), parse);
