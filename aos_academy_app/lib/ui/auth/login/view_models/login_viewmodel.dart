@@ -33,7 +33,7 @@ class LoginViewModel extends ChangeNotifier {
 
   String? fieldError(String field) => login.fieldError(field);
 
-  bool get hasGeneralError => error != null && error!.field == null;
+  bool get hasGeneralError => error == null ? _endedReason != null : error!.field == null;
 
   bool get isPaused => error?.code == ApiErrorCodes.paused;
 
