@@ -86,6 +86,30 @@ void main() {
     expect(find.text('No students match.'), findsOneWidget);
   });
 
+  testWidgets('a ticked student stays ticked when a filter hides them', (tester) async {
+    await openPromote(tester);
+    Future<void> level(int level) async {
+      await tester.tap(find.byKey(const Key('promote-level-dropdown')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('promote-level-menu-$level')).last);
+      await tester.pumpAndSettle();
+    }
+
+    await level(1);
+    await tick(tester, 11);
+    await level(2);
+    await tick(tester, 13);
+    expect(find.text('2 selected'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('promote-open')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('promote-reason')), 'Term 1 results');
+    await tester.tap(find.byKey(const Key('promote-confirm')));
+    await tester.pumpAndSettle();
+    expect(services.api.promotes.single.studentIds, unorderedEquals([11, 13]));
+    expect(find.byKey(const Key('promote-bar')), findsNothing);
+  });
+
   testWidgets('Promote lists the ticked students, takes a reason and moves each up one level', (tester) async {
     await openPromote(tester);
     await tick(tester, 11);
