@@ -53,7 +53,7 @@ class CompetitionScreen extends StatelessWidget {
                         const SizedBox(height: AppSizes.space4),
                         ExamDayCard(day: day, viewModel: viewModel),
                       ],
-                      if (entries.competition.canRegister) ...[
+                      if (entries.competition.offersRegister) ...[
                         const SizedBox(height: AppSizes.space4),
                         FilledButton.icon(
                           key: const Key('competition-register'),

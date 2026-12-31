@@ -79,6 +79,11 @@ class Competition {
   /// True while registration is open (#14).
   final bool canRegister;
 
+  /// Register is offered only while there is a seat to register for.
+  bool get offersRegister => canRegister && seatsLeft > 0;
+
+  bool get resultsOut => status == CompetitionStatus.resultsReleased;
+
   /// This academy's entries, and how many of them are paid.
   final int myCount;
   final int myPaidCount;
@@ -172,11 +177,12 @@ class Registration {
   /// Paid entries can never be withdrawn.
   bool get withdrawable => !paid;
 
-  /// Whether this entry can be withdrawn right now in [competition].
-  bool canWithdraw(Competition competition) => withdrawable && competition.canRegister;
+  /// Whether Remove is offered for this entry in [competition]. It stays after
+  /// registration has closed, so the server can say why not (AD-18).
+  bool canWithdraw(Competition competition) => withdrawable && !competition.resultsOut;
 
-  /// Whether this entry's slot can be moved right now in [competition].
-  bool canMove(Competition competition) => competition.canRegister && competition.slots.length > 1;
+  /// Whether Change exam time is offered, in the same way: until the results are out.
+  bool canMove(Competition competition) => !competition.resultsOut && competition.slots.length > 1;
 
   factory Registration.fromJson(Map<String, dynamic> json) => Registration(
         id: (json['id'] as num).toInt(),

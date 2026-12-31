@@ -197,7 +197,7 @@ class _CompetitionCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(note, key: Key('competition-note-${c.id}'), style: AppText.secondary),
                   ],
-                  if (isOpen && c.canRegister) ...[
+                  if (isOpen && c.offersRegister) ...[
                     const SizedBox(height: AppSizes.space3),
                     FilledButton(
                       key: Key('competition-card-register-${c.id}'),
