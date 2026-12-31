@@ -219,13 +219,25 @@ class ApiClient {
 
   /// GET /api/academy/promote/messages (#21): messages sent to this academy's
   /// families. The server searches student name, test name and what it was (#98),
-  /// and narrows to one student when [studentId] is given (A-09).
-  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = '', int? studentId}) => _get(
+  /// and narrows to one student when [studentId] is given (A-09), to one kind
+  /// in the server's words, and to [from] (a day in India) and later. The list
+  /// comes in parts: [olderThan] asks for the next one.
+  Future<Result<FamilyMessagesPart>> getFamilyMessages({
+    String search = '',
+    int? studentId,
+    String? kind,
+    DateTime? from,
+    int? olderThan,
+  }) =>
+      _get(
         '/promote/messages',
-        (json) => [for (final m in json['data'] as List<dynamic>) FamilyMessage.fromJson(m as Map<String, dynamic>)],
+        FamilyMessagesPart.fromJson,
         query: {
           if (search.trim().isNotEmpty) 'search': search.trim(),
           if (studentId != null) 'studentId': '$studentId',
+          'kind': ?kind,
+          if (from != null) 'from': from.toIso8601String().substring(0, 10),
+          if (olderThan != null) 'olderThan': '$olderThan',
         },
       );
 

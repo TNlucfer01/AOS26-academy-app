@@ -106,10 +106,10 @@ class StudentPageViewModel extends ChangeNotifier {
     _groupList = groups ?? _groupList;
     if (sumsResult case Ok(:final value)) _sums = value;
     switch (messagesResult) {
-      case Ok<List<FamilyMessage>>(:final value):
-        _messages = value;
+      case Ok<FamilyMessagesPart>(:final value):
+        _messages = value.messages;
         _messagesError = null;
-      case Failure<List<FamilyMessage>>(:final error):
+      case Failure<FamilyMessagesPart>(:final error):
         _messages = const [];
         _messagesError = switch (error) {
           final ApiException e => e.message,
