@@ -223,12 +223,37 @@ void main() {
     expect(find.byKey(const Key('entry-2')), findsNothing);
   });
 
-  testWidgets('after registration closes, move and withdraw are not offered', (tester) async {
+  testWidgets('after registration closes, move and withdraw stay and the server says why not (AD-18)', (tester) async {
     services.api.competitions.first.status = CompetitionStatus.marked;
+    const move = "Registration has closed, so the exam time can't be changed now.";
+    const withdraw = "Registration has closed, so students can't be removed now.";
+    services.api
+      ..refuse('PUT /competitions/1/registrations/2', code: 'CLOSED', message: move)
+      ..refuse('DELETE /competitions/1/registrations/2', code: 'CLOSED', message: withdraw);
     await openCompetition(tester, 1);
     expect(find.byKey(const Key('competition-pay')), findsNothing);
+    await entryMenu(tester, 2, 'entry-move');
+    await tester.tap(find.byKey(const Key('move-to-14')));
+    await tester.pumpAndSettle();
+    expect(find.text(move), findsOneWidget);
+    await entryMenu(tester, 2, 'entry-withdraw');
+    await tester.tap(find.byKey(const Key('withdraw-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text(withdraw), findsOneWidget);
+  });
+
+  testWidgets('once the results are out, move and withdraw are gone', (tester) async {
+    services.api.competitions.first.status = CompetitionStatus.resultsReleased;
+    await openCompetition(tester, 1);
     expect(find.byKey(const Key('entry-menu-2')), findsNothing);
-    expect(find.byKey(const Key('entry-2')), findsOneWidget);
+  });
+
+  testWidgets('a full competition does not offer Register', (tester) async {
+    final cup = services.api.competitions.first;
+    cup.seats = services.api.registrations.where((r) => r.competitionId == cup.id).length;
+    await openCompetition(tester, 1);
+    expect(find.textContaining('0 seats left'), findsOneWidget);
+    expect(find.byKey(const Key('competition-register')), findsNothing);
   });
 
   testWidgets('single-slot competition hides Move slot but keeps Withdraw for unpaid entries', (tester) async {
