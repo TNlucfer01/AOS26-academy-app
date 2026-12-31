@@ -5,10 +5,10 @@ import 'package:aos_academy_app/utils/format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('formatDuration pads minutes and seconds and handles null', () {
+  test('formatDuration writes a time like every other page and handles null', () {
     expect(formatDuration(null), '-');
-    expect(formatDuration(5), '00:05');
-    expect(formatDuration(492), '08:12');
+    expect(formatDuration(5), '0:05');
+    expect(formatDuration(492), '8:12');
     expect(formatDuration(600), '10:00');
   });
 

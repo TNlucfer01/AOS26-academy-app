@@ -338,6 +338,14 @@ void main() {
     ]);
   });
 
+  test('a page that is not ours never counts as done, Delete student included', () async {
+    for (final body in ['<html>Wi-Fi login</html>', '', '[]']) {
+      final api = ApiClient(baseUrl: 'https://api.test', client: MockClient((_) async => http.Response(body, 200)));
+      expect(await api.deleteStudent(4, confirmName: 'Anu'), isA<Failure<void>>(), reason: body);
+      expect(await api.withdrawEntry(1, 2), isA<Failure<void>>(), reason: body);
+    }
+  });
+
   test('send reads the hold, and short credits carry the numbers (#17)', () async {
     var short = false;
     final api = ApiClient(

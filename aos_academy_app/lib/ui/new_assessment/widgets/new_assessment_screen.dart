@@ -44,7 +44,10 @@ class NewAssessmentScreen extends StatelessWidget {
     await viewModel.send.execute();
     if (!context.mounted) return;
     if (viewModel.send.result case Ok(:final value)) {
-      showMessage(context, '${value.assessment.name} is sent. Parents get a message with the link.');
+      final parents = value.messagesSent > 0
+          ? 'Parents get a message with the link.'
+          : 'No message went to the parents, so please tell them.';
+      showMessage(context, '${value.assessment.name} is sent. $parents');
       Navigator.of(context).pop();
     }
   }
@@ -393,7 +396,7 @@ class _Review extends StatelessWidget {
                     OutlinedButton(
                       key: const Key('review-buy-addon'),
                       onPressed: () async {
-                        await Navigator.of(context).pushNamed(Routes.plan);
+                        await Navigator.of(context).pushNamed(Routes.addons);
                         await vm.refreshCredits();
                       },
                       child: const Text('Buy extras'),

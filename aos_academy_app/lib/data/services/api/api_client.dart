@@ -511,14 +511,17 @@ class ApiClient {
 
     // Not our JSON (a hotel Wi-Fi login page, a proxy error) reads as empty.
     Map<String, dynamic> body;
+    var ours = res.statusCode == 204; // done, with nothing to say
     try {
       body = jsonDecode(res.body) as Map<String, dynamic>;
+      ours = true;
     } on Object {
       body = const {};
     }
 
     if (res.statusCode >= 200 && res.statusCode < 300) {
       try {
+        if (!ours) throw const FormatException('Not an answer of Abacus Online');
         return Result.ok(parse(body));
       } on Object {
         return Result.failure(ApiException(

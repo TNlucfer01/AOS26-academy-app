@@ -1,6 +1,6 @@
 {
-    "name": "aos_academy_app",
-    "short_name": "aos_academy_app",
+    "name": "Abacus Online Academy",
+    "short_name": "Abacus Online Academy",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

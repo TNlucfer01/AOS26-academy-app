@@ -49,7 +49,7 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('results-tile-took')), matching: find.text('3/4')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('results-tile-avg')), matching: find.text('37.7')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('results-tile-best')), matching: find.text('48/50')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('results-tile-time')), matching: find.text('08:14')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('results-tile-time')), matching: find.text('8:14')), findsOneWidget);
 
     final bala = tester.getTopLeft(find.byKey(const Key('result-1-14'))).dy;
     final anu = tester.getTopLeft(find.byKey(const Key('result-1-11'))).dy;
