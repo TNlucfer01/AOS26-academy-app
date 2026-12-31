@@ -23,6 +23,12 @@ jobs:
           flutter-version: 3.50.4
           cache: true
       - run: flutter --version
+      # The app's tests are built on this copy, so it must be the server's newest.
+      # A red mark here: copy the file again from the server repo.
+      - name: Examples are the server's
+        run: >
+          curl -fsSL https://raw.githubusercontent.com/TNlucfer01/AOS26/main/back/src/__tests__/academy-app-examples.json
+          | diff --strip-trailing-cr - testing/server_examples.json
       # Installs the packages that pubspec.yaml asks for.
       - run: flutter pub get
       # Checks architectural seams (ADR-0001) and shared-helper rules.

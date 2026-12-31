@@ -58,7 +58,14 @@ abstract final class WireFixtures {
           'total': today.studentsToCheckTotal,
           'students': [
             for (final s in today.studentsToCheck)
-              {'id': s.id, 'name': s.name, 'level': s.level, 'levelName': s.levelName, 'reasonWords': s.reasonWords},
+              {
+                'id': s.id,
+                'name': s.name,
+                'level': s.level,
+                'levelName': s.levelName,
+                'reason': 'missed', // the app shows the words only
+                'reasonWords': s.reasonWords,
+              },
           ],
         },
         'closingToday': [
@@ -76,7 +83,7 @@ abstract final class WireFixtures {
               'competitionId': e.competitionId,
               'name': e.name,
               'slots': [
-                for (final s in e.slots) {'slotLabel': s.label, 'students': s.students},
+                for (final s in e.slots) {'slot': 10, 'slotLabel': s.label, 'students': s.students},
               ],
             },
         ],
@@ -86,7 +93,7 @@ abstract final class WireFixtures {
         'tests': sums.tests,
         'types': [
           for (final t in sums.types)
-            {'typeWords': t.typeWords, 'right': t.right, 'total': t.total, 'percent': t.percent},
+            {'type': 'add_sub', 'typeWords': t.typeWords, 'right': t.right, 'total': t.total, 'percent': t.percent},
         ],
       };
 
@@ -95,6 +102,7 @@ abstract final class WireFixtures {
         'slots': [
           for (final s in day.slots)
             {
+              'slot': 10,
               'slotLabel': s.label,
               'open': s.open,
               'students': [

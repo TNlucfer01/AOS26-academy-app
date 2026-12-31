@@ -12,10 +12,13 @@ import 'package:aos_academy_app/data/services/api/api_client.dart';
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
 import 'package:aos_academy_app/domain/models/assessment.dart';
 import 'package:aos_academy_app/domain/models/attempt_review.dart';
+import 'package:aos_academy_app/domain/models/exam_day.dart';
+import 'package:aos_academy_app/domain/models/home_today.dart';
 import 'package:aos_academy_app/domain/models/login_channel.dart';
 import 'package:aos_academy_app/domain/models/promote.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
+import 'package:aos_academy_app/domain/models/student_sums.dart';
 import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -68,6 +71,18 @@ final _calls = <String, Future<Result<Object?>> Function(ApiClient api)>{
   'students: add, no place left': (api) => api.addStudent(_kavin, approve: false),
   'students: delete, has history': (api) => api.deleteStudent(11, confirmName: 'Anu'),
   'messages: sent': (api) => api.getFamilyMessages(),
+  'competitions: move several slots': (api) => api.moveSlots(1, [2], 11),
+  'home: today': (api) => api.getHomeToday(),
+  'competitions: exam day': (api) => api.getExamDay(1),
+  'groups: add': (api) => api.saveGroup(null, name: 'Morning', added: [11], removed: []),
+  'groups: change': (api) => api.saveGroup(1, name: 'Evening 6 pm', added: [13], removed: [11]),
+  'groups: move a student': (api) => api.moveStudentToGroup(13, 1),
+  'groups: list': (api) => api.getGroups(),
+  'groups: one': (api) => api.getGroup(1),
+  'groups: delete': (api) => api.deleteGroup(1),
+  'students: kinds of sums': (api) => api.getStudentSums(11),
+  'announcements: send': (api) => api.sendAnnouncement('No class on Friday.'),
+  'students: delete': (api) => api.deleteStudent(12, confirmName: 'Divya'),
   'login: wrong password': (api) => api.login(email: 'sri@abacus.test', password: 'wrong'),
   'login: locked': (api) => api.login(email: 'sri@abacus.test', password: 'right password'),
   'login: paused': (api) => api.login(email: 'sri@abacus.test', password: 'right password'),
@@ -121,11 +136,39 @@ final _calls = <String, Future<Result<Object?>> Function(ApiClient api)>{
   'plan: buy an add-on': (api) => api.buyAddon(addonId: 1, expectedAmountPaise: 59000),
 };
 
+final _today = HomeToday(
+  studentsToCheckTotal: 1,
+  studentsToCheck: const [StudentToCheck(id: 11, name: 'Anu', reasonWords: 'Missed the last 2 tests')],
+  closingToday: [ClosingTest(assessmentId: 10, name: 'Weekly 16', endsAt: DateTime.utc(2027, 1, 20, 14, 30), notTaken: 1)],
+  examsToday: const [
+    ExamToday(competitionId: 1, name: 'City Open', slots: [(label: '10:00–11:00', students: 2)]),
+  ],
+);
+
+const _examDay = ExamDay(
+  slots: [
+    ExamDaySlot(
+      label: '10:00–11:00',
+      open: true,
+      students: [
+        ExamDayStudent(
+          studentId: 11,
+          name: 'Anu',
+          status: ExamDayStatus.notStarted,
+          statusWords: 'Not started yet',
+          parentPhone: '9876500001',
+        ),
+      ],
+    ),
+  ],
+);
+
 /// A fake server with something behind every call, signed in as academy 1.
 Future<FakeApiClient> _busyFake() async {
   final api = FakeApiClient(
     academies: defaultFakeAcademies()
       ..first.activity = busyHomeActivity
+      ..first.today = _today
       ..first.logoUrl = 'data:image/png;base64,iVBORw0KGgo=',
     assessments: [
       ...defaultFakeAssessments(),
@@ -148,6 +191,12 @@ Future<FakeApiClient> _busyFake() async {
       changedAt: DateTime.utc(2026, 12, 1),
     ),
   ];
+  api.students.first.sums = const StudentSums(
+    tests: 1,
+    types: [SumType(typeWords: 'Add / subtract', right: 1, total: 1, percent: 100)],
+  );
+  api.groups.add(FakeGroup(1, 'Evening', [11], marks: {11: 80}));
+  api.examDays[1] = _examDay;
   api.familyMessages.add(
     FakeFamilyMessage(id: 1, academyId: 1, studentName: 'Anu', triggerWords: 'Assessment sent'),
   );
