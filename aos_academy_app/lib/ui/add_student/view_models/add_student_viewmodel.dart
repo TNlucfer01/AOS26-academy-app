@@ -31,7 +31,9 @@ class AddStudentViewModel extends ChangeNotifier {
 
   ApiException? get error => save.apiError;
 
-  Refusal? get refusal => save.refusal;
+  Refusal? get refusal => save.refusalBeside(_boxes.contains);
+
+  static const _boxes = {'name', 'fatherName', 'motherName', 'parentPhone', 'whatsapp', 'email', 'level'};
 
   Map<String, String> _missing = {};
 

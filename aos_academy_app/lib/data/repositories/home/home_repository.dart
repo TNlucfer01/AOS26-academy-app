@@ -46,10 +46,21 @@ class HomeRepository extends AcademyRepository {
   /// hasn't loaded yet. Loaded once per login.
   Uint8List? get logo => _logo;
 
+  /// Counts the logins on this phone: an answer to an earlier one is dropped.
+  int _login = 0;
+
+  /// The loads asked for, and the newest one that is on the screen.
+  int _asked = 0;
+  int _shown = 0;
+
   /// Asks the server again for the summary, the activity and today.
   Future<Result<HomeSummary>> refresh() async {
     if (!_logoLoaded) _loadLogo();
+    final (login, order) = (_login, ++_asked);
     final results = await (_api.getHome(), _api.getHomeActivity(), _api.getHomeToday()).wait;
+    // Logged out meanwhile, or a later load was answered first.
+    if (login != _login || order < _shown) return results.$1;
+    _shown = order;
     var changed = false;
     if (results.$1 case Ok(:final value)) {
       _summary = value;
@@ -67,24 +78,15 @@ class HomeRepository extends AcademyRepository {
     return results.$1;
   }
 
-  /// Needs you, last test, top students and recent assessments (#7).
-  Future<Result<HomeActivity>> getActivity() async {
-    final result = await _api.getHomeActivity();
-    if (result case Ok(:final value)) {
-      _activity = value;
-      notifyListeners();
-    }
-    return result;
-  }
-
   Future<void> _loadLogo() async {
     _logoLoaded = true;
+    final login = _login;
     final result = await _api.getLogo();
-    if (_auth.status != AuthStatus.loggedIn) return;
+    if (login != _login) return;
     switch (result) {
       case Ok(:final value):
         final bytes = await _resolveLogoBytes(value);
-        if (_auth.status != AuthStatus.loggedIn || bytes == null) return;
+        if (login != _login || bytes == null) return;
         _logo = bytes;
         notifyListeners();
       case Failure():
@@ -119,12 +121,16 @@ class HomeRepository extends AcademyRepository {
 
   /// Home shows a little of everything, so it asks the server again.
   @override
-  void onChanged() {
+  void onChanged() => refreshIfLoggedIn();
+
+  /// Also when the app comes back to the front: "today" may be another day by then.
+  void refreshIfLoggedIn() {
     if (_auth.status == AuthStatus.loggedIn) refresh();
   }
 
   void _onAuthChanged() {
     if (_auth.status == AuthStatus.loggedIn) return;
+    _login += 1;
     _logoLoaded = false;
     if (_summary != null || _activity != null || _today != null || _logo != null) {
       _summary = null;

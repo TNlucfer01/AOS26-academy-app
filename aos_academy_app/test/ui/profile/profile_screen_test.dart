@@ -71,5 +71,16 @@ void main() {
     await openProfile(tester);
     expect(find.text('Log in to your academy'), findsOneWidget);
     expect(services.tokens.token, isNull);
+    expect(find.text('Your session has ended. Please log in again.'), findsOneWidget, reason: 'it says why');
+  });
+
+  testWidgets('no WhatsApp on this phone: Help says so', (tester) async {
+    services.links.opens = false;
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await openProfile(tester);
+    await tester.tap(find.byKey(const Key('profile-help')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("WhatsApp didn't open"), findsOneWidget);
   });
 }

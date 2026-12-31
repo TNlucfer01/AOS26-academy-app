@@ -38,7 +38,11 @@ enum PaymentState {
   waiting('waiting'),
   paid('paid'),
   needsLook('needs_look'),
-  failed('failed');
+  failed('failed'),
+
+  /// One that a newer server knows and this app doesn't: its words are shown,
+  /// and nothing is offered for it.
+  unknown('');
 
   const PaymentState(this.wire);
   final String wire;
@@ -48,7 +52,7 @@ enum PaymentState {
         'paid' => PaymentState.paid,
         'needs_look' => PaymentState.needsLook,
         'failed' => PaymentState.failed,
-        _ => throw FormatException('Unknown payment state: $value'),
+        _ => PaymentState.unknown,
       };
 }
 
@@ -60,10 +64,14 @@ class AcademyPayment {
     required this.stateWords,
     required this.done,
     this.competitionId,
+    this.payLink,
   });
 
   final int id;
   final int amountPaise;
+
+  /// How to pay it while it waits; null once it is settled, or from an older server.
+  final PayLink? payLink;
   final int? competitionId;
 
   /// waiting | paid | needs_look | failed
@@ -84,5 +92,6 @@ class AcademyPayment {
         state: PaymentState.fromWire(json['state'] as String),
         stateWords: json['stateWords'] as String,
         done: json['done'] as bool,
+        payLink: json['payLink'] == null ? null : PayLink.fromJson(json['payLink'] as Map<String, dynamic>),
       );
 }

@@ -5,6 +5,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/academy_changes.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../domain/models/level.dart';
 import '../../../domain/models/promote.dart';
@@ -16,7 +17,7 @@ import '../../core/student_picker.dart';
 
 class PromoteViewModel extends ChangeNotifier with SearchQuery {
   PromoteViewModel({required StudentsRepository studentsRepository}) : _students = studentsRepository {
-    load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students);
+    load = ScreenLoader<PromoteList>(() => _students.getPromoteList(_filter), reloadOn: _students.when(const {Fact.students, Fact.assessments}));
   }
 
   final StudentsRepository _students;
@@ -42,6 +43,7 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
     rollNoOf: (s) => s.rollNo,
     canPick: (s) => s.canPromote,
     query: () => searchQuery,
+    keepsHidden: true,
   );
 
   List<PromoteStudent> get students => _picker.shown;
@@ -58,7 +60,7 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
     return list;
   }
 
-  /// The ticked students, by id, in list order (including any hidden by search).
+  /// The ticked students, by id, in list order (those the filters hide come last).
   List<PromoteStudent> get ticked => _picker.picked;
 
   List<PromoteStudent> get eligibleStudents => _picker.shownPickable;
@@ -85,8 +87,8 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
     notifyListeners();
   }
 
-  /// Tapping the chosen level again clears it.
-  void chooseLevel(int level) => _apply(_filter.copyWith(level: () => level == _filter.level ? null : level));
+  /// null shows every level.
+  void chooseLevel(int? level) => _apply(_filter.copyWith(level: () => level));
 
   /// null shows every student.
   void chooseMarks(int? minAccuracy) => _apply(_filter.copyWith(minAccuracy: () => minAccuracy));

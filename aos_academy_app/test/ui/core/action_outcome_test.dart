@@ -45,7 +45,7 @@ void main() {
     expect(find.text('Not allowed.'), findsOneWidget);
   });
 
-  test('CommandApiError.refusal returns non-field ApiException refusals only', () async {
+  test('CommandApiError.refusal never drops a refusal, also one about a field', () async {
     final fieldErr = Command0<void>(
       () async => const Result.failure(ApiException.invalid(field: 'name', message: 'Required.')),
     );
@@ -68,7 +68,7 @@ void main() {
 
     await fieldErr.execute();
     await refusalErr.execute();
-    expect(fieldErr.refusal, isNull);
+    expect(fieldErr.refusal?.message, 'Required.');
     expect(refusalErr.refusal?.message, 'Limit reached.');
     expect(refusalErr.refusal?.offers, ['buy_addon']);
   });

@@ -71,7 +71,7 @@ mixin _FakeGroups on _FakeApiBase {
     final group = mine.where((g) => '${g.id}' == id).firstOrNull;
     if ((method == 'POST' && path == '/groups') || (method == 'PUT' && id != null)) {
       final name = body['name'] as String;
-      final ids = [for (final n in body['studentIds'] as List) (n as num).toInt()];
+      List<int> idsIn(String field) => [for (final n in body[field] as List? ?? const []) (n as num).toInt()];
       if (mine.any((g) => g != group && g.name.toLowerCase() == name.toLowerCase())) {
         return _jsonError(409, 'DUPLICATE', 'You already have a group with this name.', field: 'name');
       }
@@ -79,7 +79,12 @@ mixin _FakeGroups on _FakeApiBase {
       final saved = group ?? FakeGroup(groups.length + 1, name, const [], academyId: a.id);
       if (group == null) groups.add(saved);
       saved.name = name;
-      _setMembers(saved, ids);
+      _setMembers(
+        saved,
+        body.containsKey('studentIds')
+            ? idsIn('studentIds')
+            : {...saved.studentIds, ...idsIn('addStudentIds')}.difference({...idsIn('removeStudentIds')}),
+      );
       return _jsonOk({
         'group': {'id': saved.id, 'name': name},
       }, group == null ? 201 : 200);

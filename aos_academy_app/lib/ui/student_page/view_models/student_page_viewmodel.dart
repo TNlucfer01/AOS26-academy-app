@@ -32,11 +32,12 @@ class StudentPageViewModel extends ChangeNotifier {
     archive = Command0<StudentDetail>(() => _students.archiveStudent(studentId));
     unarchive = Command0<StudentDetail>(() => _students.unarchiveStudent(studentId));
     delete = Command1<void, String>((typed) => _students.deleteStudent(studentId, confirmName: typed));
-    // After a delete the page is gone: don't ask for it again.
+    // From the moment it is deleted the page is gone: don't ask for it again.
+    // The change is told before Delete has finished, so running counts too.
     load = ScreenLoader<StudentPage>(
       _fetch,
       reloadOn: _students,
-      shouldReload: () => !delete.completed,
+      shouldReload: () => !delete.running && !delete.completed,
     );
   }
 
@@ -106,10 +107,10 @@ class StudentPageViewModel extends ChangeNotifier {
     _groupList = groups ?? _groupList;
     if (sumsResult case Ok(:final value)) _sums = value;
     switch (messagesResult) {
-      case Ok<List<FamilyMessage>>(:final value):
-        _messages = value;
+      case Ok<FamilyMessagesPart>(:final value):
+        _messages = value.messages;
         _messagesError = null;
-      case Failure<List<FamilyMessage>>(:final error):
+      case Failure<FamilyMessagesPart>(:final error):
         _messages = const [];
         _messagesError = switch (error) {
           final ApiException e => e.message,

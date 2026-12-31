@@ -5,6 +5,7 @@ part of 'fake_api_client.dart';
 mixin _FakeCompetitions on _FakeApiBase {
   /// How many times the Competitions list was read (#115).
   int competitionsListCalls = 0;
+  int competitionEntriesCalls = 0;
 
   /// The server answers Pay with Razorpay's checkout, not a link.
   bool inAppCheckout = false;
@@ -12,9 +13,14 @@ mixin _FakeCompetitions on _FakeApiBase {
   /// The exam day list (AD-37) by competition; a test sets it.
   final Map<int, ExamDay> examDays = {};
 
+  /// What the app opens to pay payment [id].
+  Map<String, dynamic> _wayToPay(int id, int amountPaise) => inAppCheckout
+      ? WireFixtures.checkout(id, amountPaise)
+      : WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amountPaise);
+
   static final _examDayPath = RegExp(r'^/competitions/(\d+)/exam-day$');
-  static final _entriesPath = RegExp(r'^/competitions/(\d+)/registrations$');
   static final _resultsPath = RegExp(r'^/competitions/(\d+)/results$');
+  static final _entriesPath = RegExp(r'^/competitions/(\d+)/registrations$');
   static final _entryPath = RegExp(r'^/competitions/(\d+)/registrations/(\d+)$');
   static final _studentsPath = RegExp(r'^/competitions/(\d+)/students$');
   static final _payPath = RegExp(r'^/competitions/(\d+)/pay$');
@@ -135,6 +141,7 @@ mixin _FakeCompetitions on _FakeApiBase {
       if (c == null) return _jsonError(404, ApiErrorCodes.notFound, 'No such competition.');
 
       if (method == 'GET') {
+        competitionEntriesCalls++;
         final mine = [
           for (final r in registrations)
             if (r.competitionId == c.id && r.academyId == a.id) r,
@@ -220,11 +227,7 @@ mixin _FakeCompetitions on _FakeApiBase {
         amountPaise: amount,
         state: PaymentState.waiting,
       );
-      return _jsonOk(
-        inAppCheckout
-            ? WireFixtures.checkout(id, amount)
-            : WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amount),
-      );
+      return _jsonOk(_wayToPay(id, amount));
     }
 
     if (_paymentPath.firstMatch(path) case final m? when method == 'GET') {
@@ -237,8 +240,24 @@ mixin _FakeCompetitions on _FakeApiBase {
           amountPaise: p.amountPaise,
           competitionId: p.competitionId,
           state: p.state,
+          payLink: _wayToPay(id, p.amountPaise),
         ),
       });
+    }
+
+    if (_entriesPath.firstMatch(path) case final m? when method == 'PUT') {
+      final ids = (body['registrationIds'] as List).cast<num>().map((n) => n.toInt()).toSet();
+      final slot = (body['slot'] as num).toInt();
+      final moving = [
+        for (final r in registrations)
+          if (ids.contains(r.id) && r.competitionId == int.parse(m.group(1)!) && r.academyId == a.id) r,
+      ];
+      if (moving.length != ids.length) return _jsonError(404, ApiErrorCodes.notFound, 'No such registration.');
+      final moved = moving.where((r) => r.slot != slot).length;
+      for (final r in moving) {
+        r.slot = slot;
+      }
+      return _jsonOk({'ok': true, 'moved': moved, 'slot': slot});
     }
 
     if (_entryPath.firstMatch(path) case final m?) {

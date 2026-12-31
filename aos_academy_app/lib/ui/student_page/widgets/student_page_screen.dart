@@ -15,6 +15,7 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
 import '../../../utils/text.dart';
+import '../../../utils/whatsapp.dart';
 import '../../change_level/show_change_level.dart';
 import '../../core/action_outcome.dart';
 import '../../core/command_api_error.dart';
@@ -25,6 +26,7 @@ import '../../core/ui/callout.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refresh_view.dart';
+import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/section_title.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
@@ -266,7 +268,7 @@ Future<void> _contact(BuildContext context, StudentPageViewModel viewModel, Stud
         key: const Key('contact-whatsapp'),
         leading: const Icon(Icons.chat_outlined),
         title: Text('WhatsApp $whatsapp'),
-        onTap: () => open(sheet, () => viewModel.openWhatsApp(whatsapp), "WhatsApp didn't open. Is it on this phone?"),
+        onTap: () => open(sheet, () => viewModel.openWhatsApp(whatsapp), noWhatsAppMessage),
       ),
     ],
   );
@@ -330,7 +332,7 @@ class _SummaryTiles extends StatelessWidget {
         ),
         StatTile(
           key: const Key('student-tile-acc'),
-          value: accuracy == null ? '—' : '${formatNumber(accuracy)}%',
+          value: accuracy == null ? '—' : formatPercent(accuracy),
           label: 'Correct answers',
           onTap: () => onTab(1),
         ),
@@ -378,7 +380,7 @@ class _TestsList extends StatelessWidget {
             trailing: switch (r.accuracyBand) {
               null => const Icon(Icons.chevron_right, color: AppColors.textMuted),
               final band => StatusBadge(
-                  words: '${formatNumber(r.accuracyPercent!)}%',
+                  words: formatPercent(r.accuracyPercent!),
                   tone: switch (band) {
                     AccuracyBand.good => BadgeTone.success,
                     AccuracyBand.warning => BadgeTone.warning,
@@ -531,7 +533,13 @@ Future<void> _unarchive(BuildContext context, StudentPageViewModel viewModel, St
   if (viewModel.unarchive.completed) {
     showMessage(context, '$name is active again.');
   } else {
-    await _showRefusal(context, viewModel.unarchive.errorMessage ?? '', const Key('unarchive-blocked'));
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: RefusalPanel(key: const Key('unarchive-blocked'), refusal: viewModel.unarchive.refusal!),
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+      ),
+    );
   }
 }
 

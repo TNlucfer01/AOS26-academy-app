@@ -40,6 +40,30 @@ class AcademyChanges extends ChangeNotifier {
   }
 }
 
+/// Tells its listeners only when one of [_facts] changes.
+class _WhenChanged implements Listenable {
+  _WhenChanged(this._changes, this._facts);
+
+  final AcademyChanges _changes;
+  final Set<Fact> _facts;
+  final Map<VoidCallback, VoidCallback> _heard = {};
+
+  @override
+  void addListener(VoidCallback listener) {
+    void hear() {
+      if (_changes.facts.any(_facts.contains)) listener();
+    }
+
+    _heard[listener] = hear;
+    _changes.addListener(hear);
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    if (_heard.remove(listener) case final hear?) _changes.removeListener(hear);
+  }
+}
+
 /// A repository whose listeners reload when one of the facts it [shows] changes.
 abstract class AcademyRepository extends ChangeNotifier {
   AcademyRepository(this.changes, {required this.shows}) {
@@ -49,6 +73,10 @@ abstract class AcademyRepository extends ChangeNotifier {
   @protected
   final AcademyChanges changes;
   final Set<Fact> shows;
+
+  /// For one screen's loader: what that screen shows, where it is not what
+  /// all of this repository's screens show.
+  Listenable when(Set<Fact> facts) => _WhenChanged(changes, facts);
 
   void _onChange() {
     if (changes.facts.any(shows.contains)) onChanged();

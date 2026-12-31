@@ -33,6 +33,25 @@ void main() {
     expect(find.text('Pre-level 0'), findsOneWidget);
   });
 
+  testWidgets('All works after the chosen one has gone from the list', (tester) async {
+    var picks = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LevelChipBar(
+          choices: const [LevelChoice(value: 3, words: 'Level 3')],
+          selected: 5, // a group deleted on another phone, say
+          keyPrefix: 'bar',
+          onSelected: (_) => picks += 1,
+        ),
+      ),
+    ));
+    await tester.tap(find.byKey(const Key('bar-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bar-menu-all')).last);
+    await tester.pumpAndSettle();
+    expect(picks, 1);
+  });
+
   testWidgets('without counts the words stand alone, as on other screens', (tester) async {
     await tester.pumpWidget(_host(const [LevelChoice(value: 3, words: 'Level 3')]));
     expect(find.text('Level 3'), findsOneWidget);

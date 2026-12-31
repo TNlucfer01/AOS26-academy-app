@@ -98,7 +98,8 @@ abstract final class AppColors {
 
   // Borders
   static const borderSubtle = Palette.slate200; // row dividers only
-  static const borderDefault = Palette.slate300; // inputs
+  static const borderDefault = Palette.slate300; // buttons and chips
+  static const borderInput = Palette.slate500; // text boxes: 3:1 on white
 }
 
 /// Spacing and corner sizes shared by every screen.

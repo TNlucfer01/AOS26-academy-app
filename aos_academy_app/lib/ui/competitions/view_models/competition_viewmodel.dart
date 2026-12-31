@@ -6,6 +6,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/academy_changes.dart';
 import '../../../data/repositories/competitions/competitions_repository.dart';
 import '../../../data/services/external_link_service.dart';
 import '../../../domain/models/competition.dart';
@@ -25,7 +26,7 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
     required this.competitionId,
     this._links,
   }) : _competitions = competitionsRepository {
-    load = ScreenLoader<CompetitionEntries>(_fetch, reloadOn: _competitions);
+    load = ScreenLoader<CompetitionEntries>(_fetch, reloadOn: _competitions.when(const {Fact.entries, Fact.students}));
     pay = Command1<PayLink, List<int>>((ids) => _competitions.payAndOpen(competitionId, ids));
     moveSlot = Command1<void, ({int registrationId, int slot})>(
       (m) => _competitions.moveSlot(competitionId, m.registrationId, m.slot),
@@ -106,21 +107,12 @@ class CompetitionViewModel extends ChangeNotifier with SearchQuery {
   }
 
   Future<Result<int>> _moveSlots(({List<int> registrationIds, int slot}) req) async {
-    final byId = {for (final r in entries?.registrations ?? const <Registration>[]) r.id: r};
-    var moved = 0;
-    for (final id in req.registrationIds) {
-      final reg = byId[id];
-      if (reg != null && reg.slot == req.slot) continue;
-      final res = await _competitions.moveSlot(competitionId, id, req.slot);
-      if (res is Failure<void>) {
-        return Result.failure(res.error);
-      }
-      moved++;
-    }
+    final result = await _competitions.moveSlots(competitionId, req.registrationIds, req.slot);
+    if (result is Failure<int>) return result; // nobody has moved: the picks stay
     _moveMode = false;
     _picker.clear();
     notifyListeners();
-    return Result.ok(moved);
+    return result;
   }
 
   /// This academy's unpaid entries, the ones Pay can choose from.

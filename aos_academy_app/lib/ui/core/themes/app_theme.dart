@@ -42,7 +42,7 @@ abstract final class AppTheme {
 
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppSizes.radius),
-      borderSide: const BorderSide(color: AppColors.borderDefault),
+      borderSide: const BorderSide(color: AppColors.borderInput),
     );
 
     return ThemeData(

@@ -24,9 +24,14 @@ class GroupsRepository extends AcademyRepository {
 
   Future<Result<GroupPage>> getGroup(int id) => _api.getGroup(id);
 
-  /// Makes a group ([id] null), or gives it this name and exactly these students.
-  Future<Result<void>> save(int? id, {required String name, required List<int> studentIds}) =>
-      changing({Fact.groups}, _api.saveGroup(id, name: name, studentIds: studentIds));
+  /// Makes a group ([id] null), or gives it this name; [added] go in, [removed] go out.
+  Future<Result<void>> save(
+    int? id, {
+    required String name,
+    required List<int> added,
+    required List<int> removed,
+  }) =>
+      changing({Fact.groups}, _api.saveGroup(id, name: name, added: added, removed: removed));
 
   /// Its students, their tests and marks stay.
   Future<Result<void>> delete(int id) => changing({Fact.groups}, _api.deleteGroup(id));

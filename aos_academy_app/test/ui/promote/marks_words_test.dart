@@ -28,6 +28,11 @@ void main() {
     expect(marksWords(_student(accuracy: 80, score: 4, outOf: 0)), '80% average over 2 tests');
   });
 
+  test('a % is rounded down: 99.97 is not 100', () {
+    expect(marksWords(_student(accuracy: 99.97)), '99.9% average over 2 tests');
+    expect(marksWords(_student(accuracy: 64.1)), '64.1% average over 2 tests');
+  });
+
   test('no tests yet', () {
     expect(marksWords(_student(tests: 0)), 'No tests yet');
   });

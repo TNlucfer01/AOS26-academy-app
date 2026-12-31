@@ -9,6 +9,7 @@ import '../../../domain/models/promote.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/text.dart';
 import '../../announcement/show_announcement.dart';
+import '../../core/command_api_error.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/empty_state.dart';
@@ -33,7 +34,7 @@ class FamilyMessagesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final list = ListenableBuilder(
-      listenable: Listenable.merge([viewModel, viewModel.load]),
+      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.showOlder]),
       builder: (context, _) {
         if (!viewModel.loaded) {
           return AsyncLoadView(
@@ -86,9 +87,11 @@ class FamilyMessagesScreen extends StatelessWidget {
                       onRefresh: viewModel.load.execute,
                       child: ListView.separated(
                         padding: canAnnounce ? EdgeInsets.only(bottom: listFabRoom(context)) : null,
-                        itemCount: groups.length,
+                        itemCount: groups.length + (viewModel.hasOlder ? 1 : 0),
                         separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, i) => _MessageGroupRow(group: groups[i], now: viewModel.clock()),
+                        itemBuilder: (context, i) => i < groups.length
+                            ? _MessageGroupRow(group: groups[i], now: viewModel.clock())
+                            : _ShowOlder(viewModel: viewModel),
                       ),
                     ),
             ),
@@ -112,6 +115,32 @@ class FamilyMessagesScreen extends StatelessWidget {
         : list;
     if (embedded) return body;
     return Scaffold(appBar: AppBar(title: const Text('Messages')), body: body);
+  }
+}
+
+/// Under the last send, while the server has more.
+class _ShowOlder extends StatelessWidget {
+  const _ShowOlder({required this.viewModel});
+
+  final FamilyMessagesViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final showOlder = viewModel.showOlder;
+    final error = showOlder.errorMessage;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSizes.space2),
+      child: Column(
+        children: [
+          if (error != null) Text(error, style: AppText.secondary.copyWith(color: AppColors.textDanger)),
+          TextButton(
+            key: const Key('family-messages-older'),
+            onPressed: showOlder.running ? null : showOlder.execute,
+            child: Text(showOlder.running ? 'Loading…' : 'Show older messages'),
+          ),
+        ],
+      ),
+    );
   }
 }
 

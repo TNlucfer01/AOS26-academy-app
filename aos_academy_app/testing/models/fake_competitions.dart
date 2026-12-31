@@ -32,7 +32,7 @@ class FakeCompetition {
         CompetitionStatus.registrationOpen => 'Registration',
         CompetitionStatus.examLive => 'Exam live',
         CompetitionStatus.marked => 'Marked',
-        CompetitionStatus.resultsReleased => 'Results out',
+        _ => 'Results out',
       };
 
   List<CompetitionSlot> get slots => [

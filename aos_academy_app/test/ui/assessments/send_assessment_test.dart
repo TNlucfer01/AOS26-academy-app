@@ -82,12 +82,21 @@ void main() {
     expect(services.api.parentMessages, ['Anitha: Weekly 14']);
   });
 
-  testWidgets('Buy add-on opens Plan and payments', (tester) async {
+  testWidgets('no message went out: Send says so, and does not promise one', (tester) async {
+    services.api.messagesGo = false;
+    await toReview(tester, [13]);
+    await tester.tap(find.byKey(const Key('new-send')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Parents get a message'), findsNothing);
+    expect(find.textContaining('No message went to the parents'), findsOneWidget);
+  });
+
+  testWidgets('Buy extras opens Buy extras', (tester) async {
     services.api.academies.first.creditsLeft = 0;
     await toReview(tester, [13]);
     await tester.tap(find.byKey(const Key('review-buy-addon')));
     await tester.pumpAndSettle();
-    expect(find.text('Plan and payments'), findsWidgets);
+    expect(find.text('Buy extra students or credits'), findsOneWidget);
   });
 
   testWidgets("credits spent elsewhere meanwhile: the server's numbers show", (tester) async {

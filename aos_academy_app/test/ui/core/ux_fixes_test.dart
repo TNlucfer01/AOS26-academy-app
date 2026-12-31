@@ -130,6 +130,32 @@ void main() {
     expect(find.byKey(const Key('competition-move-bar')), findsNothing);
   });
 
+  testWidgets('bulk Move slots moves everyone or no one', (tester) async {
+    final services = FakeServices();
+    const closed = "Registration has closed, so the exam time can't be changed now.";
+    // It closes in the middle: whether that is the second of two requests or the only one.
+    services.api
+      ..refuse('PUT /competitions/1/registrations/2', code: 'CLOSED', message: closed)
+      ..refuse('PUT /competitions/1/registrations', code: 'CLOSED', message: closed);
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Competitions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('competition-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('competition-bulk-move')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('competition-move-select-all')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('competition-move-apply')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bulk-move-to-11')));
+    await tester.pumpAndSettle();
+    expect(find.text(closed), findsOneWidget);
+    final entries = services.api.registrations.where((r) => r.competitionId == 1 && r.academyId == 1);
+    expect([for (final r in entries) r.slot], [9, 10], reason: 'nobody moved');
+  });
+
   testWidgets('Select all keeps a picked entry that the search hides', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));

@@ -54,6 +54,25 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Renew plan'), findsOneWidget);
   });
 
+  testWidgets('coming back to the app loads Home again', (tester) async {
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    services.api.academies.first.creditsLeft = 140;
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const Key('home-tile-credits')), matching: find.text('140')),
+        findsOneWidget);
+  });
+
   testWidgets('the Students tile opens the Students tab', (tester) async {
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);

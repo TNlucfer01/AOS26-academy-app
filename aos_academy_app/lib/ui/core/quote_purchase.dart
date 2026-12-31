@@ -66,7 +66,7 @@ abstract class QuotePurchase<Q, C, R extends HasPayLink> extends ChangeNotifier 
   String? get payError => pay.errorMessage;
 
   /// The same refusal with its ways out, when it isn't about one field.
-  Refusal? get refusal => pay.refusal;
+  Refusal? get refusal => pay.refusalBeside((_) => true);
 
   Future<Result<R>> _pay() async {
     final choice = picked;

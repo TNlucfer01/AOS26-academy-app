@@ -63,6 +63,16 @@ void main() {
     expect(services.tokens.token, isNull);
   });
 
+  testWidgets('no WhatsApp on this phone: the paused login says so', (tester) async {
+    services.links.opens = false;
+    services.api.academies.first.pausedReason = 'Fees not received';
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    await tester.tap(find.byKey(const Key('login-whatsapp')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("WhatsApp didn't open"), findsOneWidget);
+  });
+
   testWidgets('a not-paid academy cannot log in', (tester) async {
     services.api.academies.first.paidYet = false;
     await pumpAcademyApp(tester, services);

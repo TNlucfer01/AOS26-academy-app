@@ -83,7 +83,7 @@ class _StudentRow extends StatelessWidget {
               ExamDayStatus.taking => BadgeTone.brand,
               ExamDayStatus.notStarted => BadgeTone.warning,
               ExamDayStatus.absent => BadgeTone.danger,
-              ExamDayStatus.waiting => BadgeTone.neutral,
+              ExamDayStatus.waiting || ExamDayStatus.unknown => BadgeTone.neutral,
             },
           ),
           if (student.needsCall && phone != null)

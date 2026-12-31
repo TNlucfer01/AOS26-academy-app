@@ -8,6 +8,7 @@ import 'config/dependencies.dart';
 import 'config/environment.dart';
 import 'data/repositories/alerts/alerts_repository.dart';
 import 'data/repositories/auth/auth_repository.dart';
+import 'data/repositories/home/home_repository.dart';
 import 'routing/router.dart';
 import 'routing/routes.dart';
 import 'ui/core/themes/app_theme.dart';
@@ -40,6 +41,7 @@ class _AcademyAppState extends State<AcademyApp> {
   final _navigator = GlobalKey<NavigatorState>();
   late final AuthRepository _auth = context.read<AuthRepository>();
   late final AlertsRepository _alerts = context.read<AlertsRepository>();
+  late final HomeRepository _home = context.read<HomeRepository>();
   late final AppLifecycleListener _lifecycle;
   AuthStatus? _lastStatus;
 
@@ -49,7 +51,10 @@ class _AcademyAppState extends State<AcademyApp> {
     _auth.addListener(_onAuthChanged);
     _alerts.addListener(_openPressedAlert);
     // The phone may have had no internet when it had to turn alerts on or off.
-    _lifecycle = AppLifecycleListener(onResume: _alerts.sync);
+    _lifecycle = AppLifecycleListener(onResume: () {
+      _alerts.sync();
+      _home.refreshIfLoggedIn();
+    });
   }
 
   @override

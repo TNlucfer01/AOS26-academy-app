@@ -38,9 +38,10 @@ class CompetitionsRepository extends AcademyRepository {
   Future<Result<RegisterChoices>> getStudentsToRegister(int competitionId) =>
       _api.getStudentsToRegister(competitionId);
 
-  /// Register students with their slots (#14). Listening screens reload.
+  /// Register students with their slots (#14). With no fee the families get
+  /// a message at once. Listening screens reload.
   Future<Result<RegisterResult>> register(int competitionId, List<EntryRequest> entries) =>
-      changing({Fact.entries}, _api.registerStudents(competitionId, entries));
+      changing({Fact.entries, Fact.messages}, _api.registerStudents(competitionId, entries));
 
   /// Opens one payment link for these unpaid entries (#15).
   Future<Result<PayLink>> pay(int competitionId, List<int> registrationIds) =>
@@ -54,7 +55,12 @@ class CompetitionsRepository extends AcademyRepository {
   Future<Result<void>> moveSlot(int competitionId, int registrationId, int slot) =>
       changing({Fact.entries, Fact.messages}, _api.moveSlot(competitionId, registrationId, slot));
 
-  /// Withdraws an unpaid entry, until registration closes (#15).
+  /// Moves many entries to one slot, all of them or none. Returns how many moved.
+  Future<Result<int>> moveSlots(int competitionId, List<int> registrationIds, int slot) =>
+      changing({Fact.entries, Fact.messages}, _api.moveSlots(competitionId, registrationIds, slot));
+
+  /// Withdraws an unpaid entry, until registration closes (#15). The server also
+  /// cancels a payment that waits for it.
   Future<Result<void>> withdraw(int competitionId, int registrationId) =>
-      changing({Fact.entries}, _api.withdrawEntry(competitionId, registrationId));
+      changing({Fact.entries, Fact.plan}, _api.withdrawEntry(competitionId, registrationId));
 }

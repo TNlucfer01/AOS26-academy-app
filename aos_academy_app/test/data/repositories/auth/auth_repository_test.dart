@@ -1,6 +1,8 @@
 // AOS26: the auth repository keeps the login on the phone until Log out, and
 // keeps it when the server is only away.
 
+import 'dart:async';
+
 import 'package:aos_academy_app/data/repositories/auth/auth_repository.dart';
 import 'package:aos_academy_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +71,49 @@ void main() {
     await again.start();
     expect(again.status, AuthStatus.offline);
     expect(tokens.token, isNotNull);
+  });
+
+  test('only the server ends a login: any other answer keeps it, with Try again', () async {
+    final auth = newRepository();
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    Future<AuthStatus> opened() async {
+      final again = newRepository();
+      await again.start();
+      return again.status;
+    }
+
+    // A page of the hotel's Wi-Fi in place of our server's answer.
+    api.hostedFiles['/api/academy/auth/me'] = '<html>Log in to the Wi-Fi</html>'.codeUnits;
+    expect(await opened(), AuthStatus.offline);
+    api.hostedFiles.clear();
+    api.refuse('GET /auth/me', status: 404, code: 'SERVER_ERROR', message: 'Not here.');
+    expect(await opened(), AuthStatus.offline);
+    expect(tokens.token, isNotNull);
+
+    api.allow('GET /auth/me');
+    expect(await opened(), AuthStatus.loggedIn);
+    api.ended.add(tokens.token!);
+    expect(await opened(), AuthStatus.loggedOut);
+    expect(tokens.token, isNull);
+  });
+
+  test('a new password keeps this phone logged in while it stores the new token', () async {
+    final auth = newRepository();
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    final old = tokens.token!;
+    final stored = Completer<void>();
+    tokens.slow = stored.future;
+    final change = auth.changePassword(currentPassword: 'right password', newPassword: 'another password 1');
+    for (var i = 0; i < 5; i += 1) {
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    api.ended.add(old); // the server ends every login from before
+    await api.getHome(); // a screen loads meanwhile
+    stored.complete();
+    expect(await change, isA<Ok<void>>());
+    expect(auth.status, AuthStatus.loggedIn);
+    expect(tokens.token, isNot(old));
   });
 
   test('an ended session forgets the token', () async {

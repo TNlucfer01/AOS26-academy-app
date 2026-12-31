@@ -8,7 +8,11 @@ enum CompetitionStatus {
   registrationOpen('registration_open'),
   examLive('exam_live'),
   marked('marked'),
-  resultsReleased('results_released');
+  resultsReleased('results_released'),
+
+  /// One that a newer server knows and this app doesn't: its words are shown,
+  /// and nothing is offered for it.
+  unknown('');
 
   const CompetitionStatus(this.wire);
   final String wire;
@@ -18,7 +22,7 @@ enum CompetitionStatus {
         'exam_live' => CompetitionStatus.examLive,
         'marked' => CompetitionStatus.marked,
         'results_released' => CompetitionStatus.resultsReleased,
-        _ => throw FormatException('Unknown competition status: $value'),
+        _ => CompetitionStatus.unknown,
       };
 }
 
@@ -78,6 +82,11 @@ class Competition {
 
   /// True while registration is open (#14).
   final bool canRegister;
+
+  /// Register is offered only while there is a seat to register for.
+  bool get offersRegister => canRegister && seatsLeft > 0;
+
+  bool get resultsOut => status == CompetitionStatus.resultsReleased;
 
   /// This academy's entries, and how many of them are paid.
   final int myCount;
@@ -172,11 +181,12 @@ class Registration {
   /// Paid entries can never be withdrawn.
   bool get withdrawable => !paid;
 
-  /// Whether this entry can be withdrawn right now in [competition].
-  bool canWithdraw(Competition competition) => withdrawable && competition.canRegister;
+  /// Whether Remove is offered for this entry in [competition]. It stays after
+  /// registration has closed, so the server can say why not (AD-18).
+  bool canWithdraw(Competition competition) => withdrawable && !competition.resultsOut;
 
-  /// Whether this entry's slot can be moved right now in [competition].
-  bool canMove(Competition competition) => competition.canRegister && competition.slots.length > 1;
+  /// Whether Change exam time is offered, in the same way: until the results are out.
+  bool canMove(Competition competition) => !competition.resultsOut && competition.slots.length > 1;
 
   factory Registration.fromJson(Map<String, dynamic> json) => Registration(
         id: (json['id'] as num).toInt(),

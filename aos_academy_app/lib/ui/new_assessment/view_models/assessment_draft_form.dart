@@ -61,11 +61,11 @@ class AssessmentDraftForm {
   /// How many credits are missing, 0 when there are enough.
   int get missingCredits => (creditsNeeded - creditsLeft).clamp(0, creditsNeeded);
 
-  bool canGoOn({bool sending = false}) => switch (_step) {
+  bool canGoOn() => switch (_step) {
         0 => name.trim().isNotEmpty && timeLimitMinutes > 0,
         1 => picked.isNotEmpty,
         2 => levels.every((l) => countsFor(l.level).total > 0),
-        _ => missingCredits == 0 && !sending,
+        _ => missingCredits == 0,
       };
 
   /// The review can always be saved: short of credits only stops Send.
@@ -82,8 +82,8 @@ class AssessmentDraftForm {
     if (_step > 0) _step--;
   }
 
-  void next({bool sending = false}) {
-    if (!canGoOn(sending: sending) || _step >= stepCount - 1) return;
+  void next() {
+    if (!canGoOn() || _step >= stepCount - 1) return;
     _step++;
   }
 
@@ -91,9 +91,9 @@ class AssessmentDraftForm {
     _step = step.clamp(0, stepCount - 1);
   }
 
-  void chooseLevel(int level) => _picker.chooseLevel(level);
+  void chooseLevel(int? level) => _picker.chooseLevel(level);
 
-  void chooseGroup(int groupId) => _picker.chooseGroup(groupId);
+  void chooseGroup(int? groupId) => _picker.chooseGroup(groupId);
 
   List<AssessmentStudent> get students => _picker.shown;
 

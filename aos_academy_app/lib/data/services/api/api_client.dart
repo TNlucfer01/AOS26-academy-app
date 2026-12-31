@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -219,13 +220,25 @@ class ApiClient {
 
   /// GET /api/academy/promote/messages (#21): messages sent to this academy's
   /// families. The server searches student name, test name and what it was (#98),
-  /// and narrows to one student when [studentId] is given (A-09).
-  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = '', int? studentId}) => _get(
+  /// and narrows to one student when [studentId] is given (A-09), to one kind
+  /// in the server's words, and to [from] (a day in India) and later. The list
+  /// comes in parts: [olderThan] asks for the next one.
+  Future<Result<FamilyMessagesPart>> getFamilyMessages({
+    String search = '',
+    int? studentId,
+    String? kind,
+    DateTime? from,
+    int? olderThan,
+  }) =>
+      _get(
         '/promote/messages',
-        (json) => [for (final m in json['data'] as List<dynamic>) FamilyMessage.fromJson(m as Map<String, dynamic>)],
+        FamilyMessagesPart.fromJson,
         query: {
           if (search.trim().isNotEmpty) 'search': search.trim(),
           if (studentId != null) 'studentId': '$studentId',
+          'kind': ?kind,
+          if (from != null) 'from': from.toIso8601String().substring(0, 10),
+          if (olderThan != null) 'olderThan': '$olderThan',
         },
       );
 
@@ -292,11 +305,16 @@ class ApiClient {
       _get('/groups/$id', (json) => GroupPage.fromJson(json['group'] as Map<String, dynamic>));
 
   /// POST /api/academy/groups, or PUT /api/academy/groups/:id with an [id]: this
-  /// name and exactly these students.
-  Future<Result<void>> saveGroup(int? id, {required String name, required List<int> studentIds}) {
-    final body = {'name': name, 'studentIds': studentIds};
-    return id == null ? _post('/groups', body, (_) {}) : _put('/groups/$id', body, (_) {});
-  }
+  /// name, and only the students who go in and out.
+  Future<Result<void>> saveGroup(
+    int? id, {
+    required String name,
+    required List<int> added,
+    required List<int> removed,
+  }) =>
+      id == null
+          ? _post('/groups', {'name': name, 'studentIds': added}, (_) {})
+          : _put('/groups/$id', {'name': name, 'addStudentIds': added, 'removeStudentIds': removed}, (_) {});
 
   /// DELETE /api/academy/groups/:id. Its students stay.
   Future<Result<void>> deleteGroup(int id) =>
@@ -342,6 +360,14 @@ class ApiClient {
           body: jsonEncode({'slot': slot}),
         ),
         (_) {},
+      );
+
+  /// PUT /api/academy/competitions/:id/registrations: one new exam time for many
+  /// entries, all of them or none. Returns how many really moved.
+  Future<Result<int>> moveSlots(int competitionId, List<int> registrationIds, int slot) => _put(
+        '/competitions/$competitionId/registrations',
+        {'registrationIds': registrationIds, 'slot': slot},
+        (json) => (json['moved'] as num).toInt(),
       );
 
   /// DELETE /api/academy/competitions/:id/registrations/:regId (#15): unpaid only.
@@ -440,8 +466,29 @@ class ApiClient {
   Future<Result<T>> _get<T>(String path, T Function(Map<String, dynamic>) parse, {Map<String, String>? query}) =>
       _send(() => _client.get(_uri(path, query), headers: _headers()), parse);
 
-  Future<Result<T>> _post<T>(String path, Object body, T Function(Map<String, dynamic>) parse) =>
-      _send(() => _client.post(_uri(path), headers: _headers(), body: jsonEncode(body)), parse);
+  /// Presses that got no answer yet, by address and words. Nobody knows whether
+  /// they arrived, so trying one again sends the same key, and the server
+  /// answers it with what the first try did.
+  final _unanswered = <String, String>{};
+
+  Future<Result<T>> _post<T>(String path, Object body, T Function(Map<String, dynamic>) parse) async {
+    final words = jsonEncode(body);
+    final press = '$path $words';
+    final key = _unanswered[press] ??= _newKey();
+    final result = await _send(
+      () => _client.post(_uri(path), headers: {..._headers(), 'X-Press-Key': key}, body: words),
+      parse,
+    );
+    final noAnswer = switch (result) {
+      Failure(error: ApiException(:final isServerAway)) => isServerAway,
+      _ => false,
+    };
+    if (!noAnswer) _unanswered.remove(press);
+    return result;
+  }
+
+  static final _random = Random.secure();
+  static String _newKey() => List.generate(4, (_) => _random.nextInt(1 << 32).toRadixString(16)).join('-');
 
   Future<Result<T>> _put<T>(String path, Object body, T Function(Map<String, dynamic>) parse) =>
       _send(() => _client.put(_uri(path), headers: _headers(), body: jsonEncode(body)), parse);
@@ -464,14 +511,17 @@ class ApiClient {
 
     // Not our JSON (a hotel Wi-Fi login page, a proxy error) reads as empty.
     Map<String, dynamic> body;
+    var ours = res.statusCode == 204; // done, with nothing to say
     try {
       body = jsonDecode(res.body) as Map<String, dynamic>;
+      ours = true;
     } on Object {
       body = const {};
     }
 
     if (res.statusCode >= 200 && res.statusCode < 300) {
       try {
+        if (!ours) throw const FormatException('Not an answer of Abacus Online');
         return Result.ok(parse(body));
       } on Object {
         return Result.failure(ApiException(
@@ -497,7 +547,7 @@ class ApiClient {
     );
     // Only for the token that was refused: a late answer to the old token must
     // not end the login that has replaced it (Change password, a new login).
-    if (exception.isLoggedOut && token != null && token == session.token) session.notifyEnded();
+    if (exception.isLoggedOut && token != null && token == session.token) session.notifyEnded(exception.message);
     return Result.failure(exception);
   }
 }

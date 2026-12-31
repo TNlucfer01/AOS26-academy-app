@@ -25,7 +25,7 @@ enum AuthStatus {
   /// Logged in: show the 5 tabs.
   loggedIn,
 
-  /// A token is saved but the server can't be reached: show Try again.
+  /// A token is saved but the server gave no answer we can use: show Try again.
   offline,
 }
 
@@ -75,11 +75,12 @@ class AuthRepository extends ChangeNotifier {
         _academy = value;
         _set(AuthStatus.loggedIn);
       case Failure(:final error):
-        if (error is ApiException && error.isServerAway) {
-          // Keep the token: the academy is still logged in, the server is just away.
-          _set(AuthStatus.offline);
-        } else {
+        if (error is ApiException && error.isLoggedOut) {
           await sessionEnded();
+        } else {
+          // Keep the token. Only the server ends a login (AD-1): no internet, a
+          // failed server or an answer we can't read (a hotel's Wi-Fi page) doesn't.
+          _set(AuthStatus.offline);
         }
     }
   }
@@ -108,8 +109,10 @@ class AuthRepository extends ChangeNotifier {
   Future<Result<void>> changePassword({required String currentPassword, required String newPassword}) async {
     switch (await _api.changePassword(currentPassword: currentPassword, newPassword: newPassword)) {
       case Ok(:final value):
-        await _tokens.write(value);
+        // First for the next calls, then on the phone: the server has ended the
+        // old token, so a call that still sent it would log this phone out.
         _session.setToken(value);
+        await _tokens.write(value);
         notifyListeners(); // a fresh login: this phone's alerts need it (alerts_repository.dart)
         return const Result.ok(null);
       case Failure(:final error):
@@ -136,8 +139,12 @@ class AuthRepository extends ChangeNotifier {
   /// Fetches the academy's full profile details (#5).
   Future<Result<AcademyProfile>> getProfile() => _api.getProfile();
 
-  /// Opens an external link (such as WhatsApp help) outside the app.
-  Future<void> openLink(Uri url) => _links.open(url);
+  /// Why the server ended the last login, or null after a normal Log out.
+  String? get endedReason => _session.endedReason;
+
+  /// Opens an external link (such as WhatsApp help) outside the app. False when
+  /// nothing on the phone could open it.
+  Future<bool> openLink(Uri url) => _links.open(url);
 
   Future<void> _forget() async {
     await _tokens.clear();

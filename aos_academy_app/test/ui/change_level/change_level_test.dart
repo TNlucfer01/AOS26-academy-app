@@ -67,6 +67,20 @@ void main() {
     expect(change.reason, 'Passed the Level 2 test');
   });
 
+  testWidgets('a refusal about something the sheet has no box for is shown', (tester) async {
+    services.api.refuse(
+      'POST /students/level',
+      code: 'STUDENT_ARCHIVED',
+      message: 'Anitha is inactive. Make them active first to pick them.',
+      field: 'studentIds',
+    );
+    await openStudent(tester, 13);
+    await chooseLevel(tester, 'Level 3');
+    await tester.enterText(find.byKey(const Key('change-level-reason')), 'Passed the Level 2 test');
+    await save(tester);
+    expect(find.text('Anitha is inactive. Make them active first to pick them.'), findsOneWidget);
+  });
+
   testWidgets("the student's own level is not offered", (tester) async {
     await openStudent(tester, 13);
     await tester.tap(find.byKey(const Key('change-level-to')));

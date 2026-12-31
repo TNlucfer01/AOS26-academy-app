@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student_group.dart';
 import '../../../routing/routes.dart';
+import '../../../utils/format.dart';
 import '../../../utils/text.dart';
 import '../../core/action_outcome.dart';
 import '../../core/themes/app_theme.dart';
@@ -102,7 +103,7 @@ class _Numbers extends StatelessWidget {
 
   final GroupResults results;
 
-  static String _percent(int? value) => value == null ? '—' : '$value%';
+  static String _percent(double? value) => value == null ? '—' : formatPercent(value);
 
   @override
   Widget build(BuildContext context) => Column(

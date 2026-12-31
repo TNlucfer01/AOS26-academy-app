@@ -16,7 +16,12 @@ class GroupFormViewModel extends ChangeNotifier {
   GroupFormViewModel({required GroupsRepository groupsRepository, this.groupId}) {
     load = ScreenLoader<GroupList>(groupsRepository.getGroups, onValue: _fill);
     save = Command0<void>(
-      () => groupsRepository.save(groupId, name: name.trim(), studentIds: picked.toList()..sort()),
+      () => groupsRepository.save(
+        groupId,
+        name: name.trim(),
+        added: picked.difference(_atFirst).toList()..sort(),
+        removed: _atFirst.difference(picked).toList()..sort(),
+      ),
     );
   }
 
@@ -37,6 +42,10 @@ class GroupFormViewModel extends ChangeNotifier {
 
   bool _filled = false;
 
+  /// Who was in the group when this opened. Only what changed since is sent,
+  /// so a move made on another phone meanwhile stays.
+  Set<int> _atFirst = const {};
+
   /// The group as it is now, once: a second load keeps what was changed here.
   void _fill(GroupList list) {
     if (_filled) return;
@@ -47,6 +56,7 @@ class GroupFormViewModel extends ChangeNotifier {
       for (final s in list.students)
         if (s.groupId == groupId) s.id,
     ]);
+    _atFirst = {...picked};
   }
 
   /// What the server said about the group before an edit no longer holds.
@@ -80,7 +90,7 @@ class GroupFormViewModel extends ChangeNotifier {
   void toggle(int id) => _edit(() => _picker.toggle(id));
 
   int? get levelFilter => _picker.level;
-  void chooseLevel(int level) {
+  void chooseLevel(int? level) {
     _picker.chooseLevel(level);
     notifyListeners();
   }
