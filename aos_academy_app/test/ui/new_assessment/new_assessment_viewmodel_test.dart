@@ -59,6 +59,54 @@ void main() {
     expect(vm.missingCredits, 0);
   });
 
+  group('while the draft is being saved or sent', () {
+    late NewAssessmentViewModel vm;
+
+    /// A test for one student, on its last step (3, the review).
+    Future<void> atReview() async {
+      final api = FakeApiClient();
+      final auth = AuthRepository(apiClient: api, tokenStorage: FakeTokenStorageService());
+      final assessments = AssessmentsRepository(apiClient: api, changes: AcademyChanges());
+      await auth.login(email: api.academies.first.email, password: api.academies.first.password);
+      vm = NewAssessmentViewModel(assessmentsRepository: assessments);
+      addTearDown(() {
+        vm.dispose();
+        assessments.dispose();
+        auth.dispose();
+      });
+      await _pumpMicrotasks();
+      vm.name = 'Friday test';
+      vm.next();
+      vm.toggle(11);
+      vm.next();
+      vm.next();
+      expect(vm.step, 3);
+    }
+
+    test('Back stays on the step, so what is sent is what the screen shows', () async {
+      await atReview();
+      final sending = vm.send.execute();
+      vm.back();
+      expect(vm.step, 3);
+      vm.removeStudents();
+      expect(vm.step, 3);
+      await sending;
+    });
+
+    test('a count typed while the draft saves is still unsaved after it', () async {
+      await atReview();
+      vm.back();
+      final saving = vm.saveDraft.execute();
+      vm.setCount(vm.levels.single.level, QuestionTypes.addSub, 33);
+      await saving;
+      expect(vm.saveDraft.completed, isTrue);
+      expect(vm.hasUnsavedChanges, isTrue, reason: 'the 33 never went to the server');
+
+      await vm.saveDraft.execute();
+      expect(vm.hasUnsavedChanges, isFalse);
+    });
+  });
+
   test('AssessmentDraftForm plain unit tests for step rules, credits, and error-to-step mapping', () {
     final form = AssessmentDraftForm(clock: () => DateTime.utc(2027, 1, 10, 5));
     form.applyLoaded(
