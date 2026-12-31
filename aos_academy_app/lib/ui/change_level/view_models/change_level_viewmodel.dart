@@ -35,7 +35,7 @@ class ChangeLevelViewModel extends ChangeNotifier {
 
   ApiException? get error => save.apiError;
 
-  Refusal? get refusal => save.refusal;
+  Refusal? get refusal => save.refusalBeside(const {'toLevel', 'reason'}.contains);
 
   String? fieldError(String field) => save.fieldError(field);
 

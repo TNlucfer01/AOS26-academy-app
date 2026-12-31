@@ -4,7 +4,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/students/students_repository.dart';
-import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../utils/command.dart';
@@ -26,7 +25,10 @@ class EditStudentViewModel extends ChangeNotifier {
 
   late final Command1<StudentDetail, NewStudent> save;
 
-  ApiException? get error => save.apiError;
+  /// What went wrong beside the boxes, in words, or null.
+  String? get problem => save.refusalBeside(_boxes.contains)?.message;
+
+  static const _boxes = {'name', 'fatherName', 'motherName', 'parentPhone', 'whatsapp', 'email'};
 
   String? fieldError(String field) => save.fieldError(field);
 

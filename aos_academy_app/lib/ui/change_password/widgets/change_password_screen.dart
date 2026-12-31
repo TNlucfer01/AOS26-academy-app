@@ -53,7 +53,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           child: ListenableBuilder(
             listenable: Listenable.merge([viewModel, viewModel.save]),
             builder: (context, _) {
-              final error = viewModel.error;
+              final problem = viewModel.problem;
               return AutofillGroup(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,9 +92,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         errorText: viewModel.fieldError('repeat'),
                       ),
                     ),
-                    if (error != null && error.field == null) ...[
+                    if (problem != null) ...[
                       const SizedBox(height: AppSizes.space4),
-                      Text(error.message, key: const Key('change-error'), style: AppText.error),
+                      Text(problem, key: const Key('change-error'), style: AppText.error),
                     ],
                     const SizedBox(height: AppSizes.space6),
                     const Text('Your other phones will be logged out. This one stays logged in.', style: AppText.secondary),

@@ -38,7 +38,7 @@ class AnnouncementViewModel extends ChangeNotifier {
 
   String get sendWords => _level == null ? 'Send to all families' : 'Send to ${levelNameOf(_level!)}';
 
-  Refusal? get refusal => send.refusal;
+  Refusal? get refusal => send.refusalBeside(const {'text', 'level'}.contains);
 
   String? fieldError(String field) => send.fieldError(field);
 

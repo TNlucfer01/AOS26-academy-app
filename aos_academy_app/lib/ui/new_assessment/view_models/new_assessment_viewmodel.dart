@@ -103,7 +103,11 @@ class NewAssessmentViewModel extends ChangeNotifier {
   /// Non-field refusal from Save draft or Send, ready for RefusalPanel
   /// (short of credits shows inside Review instead).
   Refusal? get refusal =>
-      saveDraft.refusal ?? (send.apiError?.code == ApiErrorCodes.creditsShort ? null : send.refusal);
+      saveDraft.refusalBeside(_hasBox) ??
+      (send.apiError?.code == ApiErrorCodes.creditsShort ? null : send.refusalBeside(_hasBox));
+
+  static bool _hasBox(String field) =>
+      const {'name', 'timeLimitMinutes', 'endsAt', 'studentIds'}.contains(field) || field.startsWith('countsByLevel.');
 
   // ---- Step 1: details -----------------------------------------------------
 
