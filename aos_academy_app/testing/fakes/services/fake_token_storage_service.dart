@@ -10,6 +10,9 @@ class FakeTokenStorageService implements TokenStorageService {
   /// Set to play a phone whose storage fails.
   bool broken = false;
 
+  /// Set to play a phone that takes a moment to store the token.
+  Future<void>? slow;
+
   void _check() {
     if (broken) throw Exception('storage failed');
   }
@@ -23,6 +26,7 @@ class FakeTokenStorageService implements TokenStorageService {
   @override
   Future<void> write(String value) async {
     _check();
+    await slow;
     token = value;
   }
 

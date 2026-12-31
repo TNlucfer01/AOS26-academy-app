@@ -109,8 +109,10 @@ class AuthRepository extends ChangeNotifier {
   Future<Result<void>> changePassword({required String currentPassword, required String newPassword}) async {
     switch (await _api.changePassword(currentPassword: currentPassword, newPassword: newPassword)) {
       case Ok(:final value):
-        await _tokens.write(value);
+        // First for the next calls, then on the phone: the server has ended the
+        // old token, so a call that still sent it would log this phone out.
         _session.setToken(value);
+        await _tokens.write(value);
         notifyListeners(); // a fresh login: this phone's alerts need it (alerts_repository.dart)
         return const Result.ok(null);
       case Failure(:final error):
