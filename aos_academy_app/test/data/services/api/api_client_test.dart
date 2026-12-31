@@ -84,6 +84,41 @@ void main() {
     expect(keys[3], isNot(keys[0]));
   });
 
+  test('a lost press on something that was changed since is a new press', () async {
+    final sent = <(String, String?)>[];
+    var answers = true;
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        sent.add((req.url.path.replaceFirst('/api/academy', ''), req.headers['X-Press-Key']));
+        if (!answers) throw const SocketException('no answer');
+        return http.Response('{}', 200, request: req); // as the real client does
+      }),
+    );
+    // The first press is lost, something else works, and the first is pressed again.
+    Future<bool> sameKeyAfter(Future<void> Function() press, Future<void> Function() other) async {
+      sent.clear();
+      answers = false;
+      await press();
+      answers = true;
+      await other();
+      await press();
+      return sent.first.$2 == sent.last.$2;
+    }
+
+    final (five, six) = (DateTime.utc(2027, 1, 5, 17), DateTime.utc(2027, 1, 5, 18));
+    expect(await sameKeyAfter(() => api.moveEndTime(5, five), () => api.moveEndTime(5, six)), isFalse);
+    expect(await sameKeyAfter(() => api.archiveStudent(12), () => api.unarchiveStudent(12)), isFalse);
+    expect(await sameKeyAfter(() => api.addAssessmentStudents(5, [1]), () => api.removeAssessmentStudent(5, 1)), isFalse);
+    Future<void> level(int to) => api.changeLevel([1], toLevel: to, reason: 'Exam');
+    expect(await sameKeyAfter(() => level(3), () => level(4)), isFalse);
+
+    // Another student or test says nothing about this one, and a new thing is never made twice.
+    expect(await sameKeyAfter(() => api.archiveStudent(12), () => api.unarchiveStudent(13)), isTrue);
+    expect(await sameKeyAfter(() => api.sendAssessment(5), () => api.closeAssessment(6)), isTrue);
+    expect(await sameKeyAfter(() => api.sendAnnouncement('A'), () => api.sendAnnouncement('B')), isTrue);
+  });
+
   test('an error answer becomes an ApiException with its extra facts', () async {
     final api = ApiClient(
       baseUrl: 'https://api.test',

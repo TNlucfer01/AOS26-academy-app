@@ -471,6 +471,20 @@ class ApiClient {
   /// answers it with what the first try did.
   final _unanswered = <String, String>{};
 
+  /// Something was changed, so a press on it that got no answer is over: the
+  /// same words now mean a new press, not "tell me again what the first did".
+  void _changed(http.BaseRequest? request) {
+    if (request == null || request.method == 'GET') return;
+    final thing = _thingOf(request.url.path.split('/api/academy').last);
+    if (thing != null) _unanswered.removeWhere((press, _) => _thingOf(press) == thing);
+  }
+
+  /// What a call changes: one student, one assessment, or the students' Levels.
+  /// Null for a call that makes something new, which must never be made twice.
+  static String? _thingOf(String path) => RegExp(r'^/(students/level|promote)(?= |$)').hasMatch(path)
+      ? 'levels'
+      : RegExp(r'^/\w+/\d+').stringMatch(path);
+
   Future<Result<T>> _post<T>(String path, Object body, T Function(Map<String, dynamic>) parse) async {
     final words = jsonEncode(body);
     final press = '$path $words';
@@ -520,6 +534,7 @@ class ApiClient {
     }
 
     if (res.statusCode >= 200 && res.statusCode < 300) {
+      _changed(res.request);
       try {
         if (!ours) throw const FormatException('Not an answer of Abacus Online');
         return Result.ok(parse(body));
