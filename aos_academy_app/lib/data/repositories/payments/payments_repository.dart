@@ -26,8 +26,8 @@ class PaymentsRepository {
   final FileSaveService _files;
   final AcademyChanges _changes;
 
-  /// What was opened since the app started, by payment id. Not saved: after a
-  /// restart the Waiting screen keeps checking, without Open link again.
+  /// How to pay each payment that waits, by payment id: from the answer to Pay,
+  /// and from the payment itself, so it works after a restart too.
   final Map<int, HasPayLink> _opened = {};
 
   /// Once the server has answered [call], keeps its pay link while the app
@@ -46,7 +46,7 @@ class PaymentsRepository {
     return result;
   }
 
-  /// True when this payment's link was opened since the app started.
+  /// True when we know how to pay this payment.
   bool canReopen(int paymentId) => _opened.containsKey(paymentId);
 
   /// Opens this payment's link again (A-17 · Payment cancelled).
@@ -106,6 +106,7 @@ class PaymentsRepository {
   /// for have changed, and families hear about paid entries.
   Future<Result<AcademyPayment>> getPayment(int id) async {
     final result = await _api.getPayment(id);
+    if (result case Ok(value: AcademyPayment(:final payLink?))) _opened[id] = payLink;
     if (result case Ok(:final value) when value.done) {
       _changes.tell(const {Fact.plan, Fact.entries, Fact.messages});
     }

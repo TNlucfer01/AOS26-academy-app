@@ -60,10 +60,14 @@ class AcademyPayment {
     required this.stateWords,
     required this.done,
     this.competitionId,
+    this.payLink,
   });
 
   final int id;
   final int amountPaise;
+
+  /// How to pay it while it waits; null once it is settled, or from an older server.
+  final PayLink? payLink;
   final int? competitionId;
 
   /// waiting | paid | needs_look | failed
@@ -84,5 +88,6 @@ class AcademyPayment {
         state: PaymentState.fromWire(json['state'] as String),
         stateWords: json['stateWords'] as String,
         done: json['done'] as bool,
+        payLink: json['payLink'] == null ? null : PayLink.fromJson(json['payLink'] as Map<String, dynamic>),
       );
 }
