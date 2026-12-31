@@ -14,6 +14,7 @@ import 'package:aos_academy_app/domain/models/level.dart';
 import 'package:aos_academy_app/domain/models/payment.dart';
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_sums.dart';
+import 'package:aos_academy_app/utils/format.dart';
 
 import '../../models/fake_academy.dart';
 import '../../models/fake_assessments.dart';
@@ -292,6 +293,10 @@ abstract final class WireFixtures {
   static Map<String, dynamic> decision(String? refusal, {String code = 'REFUSED'}) =>
       refusal == null ? {'ok': true} : {'ok': false, 'code': code, 'reason': refusal};
 
+  /// The server's average: one decimal, rounded down (D-99).
+  static double? _average(List<num> percents) =>
+      percents.isEmpty ? null : floorPercent(percents.reduce((a, b) => a + b) / percents.length);
+
   static Map<String, dynamic> studentPage(FakeStudent row, {List<String> loginChannels = const ['whatsapp']}) => {
         'student': studentDetail(row),
         'results': [
@@ -310,6 +315,7 @@ abstract final class WireFixtures {
               'autoSubmitted': r.autoSubmitted,
             },
         ],
+        'averageAccuracyPercent': _average([for (final r in row.results) ?r.accuracyPercent]),
         'certificates': [
           for (final (i, h) in row.levelHistory.indexed)
             {
