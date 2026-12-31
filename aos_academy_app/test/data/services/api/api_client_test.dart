@@ -62,6 +62,28 @@ void main() {
     expect(sent.headers['Authorization'], 'Bearer t1');
   });
 
+  test('a press tried again after no answer carries the same key, and the next press a new one', () async {
+    final keys = <String?>[];
+    var answers = false;
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((req) async {
+        keys.add(req.headers['X-Press-Key']);
+        if (!answers) throw const SocketException('no answer');
+        return http.Response(jsonEncode({'sent': 3}), 201);
+      }),
+    );
+    await api.sendAnnouncement('No class today.');
+    await api.sendAnnouncement('No class tomorrow.'); // other words: another press
+    answers = true;
+    await api.sendAnnouncement('No class today.');
+    await api.sendAnnouncement('No class today.'); // meant again, after an answer
+    expect(keys, everyElement(isNotEmpty));
+    expect(keys[2], keys[0]);
+    expect(keys[1], isNot(keys[0]));
+    expect(keys[3], isNot(keys[0]));
+  });
+
   test('an error answer becomes an ApiException with its extra facts', () async {
     final api = ApiClient(
       baseUrl: 'https://api.test',
