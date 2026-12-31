@@ -71,6 +71,30 @@ void main() {
     expect(tokens.token, isNotNull);
   });
 
+  test('only the server ends a login: any other answer keeps it, with Try again', () async {
+    final auth = newRepository();
+    await auth.login(email: 'sri@abacus.test', password: 'right password');
+    Future<AuthStatus> opened() async {
+      final again = newRepository();
+      await again.start();
+      return again.status;
+    }
+
+    // A page of the hotel's Wi-Fi in place of our server's answer.
+    api.hostedFiles['/api/academy/auth/me'] = '<html>Log in to the Wi-Fi</html>'.codeUnits;
+    expect(await opened(), AuthStatus.offline);
+    api.hostedFiles.clear();
+    api.refuse('GET /auth/me', status: 404, code: 'SERVER_ERROR', message: 'Not here.');
+    expect(await opened(), AuthStatus.offline);
+    expect(tokens.token, isNotNull);
+
+    api.allow('GET /auth/me');
+    expect(await opened(), AuthStatus.loggedIn);
+    api.ended.add(tokens.token!);
+    expect(await opened(), AuthStatus.loggedOut);
+    expect(tokens.token, isNull);
+  });
+
   test('an ended session forgets the token', () async {
     final auth = newRepository();
     await auth.login(email: 'sri@abacus.test', password: 'right password');
