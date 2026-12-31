@@ -107,8 +107,11 @@ class AuthRepository extends ChangeNotifier {
   /// Changes the password (#5). This phone keeps a fresh token; every other
   /// phone is logged out by the server.
   Future<Result<void>> changePassword({required String currentPassword, required String newPassword}) async {
+    final asked = _session.token;
     switch (await _api.changePassword(currentPassword: currentPassword, newPassword: newPassword)) {
       case Ok(:final value):
+        // Logged out meanwhile, or logged in anew: this token is not for that login.
+        if (_session.token != asked) return const Result.ok(null);
         // First for the next calls, then on the phone: the server has ended the
         // old token, so a call that still sent it would log this phone out.
         _session.setToken(value);
