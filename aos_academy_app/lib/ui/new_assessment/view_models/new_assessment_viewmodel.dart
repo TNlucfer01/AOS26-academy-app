@@ -135,12 +135,12 @@ class NewAssessmentViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void chooseLevel(int level) {
+  void chooseLevel(int? level) {
     _draft.chooseLevel(level);
     notifyListeners();
   }
 
-  void chooseGroup(int groupId) {
+  void chooseGroup(int? groupId) {
     _draft.chooseGroup(groupId);
     notifyListeners();
   }

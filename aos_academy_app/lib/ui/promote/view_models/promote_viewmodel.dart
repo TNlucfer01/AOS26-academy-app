@@ -85,8 +85,8 @@ class PromoteViewModel extends ChangeNotifier with SearchQuery {
     notifyListeners();
   }
 
-  /// Tapping the chosen level again clears it.
-  void chooseLevel(int level) => _apply(_filter.copyWith(level: () => level == _filter.level ? null : level));
+  /// null shows every level.
+  void chooseLevel(int? level) => _apply(_filter.copyWith(level: () => level));
 
   /// null shows every student.
   void chooseMarks(int? minAccuracy) => _apply(_filter.copyWith(minAccuracy: () => minAccuracy));

@@ -91,9 +91,9 @@ class AssessmentDraftForm {
     _step = step.clamp(0, stepCount - 1);
   }
 
-  void chooseLevel(int level) => _picker.chooseLevel(level);
+  void chooseLevel(int? level) => _picker.chooseLevel(level);
 
-  void chooseGroup(int groupId) => _picker.chooseGroup(groupId);
+  void chooseGroup(int? groupId) => _picker.chooseGroup(groupId);
 
   List<AssessmentStudent> get students => _picker.shown;
 

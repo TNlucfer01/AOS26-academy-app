@@ -22,7 +22,8 @@ class LevelChipBar extends StatelessWidget {
   final List<LevelChoice> choices;
   final int? selected;
   final String keyPrefix;
-  final ValueChanged<int> onSelected;
+  /// The picked choice, or null for all.
+  final ValueChanged<int?> onSelected;
   final List<Widget> leading;
   final String label;
 
@@ -91,11 +92,9 @@ class LevelChipBar extends StatelessWidget {
                       ),
                   ],
                   onChanged: (value) {
-                    if (value == null) {
-                      if (effectiveSelected != null) onSelected(effectiveSelected);
-                    } else if (value != effectiveSelected) {
-                      onSelected(value);
-                    }
+                    // Against [selected]: a choice that is gone from the list
+                    // still narrows it until All is picked.
+                    if (value != selected) onSelected(value);
                   },
                 ),
               ),

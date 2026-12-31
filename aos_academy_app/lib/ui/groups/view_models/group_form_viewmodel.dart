@@ -80,7 +80,7 @@ class GroupFormViewModel extends ChangeNotifier {
   void toggle(int id) => _edit(() => _picker.toggle(id));
 
   int? get levelFilter => _picker.level;
-  void chooseLevel(int level) {
+  void chooseLevel(int? level) {
     _picker.chooseLevel(level);
     notifyListeners();
   }
