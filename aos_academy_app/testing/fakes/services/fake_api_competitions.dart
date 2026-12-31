@@ -12,6 +12,11 @@ mixin _FakeCompetitions on _FakeApiBase {
   /// The exam day list (AD-37) by competition; a test sets it.
   final Map<int, ExamDay> examDays = {};
 
+  /// What the app opens to pay payment [id].
+  Map<String, dynamic> _wayToPay(int id, int amountPaise) => inAppCheckout
+      ? WireFixtures.checkout(id, amountPaise)
+      : WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amountPaise);
+
   static final _examDayPath = RegExp(r'^/competitions/(\d+)/exam-day$');
   static final _resultsPath = RegExp(r'^/competitions/(\d+)/results$');
   static final _entriesPath = RegExp(r'^/competitions/(\d+)/registrations$');
@@ -220,11 +225,7 @@ mixin _FakeCompetitions on _FakeApiBase {
         amountPaise: amount,
         state: PaymentState.waiting,
       );
-      return _jsonOk(
-        inAppCheckout
-            ? WireFixtures.checkout(id, amount)
-            : WireFixtures.payLink(id, 'https://rzp.io/i/fake$id', amount),
-      );
+      return _jsonOk(_wayToPay(id, amount));
     }
 
     if (_paymentPath.firstMatch(path) case final m? when method == 'GET') {
@@ -237,6 +238,7 @@ mixin _FakeCompetitions on _FakeApiBase {
           amountPaise: p.amountPaise,
           competitionId: p.competitionId,
           state: p.state,
+          payLink: _wayToPay(id, p.amountPaise),
         ),
       });
     }

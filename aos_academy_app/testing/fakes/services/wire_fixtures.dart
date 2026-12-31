@@ -502,6 +502,7 @@ abstract final class WireFixtures {
     required int amountPaise,
     required int? competitionId,
     required PaymentState state,
+    Map<String, dynamic>? payLink,
   }) =>
       {
         'id': id,
@@ -517,6 +518,7 @@ abstract final class WireFixtures {
         },
         'done': state != PaymentState.waiting,
         'paidAt': state == PaymentState.paid ? '2027-01-10T05:00:00.000Z' : null,
+        'payLink': state == PaymentState.waiting ? payLink : null,
       };
 
   // ---- Assessments ---------------------------------------------------------
