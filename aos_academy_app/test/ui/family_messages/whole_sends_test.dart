@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
+import '../../../testing/fakes/services/fake_api_client.dart';
 
 void main() {
   late FakeServices services;

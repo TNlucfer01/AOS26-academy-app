@@ -147,11 +147,7 @@ class FamilyMessage {
     this.subject,
     this.text,
     this.trigger,
-    int? sendId,
-  }) : sendId = sendId ?? id;
-
-  /// The same for every family one send went to.
-  final int sendId;
+  });
 
   /// The server's code for what the message was (login_details, ...).
   final String? trigger;
@@ -221,7 +217,6 @@ class FamilyMessage {
 
   factory FamilyMessage.fromJson(Map<String, dynamic> json) => FamilyMessage(
         id: (json['id'] as num).toInt(),
-        sendId: (json['sendId'] as num?)?.toInt(),
         studentName: json['studentName'] as String? ?? '',
         triggerWords: json['triggerWords'] as String? ?? json['trigger'] as String,
         channel: json['channel'] as String,
@@ -236,25 +231,6 @@ class FamilyMessage {
         subject: json['subject'] as String?,
         text: json['text'] as String?,
         createdAt: DateTime.parse(json['createdAt'] as String),
-      );
-}
-
-/// One part of the Messages list: whole sends, the newest first.
-class FamilyMessagesPart {
-  const FamilyMessagesPart({required this.messages, this.older, this.kinds = const []});
-
-  final List<FamilyMessage> messages;
-
-  /// What to ask for the next part with, or null when this was the last one.
-  final int? older;
-
-  /// Every kind of message the academy's families ever got, for the filter.
-  final List<String> kinds;
-
-  factory FamilyMessagesPart.fromJson(Map<String, dynamic> json) => FamilyMessagesPart(
-        messages: [for (final m in json['data'] as List<dynamic>) FamilyMessage.fromJson(m as Map<String, dynamic>)],
-        older: (json['older'] as num?)?.toInt(),
-        kinds: [for (final k in json['kinds'] as List<dynamic>? ?? const []) k as String],
       );
 }
 

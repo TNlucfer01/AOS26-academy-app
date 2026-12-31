@@ -123,13 +123,7 @@ class StudentsRepository extends AcademyRepository {
   Future<Result<int>> sendAnnouncement(String text, {int? level}) =>
       changing({Fact.messages}, _api.sendAnnouncement(text, level: level));
 
-  /// One part of the messages sent to this academy's families (#21), or one student's (A-09).
-  Future<Result<FamilyMessagesPart>> getFamilyMessages({
-    String search = '',
-    int? studentId,
-    String? kind,
-    DateTime? from,
-    int? olderThan,
-  }) =>
-      _api.getFamilyMessages(search: search, studentId: studentId, kind: kind, from: from, olderThan: olderThan);
+  /// Messages sent to this academy's families (#21), or one student's (A-09).
+  Future<Result<List<FamilyMessage>>> getFamilyMessages({String search = '', int? studentId}) =>
+      _api.getFamilyMessages(search: search, studentId: studentId);
 }
