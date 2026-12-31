@@ -44,6 +44,29 @@ void main() {
     expect(_page().averageAccuracy, isNull);
   });
 
+  test("the average is the server's, and never more than the real one", () {
+    Map<String, dynamic> result(double percent) => {
+          'attemptId': 1,
+          'assessmentId': 1,
+          'name': 'Weekly',
+          'takenAt': '2026-12-01T05:00:00.000Z',
+          'levelName': 'Level 2',
+          'outOf': 50,
+          'accuracyPercent': percent,
+        };
+    Map<String, dynamic> json(List<double> percents) => {
+          'student': {'id': 1, 'name': 'Asha', 'level': 2, 'status': 'active', 'statusWords': 'Active'},
+          'results': [for (final p in percents) result(p)],
+          'canDelete': {'ok': true},
+          'canArchive': {'ok': true},
+        };
+    final page = StudentPage.fromJson({...json([79.5, 80]), 'averageAccuracyPercent': 79.7});
+    expect(page.averageAccuracy, 79.7);
+    // An older server sends no average: ours is rounded down too.
+    expect(StudentPage.fromJson(json([79.5, 80])).averageAccuracy, 79.7);
+    expect(StudentPage.fromJson(json([64.1, 64.1])).averageAccuracy, 64.1);
+  });
+
   test('parent is the father, else the mother; empty counts as missing', () {
     expect(_detail(father: 'Kumar', mother: 'Devi').parent, 'Kumar');
     expect(_detail(father: '', mother: 'Devi').parent, 'Devi');

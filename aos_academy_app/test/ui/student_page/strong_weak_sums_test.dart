@@ -42,6 +42,18 @@ void main() {
     expect(find.text('Divide'), findsNothing, reason: 'never asked');
   });
 
+  test("a type's % keeps the server's decimal", () {
+    final sums = StudentSums.fromJson(const {
+      'sums': {
+        'tests': 5,
+        'types': [
+          {'typeWords': 'Divide', 'right': 11, 'total': 12, 'percent': 91.6},
+        ],
+      },
+    });
+    expect(sums.types.single.percent, 91.6);
+  });
+
   testWidgets('no tests yet, or an older server: no card', (tester) async {
     services.api.refuse('GET /students/11/sums', status: 404, code: 'NOT_FOUND', message: 'No such page.');
     await openGrowth(tester);

@@ -110,7 +110,7 @@ void main() {
     final row = find.byKey(const Key('home-last-test'));
     expect(find.descendant(of: row, matching: find.text('Weekly test 6')), findsOneWidget);
     // (5 x 82.4 + 3 x 71) / 8 = 78.1, rounded; 8 were sent it (recent list).
-    expect(find.descendant(of: row, matching: find.text('8 of 8 took it · average 78%')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('8 of 8 took it · average 78.1%')), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing, reason: 'the per-level graph is gone');
   });
 
@@ -138,6 +138,14 @@ void main() {
     ]);
     expect(lastTestAverage(lastTest), 70);
     expect(lastTestAverage(const LastTest(id: 2, name: 'U', levels: [])), isNull);
+  });
+
+  test('lastTestAverage has one decimal, rounded down', () {
+    const lastTest = LastTest(id: 1, name: 'T', levels: [
+      LevelResult(level: 1, took: 1, averageAccuracy: 79.5),
+      LevelResult(level: 2, took: 1, averageAccuracy: 80),
+    ]);
+    expect(lastTestAverage(lastTest), 79.7);
   });
 
   testWidgets('Add student opens Add student; New assessment opens its first step', (tester) async {
