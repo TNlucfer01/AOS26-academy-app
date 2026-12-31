@@ -136,8 +136,12 @@ class AuthRepository extends ChangeNotifier {
   /// Fetches the academy's full profile details (#5).
   Future<Result<AcademyProfile>> getProfile() => _api.getProfile();
 
-  /// Opens an external link (such as WhatsApp help) outside the app.
-  Future<void> openLink(Uri url) => _links.open(url);
+  /// Why the server ended the last login, or null after a normal Log out.
+  String? get endedReason => _session.endedReason;
+
+  /// Opens an external link (such as WhatsApp help) outside the app. False when
+  /// nothing on the phone could open it.
+  Future<bool> openLink(Uri url) => _links.open(url);
 
   Future<void> _forget() async {
     await _tokens.clear();

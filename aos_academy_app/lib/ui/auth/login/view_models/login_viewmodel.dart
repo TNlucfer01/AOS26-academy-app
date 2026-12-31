@@ -15,11 +15,16 @@ import '../../../../utils/whatsapp.dart';
 typedef Credentials = ({String email, String password});
 
 class LoginViewModel extends ChangeNotifier {
-  LoginViewModel({required AuthRepository authRepository}) : _auth = authRepository {
+  LoginViewModel({required AuthRepository authRepository})
+      : _auth = authRepository,
+        _endedReason = authRepository.endedReason {
     login = Command1<void, Credentials>(_login);
   }
 
   final AuthRepository _auth;
+
+  /// Why the server ended the last login; gone once they try again.
+  String? _endedReason;
 
   late final Command1<void, Credentials> login;
 
@@ -36,7 +41,7 @@ class LoginViewModel extends ChangeNotifier {
 
   String? get problemText {
     final e = error;
-    if (e == null) return null;
+    if (e == null) return _endedReason;
     if (e.code == ApiErrorCodes.locked) {
       final seconds = (e.details['retryAfterSeconds'] as num?)?.toInt() ?? 15 * 60;
       final minutes = (seconds / 60).ceil();
@@ -46,6 +51,7 @@ class LoginViewModel extends ChangeNotifier {
   }
 
   Future<Result<void>> _login(Credentials c) async {
+    _endedReason = null;
     final email = c.email.trim();
     if (email.isEmpty) {
       return const Result.failure(ApiException.invalid(field: 'email', message: 'Enter your email.'));
@@ -59,18 +65,15 @@ class LoginViewModel extends ChangeNotifier {
   /// The WhatsApp Markitech link for a paused login, or null.
   Uri? get pausedWhatsappLink => whatsappLink(error?.details['markitechWhatsapp'] as String?);
 
-  Future<void> openWhatsapp() async {
-    final link = pausedWhatsappLink;
-    if (link != null) await _auth.openLink(link);
-  }
+  /// False when it didn't open.
+  Future<bool> openWhatsapp() => _open(pausedWhatsappLink);
+
+  Future<bool> _open(Uri? link) async => link != null && await _auth.openLink(link);
 
   /// Markitech support WhatsApp link for general login help, when configured.
   Uri? get helpWhatsappLink => whatsappLink(Environment.markitechWhatsapp);
 
-  Future<void> openHelpWhatsapp() async {
-    final link = helpWhatsappLink;
-    if (link != null) await _auth.openLink(link);
-  }
+  Future<bool> openHelpWhatsapp() => _open(helpWhatsappLink);
 
   @override
   void dispose() {

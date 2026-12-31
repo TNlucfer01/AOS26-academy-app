@@ -45,8 +45,8 @@ class ProfileViewModel extends ChangeNotifier {
         message: "Markitech's WhatsApp number isn't set yet.",
       ));
     }
-    await _auth.openLink(link);
-    return const Result.ok(null);
+    if (await _auth.openLink(link)) return const Result.ok(null);
+    return const Result.failure(ApiException(status: 0, code: 'LINK_NOT_OPENED', message: noWhatsAppMessage));
   }
 
   @override

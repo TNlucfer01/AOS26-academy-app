@@ -1,6 +1,8 @@
 // AOS26: a WhatsApp chat link (AD-4 Help and paused login) and a call link for
 // a phone number.
 
+const noWhatsAppMessage = "WhatsApp didn't open. Is it on this phone?";
+
 /// wa.me wants the number as digits only, with the country code. Returns null
 /// when there is no number to call.
 Uri? whatsappLink(String? number) {
