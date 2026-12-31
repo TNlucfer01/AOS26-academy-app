@@ -103,6 +103,20 @@ void main() {
     expect(services.api.groups.last.studentIds, {11});
   });
 
+  testWidgets('a new name moves nobody, though another phone changed the group meanwhile', (tester) async {
+    services.api.groups.add(FakeGroup(1, 'Saturday 4 pm', [11]));
+    await openGroups(tester);
+    await tapKey(tester, 'group-1');
+    await tapKey(tester, 'group-edit');
+    services.api.groups.single.studentIds.add(13); // from another phone
+
+    await tester.enterText(find.byKey(const Key('group-name')), 'Saturday 5 pm');
+    await tester.pump();
+    await tapKey(tester, 'group-save');
+    expect(services.api.groups.single.name, 'Saturday 5 pm');
+    expect(services.api.groups.single.studentIds, {11, 13});
+  });
+
   testWidgets('the group page shows its average and its students, the lowest first', (tester) async {
     services.api.groups.add(FakeGroup(1, 'Saturday 4 pm', [11, 13], marks: {11: 90, 13: 60}, before: 70));
     await openGroups(tester);
