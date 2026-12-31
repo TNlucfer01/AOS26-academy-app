@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/attempt_review.dart';
 import '../../../utils/dates.dart';
+import '../../../utils/format.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/app_card.dart';
@@ -64,7 +65,7 @@ class _SummaryHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final acc = review.accuracyPercent;
-    final accText = acc == null ? null : '${acc == acc.roundToDouble() ? acc.toStringAsFixed(0) : acc.toStringAsFixed(1)}%';
+    final accText = acc == null ? null : formatPercent(acc);
     final time = review.timeTakenSeconds;
     final marks = '${review.score ?? 0} / ${review.outOf}';
     final under = [?review.rankWords, if (time != null) formatMinutesSeconds(time)].join(' · ');

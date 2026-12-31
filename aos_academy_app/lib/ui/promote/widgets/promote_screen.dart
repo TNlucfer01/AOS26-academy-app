@@ -6,6 +6,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/promote.dart';
+import '../../../utils/format.dart';
 import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
@@ -28,7 +29,7 @@ String marksWords(PromoteStudent s) {
   if (score != null && outOf != null && outOf > 0) {
     return 'Average ${_mark(score)}/${_mark(outOf)} over $over';
   }
-  return '${_mark(avg)}% average over $over';
+  return '${formatPercent(avg)} average over $over';
 }
 
 /// 46 or 42.5: whole numbers without a decimal, others to one place.

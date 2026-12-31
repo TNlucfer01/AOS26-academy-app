@@ -1,6 +1,7 @@
 // AOS26: A-08 Student page (ticket #10): every detail, the marks history for
 // the growth graph and table, and level changes. The app shows no certificates for now (AD-29).
 
+import '../../utils/format.dart';
 import 'login_channel.dart';
 import 'student.dart';
 
@@ -162,6 +163,7 @@ class StudentPage {
     this.canArchive = const StudentDecision(ok: true),
     this.canUnarchive = const StudentDecision(ok: false),
     this.loginChannels = const {},
+    this._averageAccuracy,
   });
 
   final StudentDetail detail;
@@ -179,8 +181,15 @@ class StudentPage {
   /// Average marks over the tests that have them, or null with none.
   double? get averageScore => _mean([for (final r in results) if (r.score != null && r.outOf > 0) r.score!]);
 
+  /// The server's average, one decimal rounded down (D-99); null with no marks.
+  /// Made here from the results when an older server doesn't send it.
   double? get averageAccuracy =>
-      _mean([for (final r in results) if (r.accuracyPercent != null) r.accuracyPercent!]);
+      _averageAccuracy ??
+      switch (_mean([for (final r in results) if (r.accuracyPercent != null) r.accuracyPercent!])) {
+        null => null,
+        final mean => floorPercent(mean),
+      };
+  final double? _averageAccuracy;
 
   static double? _mean(List<num> values) =>
       values.isEmpty ? null : values.reduce((a, b) => a + b) / values.length;
@@ -198,6 +207,7 @@ class StudentPage {
           ? const StudentDecision(ok: false)
           : StudentDecision.fromJson(json['canUnarchive']),
       loginChannels: LoginChannel.setFromJson(json['loginChannels']),
+      averageAccuracy: (json['averageAccuracyPercent'] as num?)?.toDouble(),
     );
   }
 }

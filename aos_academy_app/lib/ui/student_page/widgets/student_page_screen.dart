@@ -330,7 +330,7 @@ class _SummaryTiles extends StatelessWidget {
         ),
         StatTile(
           key: const Key('student-tile-acc'),
-          value: accuracy == null ? '—' : '${formatNumber(accuracy)}%',
+          value: accuracy == null ? '—' : formatPercent(accuracy),
           label: 'Correct answers',
           onTap: () => onTab(1),
         ),
@@ -378,7 +378,7 @@ class _TestsList extends StatelessWidget {
             trailing: switch (r.accuracyBand) {
               null => const Icon(Icons.chevron_right, color: AppColors.textMuted),
               final band => StatusBadge(
-                  words: '${formatNumber(r.accuracyPercent!)}%',
+                  words: formatPercent(r.accuracyPercent!),
                   tone: switch (band) {
                     AccuracyBand.good => BadgeTone.success,
                     AccuracyBand.warning => BadgeTone.warning,
