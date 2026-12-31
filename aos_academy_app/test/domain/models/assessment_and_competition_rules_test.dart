@@ -156,9 +156,9 @@ void main() {
       expect(unpaid.withdrawable, isTrue);
       expect(paid.canWithdraw(open), isFalse);
       expect(unpaid.canWithdraw(open), isTrue);
-      expect(unpaid.canWithdraw(closed), isFalse);
+      expect(unpaid.canWithdraw(closed), isTrue, reason: 'the server says why not (AD-18)');
       expect(unpaid.canMove(open), isTrue);
-      expect(unpaid.canMove(closed), isFalse);
+      expect(unpaid.canMove(closed), isTrue);
       expect(unpaid.canMove(singleSlot), isFalse);
 
       final openEntries = CompetitionEntries(competition: open, registrations: const [paid, unpaid]);
