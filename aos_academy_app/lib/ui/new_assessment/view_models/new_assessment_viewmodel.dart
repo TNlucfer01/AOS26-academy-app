@@ -41,14 +41,18 @@ class NewAssessmentViewModel extends ChangeNotifier {
 
   /// Something was changed since the draft was opened or last saved (#117):
   /// leaving then asks "Leave without saving?" first.
-  bool _changed = false;
-  bool get hasUnsavedChanges => _changed;
+  bool get hasUnsavedChanges => _edits != _savedEdits;
+
+  /// How many edits were made, and how many the last save took along: one
+  /// typed while a save is on its way is still unsaved after it.
+  int _edits = 0;
+  int _savedEdits = 0;
 
   /// Every edit goes through here: what the server said about the draft
   /// before it no longer holds.
   void _edit(void Function() change) {
     change();
-    _changed = true;
+    _edits += 1;
     saveDraft.clearResult();
     send.clearResult();
     notifyListeners();
@@ -71,20 +75,26 @@ class NewAssessmentViewModel extends ChangeNotifier {
   int get step => _draft.step;
   static const stepCount = AssessmentDraftForm.stepCount;
 
+  /// The draft is on its way to the server: the steps wait for the answer.
+  bool get busy => saveDraft.running || send.running;
+
   void back() {
+    if (busy) return;
     _draft.back();
     notifyListeners();
   }
 
-  bool get canGoOn => _draft.canGoOn(sending: send.running);
+  bool get canGoOn => !busy && _draft.canGoOn();
   bool get canSaveDraft => _draft.canSaveDraft;
 
   void next() {
-    _draft.next(sending: send.running);
+    if (busy) return;
+    _draft.next();
     notifyListeners();
   }
 
   void goTo(int step) {
+    if (busy) return;
     _draft.goTo(step);
     notifyListeners();
   }
@@ -169,10 +179,11 @@ class NewAssessmentViewModel extends ChangeNotifier {
   AssessmentDraft get draft => _draft.toDraft();
 
   Future<Result<Assessment>> _saveDraft() async {
+    final edits = _edits;
     final result = await _assessments.saveDraft(draft, id: assessmentId);
     if (result case Ok(:final value)) {
       assessmentId = value.id;
-      _changed = false;
+      _savedEdits = edits;
     } else if (result case Failure(error: final ApiException e) when e.field != null) {
       _draft.jumpToErrorField(e.field!);
     }

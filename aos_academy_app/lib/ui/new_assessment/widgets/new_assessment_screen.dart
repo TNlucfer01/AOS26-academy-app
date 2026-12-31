@@ -30,6 +30,11 @@ class NewAssessmentScreen extends StatelessWidget {
     await viewModel.saveDraft.execute();
     if (!context.mounted) return;
     if (viewModel.saveDraft.result case Ok(:final value)) {
+      // Something was typed while it was being saved: stay, so it can be saved too.
+      if (viewModel.hasUnsavedChanges) {
+        showMessage(context, '${value.name} is saved as a draft, but not your last change. Save it again.');
+        return;
+      }
       showMessage(context, '${value.name} is saved as a draft.');
       Navigator.of(context).pop();
     }
@@ -423,7 +428,6 @@ class _Footer extends StatelessWidget {
     final vm = viewModel;
     final refusal = vm.refusal;
     final lastStep = vm.step == NewAssessmentViewModel.stepCount - 1;
-    final busy = vm.saveDraft.running || vm.send.running;
     return SafeArea(
       top: false,
       child: Padding(
@@ -454,7 +458,7 @@ class _Footer extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       key: const Key('new-back'),
-                      onPressed: busy ? null : vm.back,
+                      onPressed: vm.busy ? null : vm.back,
                       child: const Text('Back'),
                     ),
                   ),
@@ -465,7 +469,7 @@ class _Footer extends StatelessWidget {
                       ? FilledButton(
                           key: const Key('new-send'),
                           // Off while credits are short (the review says how many).
-                          onPressed: vm.canGoOn && !busy ? onSend : null,
+                          onPressed: vm.canGoOn ? onSend : null,
                           child: BusyLabel(busy: vm.send.running, label: 'Send'),
                         )
                       : FilledButton(
@@ -480,7 +484,7 @@ class _Footer extends StatelessWidget {
               const SizedBox(height: AppSizes.space2),
               OutlinedButton(
                 key: const Key('new-save-draft'),
-                onPressed: vm.canSaveDraft && !busy ? onSaveDraft : null,
+                onPressed: vm.canSaveDraft && !vm.busy ? onSaveDraft : null,
                 child: BusyLabel(busy: vm.saveDraft.running, label: 'Save as draft'),
               ),
             ],
