@@ -12,11 +12,11 @@ void main() {
     const meena = AssessmentStudent(id: 2, name: 'Meena', level: 2, levelName: 'Level 2');
     const priya = AssessmentStudent(id: 3, name: 'Priya', level: 5, levelName: 'Level 5');
 
-    test('AssessmentStatus parses valid wire values and rejects unknown ones', () {
+    test('AssessmentStatus parses valid wire values and survives unknown ones', () {
       expect(AssessmentStatus.fromWire('draft'), AssessmentStatus.draft);
       expect(AssessmentStatus.fromWire('sent'), AssessmentStatus.sent);
       expect(AssessmentStatus.fromWire('closed'), AssessmentStatus.closed);
-      expect(() => AssessmentStatus.fromWire('mystery'), throwsFormatException);
+      expect(AssessmentStatus.fromWire('mystery').wire, '', reason: 'a newer server may know more');
     });
 
     test('closed early, it ended when it was closed, not at the time it was set to end', () {
@@ -138,12 +138,12 @@ void main() {
       paidWords: 'Not paid',
     );
 
-    test('CompetitionStatus parses valid wire values and rejects unknown ones', () {
+    test('CompetitionStatus parses valid wire values and survives unknown ones', () {
       expect(CompetitionStatus.fromWire('registration_open'), CompetitionStatus.registrationOpen);
       expect(CompetitionStatus.fromWire('exam_live'), CompetitionStatus.examLive);
       expect(CompetitionStatus.fromWire('marked'), CompetitionStatus.marked);
       expect(CompetitionStatus.fromWire('results_released'), CompetitionStatus.resultsReleased);
-      expect(() => CompetitionStatus.fromWire('unknown'), throwsFormatException);
+      expect(CompetitionStatus.fromWire('unknown').wire, '', reason: 'a newer server may know more');
     });
 
     test('feeTotal, unpaid, canPay, withdrawable, canWithdraw, and canMove reflect model state', () {
@@ -174,10 +174,10 @@ void main() {
   });
 
   group('Student and Payment rules', () {
-    test('StudentStatus parses valid wire values and rejects unknown ones', () {
+    test('StudentStatus parses valid wire values and survives unknown ones', () {
       expect(StudentStatus.fromWire('waiting_approval'), StudentStatus.waitingApproval);
       expect(StudentStatus.fromWire('active'), StudentStatus.active);
-      expect(() => StudentStatus.fromWire('suspended'), throwsFormatException);
+      expect(StudentStatus.fromWire('suspended').wire, '', reason: 'a newer server may know more');
     });
 
     test('PaymentState parses valid wire values and AcademyPayment.paid reflects settled states', () {
@@ -185,7 +185,7 @@ void main() {
       expect(PaymentState.fromWire('paid'), PaymentState.paid);
       expect(PaymentState.fromWire('needs_look'), PaymentState.needsLook);
       expect(PaymentState.fromWire('failed'), PaymentState.failed);
-      expect(() => PaymentState.fromWire('other'), throwsFormatException);
+      expect(PaymentState.fromWire('other').wire, '', reason: 'a newer server may know more');
 
       const waiting = AcademyPayment(id: 1, amountPaise: 100, state: PaymentState.waiting, stateWords: 'Waiting', done: false);
       const paid = AcademyPayment(id: 2, amountPaise: 100, state: PaymentState.paid, stateWords: 'Paid', done: true);

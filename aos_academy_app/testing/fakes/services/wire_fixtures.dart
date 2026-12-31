@@ -513,7 +513,7 @@ abstract final class WireFixtures {
           PaymentState.waiting => 'Waiting for payment',
           PaymentState.paid => 'Paid',
           PaymentState.needsLook => 'Paid. Markitech will check this payment and contact you.',
-          PaymentState.failed => 'This payment was cancelled. Nothing was taken for it.',
+          _ => 'This payment was cancelled. Nothing was taken for it.',
         },
         'done': state != PaymentState.waiting,
         'paidAt': state == PaymentState.paid ? '2027-01-10T05:00:00.000Z' : null,

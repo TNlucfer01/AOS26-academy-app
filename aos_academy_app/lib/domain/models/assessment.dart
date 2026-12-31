@@ -152,7 +152,11 @@ class AssessmentDraft {
 enum AssessmentStatus {
   draft('draft'),
   sent('sent'),
-  closed('closed');
+  closed('closed'),
+
+  /// One that a newer server knows and this app doesn't: its words are shown,
+  /// and nothing is offered for it.
+  unknown('');
 
   const AssessmentStatus(this.wire);
   final String wire;
@@ -161,7 +165,7 @@ enum AssessmentStatus {
         'draft' => AssessmentStatus.draft,
         'sent' => AssessmentStatus.sent,
         'closed' => AssessmentStatus.closed,
-        _ => throw FormatException('Unknown assessment status: $value'),
+        _ => AssessmentStatus.unknown,
       };
 }
 

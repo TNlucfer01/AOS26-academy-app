@@ -38,7 +38,11 @@ enum PaymentState {
   waiting('waiting'),
   paid('paid'),
   needsLook('needs_look'),
-  failed('failed');
+  failed('failed'),
+
+  /// One that a newer server knows and this app doesn't: its words are shown,
+  /// and nothing is offered for it.
+  unknown('');
 
   const PaymentState(this.wire);
   final String wire;
@@ -48,7 +52,7 @@ enum PaymentState {
         'paid' => PaymentState.paid,
         'needs_look' => PaymentState.needsLook,
         'failed' => PaymentState.failed,
-        _ => throw FormatException('Unknown payment state: $value'),
+        _ => PaymentState.unknown,
       };
 }
 

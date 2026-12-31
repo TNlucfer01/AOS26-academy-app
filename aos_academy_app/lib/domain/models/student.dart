@@ -10,7 +10,11 @@ enum StudentStatus {
   active('active'),
 
   /// AD-21 (#92): can't log in, holds no place in the student limit.
-  archived('archived');
+  archived('archived'),
+
+  /// One that a newer server knows and this app doesn't: its words are shown,
+  /// and nothing is offered for it.
+  unknown('');
 
   const StudentStatus(this.wire);
   final String wire;
@@ -19,7 +23,7 @@ enum StudentStatus {
         'waiting_approval' => StudentStatus.waitingApproval,
         'active' => StudentStatus.active,
         'archived' => StudentStatus.archived,
-        _ => throw FormatException('Unknown student status: $value'),
+        _ => StudentStatus.unknown,
       };
 }
 

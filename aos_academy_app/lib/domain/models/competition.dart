@@ -8,7 +8,11 @@ enum CompetitionStatus {
   registrationOpen('registration_open'),
   examLive('exam_live'),
   marked('marked'),
-  resultsReleased('results_released');
+  resultsReleased('results_released'),
+
+  /// One that a newer server knows and this app doesn't: its words are shown,
+  /// and nothing is offered for it.
+  unknown('');
 
   const CompetitionStatus(this.wire);
   final String wire;
@@ -18,7 +22,7 @@ enum CompetitionStatus {
         'exam_live' => CompetitionStatus.examLive,
         'marked' => CompetitionStatus.marked,
         'results_released' => CompetitionStatus.resultsReleased,
-        _ => throw FormatException('Unknown competition status: $value'),
+        _ => CompetitionStatus.unknown,
       };
 }
 
