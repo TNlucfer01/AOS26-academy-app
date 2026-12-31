@@ -25,6 +25,9 @@ mixin _FakeAssessments on _FakeApiBase {
   /// Parents messaged at Send (#17): one line per student.
   final List<String> parentMessages = [];
 
+  /// False when none of the messages of a Send went out.
+  bool messagesGo = true;
+
   /// Parents reminded (#18), by student id.
   final List<int> reminded = [];
 
@@ -148,7 +151,10 @@ mixin _FakeAssessments on _FakeApiBase {
       for (final s in students.where((s) => t.studentIds.contains(s.student.id))) {
         parentMessages.add('${s.student.name}: ${t.name}');
       }
-      return _jsonOk(WireFixtures.sendResult(_assessmentJson(t), needed));
+      return _jsonOk({
+        ...WireFixtures.sendResult(_assessmentJson(t), needed),
+        if (!messagesGo) 'messages': {'sent': 0, 'failed': needed},
+      });
     }
 
     if (_resultsPath.firstMatch(path) case final m? when method == 'GET') {

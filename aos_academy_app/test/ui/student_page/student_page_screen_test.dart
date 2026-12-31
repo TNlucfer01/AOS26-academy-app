@@ -53,7 +53,7 @@ void main() {
     expect(find.text('Weekly test 2'), findsOneWidget);
     expect(find.text('10 Dec 2026 · Level 1 · 45/50 · 10:00 (time up)'), findsOneWidget);
     expect(find.text('Weekly test 1'), findsOneWidget);
-    expect(find.text('10 Nov 2026 · Pre-level · 40/50 · 09:00'), findsOneWidget);
+    expect(find.text('10 Nov 2026 · Pre-level · 40/50 · 9:00'), findsOneWidget);
     await tester.tap(find.byKey(const Key('student-tab-progress')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('growth-graph')), findsOneWidget);

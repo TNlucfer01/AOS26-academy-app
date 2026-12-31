@@ -1,8 +1,10 @@
 // AOS26: widget tests for the Competition Results screen against FakeApiClient.
 
+import 'package:aos_academy_app/data/repositories/academy_changes.dart';
 import 'package:aos_academy_app/domain/models/competition.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
@@ -42,7 +44,7 @@ void main() {
     expect(find.text('Anu'), findsWidgets); // in the list, and in the top three when there are two or more
     expect(find.text('#1'), findsNWidgets(2)); // Top rank tile + Anu's rank
     expect(find.text('94/100'), findsWidgets);
-    expect(find.text('06:50'), findsOneWidget);
+    expect(find.text('6:50'), findsOneWidget);
     expect(find.text('Anitha'), findsOneWidget);
   });
 
@@ -75,6 +77,17 @@ void main() {
     await tester.tap(find.byKey(const Key('competition-result-4')));
     await tester.pumpAndSettle();
     expect(find.text('Anu'), findsWidgets);
+  });
+
+  testWidgets('reads again when the entries change elsewhere in the app', (tester) async {
+    await openAutumnCupResults(tester);
+    expect(find.text('Anitha'), findsNothing);
+    services.api.registrations.add(
+      FakeRegistration(id: 6, competitionId: 3, academyId: 1, studentId: 13, studentName: 'Anitha', level: 2, paid: true),
+    );
+    tester.element(find.text('Autumn Cup')).read<AcademyChanges>().tell(const {Fact.entries});
+    await tester.pumpAndSettle();
+    expect(find.text('Anitha'), findsOneWidget);
   });
 
   testWidgets('shows not-released message if competition is not results_released', (tester) async {

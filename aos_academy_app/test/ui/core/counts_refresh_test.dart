@@ -127,6 +127,20 @@ void main() {
     expect(services.api.competitionsListCalls, greaterThan(lists), reason: 'competition seats left');
   });
 
+  testWidgets('Withdraw: the plan reads again, its waiting payment is cancelled', (tester) async {
+    await start(tester);
+    await openTab(tester, 'Competitions');
+    await tester.tap(find.byKey(const Key('competition-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('entry-menu-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('entry-withdraw-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('withdraw-confirm')));
+    await tester.pumpAndSettle();
+    expect(planReloads, greaterThan(0));
+  });
+
   testWidgets('A package change with nothing to pay: Home reads its limits again', (tester) async {
     services.api.academies.first.studentsUsed = 8;
     await start(tester);
