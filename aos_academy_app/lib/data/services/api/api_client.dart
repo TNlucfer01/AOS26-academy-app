@@ -292,11 +292,16 @@ class ApiClient {
       _get('/groups/$id', (json) => GroupPage.fromJson(json['group'] as Map<String, dynamic>));
 
   /// POST /api/academy/groups, or PUT /api/academy/groups/:id with an [id]: this
-  /// name and exactly these students.
-  Future<Result<void>> saveGroup(int? id, {required String name, required List<int> studentIds}) {
-    final body = {'name': name, 'studentIds': studentIds};
-    return id == null ? _post('/groups', body, (_) {}) : _put('/groups/$id', body, (_) {});
-  }
+  /// name, and only the students who go in and out.
+  Future<Result<void>> saveGroup(
+    int? id, {
+    required String name,
+    required List<int> added,
+    required List<int> removed,
+  }) =>
+      id == null
+          ? _post('/groups', {'name': name, 'studentIds': added}, (_) {})
+          : _put('/groups/$id', {'name': name, 'addStudentIds': added, 'removeStudentIds': removed}, (_) {});
 
   /// DELETE /api/academy/groups/:id. Its students stay.
   Future<Result<void>> deleteGroup(int id) =>
