@@ -17,6 +17,8 @@ class HeaderButton extends StatelessWidget {
       onPressed: onPressed,
       style: TextButton.styleFrom(
         foregroundColor: AppColors.textOnBrand,
+        // Narrow sides, so two of these and the profile icon fit beside a title.
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space2),
         disabledForegroundColor: AppColors.textOnBrand.withValues(alpha: 0.6),
       ),
       child: child,

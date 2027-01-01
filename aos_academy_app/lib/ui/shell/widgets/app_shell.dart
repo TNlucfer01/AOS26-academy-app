@@ -225,7 +225,13 @@ class _StudentsTitle extends StatelessWidget {
       builder: (context, _) {
         final label = appTabs[studentsTabIndex].label;
         final count = viewModel.allCount;
-        return Text(count == null ? label : '$label ($count)', key: const Key('students-title'));
+        // Beside Promote, Select and the profile icon a small phone has little
+        // room: the count shrinks rather than being cut.
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(count == null ? label : '$label ($count)', key: const Key('students-title')),
+        );
       },
     );
   }
