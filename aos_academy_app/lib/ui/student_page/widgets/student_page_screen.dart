@@ -6,6 +6,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/dialog_button.dart';
 import '../../core/ui/list_sheet.dart';
 import '../../family_messages/widgets/message_detail_sheet.dart';
 import '../../../domain/models/promote.dart';
@@ -65,8 +66,15 @@ class StudentPageScreen extends StatelessWidget {
                       const PopupMenuItem(value: _Action.unarchive, key: Key('student-unarchive'), child: Text('Make active again'))
                     else
                       const PopupMenuItem(value: _Action.archive, key: Key('student-archive'), child: Text('Make inactive')),
-                    if (page.canDelete.ok)
-                      const PopupMenuItem(value: _Action.delete, key: Key('student-delete'), child: Text('Delete')),
+                    // Apart and in red: it can't be undone.
+                    if (page.canDelete.ok) ...[
+                      const PopupMenuDivider(),
+                      const PopupMenuItem(
+                        value: _Action.delete,
+                        key: Key('student-delete'),
+                        child: Text('Delete', style: TextStyle(color: AppColors.textDanger)),
+                      ),
+                    ],
                   ],
                 ),
             ],
@@ -174,8 +182,8 @@ class _HeaderCard extends StatelessWidget {
                   InkWell(
                     key: const Key('student-phone'),
                     onTap: onPhone,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSizes.space2),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -251,7 +259,7 @@ Future<void> _contact(BuildContext context, StudentPageViewModel viewModel, Stud
   final whatsapp = detail.whatsappNumber ?? '';
   Future<void> open(BuildContext sheet, Future<bool> Function() action, String failed) async {
     Navigator.of(sheet).pop();
-    if (!await action() && context.mounted) showMessage(context, failed);
+    if (!await action() && context.mounted) showMessage(context, failed, failed: true);
   }
 
   return showListSheet(
@@ -514,6 +522,7 @@ Future<void> _archive(BuildContext context, StudentPageViewModel viewModel, Stud
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
         FilledButton(
           key: const Key('archive-confirm'),
+          style: dialogButtonStyle(),
           onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Make inactive'),
         ),
@@ -597,6 +606,7 @@ class _ConfirmDeleteState extends State<_ConfirmDelete> {
           TextField(
             key: const Key('delete-name'),
             controller: _typed,
+            textCapitalization: TextCapitalization.words,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(labelText: 'Name', hintText: widget.name),
           ),
@@ -606,7 +616,7 @@ class _ConfirmDeleteState extends State<_ConfirmDelete> {
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
         FilledButton(
           key: const Key('delete-confirm'),
-          style: FilledButton.styleFrom(backgroundColor: AppColors.bgDanger),
+          style: dialogButtonStyle(danger: true),
           onPressed: ok ? () => Navigator.of(context).pop(_typed.text) : null,
           child: const Text('Delete for good'),
         ),
@@ -714,7 +724,7 @@ class _SectionsState extends State<_Sections> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.all(AppSizes.space1),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.space1),
           decoration: BoxDecoration(color: AppColors.bgSubtle, borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
@@ -724,14 +734,19 @@ class _SectionsState extends State<_Sections> {
                     selected: tab == i,
                     button: true,
                     child: Material(
-                      color: tab == i ? AppColors.bgSurface : Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppSizes.radius),
+                      type: MaterialType.transparency,
                       child: InkWell(
                         key: Key('student-tab-${tabs[i].toLowerCase()}'),
                         borderRadius: BorderRadius.circular(AppSizes.radius),
                         onTap: () => widget.onTab(i),
-                        child: SizedBox(
+                        // Looks 40 px tall, and takes a tap on all 48 of the grey bar.
+                        child: Container(
                           height: 40,
+                          margin: const EdgeInsets.symmetric(vertical: (AppSizes.buttonHeight - 40) / 2),
+                          decoration: BoxDecoration(
+                            color: tab == i ? AppColors.bgSurface : null,
+                            borderRadius: BorderRadius.circular(AppSizes.radius),
+                          ),
                           child: Center(
                             child: Text(
                               tabs[i],

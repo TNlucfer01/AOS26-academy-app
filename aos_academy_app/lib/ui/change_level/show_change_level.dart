@@ -31,7 +31,7 @@ Future<bool> showChangeLevel(BuildContext context, List<Student> students) async
     // The messenger outlives this screen, so Undo can still report from the next one.
     onUndo: () async {
       final back = await repository.undoLevelChange({for (final s in students) s.id: s.level});
-      messenger.showSnackBar(SnackBar(content: Text(levelUndoneWords(back, students.length))));
+      showMessageOn(messenger, levelUndoneWords(back, students.length), failed: back < students.length);
     },
   );
   return true;

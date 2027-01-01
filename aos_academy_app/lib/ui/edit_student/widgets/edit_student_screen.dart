@@ -6,6 +6,7 @@ import '../../../domain/models/student.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/form_view.dart';
+import '../../core/ui/snackbar.dart';
 import '../../core/ui/step_flow.dart';
 import '../view_models/edit_student_viewmodel.dart';
 
@@ -62,7 +63,10 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
 
   void _onSaved() {
     if (!mounted || widget.viewModel.save.running) return;
-    if (widget.viewModel.saved) return Navigator.of(context).pop();
+    if (widget.viewModel.saved) {
+      showMessage(context, '${_name.text.trim()} is saved.');
+      return Navigator.of(context).pop();
+    }
     showFirstProblem(_focus, widget.viewModel.fieldError);
   }
 
@@ -90,6 +94,8 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         controller: c,
         focusNode: _focus[field],
         keyboardType: type,
+        // The boxes with no type of their own hold names.
+        textCapitalization: type == null ? TextCapitalization.words : TextCapitalization.none,
         decoration: InputDecoration(labelText: label, errorText: widget.viewModel.fieldError(field)),
       ),
     );

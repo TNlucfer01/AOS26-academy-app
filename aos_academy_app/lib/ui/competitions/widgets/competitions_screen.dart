@@ -145,35 +145,32 @@ class _CompetitionCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
+                  // The badge keeps its size: on the right, or under the name
+                  // when the two don't fit side by side.
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: AppSizes.space2,
+                      runSpacing: AppSizes.space1,
+                      children: [
+                        Text(
                           c.name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.label.copyWith(color: AppColors.textPrimary),
                         ),
-                      ),
-                      const SizedBox(width: AppSizes.space1),
-                      Flexible(
-                        fit: FlexFit.loose,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.topRight,
-                          child: StatusBadge(
-                            key: Key('competition-status-${c.id}'),
-                            words: c.statusWords,
-                            tone: switch (c.status) {
-                              CompetitionStatus.registrationOpen => BadgeTone.brand,
-                              CompetitionStatus.resultsReleased => BadgeTone.success,
-                              _ => BadgeTone.neutral,
-                            },
-                          ),
+                        StatusBadge(
+                          key: Key('competition-status-${c.id}'),
+                          words: c.statusWords,
+                          tone: switch (c.status) {
+                            CompetitionStatus.registrationOpen => BadgeTone.brand,
+                            CompetitionStatus.resultsReleased => BadgeTone.success,
+                            _ => BadgeTone.neutral,
+                          },
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: AppSizes.space1),
                   Text(

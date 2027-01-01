@@ -92,7 +92,9 @@ class _StudentRow extends StatelessWidget {
               tooltip: "Call ${student.name}'s parent",
               icon: const Icon(Icons.call_outlined, color: AppColors.textBrand),
               onPressed: () async {
-                if (!await viewModel.call(phone) && context.mounted) showMessage(context, "Couldn't start the call.");
+                if (!await viewModel.call(phone) && context.mounted) {
+                  showMessage(context, "Couldn't start the call.", failed: true);
+                }
               },
             ),
         ],

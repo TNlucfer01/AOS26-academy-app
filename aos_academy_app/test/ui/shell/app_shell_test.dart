@@ -90,14 +90,14 @@ void main() {
     );
   });
 
-  testWidgets('each tab opens; the profile icon is on Home only', (tester) async {
+  testWidgets('each tab opens, and the profile icon is on all of them', (tester) async {
     await pumpAcademyApp(tester, services);
     await logInAsSri(tester);
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Students'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('students-search')), findsOneWidget);
-    expect(find.byKey(const Key('profile-icon')), findsNothing);
+    expect(find.byKey(const Key('profile-icon')), findsOneWidget);
 
     // Select opens multi-select mode on Students.
     await tester.tap(find.byKey(const Key('shell-select')));
@@ -115,6 +115,14 @@ void main() {
     await tester.tap(find.byKey(const Key('shell-promote')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('promote-marks')), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    for (final tab in ['Tests', 'Competitions', 'Messages', 'Home']) {
+      await tester.tap(find.widgetWithText(NavigationDestination, tab));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('profile-icon')), findsOneWidget, reason: tab);
+    }
   });
 
   testWidgets('stays logged in when the app opens again, until Log out', (tester) async {

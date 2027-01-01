@@ -8,7 +8,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../themes/app_theme.dart';
+import 'dialog_button.dart';
 
 /// Asks "Leave without saving?". True when the answer is Discard.
 Future<bool> confirmDiscard(BuildContext context) async {
@@ -26,8 +26,7 @@ Future<bool> confirmDiscard(BuildContext context) async {
         ),
         FilledButton(
           key: const Key('flow-discard'),
-          // The theme makes buttons full width; in a dialog's row it must size to its text.
-          style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+          style: dialogButtonStyle(),
           onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Leave'),
         ),

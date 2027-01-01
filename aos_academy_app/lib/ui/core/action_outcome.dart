@@ -39,10 +39,15 @@ T? _report<T>(
 ) {
   switch (command.result) {
     case Ok(:final value):
-      if (success != null) showMessage(context, success(value));
+      if (success != null) {
+        showMessage(context, success(value));
+      } else {
+        // An earlier failure stays until it is closed; it is over now.
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      }
       return value;
     default:
-      showMessage(context, command.errorMessage);
+      showMessage(context, command.errorMessage, failed: true);
       return null;
   }
 }

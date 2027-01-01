@@ -164,6 +164,23 @@ void main() {
     expect(services.links.openedOverApp, hasLength(1));
   });
 
+  testWidgets('with the phone sideways the payment page scrolls to its last button', (tester) async {
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-pay')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await pumpWaiting(tester);
+
+    await tester.binding.setSurfaceSize(const Size(800, 360));
+    await pumpWaiting(tester);
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.byKey(const Key('payment-later')));
+    await pumpWaiting(tester);
+    await tester.tap(find.byKey(const Key('payment-later')));
+    await tester.pumpAndSettle();
+    expect(find.text('Payment'), findsNothing, reason: 'back on the competition');
+  });
+
   testWidgets('Check now asks again without waiting', (tester) async {
     await openCompetition(tester, 1);
     await tester.tap(find.byKey(const Key('competition-pay')));

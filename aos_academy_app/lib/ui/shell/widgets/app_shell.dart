@@ -1,5 +1,5 @@
 // AOS26: the app shell after login (AD-2): 5 bottom tabs, Home, Students,
-// Assessments, Competitions, Promote, and a profile icon on Home. Each later
+// Assessments, Competitions, Messages, and a profile icon on each. Each later
 // ticket fills one tab.
 
 import 'dart:typed_data';
@@ -77,13 +77,12 @@ class AppShell extends StatelessWidget {
                         ],
                       ),
               ),
-            if (viewModel.onHome)
-              IconButton(
-                key: const Key('profile-icon'),
-                tooltip: 'Profile',
-                icon: const Icon(Icons.account_circle_outlined),
-                onPressed: () => Navigator.of(context).pushNamed(Routes.profile),
-              ),
+            IconButton(
+              key: const Key('profile-icon'),
+              tooltip: 'Profile',
+              icon: const Icon(Icons.account_circle_outlined),
+              onPressed: () => Navigator.of(context).pushNamed(Routes.profile),
+            ),
           ],
         ),
         body: Column(

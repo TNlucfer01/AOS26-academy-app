@@ -13,6 +13,7 @@ import '../../core/action_outcome.dart';
 import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
+import '../../core/ui/dialog_button.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/refresh_view.dart';
@@ -257,30 +258,35 @@ class _BulkMoveBar extends StatelessWidget {
     final count = viewModel.selectedForMove.length;
     return Container(
       key: const Key('competition-move-bar'),
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.space2, vertical: AppSizes.space1),
+      padding: const EdgeInsets.fromLTRB(AppSizes.space2, AppSizes.space1, AppSizes.space2, AppSizes.space2),
       decoration: BoxDecoration(
         color: AppColors.bgBrandSubtle,
         border: Border.all(color: AppColors.bgBrandMuted),
         borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
       ),
-      child: Row(
+      // Two lines: on one, a 360 px phone has no room for how many are selected.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          IconButton(
-            key: const Key('competition-move-cancel'),
-            tooltip: 'Cancel',
-            icon: const Icon(Icons.close),
-            onPressed: viewModel.clearMoveSelection,
+          Row(
+            children: [
+              IconButton(
+                key: const Key('competition-move-cancel'),
+                tooltip: 'Cancel',
+                icon: const Icon(Icons.close),
+                onPressed: viewModel.clearMoveSelection,
+              ),
+              Expanded(child: Text('$count selected', style: AppText.label)),
+              TextButton(
+                key: const Key('competition-move-select-all'),
+                onPressed: viewModel.selectAllMovable,
+                child: const Text('Select all'),
+              ),
+            ],
           ),
-          Expanded(child: Text('$count selected', style: AppText.label)),
-          TextButton(
-            key: const Key('competition-move-select-all'),
-            onPressed: viewModel.selectAllMovable,
-            child: const Text('Select all'),
-          ),
-          const SizedBox(width: AppSizes.space1),
+          const SizedBox(height: AppSizes.space1),
           FilledButton(
             key: const Key('competition-move-apply'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
             onPressed: count == 0 ? null : () => _moveSelectedSlots(context, viewModel, competition),
             child: const Text('Change time'),
           ),
@@ -380,6 +386,7 @@ Future<void> _withdraw(BuildContext context, CompetitionViewModel viewModel, Reg
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
         FilledButton(
           key: const Key('withdraw-confirm'),
+          style: dialogButtonStyle(danger: true),
           onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Remove'),
         ),

@@ -119,6 +119,20 @@ void main() {
     expect(find.byKey(const Key('entry-2')), findsOneWidget);
   });
 
+  testWidgets('on a narrow phone the status badge keeps its size, under the name', (tester) async {
+    await openCompetitions(tester);
+    final badge = find.byKey(const Key('competition-status-1'));
+    final name = find.text('Spring Cup');
+    final wide = tester.getRect(badge);
+    expect(wide.left, greaterThan(tester.getRect(name).right), reason: 'beside the name while there is room');
+
+    await tester.binding.setSurfaceSize(const Size(320, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(badge), wide.size);
+    expect(tester.getRect(badge).top, greaterThanOrEqualTo(tester.getRect(name).bottom));
+  });
+
   testWidgets('with nothing open, the tab says so', (tester) async {
     services = FakeServices(api: FakeApiClient(competitions: [], registrations: []));
     await openCompetitions(tester);

@@ -101,6 +101,17 @@ void main() {
     await tester.tap(find.byKey(const Key('students-level-menu-0')).last);
     await tester.pumpAndSettle();
     expect(find.text('No students match.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('students-show-all')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-11')), findsOneWidget, reason: 'everyone is back');
+  });
+
+  testWidgets('the filters take a tap on 48 px', (tester) async {
+    await openStudents(tester);
+    for (final key in ['students-level-dropdown', 'students-status-dropdown']) {
+      expect(tester.getSize(find.byKey(Key(key))).height, 48, reason: key);
+    }
   });
 
   group('narrow rows (#114)', () {
