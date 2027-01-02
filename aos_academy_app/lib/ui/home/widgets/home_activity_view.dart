@@ -122,11 +122,15 @@ class HomeNeedsYou extends StatelessWidget {
     required this.onOpenTab,
     this.today = const HomeToday(),
     this.onOpenWaiting,
+    required this.onApprove,
     this.onRemind,
   });
 
   final HomeActivity activity;
   final HomeToday today;
+
+  /// Approves a waiting student right here (AD-40).
+  final ValueChanged<WaitingStudent> onApprove;
 
   /// Reminds the parents about a test that ends today; null while one is being sent.
   final ValueChanged<ClosingTest>? onRemind;
@@ -173,7 +177,7 @@ class HomeNeedsYou extends StatelessWidget {
           action: FilledButton(
             key: Key('needs-approve-${s.id}'),
             style: _compact,
-            onPressed: openWaiting,
+            onPressed: () => onApprove(s),
             child: const Text('Approve'),
           ),
         ),

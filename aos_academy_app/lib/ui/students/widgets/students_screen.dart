@@ -7,15 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/promotion_candidate.dart';
 import '../../../domain/models/student.dart';
 import '../../../routing/routes.dart';
-import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/approve_student.dart';
 import '../../core/ui/async_load_view.dart';
-import '../../core/ui/dialog_button.dart';
 import '../../core/ui/filter_menu_button.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/list_row.dart';
-import '../../core/ui/login_once_view.dart';
-import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/plan_ended_sheet.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/empty_state.dart';
@@ -320,7 +317,14 @@ class _Body extends StatelessWidget {
             action: !viewModel.selecting && s.waitingApproval
                 ? TextButton(
                     key: Key('student-approve-${s.id}'),
-                    onPressed: () => _approve(context, viewModel, s),
+                    onPressed: () => approveStudent(
+                      context,
+                      viewModel.approval,
+                      id: s.id,
+                      name: s.name,
+                      levelName: s.levelName,
+                      rollNo: s.rollNo,
+                    ),
                     child: const Text('Approve'),
                   )
                 : null,
@@ -332,70 +336,5 @@ class _Body extends StatelessWidget {
         },
       ),
     );
-  }
-}
-
-/// Approve a waiting student from its row (#9) after confirming: the login
-/// shows once, or the server's refusal with its ways out.
-Future<void> _approve(BuildContext context, StudentsViewModel viewModel, Student student) async {
-  final sendTo = await viewModel.approveSendsTo(student.id);
-  if (!context.mounted) return;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      key: const Key('approve-confirm-dialog'),
-      title: Text('Approve ${student.name}?'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            student.rollNo != null && student.rollNo!.isNotEmpty
-                ? '${student.levelName} · Roll number ${student.rollNo}'
-                : student.levelName,
-            style: AppText.label,
-          ),
-          const SizedBox(height: AppSizes.space2),
-          const Text(
-            'They can log in after this. The password is shown only once.',
-            style: AppText.body,
-          ),
-          const SizedBox(height: AppSizes.space2),
-          Text(sendTo, key: const Key('approve-send-to'), style: AppText.label),
-        ],
-      ),
-      actions: [
-        TextButton(
-          key: const Key('approve-cancel'),
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const Key('approve-confirm'),
-          style: dialogButtonStyle(),
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Approve'),
-        ),
-      ],
-    ),
-  );
-  if (confirmed != true || !context.mounted) return;
-  await viewModel.approve.execute(student.id);
-  if (!context.mounted) return;
-  switch (viewModel.approve.result) {
-    case Ok(:final value) when value.login != null:
-      await showLoginOnce(context, studentName: value.student.name, login: value.login!);
-    case Failure():
-      final refusal = viewModel.approveRefusal;
-      if (refusal == null) return;
-      await showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: RefusalPanel(refusal: refusal),
-          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))],
-        ),
-      );
-    default:
-      break;
   }
 }

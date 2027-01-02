@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
 import '../../../testing/models/fake_home_activity.dart';
+import '../../../testing/models/fake_students.dart';
 
 void main() {
   late FakeServices services;
@@ -45,6 +46,24 @@ void main() {
     await tester.tap(find.byKey(const Key('needs-competition-4')));
     await tester.pumpAndSettle();
     expect(find.text('Winter Cup'), findsWidgets, reason: "opens that competition's entries");
+  });
+
+  testWidgets('Approve does it on Home: it asks, sends the login and shows it once (AD-40)', (tester) async {
+    services.api.students.add(FakeStudent(1, fakeStudent(31, 'Kavin', 2, waiting: true)));
+    await openHome(tester);
+    await tester.tap(find.byKey(const Key('needs-approve-31')));
+    await tester.pumpAndSettle();
+    expect(find.text('Approve Kavin?'), findsOneWidget);
+    final homeReads = services.api.homeCalls;
+
+    await tester.tap(find.byKey(const Key('approve-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text("Kavin's login"), findsOneWidget);
+    await tester.tap(find.byKey(const Key('login-once-done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-tile-students')), findsOneWidget, reason: 'still on Home');
+    expect(services.api.homeCalls, greaterThan(homeReads), reason: 'Needs you is read again');
+    expect(services.api.students.last.student.waitingApproval, isFalse);
   });
 
   testWidgets("tapping the last test opens that test's results", (tester) async {

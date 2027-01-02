@@ -46,6 +46,12 @@ void main() {
     expect(find.text('Pay ₹1,180'), findsOneWidget, reason: '1 month is picked first');
   });
 
+  testWidgets('starts on the length taken last time (AD-40)', (tester) async {
+    services.api.lastRenewMonths = 6;
+    await openRenew(tester);
+    expect(find.text('Pay ₹7,080'), findsOneWidget);
+  });
+
   testWidgets('an early renewal warns that credits left will end; days left carry over', (tester) async {
     services.api.sendRenewDates = false; // an older server: no dates, so the days line shows
     await openRenew(tester);

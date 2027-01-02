@@ -187,10 +187,14 @@ class RenewQuote {
     required this.daysLeft,
     required this.creditsLeft,
     this.creditsWarning,
+    this.lastMonths,
   });
 
   final String packageName;
   final List<RenewOption> options;
+
+  /// How long they took last time, or null on an older server.
+  final int? lastMonths;
 
   /// Days left on the plan now; they carry over to the new plan.
   final int daysLeft;
@@ -205,6 +209,7 @@ class RenewQuote {
         daysLeft: (json['daysLeft'] as num?)?.toInt() ?? 0,
         creditsLeft: (json['creditsLeft'] as num?)?.toInt() ?? 0,
         creditsWarning: json['creditsWarning'] as String?,
+        lastMonths: (json['lastMonths'] as num?)?.toInt(),
       );
 }
 

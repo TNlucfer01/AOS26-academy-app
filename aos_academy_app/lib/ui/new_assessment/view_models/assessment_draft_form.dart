@@ -164,6 +164,20 @@ class AssessmentDraftForm {
       _counts
         ..clear()
         ..addAll(saved.countsByLevel);
+    } else if (saved == null && firstLoad) {
+      _startReady(loadedForm);
+    }
+  }
+
+  /// A new test starts ready to send (AD-40): the server's name, everyone
+  /// picked, and the review open, or the first step that still needs something.
+  void _startReady(AssessmentForm loadedForm) {
+    final suggested = loadedForm.suggestedName;
+    if (suggested == null || loadedForm.students.isEmpty) return;
+    name = suggested;
+    _picker.replace(loadedForm.students.map((s) => s.id));
+    while (_step < stepCount - 1 && canGoOn()) {
+      _step++;
     }
   }
 }

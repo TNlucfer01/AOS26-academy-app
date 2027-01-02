@@ -23,8 +23,10 @@ class RenewViewModel extends QuotePurchase<RenewQuote, RenewOption, PayLink> {
   @override
   int idOf(RenewOption choice) => choice.months;
 
+  /// As long as last time (AD-40), or the first length.
   @override
-  RenewOption? firstPick(RenewQuote quote) => quote.options.firstOrNull;
+  RenewOption? firstPick(RenewQuote quote) =>
+      quote.options.where((o) => o.months == quote.lastMonths).firstOrNull ?? quote.options.firstOrNull;
 
   @override
   Future<Result<PayLink>> buy(RenewOption choice) =>

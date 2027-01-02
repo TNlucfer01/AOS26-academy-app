@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/home_activity.dart';
 import '../../../domain/models/home_summary.dart';
 import '../../../domain/models/home_today.dart';
 import '../../../routing/routes.dart';
@@ -12,6 +13,7 @@ import '../../core/action_outcome.dart';
 import '../../core/credit_words.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
+import '../../core/ui/approve_student.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/refresh_view.dart';
 import '../../core/ui/warning_box.dart';
@@ -38,6 +40,14 @@ class HomeScreen extends StatelessWidget {
       success: (n) => 'Reminder sent to the parents of ${plural(n, 'student')}.',
     );
   }
+
+  Future<void> _approve(BuildContext context, WaitingStudent student) => approveStudent(
+        context,
+        viewModel.approval,
+        id: student.id,
+        name: student.name,
+        levelName: student.levelName,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +81,7 @@ class HomeScreen extends StatelessWidget {
                   today: viewModel.today ?? const HomeToday(),
                   onOpenTab: onOpenTab,
                   onOpenWaiting: onOpenWaiting,
+                  onApprove: (student) => _approve(context, student),
                   onRemind: viewModel.remind.running ? null : (test) => _remind(context, test),
                 ),
               _Tiles(summary: summary, onOpenTab: onOpenTab),

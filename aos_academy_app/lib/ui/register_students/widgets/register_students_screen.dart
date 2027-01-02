@@ -170,6 +170,7 @@ class _StepStudents extends StatelessWidget {
     final shortSlot = currentSlot == null ? 'Slot' : _shortTime(currentSlot.label);
     final pickedLevel = viewModel.levelChoices.where((c) => c.value == viewModel.level).firstOrNull;
     final levelLabel = pickedLevel?.words ?? 'All levels';
+    final pickedGroup = viewModel.groupChoices.where((c) => c.value == viewModel.group).firstOrNull;
 
     return Column(
       children: [
@@ -198,6 +199,21 @@ class _StepStudents extends StatelessWidget {
                     }
                   },
                 ),
+                // "Saturday 4 pm", then Select all shown (AD-39).
+                if (viewModel.groupChoices.isNotEmpty)
+                  FilterMenuButton(
+                    key: const Key('register-step2-group'),
+                    label: pickedGroup?.words ?? 'All groups',
+                    items: [
+                      const PopupMenuItem<Object?>(value: -1, child: Text('All groups')),
+                      for (final c in viewModel.groupChoices)
+                        PopupMenuItem<Object?>(value: c.value, child: Text(c.words)),
+                    ],
+                    onPick: (v) {
+                      final picked = v == -1 ? null : v as int?;
+                      if (picked != viewModel.group) viewModel.chooseGroup(picked);
+                    },
+                  ),
                 FilterMenuButton(
                   key: const Key('register-step2-slot'),
                   label: 'Exam at $shortSlot for everyone',
@@ -220,6 +236,14 @@ class _StepStudents extends StatelessWidget {
           value: viewModel.searchQuery,
           onChanged: viewModel.search,
           padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space2),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            key: const Key('register-pick-all'),
+            onPressed: viewModel.canPickShown ? viewModel.toggleAllShown : null,
+            child: Text(viewModel.allShownPicked ? 'Clear all shown' : 'Select all shown'),
+          ),
         ),
         const Divider(),
         Expanded(child: _StudentList(viewModel: viewModel)),
@@ -386,8 +410,14 @@ class _StudentList extends StatelessWidget {
       if (query.isNotEmpty) {
         return NoSearchMatches(query: query, onClear: () => viewModel.search(''));
       }
-      return const Center(
-        child: Text('No active students at this level.', key: Key('register-empty'), style: AppText.secondary),
+      return Center(
+        child: Text(
+          viewModel.group == null
+              ? 'No active students at this level.'
+              : 'No active students of this group at this level.',
+          key: const Key('register-empty'),
+          style: AppText.secondary,
+        ),
       );
     }
     return ListView.separated(

@@ -142,6 +142,7 @@ final List<_RouteEntry> _routes = [
     (context, id) => OwnedViewModel(
       create: (c) => RegisterStudentsViewModel(
         competitionsRepository: c.read<CompetitionsRepository>(),
+        groupsRepository: c.read<GroupsRepository>(),
         competitionId: id,
       ),
       builder: (vm) => RegisterStudentsScreen(viewModel: vm),

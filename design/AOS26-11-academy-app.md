@@ -49,6 +49,7 @@ AOS26
 | AD-37 | **Exam day list** (owner, 29 Dec 2026). While a competition's exam is on, its page shows each paid student by exam time: Not open yet, Not started yet, Taking it now, Handed in or Absent. Not started has a call button for the parent. Pull down or Refresh asks again. |
 | AD-38 | **Strong and weak sums** (owner, 29 Dec 2026). A student's page, under Progress, shows the accuracy for add and subtract, multiply and divide over the last 5 tests. Skipped sums count as not right, as in the marks. |
 | AD-39 | **Student groups** (owner, 29 Dec 2026; server D-96). An academy puts students it teaches together in a group, such as "Saturday 4 pm". A student is in one group or none, so taking one from another group moves them, and the app names who moves before it saves. Groups opens from the Students tab: each group with its students and its average for the last 30 days against the 30 days before. Its page lists the students, lowest average first, with Edit and Delete; deleting a group keeps its students, tests and marks. New test and Add students get a Group list beside the level, then Select all; a sent test keeps its students whatever happens to the group. The student page shows the group and changes it. Without groups, or on an older server, those screens look as before. |
+| AD-40 | **Less to press** (owner, 1 Jan 2027; server D-107, D-108). A **new test** opens on its review, ready to send: the server's name for it ("Test 15"), every active student picked and the usual questions. **Change** beside each part of the review opens its step. Where something is missing, such as questions for a level, it opens there instead. **Register students** has the academy's groups and **Select all shown**, which leaves out the ones already registered. **Approve** in Needs you asks and sends the login on Home. The **reason for a promotion** starts as "Passed the level test", and **Renew** starts on the length taken last time. When a test ends, one **Phone alert** says how many finished and opens its results. On an older server a new test starts empty, as before. |
 
 ## 2. Screen list
 
@@ -56,20 +57,20 @@ AOS26
 |----|--------|-----|-----------|
 | A-01 | Login | – | AD-1, AD-4 |
 | A-02 | Forgot password | – | AD-1 |
-| A-03 | Home | Home | AD-6, AD-36 |
+| A-03 | Home | Home | AD-6, AD-36, AD-40 |
 | A-04 | Profile | Every tab (icon) | AD-2 |
 | A-05 | Plan and payments | Profile | AD-17, AD-5 |
-| A-06 | Renew / Change package / Buy add-on | Profile | AD-17 |
+| A-06 | Renew / Change package / Buy add-on | Profile | AD-17, AD-40 |
 | A-07 | Students list | Students | AD-3, AD-7, AD-39 |
 | A-08 | Add / Edit student | Students | AD-7 |
 | A-09 | Student page | Students | AD-8, AD-9, AD-21, AD-24, AD-38, AD-39 |
 | A-10 | Assessments list | Assessments | AD-3 |
-| A-11 | New assessment (4 steps) | Assessments | AD-10 to AD-13 |
+| A-11 | New assessment (4 steps) | Assessments | AD-10 to AD-13, AD-40 |
 | A-12 | Assessment page and results | Assessments | AD-12, AD-14, AD-15, AD-23 |
-| A-13 | Promote | Promote | AD-16, AD-25 |
+| A-13 | Promote | Promote | AD-16, AD-25, AD-40 |
 | A-14 | Competitions list | Competitions | AD-18 |
 | A-15 | Competition page (my registrations) | Competitions | AD-18, AD-37 |
-| A-16 | Register students | Competitions | AD-18 |
+| A-16 | Register students | Competitions | AD-18, AD-40 |
 | A-17 | Payment waiting / paid | any | AD-5 |
 | A-18 | Attempt review | Students, Assessments | AD-22 |
 | A-19 | Messages sent | Profile | AD-20, AD-25 |
@@ -93,11 +94,12 @@ flowchart TD
 ### FA-2 · New assessment and Send
 ```mermaid
 flowchart TD
-  A[Assessments > New] --> B[1 Name, time limit, end date and time]
-  B --> C[2 Pick students, level chips]
+  A[Assessments > New: opens on 4, filled in] --> E
+  B[1 Name, time limit, end date and time] --> C[2 Pick students, level chips]
   C --> D[3 Counts per level, prefilled]
   D --> E{4 Credits left >= students?}
   E -- No --> F[Need 24, have 10: Remove students or Buy add-on] --> C
+  E -- Change --> B
   E -- Yes --> G[Send: credits held, parents messaged]
   G --> H[Open until end time or Close early]
   H --> I[Results by level; Remind not taken]
