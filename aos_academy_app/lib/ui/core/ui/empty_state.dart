@@ -41,12 +41,7 @@ class EmptyState extends StatelessWidget {
         ? FilledButton.icon(
             key: actionKey,
             onPressed: onAction,
-            // The one main action here is the warm amber button (Bright theme).
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.bgAccent,
-              foregroundColor: AppColors.textPrimary,
-              minimumSize: const Size(0, AppSizes.buttonHeight),
-            ),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
             icon: Icon(actionIcon ?? Icons.add),
             label: Text(actionLabel!),
           )

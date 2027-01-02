@@ -4,7 +4,7 @@
 //
 // Colours are the Bright Markitech theme the owner picked on 21 Dec 2026:
 // royal blue for main buttons, links, headers and the active tab, warm amber
-// as the accent, green for success, on a soft blue-white page. Screens use
+// for buttons that take money (AD-42), green for success, on a soft blue-white page. Screens use
 // the roles in AppColors, never the Palette.
 
 import 'package:material_ui/material_ui.dart';

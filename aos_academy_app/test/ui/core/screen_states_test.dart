@@ -81,16 +81,21 @@ void main() {
     expect(retried, isTrue);
   });
 
-  testWidgets('the empty look has an icon circle and an amber main button', (tester) async {
-    await tester.pumpWidget(_host(EmptyState(
-      title: 'No tests yet',
-      body: 'Send a test.',
-      actionLabel: 'New test',
-      actionKey: const Key('a'),
-      onAction: () {},
-    )));
+  testWidgets('the empty look has an icon circle and a blue main button', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      home: Scaffold(
+        body: EmptyState(
+          title: 'No tests yet',
+          body: 'Send a test.',
+          actionLabel: 'New test',
+          actionKey: const Key('a'),
+          onAction: () {},
+        ),
+      ),
+    ));
     expect(find.byType(CircleIcon), findsOneWidget);
-    final style = tester.widget<FilledButton>(find.byKey(const Key('a'))).style!;
-    expect(style.backgroundColor!.resolve({}), AppColors.bgAccent);
+    final box = find.descendant(of: find.byKey(const Key('a')), matching: find.byType(Material)).first;
+    expect(tester.widget<Material>(box).color, AppColors.bgBrand);
   });
 }

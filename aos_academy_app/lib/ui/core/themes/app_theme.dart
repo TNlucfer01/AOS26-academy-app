@@ -93,11 +93,11 @@ abstract final class AppTheme {
         iconTheme: const IconThemeData(color: AppColors.textOnBrand),
         actionsIconTheme: const IconThemeData(color: AppColors.textOnBrand),
       ),
-      // Floating buttons (New assessment, Add student, Promote) stand out in
-      // warm amber with dark text.
+      // Floating buttons (New test, Add student) are blue: amber is only for
+      // what takes money (AD-42).
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: AppColors.bgAccent,
-        foregroundColor: AppColors.textOnAccent,
+        backgroundColor: AppColors.bgBrand,
+        foregroundColor: AppColors.textOnBrand,
         extendedTextStyle: AppText.label,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
       ),
