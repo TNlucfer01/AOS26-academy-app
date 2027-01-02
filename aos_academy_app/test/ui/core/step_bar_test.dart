@@ -11,7 +11,11 @@ Widget _host(int current, {double scale = 1}) => MediaQuery(
         home: Scaffold(
           appBar: AppBar(
             title: const Text('New test'),
-            bottom: StepBar(names: const ['Details', 'Students', 'Questions', 'Review'], current: current),
+            bottom: StepBar(
+              names: const ['Details', 'Students', 'Questions', 'Review'],
+              current: current,
+              textScaler: TextScaler.linear(scale),
+            ),
           ),
         ),
       ),

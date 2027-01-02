@@ -11,6 +11,7 @@ import '../../../utils/dates.dart';
 import '../../../utils/text.dart';
 import '../../core/action_outcome.dart';
 import '../../core/credit_words.dart';
+import '../../core/text_fit.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/approve_student.dart';
@@ -116,48 +117,66 @@ class _Tiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ends = summary.planEndsAt;
-    // Three tiles in one row, as in the redesign (#130).
-    final tiles = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _Tile(
-            key: const Key('home-tile-students'),
-            label: 'Students',
-            value: '${summary.studentsUsed} / ${summary.studentLimit}',
-            note: 'of your limit',
-            onTap: () => onOpenTab(HomeTargets.students),
-          ),
-        ),
-        const SizedBox(width: AppSizes.space2),
-        Expanded(
-          child: _Tile(
-            key: const Key('home-tile-credits'),
-            label: 'Credits',
-            value: '${summary.creditsLeft}',
-            note: 'of ${summary.creditsTotal}',
-            onTap: () => _openPlan(context),
-          ),
-        ),
-        const SizedBox(width: AppSizes.space2),
-        Expanded(
-          child: _Tile(
-            key: const Key('home-tile-plan'),
-            label: 'Plan',
-            value: summary.isExpired ? 'Ended' : plural(summary.daysLeft, 'day'),
-            note: ends == null ? 'No end date' : '${summary.isExpired ? 'on' : 'ends'} ${formatDayMonth(ends)}',
-            onTap: () => _openPlan(context),
-          ),
-        ),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        tiles,
-        const SizedBox(height: AppSizes.space2),
-        const Text(creditMeans, style: AppText.secondary),
-      ],
+    final tiles = [
+      (
+        key: const Key('home-tile-students'),
+        label: 'Students',
+        value: '${summary.studentsUsed} / ${summary.studentLimit}',
+        note: 'of your limit',
+        onTap: () => onOpenTab(HomeTargets.students),
+      ),
+      (
+        key: const Key('home-tile-credits'),
+        label: 'Credits',
+        value: '${summary.creditsLeft}',
+        note: 'of ${summary.creditsTotal}',
+        onTap: () => _openPlan(context),
+      ),
+      (
+        key: const Key('home-tile-plan'),
+        label: 'Plan',
+        value: summary.isExpired ? 'Ended' : plural(summary.daysLeft, 'day'),
+        note: ends == null ? 'No end date' : '${summary.isExpired ? 'on' : 'ends'} ${formatDayMonth(ends)}',
+        onTap: () => _openPlan(context),
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Three tiles in one row, as in the redesign (#130), or under each
+        // other when their words don't fit that way (#245).
+        final room = (constraints.maxWidth - 2 * AppSizes.space2) / 3 - 2 * AppSizes.space3;
+        final stacked =
+            widestTextIn(context, [for (final t in tiles) ...[t.label, t.note]], AppText.secondary) > room ||
+            widestTextIn(context, [for (final t in tiles) t.value], AppText.stat) > room;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flex(
+              direction: stacked ? Axis.vertical : Axis.horizontal,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: stacked ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+              spacing: AppSizes.space2,
+              children: [
+                for (final t in tiles)
+                  Flexible(
+                    flex: stacked ? 0 : 1,
+                    fit: FlexFit.tight,
+                    child: _Tile(
+                      key: t.key,
+                      label: t.label,
+                      value: t.value,
+                      note: t.note,
+                      stacked: stacked,
+                      onTap: t.onTap,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSizes.space2),
+            const Text(creditMeans, style: AppText.secondary),
+          ],
+        );
+      },
     );
   }
 }
@@ -165,11 +184,21 @@ class _Tiles extends StatelessWidget {
 void _openPlan(BuildContext context) => Navigator.of(context).pushNamed(Routes.plan);
 
 class _Tile extends StatelessWidget {
-  const _Tile({super.key, required this.label, required this.value, required this.note, required this.onTap});
+  const _Tile({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.note,
+    required this.stacked,
+    required this.onTap,
+  });
 
   final String label;
   final String value;
   final String note;
+
+  /// Under the other tiles, as wide as the screen: the note sits beside the number.
+  final bool stacked;
   final VoidCallback onTap;
 
   @override
@@ -180,15 +209,17 @@ class _Tile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppText.secondary, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(label, style: AppText.secondary),
           const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(value, style: AppText.stat.copyWith(color: AppColors.textBrand)),
+          Wrap(
+            direction: stacked ? Axis.horizontal : Axis.vertical,
+            crossAxisAlignment: stacked ? WrapCrossAlignment.center : WrapCrossAlignment.start,
+            spacing: stacked ? AppSizes.space3 : 2,
+            children: [
+              Text(value, style: AppText.stat.copyWith(color: AppColors.textBrand)),
+              Text(note, style: AppText.secondary),
+            ],
           ),
-          const SizedBox(height: 2),
-          Text(note, style: AppText.secondary, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
       ),
     );
