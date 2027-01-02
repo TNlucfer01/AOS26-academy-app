@@ -6,11 +6,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/assessments/assessments_repository.dart';
-import '../../../data/repositories/groups/groups_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/assessment.dart';
 import '../../../domain/models/student.dart';
-import '../../../domain/models/student_group.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
@@ -22,7 +20,6 @@ typedef LoadedDraft = ({AssessmentForm form, Assessment? saved});
 class NewAssessmentViewModel extends ChangeNotifier {
   NewAssessmentViewModel({
     required AssessmentsRepository assessmentsRepository,
-    this._groupsRepository,
     this.assessmentId,
     DateTime Function()? clock,
   })  : _assessments = assessmentsRepository,
@@ -36,7 +33,6 @@ class NewAssessmentViewModel extends ChangeNotifier {
   }
 
   final AssessmentsRepository _assessments;
-  final GroupsRepository? _groupsRepository;
   final AssessmentDraftForm _draft;
 
   /// Something was changed since the draft was opened or last saved (#117):
@@ -140,12 +136,8 @@ class NewAssessmentViewModel extends ChangeNotifier {
 
   Set<int> get picked => _draft.picked;
   int? get levelFilter => _draft.levelFilter;
-  int? get groupFilter => _draft.groupFilter;
   String get searchQuery => _draft.searchQuery;
   List<LevelChoice> get levelChoices => _draft.levelChoices;
-
-  /// Empty while the academy has no groups (AD-39).
-  List<LevelChoice> get groupChoices => _draft.groups?.choices ?? const [];
   List<AssessmentStudent> get students => _draft.students;
   int get creditsLeft => _draft.creditsLeft;
 
@@ -157,11 +149,6 @@ class NewAssessmentViewModel extends ChangeNotifier {
 
   void chooseLevel(int? level) {
     _draft.chooseLevel(level);
-    notifyListeners();
-  }
-
-  void chooseGroup(int? groupId) {
-    _draft.chooseGroup(groupId);
     notifyListeners();
   }
 
@@ -215,11 +202,7 @@ class NewAssessmentViewModel extends ChangeNotifier {
   }
 
   Future<Result<LoadedDraft>> _load() async {
-    final (form, groups) = await (
-      _assessments.getForm(),
-      _groupsRepository?.groupsIfAny() ?? Future<GroupList?>.value(),
-    ).wait;
-    _draft.groups = groups ?? _draft.groups;
+    final form = await _assessments.getForm();
     if (form case Failure(:final error)) return Result.failure(error);
     final loadedForm = (form as Ok<AssessmentForm>).value;
     if (assessmentId case final id?) {

@@ -39,7 +39,7 @@ void main() {
       home: Scaffold(
         body: LevelChipBar(
           choices: const [LevelChoice(value: 3, words: 'Level 3')],
-          selected: 5, // a group deleted on another phone, say
+          selected: 5, // a level that left the list after a reload, say
           keyPrefix: 'bar',
           onSelected: (_) => picks += 1,
         ),

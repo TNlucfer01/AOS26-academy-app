@@ -10,7 +10,6 @@ import '../../core/ui/dialog_button.dart';
 import '../../core/ui/list_sheet.dart';
 import '../../family_messages/widgets/message_detail_sheet.dart';
 import '../../../domain/models/promote.dart';
-import '../../../domain/models/student_group.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
@@ -44,7 +43,7 @@ class StudentPageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([viewModel, viewModel.load, viewModel.moveToGroup]),
+      listenable: Listenable.merge([viewModel, viewModel.load]),
       builder: (context, _) {
         final page = viewModel.page;
         return Scaffold(
@@ -95,15 +94,6 @@ class StudentPageScreen extends StatelessWidget {
                     children: [
                       if (page.detail.archivedAt case final at?) _ArchivedBanner(at: at),
                       _HeaderCard(detail: page.detail, onPhone: () => _contact(context, viewModel, page.detail)),
-                      if (viewModel.groups case final groups?) ...[
-                        const SizedBox(height: AppSizes.space3),
-                        _GroupCard(
-                          group: groups.group(groups.groupIdOf(viewModel.studentId)),
-                          onTap: viewModel.moveToGroup.running
-                              ? null
-                              : () => _changeGroup(context, viewModel, page.detail.student.name, groups),
-                        ),
-                      ],
                       const SizedBox(height: AppSizes.space3),
                       _ActionTiles(
                         onChangeLevel: () => showChangeLevel(context, [page.detail.student]),
@@ -203,54 +193,6 @@ class _HeaderCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The student's group (AD-39), and the way to change it.
-class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.group, required this.onTap});
-
-  /// Null when they are in none.
-  final StudentGroup? group;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-        padding: EdgeInsets.zero,
-        child: ListTile(
-          key: const Key('student-group'),
-          leading: const Icon(Icons.groups_outlined, color: AppColors.textBrand),
-          title: Text(group?.name ?? 'Not in a group', style: AppText.label),
-          subtitle: const Text('Group', style: AppText.secondary),
-          trailing: const Text('Change', style: TextStyle(color: AppColors.textBrand)),
-          onTap: onTap,
-        ),
-      );
-}
-
-Future<void> _changeGroup(BuildContext context, StudentPageViewModel viewModel, String name, GroupList groups) {
-  final now = groups.groupIdOf(viewModel.studentId);
-  Future<void> move(BuildContext sheet, int? id, String done) async {
-    Navigator.of(sheet).pop();
-    if (id == now) return;
-    await runAndReport1(context, viewModel.moveToGroup, id, success: (_) => done);
-  }
-
-  ListTile choice(BuildContext sheet, int? id, String words, String done) => ListTile(
-        key: Key('student-group-${id ?? 'none'}'),
-        contentPadding: EdgeInsets.zero,
-        title: Text(words, style: AppText.label),
-        trailing: id == now ? const Icon(Icons.check, color: AppColors.textBrand) : null,
-        onTap: () => move(sheet, id, done),
-      );
-
-  return showListSheet(
-    context,
-    title: "$name's group",
-    children: (sheet) => [
-      for (final g in groups.groups) choice(sheet, g.id, g.name, '$name is now in ${g.name}.'),
-      choice(sheet, null, 'Not in a group', '$name is not in a group now.'),
-    ],
-  );
 }
 
 /// Call the parent, or open their WhatsApp chat.

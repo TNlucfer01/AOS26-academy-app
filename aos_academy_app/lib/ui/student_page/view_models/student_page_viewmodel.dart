@@ -4,7 +4,6 @@
 
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/groups/groups_repository.dart';
 import '../../../data/services/external_link_service.dart';
 import '../../../utils/whatsapp.dart';
 import '../../../data/repositories/students/students_repository.dart';
@@ -12,7 +11,6 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/login_channel.dart';
 import '../../../domain/models/promote.dart';
 import '../../../domain/models/student.dart';
-import '../../../domain/models/student_group.dart';
 import '../../../domain/models/student_page.dart';
 import '../../../domain/models/student_sums.dart';
 import '../../../utils/command.dart';
@@ -24,10 +22,8 @@ class StudentPageViewModel extends ChangeNotifier {
   StudentPageViewModel({
     required StudentsRepository studentsRepository,
     required this.studentId,
-    this._groupsRepository,
     this._links,
   }) : _students = studentsRepository {
-    moveToGroup = Command1<void, int?>(_moveToGroup);
     sendLoginAgain = Command1<StudentLogin, Set<LoginChannel>>((channels) => _students.sendLoginAgain(studentId, channels));
     archive = Command0<StudentDetail>(() => _students.archiveStudent(studentId));
     unarchive = Command0<StudentDetail>(() => _students.unarchiveStudent(studentId));
@@ -42,7 +38,6 @@ class StudentPageViewModel extends ChangeNotifier {
   }
 
   final StudentsRepository _students;
-  final GroupsRepository? _groupsRepository;
   final int studentId;
   final ExternalLinkService? _links;
 
@@ -79,32 +74,12 @@ class StudentPageViewModel extends ChangeNotifier {
   /// Strong and weak sums (AD-38); null when there is nothing to show yet.
   StudentSums? get sums => _sums == null || _sums!.types.isEmpty ? null : _sums;
 
-  GroupList? _groupList;
-
-  /// The academy's groups (AD-39); null when there are none, or this student
-  /// can't be in one.
-  GroupList? get groups {
-    final list = _groupList;
-    return list == null || list.groups.isEmpty || !list.has(studentId) ? null : list;
-  }
-
-  /// Into a group, or out of theirs (null).
-  late final Command1<void, int?> moveToGroup;
-
-  Future<Result<void>> _moveToGroup(int? groupId) async {
-    final result = await _groupsRepository!.moveStudent(studentId, groupId);
-    if (result is Ok<void>) await load.execute();
-    return result;
-  }
-
   Future<Result<StudentPage>> _fetch() async {
-    final (pageResult, messagesResult, sumsResult, groups) = await (
+    final (pageResult, messagesResult, sumsResult) = await (
       _students.getStudent(studentId),
       _students.getFamilyMessages(studentId: studentId),
       _students.getStudentSums(studentId),
-      _groupsRepository?.groupsIfAny() ?? Future<GroupList?>.value(),
     ).wait;
-    _groupList = groups ?? _groupList;
     if (sumsResult case Ok(:final value)) _sums = value;
     switch (messagesResult) {
       case Ok<FamilyMessagesPart>(:final value):

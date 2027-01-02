@@ -6,12 +6,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/competitions/competitions_repository.dart';
-import '../../../data/repositories/groups/groups_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/competition.dart';
 import '../../../domain/models/payment.dart';
 import '../../../domain/models/student.dart';
-import '../../../domain/models/student_group.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
@@ -28,19 +26,13 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
   RegisterStudentsViewModel({
     required CompetitionsRepository competitionsRepository,
     required this.competitionId,
-    this._groupsRepository,
   }) : _competitions = competitionsRepository {
-    load = ScreenLoader<RegisterChoices>(_load);
+    load = ScreenLoader<RegisterChoices>(() => _competitions.getStudentsToRegister(competitionId));
     register = Command1<RegisterOutcome, bool>(_register);
     _pay = Command1<PayLink, List<int>>((ids) => _competitions.payAndOpen(competitionId, ids));
   }
 
   final CompetitionsRepository _competitions;
-  final GroupsRepository? _groupsRepository;
-
-  /// The academy's groups (AD-39), or null when they didn't load.
-  GroupList? _groups;
-
   final int competitionId;
 
   late final ScreenLoader<RegisterChoices> load;
@@ -49,15 +41,6 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
   /// new entries (#15), when there is a fee.
   late final Command1<RegisterOutcome, bool> register;
   late final Command1<PayLink, List<int>> _pay;
-
-  Future<Result<RegisterChoices>> _load() async {
-    final (choices, groups) = await (
-      _competitions.getStudentsToRegister(competitionId),
-      _groupsRepository?.groupsIfAny() ?? Future<GroupList?>.value(),
-    ).wait;
-    _groups = groups ?? _groups;
-    return choices;
-  }
 
   bool _saved = false;
   bool _disposed = false;
@@ -100,7 +83,6 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
     nameOf: (s) => s.name,
     rollNoOf: (s) => s.rollNo,
     levelOf: (s) => s.level,
-    groupOf: (s) => _groups?.groupIdOf(s.id),
     canPick: (s) => !s.registered,
     query: () => searchQuery,
   );
@@ -113,18 +95,7 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
     notifyListeners();
   }
 
-  /// The group that is on (AD-39), or null for every student.
-  int? get group => _picker.group;
-
-  /// Empty while the academy has no groups.
-  List<LevelChoice> get groupChoices => _groups?.choices ?? const [];
-
-  void chooseGroup(int? groupId) {
-    _picker.chooseGroup(groupId);
-    notifyListeners();
-  }
-
-  /// The students under the level chip, the group and the search. Ticks are kept when either changes.
+  /// The students under the level chip and the search. Ticks are kept when either changes.
   List<StudentToRegister> get students => _picker.shown;
 
   int? _slotForAll;
