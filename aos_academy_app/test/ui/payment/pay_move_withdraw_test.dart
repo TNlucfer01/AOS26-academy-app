@@ -3,6 +3,7 @@
 
 import 'package:aos_academy_app/domain/models/competition.dart';
 import 'package:aos_academy_app/domain/models/payment.dart';
+import 'package:aos_academy_app/ui/core/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -166,6 +167,8 @@ void main() {
     expect(tester.takeException(), isNull);
 
     final pay = find.byKey(const Key('pay-confirm'));
+    final box = find.descendant(of: pay, matching: find.byType(Material)).first;
+    expect(tester.widget<Material>(box).color, AppColors.bgAccent, reason: 'amber: it takes money (AD-42)');
     expect(tester.getRect(pay).bottom, lessThanOrEqualTo(640));
     await tester.scrollUntilVisible(
       find.byKey(const Key('pay-entry-119')),

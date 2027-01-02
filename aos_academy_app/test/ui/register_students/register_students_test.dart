@@ -120,6 +120,9 @@ void main() {
     await tick(tester, 14);
     await nextStep(tester);
     expect(colourOf('register-pay'), AppColors.bgAccent);
+    await tester.tap(find.byKey(const Key('register-pay')));
+    await tester.pumpAndSettle();
+    expect(colourOf('register-pay-confirm'), AppColors.bgAccent);
 
     services = FakeServices();
     await tester.pumpWidget(const SizedBox());

@@ -51,7 +51,7 @@ class RegisterStudentsScreen extends StatelessWidget {
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
             FilledButton(
               key: const Key('register-pay-confirm'),
-              style: dialogButtonStyle(),
+              style: AppTheme.payButton.merge(dialogButtonStyle()),
               onPressed: () => Navigator.of(context).pop(true),
               child: Text('Pay ${formatRupees(viewModel.totalPaise)}'),
             ),

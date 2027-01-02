@@ -468,6 +468,7 @@ class _PaySheetState extends State<_PaySheet> {
             const SizedBox(height: AppSizes.space2),
             FilledButton(
               key: const Key('pay-confirm'),
+              style: AppTheme.payButton,
               onPressed: _chosen.isEmpty ? null : () => Navigator.of(context).pop(_chosen.toList()..sort()),
               child: Text('Pay ${formatRupees(total)}'),
             ),
