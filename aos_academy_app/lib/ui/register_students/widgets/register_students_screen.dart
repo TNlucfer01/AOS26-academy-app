@@ -1,4 +1,4 @@
-// AOS26: A-11 Register students (ticket #14): level chips, ticks (already
+// AOS26: A-11 Register students (ticket #14): level filter, ticks (already
 // registered students greyed out), one slot for all with a change per
 // student, fee x count, then Register and pay or Pay later (#15), or Register
 // at fee 0. When seats run out the server's words say how many are left, so
@@ -16,6 +16,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/bottom_box.dart';
 import '../../core/ui/dialog_button.dart';
 import '../../core/ui/filter_menu_button.dart';
 import '../../core/ui/header_title.dart';
@@ -130,25 +131,17 @@ class _StepLevelAndSlot extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppSizes.space4),
             children: [
-              _LevelChips(viewModel: viewModel),
+              _LevelFilter(viewModel: viewModel),
               const SizedBox(height: AppSizes.space4),
               _SlotForAll(viewModel: viewModel),
             ],
           ),
         ),
-        Container(
-          decoration: const BoxDecoration(
-            color: AppColors.bgSurface,
-            border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-          ),
-          padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space4),
-          child: SafeArea(
-            top: false,
-            child: FilledButton(
-              key: const Key('register-next'),
-              onPressed: viewModel.nextStep,
-              child: const Text('Next'),
-            ),
+        BottomBox(
+          child: FilledButton(
+            key: const Key('register-next'),
+            onPressed: viewModel.nextStep,
+            child: const Text('Next'),
           ),
         ),
       ],
@@ -173,30 +166,17 @@ class _StepStudents extends StatelessWidget {
         : 'Next: pay ${formatRupees(viewModel.totalPaise)}';
     final currentSlot = viewModel.slots.where((s) => s.hour == viewModel.slotForAll).firstOrNull;
     final shortSlot = currentSlot == null ? 'Slot' : _shortTime(currentSlot.label);
-    final pickedLevel = viewModel.levelChoices.where((c) => c.value == viewModel.level).firstOrNull;
-    final levelLabel = pickedLevel?.words ?? 'All levels';
 
     return ListFrame(
       top: [
         FilterBar(
           padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space2, AppSizes.space4, AppSizes.space1),
           children: [
-            FilterMenuButton(
-              key: const Key('register-step2-level'),
-              label: levelLabel,
-              items: [
-                const PopupMenuItem<Object?>(value: -1, child: Text('All levels')),
-                for (final c in viewModel.levelChoices)
-                  PopupMenuItem<Object?>(value: c.value, child: Text(c.words)),
-              ],
-              onPick: (v) {
-                final picked = v as int?;
-                if (picked == -1) {
-                  if (viewModel.level != null) viewModel.chooseLevel(viewModel.level);
-                } else if (picked != viewModel.level) {
-                  viewModel.chooseLevel(picked);
-                }
-              },
+            LevelFilterButton(
+              choices: viewModel.levelChoices,
+              selected: viewModel.level,
+              keyPrefix: 'register-step2-level',
+              onSelected: viewModel.chooseLevel,
             ),
             FilterMenuButton(
               key: const Key('register-step2-slot'),
@@ -230,54 +210,46 @@ class _StepStudents extends StatelessWidget {
         const Divider(),
       ],
       list: _StudentList(viewModel: viewModel),
-      bottom: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.bgSurface,
-          border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-        ),
-        padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space4),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: plural(count, 'student'),
-                      style: AppText.label.copyWith(color: AppColors.textPrimary),
-                    ),
-                    TextSpan(
-                      text: ' · $perStudent',
-                      style: AppText.secondary,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSizes.space2),
-              Row(
+      bottom: BottomBox(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text.rich(
+              TextSpan(
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('register-back'),
-                      onPressed: viewModel.previousStep,
-                      child: const Text('Back'),
-                    ),
+                  TextSpan(
+                    text: plural(count, 'student'),
+                    style: AppText.label.copyWith(color: AppColors.textPrimary),
                   ),
-                  const SizedBox(width: AppSizes.space3),
-                  Expanded(
-                    child: FilledButton(
-                      key: const Key('register-next'),
-                      onPressed: count > 0 ? viewModel.nextStep : null,
-                      child: Text(nextLabel),
-                    ),
+                  TextSpan(
+                    text: ' · $perStudent',
+                    style: AppText.secondary,
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: AppSizes.space2),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    key: const Key('register-back'),
+                    onPressed: viewModel.previousStep,
+                    child: const Text('Back'),
+                  ),
+                ),
+                const SizedBox(width: AppSizes.space3),
+                Expanded(
+                  child: FilledButton(
+                    key: const Key('register-next'),
+                    onPressed: count > 0 ? viewModel.nextStep : null,
+                    child: Text(nextLabel),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -365,8 +337,8 @@ class _SlotForAll extends StatelessWidget {
   }
 }
 
-class _LevelChips extends StatelessWidget {
-  const _LevelChips({required this.viewModel});
+class _LevelFilter extends StatelessWidget {
+  const _LevelFilter({required this.viewModel});
 
   final RegisterStudentsViewModel viewModel;
 
@@ -375,12 +347,13 @@ class _LevelChips extends StatelessWidget {
     return FilterBar(
       padding: EdgeInsets.zero,
       children: [
-        LevelFilterButton(
-          choices: viewModel.levelChoices,
-          selected: viewModel.level,
-          keyPrefix: 'register-level',
-          onSelected: viewModel.chooseLevel,
-        ),
+        if (viewModel.levelChoices.isNotEmpty)
+          LevelFilterButton(
+            choices: viewModel.levelChoices,
+            selected: viewModel.level,
+            keyPrefix: 'register-level',
+            onSelected: viewModel.chooseLevel,
+          ),
       ],
     );
   }
@@ -524,74 +497,65 @@ class _Footer extends StatelessWidget {
         ? 'Free'
         : '${formatRupees(competition.feePerStudentPaise)} x $count = ${formatRupees(viewModel.totalPaise)}';
     final error = viewModel.registerError;
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.bgSurface,
-        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.space4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (error != null) ...[
-                Text(
-                  error.message,
-                  key: const Key('register-error'),
-                  style: AppText.secondary.copyWith(color: AppColors.textDanger),
-                ),
-                const SizedBox(height: AppSizes.space2),
-              ],
-              Text('$students · $cost', key: const Key('register-total'), style: AppText.label),
-              Text(
-                '${plural(competition.seatsLeft, 'seat')} left',
-                key: const Key('register-seats-left'),
-                style: AppText.secondary,
-              ),
-              const SizedBox(height: AppSizes.space3),
-              if (viewModel.free)
-                FilledButton(
-                  key: const Key('register-save'),
-                  onPressed: viewModel.canRegister ? () => onRegister(false) : null,
-                  child: BusyLabel(busy: viewModel.register.running, label: 'Register'),
-                )
-              else ...[
-                FilledButton(
-                  key: const Key('register-pay'),
-                  style: AppTheme.payButton,
-                  onPressed: viewModel.canRegister ? () => onRegister(true) : null,
-                  child: BusyLabel(
-                    busy: viewModel.register.running,
-                    // No "₹0" before anyone is picked.
-                    label: count == 0 ? 'Register and pay' : 'Register and pay ${formatRupees(viewModel.totalPaise)}',
-                  ),
-                ),
-                const SizedBox(height: AppSizes.space2),
-                OutlinedButton(
-                  key: const Key('register-save'),
-                  onPressed: viewModel.canRegister ? () => onRegister(false) : null,
-                  child: const Text('Pay later'),
-                ),
-              ],
-              const SizedBox(height: AppSizes.space2),
-              TextButton(
-                key: const Key('register-back'),
-                onPressed: viewModel.register.running ? null : onBack,
-                child: const Text('Back to students'),
-              ),
-              if (!viewModel.free) ...[
-                const SizedBox(height: AppSizes.space1),
-                const Text(
-                  'Unpaid students are removed when the first exam starts.',
-                  style: AppText.secondary,
-                ),
-              ],
-            ],
+    return BottomBox(
+      padding: const EdgeInsets.all(AppSizes.space4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (error != null) ...[
+            Text(
+              error.message,
+              key: const Key('register-error'),
+              style: AppText.secondary.copyWith(color: AppColors.textDanger),
+            ),
+            const SizedBox(height: AppSizes.space2),
+          ],
+          Text('$students · $cost', key: const Key('register-total'), style: AppText.label),
+          Text(
+            '${plural(competition.seatsLeft, 'seat')} left',
+            key: const Key('register-seats-left'),
+            style: AppText.secondary,
           ),
-        ),
+          const SizedBox(height: AppSizes.space3),
+          if (viewModel.free)
+            FilledButton(
+              key: const Key('register-save'),
+              onPressed: viewModel.canRegister ? () => onRegister(false) : null,
+              child: BusyLabel(busy: viewModel.register.running, label: 'Register'),
+            )
+          else ...[
+            FilledButton(
+              key: const Key('register-pay'),
+              style: AppTheme.payButton,
+              onPressed: viewModel.canRegister ? () => onRegister(true) : null,
+              child: BusyLabel(
+                busy: viewModel.register.running,
+                // No "₹0" before anyone is picked.
+                label: count == 0 ? 'Register and pay' : 'Register and pay ${formatRupees(viewModel.totalPaise)}',
+              ),
+            ),
+            const SizedBox(height: AppSizes.space2),
+            OutlinedButton(
+              key: const Key('register-save'),
+              onPressed: viewModel.canRegister ? () => onRegister(false) : null,
+              child: const Text('Pay later'),
+            ),
+          ],
+          const SizedBox(height: AppSizes.space2),
+          TextButton(
+            key: const Key('register-back'),
+            onPressed: viewModel.register.running ? null : onBack,
+            child: const Text('Back to students'),
+          ),
+          if (!viewModel.free) ...[
+            const SizedBox(height: AppSizes.space1),
+            const Text(
+              'Unpaid students are removed when the first exam starts.',
+              style: AppText.secondary,
+            ),
+          ],
+        ],
       ),
     );
   }

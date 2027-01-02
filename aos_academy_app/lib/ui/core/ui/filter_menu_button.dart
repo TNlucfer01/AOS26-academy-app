@@ -14,37 +14,46 @@ class FilterMenuButton extends StatelessWidget {
   final List<PopupMenuEntry<Object?>> items;
   final ValueChanged<Object?> onPick;
 
-  static final textStyle =
-      AppText.secondary.copyWith(fontWeight: FontWeight.w500, color: AppColors.textPrimary);
-
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<Object?>(
       onSelected: onPick,
       itemBuilder: (_) => items,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: (AppSizes.buttonHeight - 40) / 2),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3, vertical: AppSizes.space1),
-          decoration: BoxDecoration(
-            color: AppColors.bgSurface,
-            border: Border.all(color: AppColors.borderDefault),
-            borderRadius: BorderRadius.circular(AppSizes.radius),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  style: textStyle,
-                ),
+      child: FilterLook(label: label),
+    );
+  }
+}
+
+/// How a filter looks, also for one that opens something else than a menu.
+class FilterLook extends StatelessWidget {
+  const FilterLook({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: (AppSizes.buttonHeight - 40) / 2),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3, vertical: AppSizes.space1),
+        decoration: BoxDecoration(
+          color: AppColors.bgSurface,
+          border: Border.all(color: AppColors.borderDefault),
+          borderRadius: BorderRadius.circular(AppSizes.radius),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                style: AppText.secondary.copyWith(fontWeight: FontWeight.w500, color: AppColors.textPrimary),
               ),
-              const SizedBox(width: 6),
-              const Icon(Icons.expand_more, size: 18, color: AppColors.textSecondary),
-            ],
-          ),
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.expand_more, size: 18, color: AppColors.textSecondary),
+          ],
         ),
       ),
     );

@@ -29,7 +29,7 @@ class FakeCompetition {
   DateTime? resultsDueAt;
 
   String get statusWords => switch (status) {
-        CompetitionStatus.registrationOpen => 'Registration',
+        CompetitionStatus.registrationOpen => 'Registration open',
         CompetitionStatus.examLive => 'Exam live',
         CompetitionStatus.marked => 'Marked',
         _ => 'Results out',

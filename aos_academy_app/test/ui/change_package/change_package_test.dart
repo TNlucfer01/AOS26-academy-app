@@ -237,6 +237,7 @@ void main() {
       services.api.academies.first
         ..studentsUsed = 8
         ..creditsLeft = 22;
+      services.api.packages.first.creditsChange = -22;
       await open(tester, 'plan-change-package');
       expect(find.text('Nothing to pay · -22 credits'), findsOneWidget);
       await pressChange(tester, '2');

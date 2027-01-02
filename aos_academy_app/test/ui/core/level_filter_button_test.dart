@@ -27,10 +27,28 @@ void main() {
 
   testWidgets('with counts, each level shows its count after the words', (tester) async {
     await tester.pumpWidget(_host(counted));
-    expect(find.text('Level 3 42'), findsOneWidget, reason: 'the picked level');
+    expect(find.text('Level 3 · 42'), findsOneWidget, reason: 'the picked level');
     await tester.tap(find.byKey(const Key('bar-dropdown')));
     await tester.pumpAndSettle();
     expect(find.text('Pre-level 0'), findsOneWidget);
+  });
+
+  testWidgets('with no level picked, the total follows "All levels" when there is one', (tester) async {
+    Future<void> pump(int? allCount) => tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: LevelFilterButton(
+              choices: counted,
+              selected: null,
+              allCount: allCount,
+              keyPrefix: 'bar',
+              onSelected: (_) {},
+            ),
+          ),
+        ));
+    await pump(82);
+    expect(find.text('All levels · 82'), findsOneWidget);
+    await pump(null);
+    expect(find.text('All levels'), findsOneWidget);
   });
 
   testWidgets('All works after the chosen one has gone from the list', (tester) async {

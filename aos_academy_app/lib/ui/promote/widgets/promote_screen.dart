@@ -92,37 +92,29 @@ class _Filters extends StatelessWidget {
               onPick: (v) => viewModel.chooseMarks(v == 0 ? null : v as int?),
             ),
             if (viewModel.tests.isNotEmpty)
-              // Several tests can be picked, so it opens a sheet; it looks like
-              // the filters beside it.
-              OutlinedButton.icon(
-                key: const Key('promote-tests'),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.bgSurface,
-                  foregroundColor: AppColors.textPrimary,
-                  iconColor: AppColors.textSecondary,
-                  iconSize: 18,
-                  textStyle: FilterMenuButton.textStyle,
-                  minimumSize: const Size(0, 40),
-                  padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
+              // Several tests can be picked, so it opens a sheet.
+              Semantics(
+                button: true,
+                child: InkWell(
+                  key: const Key('promote-tests'),
+                  onTap: () async {
+                    final picked = await showTestPickerSheet(
+                      context,
+                      tests: viewModel.testsNewestFirst,
+                      selected: f.assessmentIds,
+                    );
+                    if (picked != null) viewModel.setTests(picked);
+                  },
+                  child: FilterLook(label: f.assessmentIds.isEmpty ? 'Tests' : 'Tests (${f.assessmentIds.length})'),
                 ),
-                onPressed: () async {
-                  final picked = await showTestPickerSheet(
-                    context,
-                    tests: viewModel.testsNewestFirst,
-                    selected: f.assessmentIds,
-                  );
-                  if (picked != null) viewModel.setTests(picked);
-                },
-                iconAlignment: IconAlignment.end,
-                icon: const Icon(Icons.expand_more),
-                label: Text(f.assessmentIds.isEmpty ? 'Tests' : 'Tests (${f.assessmentIds.length})'),
               ),
-            LevelFilterButton(
-              choices: viewModel.levelChoices,
-              selected: f.level,
-              keyPrefix: 'promote-level',
-              onSelected: viewModel.chooseLevel,
-            ),
+            if (viewModel.levelChoices.isNotEmpty)
+              LevelFilterButton(
+                choices: viewModel.levelChoices,
+                selected: f.level,
+                keyPrefix: 'promote-level',
+                onSelected: viewModel.chooseLevel,
+              ),
           ],
         ),
       ],

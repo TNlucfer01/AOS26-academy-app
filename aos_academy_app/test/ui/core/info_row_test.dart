@@ -20,7 +20,7 @@ void main() {
                 width: width,
                 child: InfoRow(
                   title: 'Tamil Nadu State Open Abacus and Mental Arithmetic Championship 2027',
-                  badge: const StatusBadge(key: Key('badge'), words: 'Registration', tone: BadgeTone.brand),
+                  badge: const StatusBadge(key: Key('badge'), words: 'Registration open', tone: BadgeTone.brand),
                   lines: const [Text('20 Jan 2027 · ₹150 per student'), Text('7 seats left')],
                   onTap: onTap,
                 ),
@@ -30,7 +30,14 @@ void main() {
         ),
       );
 
-  for (final width in [280.0, 375.0, 600.0]) {
+  testWidgets('at 280 px, where a word of the name does not fit beside the badge, it goes under', (tester) async {
+    await pumpRow(tester, 280);
+    expect(tester.takeException(), isNull);
+    final badge = tester.getRect(find.byKey(const Key('badge')));
+    expect(badge.top, greaterThanOrEqualTo(tester.getRect(find.textContaining('Tamil Nadu')).bottom));
+  });
+
+  for (final width in [375.0, 600.0]) {
     testWidgets('at ${width.toInt()} px nothing overflows and the badge sits beside the name', (tester) async {
       await pumpRow(tester, width);
       expect(tester.takeException(), isNull);

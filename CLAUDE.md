@@ -23,7 +23,7 @@ The checks on a pull request don't compile the Android code. When a branch chang
 - Buttons an ended plan blocks: `openUnlessPlanEnded` in `lib/ui/core/ui/plan_ended_sheet.dart` (AD-4).
 - What an action makes out of date (which screens reload): `lib/data/repositories/academy_changes.dart`. Every new repository action names its facts.
 - Buying from a Quote (Renew, Change package, Buy add-on): `lib/ui/core/quote_purchase.dart`. Its one button at the bottom (AD-42): `lib/ui/core/ui/purchase_bar.dart`.
-- Picking students (level, search, ticks, Select all): `lib/ui/core/student_picker.dart`.
+- Picking students (level, search, ticks, Select all): `lib/ui/core/student_picker.dart`. The bar while selecting: `lib/ui/core/ui/selection_bar.dart`. The level filter: `lib/ui/core/ui/level_filter_button.dart`.
 - Student groups (AD-39): no screen shows them since 2 Jan 2027. Only the data layer stays (`GroupsRepository`, the `/groups` calls in `ApiClient`).
 - Approving many students and sending their logins, a few in each call (Import from Excel, Approve all): `lib/ui/core/login_sender.dart` (AD-31).
 - Approving one student (Students, Home): `lib/ui/core/ui/approve_student.dart` over `StudentApproval`.

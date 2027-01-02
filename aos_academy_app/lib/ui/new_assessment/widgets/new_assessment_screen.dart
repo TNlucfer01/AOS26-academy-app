@@ -220,12 +220,13 @@ class _Students extends StatelessWidget {
         ),
         FilterBar(
           children: [
-            LevelFilterButton(
-              choices: vm.levelChoices,
-              selected: vm.levelFilter,
-              keyPrefix: 'new-level',
-              onSelected: vm.chooseLevel,
-            ),
+            if (vm.levelChoices.isNotEmpty)
+              LevelFilterButton(
+                choices: vm.levelChoices,
+                selected: vm.levelFilter,
+                keyPrefix: 'new-level',
+                onSelected: vm.chooseLevel,
+              ),
           ],
         ),
         const Divider(),

@@ -94,7 +94,7 @@ void main() {
     expect(find.text('Not paid'), findsNWidgets(3));
   });
 
-  testWidgets('the level chip keeps one level, and ticks stay when it changes', (tester) async {
+  testWidgets('the level filter keeps one level, and ticks stay when it changes', (tester) async {
     await openRegister(tester, 1);
     await nextStep(tester);
     await tick(tester, 15);

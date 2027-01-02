@@ -10,6 +10,7 @@ import '../../core/ui/form_view.dart';
 import '../../core/ui/header_title.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/same_as_phone.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/step_flow.dart';
 import '../../core/ui/warning_box.dart';
@@ -24,23 +25,18 @@ class AddStudentScreen extends StatefulWidget {
   State<AddStudentScreen> createState() => _AddStudentScreenState();
 }
 
-class _AddStudentScreenState extends State<AddStudentScreen> {
+class _AddStudentScreenState extends State<AddStudentScreen> with SameAsPhone {
   final _name = TextEditingController();
   final _father = TextEditingController();
   final _mother = TextEditingController();
-  final _phone = TextEditingController();
-  final _whatsapp = TextEditingController();
+  @override
+  final phone = TextEditingController();
+  @override
+  final whatsapp = TextEditingController();
   final _email = TextEditingController();
   int? _level;
-  bool _sameAsPhone = true;
 
-  /// The tick as it was at the last save.
-  bool _sentSame = true;
-
-  /// The WhatsApp number to save: never what a hidden box held.
-  String get _whatsappNumber => _sameAsPhone ? _phone.text : _whatsapp.text;
-
-  List<TextEditingController> get _texts => [_name, _father, _mother, _phone, _whatsapp, _email];
+  List<TextEditingController> get _texts => [_name, _father, _mother, phone, whatsapp, _email];
 
   /// Each field's cursor, by the server's name for it, in the order they show.
   final _focus = {
@@ -53,13 +49,10 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   bool _unsaved() =>
       !widget.viewModel.save.running && (_level != null || _texts.any((c) => c.text.trim().isNotEmpty));
 
-  void _showFirstProblem() => showFirstProblem(_focus, _errorOf);
+  void _showFirstProblem() => showFirstProblem(_focus, errorOf);
 
-  /// A problem with the WhatsApp number that was sent while its box was hidden
-  /// is about the parent phone, so it shows there.
-  String? _errorOf(String field) =>
-      widget.viewModel.fieldError(field) ??
-      (field == 'parentPhone' && _sameAsPhone && _sentSame ? widget.viewModel.fieldError('whatsapp') : null);
+  @override
+  String? fieldError(String field) => widget.viewModel.fieldError(field);
 
   @override
   void initState() {
@@ -94,14 +87,14 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
   void _save({required bool approve}) {
     final level = _level;
-    _sentSame = _sameAsPhone;
+    rememberTick();
     widget.viewModel.submit(
       NewStudent(
         name: _name.text,
         fatherName: _father.text,
         motherName: _mother.text,
-        parentPhone: _phone.text,
-        whatsapp: _whatsappNumber,
+        parentPhone: phone.text,
+        whatsapp: whatsappNumber,
         email: _email.text,
         level: level ?? -1, // no level chosen: submit flags it on the field
       ),
@@ -131,7 +124,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         decoration: InputDecoration(
           labelText: label,
           helperText: helper,
-          errorText: _errorOf(field),
+          errorText: errorOf(field),
         ),
       ),
     );
@@ -195,27 +188,17 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 _field(
                   'phone',
                   'Parent phone',
-                  _phone,
+                  phone,
                   'parentPhone',
                   type: TextInputType.phone,
-                  helper: _sameAsPhone ? 'The login is sent to this number.' : null,
+                  helper: sameAsPhone ? 'The login is sent to this number.' : null,
                 ),
-                CheckboxListTile(
-                  key: const Key('add-whatsapp-same-as-phone'),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text('WhatsApp is the same number'),
-                  value: _sameAsPhone,
-                  onChanged: (checked) => setState(() {
-                    _sameAsPhone = checked ?? false;
-                    _whatsapp.clear();
-                  }),
-                ),
-                if (!_sameAsPhone)
+                sameAsPhoneTick(const Key('add-whatsapp-same-as-phone')),
+                if (!sameAsPhone)
                   _field(
                     'whatsapp',
                     'WhatsApp',
-                    _whatsapp,
+                    whatsapp,
                     'whatsapp',
                     type: TextInputType.phone,
                     helper: 'The login is sent here.',

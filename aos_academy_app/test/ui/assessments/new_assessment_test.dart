@@ -74,7 +74,7 @@ void main() {
     expect(find.text('Select at least one student to go on.'), findsOneWidget);
   });
 
-  testWidgets('step 2 shows credits left and level chips', (tester) async {
+  testWidgets('step 2 shows credits left and the level filter', (tester) async {
     await openAssessments(tester);
     await tester.tap(find.byKey(const Key('assessments-new')));
     await tester.pumpAndSettle();

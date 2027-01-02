@@ -12,6 +12,7 @@ class LevelFilterButton extends StatelessWidget {
     required this.selected,
     required this.keyPrefix,
     required this.onSelected,
+    this.allCount,
   });
 
   final List<LevelChoice> choices;
@@ -21,15 +22,19 @@ class LevelFilterButton extends StatelessWidget {
   /// The picked choice, or null for all.
   final ValueChanged<int?> onSelected;
 
+  /// How many students there are at every level, shown after "All levels".
+  final int? allCount;
+
   /// A menu doesn't report a null pick, so All needs a value of its own.
   static const _all = -1;
 
   @override
   Widget build(BuildContext context) {
-    if (choices.isEmpty) return const SizedBox.shrink();
+    final picked = choices.where((c) => c.value == selected).firstOrNull;
+    final count = picked == null ? allCount : picked.count;
     return FilterMenuButton(
       key: Key('$keyPrefix-dropdown'),
-      label: choices.where((c) => c.value == selected).firstOrNull?.label ?? 'All levels',
+      label: [picked?.words ?? 'All levels', if (count != null) '$count'].join(' · '),
       items: [
         PopupMenuItem<Object?>(key: Key('$keyPrefix-menu-all'), value: _all, child: const Text('All levels')),
         for (final level in choices)

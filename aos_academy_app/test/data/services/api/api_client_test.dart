@@ -238,7 +238,7 @@ void main() {
       'seats': 10,
       'seatsLeft': 7,
       'status': 'registration_open',
-      'statusWords': 'Registration',
+      'statusWords': 'Registration open',
       'canRegister': true,
       'myCount': 2,
       'myPaidCount': 1,

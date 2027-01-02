@@ -11,6 +11,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/approve_student.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/filter_menu_button.dart';
+import '../../core/ui/level_filter_button.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/list_frame.dart';
 import '../../core/ui/list_row.dart';
@@ -141,32 +142,17 @@ class _Filters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = viewModel.filter;
-    final pickedLevel = viewModel.levelChoices.where((c) => c.value == f.level).firstOrNull;
-    final levelLabel = pickedLevel == null
-        ? (viewModel.allCount == null ? 'All levels' : 'All levels · ${viewModel.allCount}')
-        : (pickedLevel.count == null ? pickedLevel.words : '${pickedLevel.words} · ${pickedLevel.count}');
     final pickedStatus = viewModel.statusChoices.where((c) => c.value == f.status).firstOrNull;
-    final statusLabel = pickedStatus == null ? 'All students' : statusChipWords(pickedStatus);
+    final statusLabel = pickedStatus == null ? 'All students' : statusChoiceWords(pickedStatus);
 
     return FilterBar(
       children: [
-        FilterMenuButton(
-          key: const Key('students-level-dropdown'),
-          label: levelLabel,
-          items: [
-            const PopupMenuItem<Object?>(
-              key: Key('students-level-menu-all'),
-              value: -1,
-              child: Text('All levels'),
-            ),
-            for (final c in viewModel.levelChoices)
-              PopupMenuItem<Object?>(
-                key: Key('students-level-menu-${c.value}'),
-                value: c.value,
-                child: Text(c.label),
-              ),
-          ],
-          onPick: (v) => viewModel.chooseLevel(v == -1 ? null : v as int?),
+        LevelFilterButton(
+          choices: viewModel.levelChoices,
+          selected: f.level,
+          allCount: viewModel.allCount,
+          keyPrefix: 'students-level',
+          onSelected: viewModel.chooseLevel,
         ),
         FilterMenuButton(
           key: const Key('students-status-dropdown'),
@@ -181,7 +167,7 @@ class _Filters extends StatelessWidget {
               PopupMenuItem<Object?>(
                 key: Key('students-status-${choice.value}'),
                 value: choice.value,
-                child: Text(statusChipWords(choice)),
+                child: Text(statusChoiceWords(choice)),
               ),
           ],
           onPick: (v) => viewModel.chooseStatus(v == '' ? null : v as String?),
@@ -191,9 +177,9 @@ class _Filters extends StatelessWidget {
   }
 }
 
-/// A status chip's words with the academy's count, e.g. "Waiting approval 3"
+/// A status filter's words with the academy's count, e.g. "Waiting approval 3"
 /// (A-07). An older server sends no count, so the words stand alone.
-String statusChipWords(StatusChoice choice) {
+String statusChoiceWords(StatusChoice choice) {
   final count = choice.count;
   return count == null ? choice.words : '${choice.words} $count';
 }

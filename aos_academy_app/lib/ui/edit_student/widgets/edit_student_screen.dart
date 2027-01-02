@@ -7,6 +7,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/form_view.dart';
 import '../../core/ui/header_title.dart';
+import '../../core/ui/same_as_phone.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/step_flow.dart';
 import '../view_models/edit_student_viewmodel.dart';
@@ -20,23 +21,16 @@ class EditStudentScreen extends StatefulWidget {
   State<EditStudentScreen> createState() => _EditStudentScreenState();
 }
 
-class _EditStudentScreenState extends State<EditStudentScreen> {
+class _EditStudentScreenState extends State<EditStudentScreen> with SameAsPhone {
   late final d = widget.viewModel.detail;
   late final _name = TextEditingController(text: d.student.name);
   late final _father = TextEditingController(text: d.fatherName ?? '');
   late final _mother = TextEditingController(text: d.motherName ?? '');
-  late final _phone = TextEditingController(text: d.parentPhone ?? '');
-  late final _whatsapp = TextEditingController(text: d.whatsapp ?? '');
+  @override
+  late final phone = TextEditingController(text: d.parentPhone ?? '');
+  @override
+  late final whatsapp = TextEditingController(text: d.whatsapp ?? '');
   late final _email = TextEditingController(text: d.email ?? '');
-
-  /// Starts ticked only when the two saved numbers match.
-  late bool _sameAsPhone = _phone.text.trim().isNotEmpty && _phone.text.trim() == _whatsapp.text.trim();
-
-  /// The tick as it was at the last save.
-  bool _sentSame = false;
-
-  /// The WhatsApp number to save: never what a hidden box held.
-  String get _whatsappNumber => _sameAsPhone ? _phone.text : _whatsapp.text;
 
   /// Each box with what it held when the form opened.
   late final Map<TextEditingController, String> _texts;
@@ -50,19 +44,18 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   /// leaves at once, so the question can't be up when the save ends.
   bool _unsaved() =>
       !widget.viewModel.save.running &&
-      (_whatsappNumber.trim() != (d.whatsapp ?? '').trim() || _texts.entries.any((e) => e.key.text != e.value));
+      (whatsappNumber.trim() != (d.whatsapp ?? '').trim() || _texts.entries.any((e) => e.key.text != e.value));
 
-  /// A problem with the WhatsApp number that was sent while its box was hidden
-  /// is about the parent phone, so it shows there.
-  String? _errorOf(String field) =>
-      widget.viewModel.fieldError(field) ??
-      (field == 'parentPhone' && _sameAsPhone && _sentSame ? widget.viewModel.fieldError('whatsapp') : null);
+  @override
+  String? fieldError(String field) => widget.viewModel.fieldError(field);
 
   @override
   void initState() {
     super.initState();
+    // Starts ticked only when the two saved numbers match.
+    sameAsPhone = phone.text.trim().isNotEmpty && phone.text.trim() == whatsapp.text.trim();
     _texts = {
-      for (final c in [_name, _father, _mother, _phone, _email]) c: c.text,
+      for (final c in [_name, _father, _mother, phone, _email]) c: c.text,
     };
     widget.viewModel.save.addListener(_onSaved);
   }
@@ -70,7 +63,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   @override
   void dispose() {
     widget.viewModel.save.removeListener(_onSaved);
-    _whatsapp.dispose();
+    whatsapp.dispose();
     for (final c in _texts.keys) {
       c.dispose();
     }
@@ -86,17 +79,17 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
       showMessage(context, '${_name.text.trim()} is saved.');
       return Navigator.of(context).pop();
     }
-    showFirstProblem(_focus, _errorOf);
+    showFirstProblem(_focus, errorOf);
   }
 
   void _save() {
-    _sentSame = _sameAsPhone;
+    rememberTick();
     widget.viewModel.save.execute(NewStudent(
       name: _name.text,
       fatherName: _father.text,
       motherName: _mother.text,
-      parentPhone: _phone.text,
-      whatsapp: _whatsappNumber,
+      parentPhone: phone.text,
+      whatsapp: whatsappNumber,
       email: _email.text,
       level: d.student.level,
     ));
@@ -118,7 +111,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         keyboardType: type,
         // The boxes with no type of their own hold names.
         textCapitalization: type == null ? TextCapitalization.words : TextCapitalization.none,
-        decoration: InputDecoration(labelText: label, errorText: _errorOf(field)),
+        decoration: InputDecoration(labelText: label, errorText: errorOf(field)),
       ),
     );
   }
@@ -154,19 +147,9 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 _field('father', "Father's name", _father, 'fatherName'),
                 _field('mother', "Mother's name", _mother, 'motherName'),
                 _group('Contact'),
-                _field('phone', 'Parent phone', _phone, 'parentPhone', type: TextInputType.phone),
-                CheckboxListTile(
-                  key: const Key('edit-whatsapp-same-as-phone'),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text('WhatsApp is the same number'),
-                  value: _sameAsPhone,
-                  onChanged: (checked) => setState(() {
-                    _sameAsPhone = checked ?? false;
-                    _whatsapp.clear();
-                  }),
-                ),
-                if (!_sameAsPhone) _field('whatsapp', 'WhatsApp', _whatsapp, 'whatsapp', type: TextInputType.phone),
+                _field('phone', 'Parent phone', phone, 'parentPhone', type: TextInputType.phone),
+                sameAsPhoneTick(const Key('edit-whatsapp-same-as-phone')),
+                if (!sameAsPhone) _field('whatsapp', 'WhatsApp', whatsapp, 'whatsapp', type: TextInputType.phone),
                 _field('email', 'Parent email', _email, 'email', type: TextInputType.emailAddress),
                 if (problem != null) ...[
                   const SizedBox(height: AppSizes.space4),

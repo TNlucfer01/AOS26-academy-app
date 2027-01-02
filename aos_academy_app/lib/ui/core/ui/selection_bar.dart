@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../themes/app_theme.dart';
+import 'bottom_box.dart';
 
 class SelectionBar extends StatelessWidget {
   const SelectionBar({
@@ -26,34 +27,27 @@ class SelectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.bgSurface,
-        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-      ),
+    return BottomBox(
       padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space1, AppSizes.space4, AppSizes.space2),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  key: clearKey,
-                  tooltip: 'Clear selection',
-                  icon: const Icon(Icons.close),
-                  onPressed: onClear,
-                ),
-                Expanded(
-                  child: Text('$count selected', style: AppText.label.copyWith(color: AppColors.textPrimary)),
-                ),
-              ],
-            ),
-            Wrap(spacing: AppSizes.space2, runSpacing: AppSizes.space2, children: actions),
-          ],
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                key: clearKey,
+                tooltip: 'Clear selection',
+                icon: const Icon(Icons.close),
+                onPressed: onClear,
+              ),
+              Expanded(
+                child: Text('$count selected', style: AppText.label.copyWith(color: AppColors.textPrimary)),
+              ),
+            ],
+          ),
+          Wrap(spacing: AppSizes.space2, runSpacing: AppSizes.space2, children: actions),
+        ],
       ),
     );
   }

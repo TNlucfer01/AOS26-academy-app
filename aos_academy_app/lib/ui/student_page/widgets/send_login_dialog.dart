@@ -50,7 +50,10 @@ class _SendLoginDialogState extends State<_SendLoginDialog> {
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               title: Text(channel.words),
-              subtitle: Text(formatPhone(_addressOf(channel) ?? 'Nothing saved for this parent')),
+              subtitle: Text(switch (_addressOf(channel)) {
+                null => 'Nothing saved for this parent',
+                final address => formatPhone(address),
+              }),
               value: _ticked.contains(channel),
               onChanged: _addressOf(channel) == null
                   ? null

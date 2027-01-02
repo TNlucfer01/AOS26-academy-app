@@ -1,5 +1,5 @@
 // AOS26: A-06 Students (ticket #8): the academy's students as flat rows, with
-// search and level and status chips (AD-3). The server filters; the chips'
+// search and level and status filters (AD-42). The server filters; the filters'
 // status words come from the server too. Approve on a waiting row (#9).
 // Press and hold picks rows for Change level (#12).
 
