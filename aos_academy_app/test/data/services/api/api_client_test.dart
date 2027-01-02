@@ -78,7 +78,7 @@ void main() {
     answers = true;
     await api.sendAnnouncement('No class today.');
     await api.sendAnnouncement('No class today.'); // meant again, after an answer
-    expect(keys, everyElement(isNotEmpty));
+    expect(keys, everyElement(matches(RegExp(r'^[0-9a-f]{1,8}(-[0-9a-f]{1,8}){3}$'))));
     expect(keys[2], keys[0]);
     expect(keys[1], isNot(keys[0]));
     expect(keys[3], isNot(keys[0]));

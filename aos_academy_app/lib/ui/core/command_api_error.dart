@@ -16,10 +16,12 @@ extension ApiExceptionRefusal on ApiException {
 }
 
 extension CommandApiError on Command<Object?> {
-  /// The [ApiException] from the last failed run, or null.
+  /// The [ApiException] from the last failed run, a general one for an
+  /// unexpected error, or null if the command has not failed.
   ApiException? get apiError => switch (error) {
+        null => null,
         final ApiException e => e,
-        _ => null,
+        _ => const ApiException(status: 0, code: ApiErrorCodes.serverError, message: defaultErrorMessage),
       };
 
   /// The server's message for the last failure, a fallback for unexpected

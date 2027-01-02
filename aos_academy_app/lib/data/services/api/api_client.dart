@@ -502,7 +502,8 @@ class ApiClient {
   }
 
   static final _random = Random.secure();
-  static String _newKey() => List.generate(4, (_) => _random.nextInt(1 << 32).toRadixString(16)).join('-');
+  // Not 1 << 32: that is 0 in a browser.
+  static String _newKey() => List.generate(4, (_) => _random.nextInt(0x100000000).toRadixString(16)).join('-');
 
   Future<Result<T>> _put<T>(String path, Object body, T Function(Map<String, dynamic>) parse) =>
       _send(() => _client.put(_uri(path), headers: _headers(), body: jsonEncode(body)), parse);

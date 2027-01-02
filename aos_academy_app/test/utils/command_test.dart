@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:aos_academy_app/utils/command.dart';
 import 'package:aos_academy_app/utils/result.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -33,6 +34,21 @@ void main() {
     await command.execute();
     expect(command.failed, isTrue);
     expect(command.running, isFalse);
+  });
+
+  test('a crash is a failure, and is still reported for developers', () async {
+    final reported = <Object>[];
+    final before = FlutterError.onError;
+    FlutterError.onError = (details) => reported.add(details.exception);
+    addTearDown(() => FlutterError.onError = before);
+    final crash = RangeError('a bug');
+
+    final command = Command0<void>(() async => throw crash);
+    await command.execute();
+
+    expect(command.failed, isTrue);
+    expect(command.running, isFalse);
+    expect(reported, [same(crash)]);
   });
 
   test('an action may end after its screen has closed', () async {
