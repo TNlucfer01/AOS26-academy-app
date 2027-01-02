@@ -75,6 +75,10 @@ abstract class Command<T> extends ChangeNotifier {
       // Such as the phone's storage failing: the screen still gets an answer.
       debugPrint('A command failed: $e');
       _result = Result.failure(e);
+    } catch (e, stack) {
+      // A bug in the app: the screen gets an answer, and developers still see it.
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'command'));
+      _result = Result.failure(Exception('$e'));
     } finally {
       _running = false;
       notifyListeners();

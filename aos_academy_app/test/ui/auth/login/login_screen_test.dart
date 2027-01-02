@@ -20,6 +20,21 @@ void main() {
     expect(services.tokens.token, isNull);
   });
 
+  testWidgets('a crash while logging in says so instead of nothing', (tester) async {
+    await pumpAcademyApp(tester, services);
+    final answer = services.api.hold('POST /auth/login');
+    await tester.enterText(find.byKey(const Key('login-email')), 'sri@abacus.test');
+    await tester.enterText(find.byKey(const Key('login-password')), 'right password');
+    await tester.tap(find.byKey(const Key('login-submit')));
+    await tester.pump();
+    answer.completeError(RangeError('a bug'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isRangeError, reason: 'still reported for developers');
+    expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
+    expect(find.text('Log in'), findsOneWidget, reason: 'the button can be pressed again');
+  });
+
   testWidgets('a screen reader hears what each box is for', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpAcademyApp(tester, services);
