@@ -242,7 +242,8 @@ class PackageChoice {
   /// What changing now costs: 0 for a smaller package (no refunds).
   final int amountPaise;
 
-  /// Credits added (or taken back) for the days left.
+  /// Credits added (or taken back) for the days left. Less than 0 is only
+  /// exact when [PackageChoices.creditsLeft] came with it.
   final int creditsChange;
 
   /// False when the academy has more students than [studentLimit].
@@ -270,7 +271,7 @@ class PackageChoice {
 }
 
 class PackageChoices {
-  const PackageChoices({required this.packages, required this.daysLeft, this.planEndsAt});
+  const PackageChoices({required this.packages, required this.daysLeft, this.planEndsAt, this.creditsLeft});
 
   final List<PackageChoice> packages;
   final int daysLeft;
@@ -278,12 +279,16 @@ class PackageChoices {
   /// The end date, which a package change keeps.
   final DateTime? planEndsAt;
 
+  /// The credits left now, or null on an older server.
+  final int? creditsLeft;
+
   factory PackageChoices.fromJson(Map<String, dynamic> json) => PackageChoices(
         packages: [
           for (final p in json['packages'] as List<dynamic>) PackageChoice.fromJson(p as Map<String, dynamic>),
         ],
         daysLeft: (json['daysLeft'] as num?)?.toInt() ?? 0,
         planEndsAt: json['planEndsAt'] == null ? null : DateTime.parse(json['planEndsAt'] as String),
+        creditsLeft: (json['creditsLeft'] as num?)?.toInt(),
       );
 }
 

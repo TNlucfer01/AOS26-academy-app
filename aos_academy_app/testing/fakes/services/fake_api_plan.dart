@@ -80,6 +80,10 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
   /// How long the last renewal was; null answers like an older server.
   int? lastRenewMonths;
 
+  /// False answers Change package like an older server: no credits left, and
+  /// a credit change that can be bigger than them.
+  bool sendCreditsLeft = true;
+
   /// Packages on offer; Standard (1) is every fake academy's package.
   final List<FakePackage> packages = [
     FakePackage(2, 'Starter', pricePerMonthPaise: 50000, studentLimit: 10, creditsPerMonth: 50),
@@ -151,7 +155,8 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
     final days = _daysLeft(a);
     final diff = (to.pricePerMonthPaise - from.pricePerMonthPaise) * days / 30;
     final base = diff <= 0 ? 0 : (diff / 100).round() * 100;
-    final credits = ((to.creditsPerMonth - from.creditsPerMonth) * days / 30).round();
+    final full = ((to.creditsPerMonth - from.creditsPerMonth) * days / 30).round();
+    final credits = sendCreditsLeft && full < -a.creditsLeft ? -a.creditsLeft : full;
     return (base: base, gst: _withGst(base) - base, amount: _withGst(base), credits: credits, fits: a.studentsUsed <= to.studentLimit);
   }
 
@@ -322,6 +327,7 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
         'planEndsAt': a.planEndsAt.toUtc().toIso8601String(),
         'daysLeft': _daysLeft(a),
         'studentsUsed': a.studentsUsed,
+        if (sendCreditsLeft) 'creditsLeft': a.creditsLeft,
         'packages': [
           for (final p in packages)
             () {

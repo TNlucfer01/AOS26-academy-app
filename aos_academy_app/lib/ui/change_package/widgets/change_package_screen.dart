@@ -8,19 +8,24 @@ import '../../../domain/models/plan.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/money.dart';
 import '../../../utils/result.dart';
+import '../../../utils/text.dart';
 import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
-import '../../core/ui/busy_label.dart';
-import '../../core/ui/purchase_refusal.dart';
+import '../../core/ui/dialog_button.dart';
+import '../../core/ui/pick_circle.dart';
+import '../../core/ui/purchase_bar.dart';
 import '../../core/ui/warning_box.dart';
 import '../../core/ui/info_row.dart';
 import '../view_models/change_package_viewmodel.dart';
 
-/// "+300 credits for the days left", "-150 credits for the days left", or null.
-String? creditsChangeWords(int change) => change == 0
-    ? null
-    : '${change > 0 ? '+' : ''}$change credits for the days left';
+/// "+300 credits", "-22 credits", or null. An older server's loss can be too
+/// big ([creditsLeft] is null then), so it gets no number.
+String? creditsChangeWords(int change, {required int? creditsLeft}) {
+  if (change == 0) return null;
+  if (change > 0) return '+${plural(change, 'credit')}';
+  return creditsLeft == null ? 'You may lose credits' : '-${plural(-change, 'credit')}';
+}
 
 /// "Package changed to Starter."
 String packageChangedWords(String name) => 'Package changed to $name.';
@@ -31,7 +36,10 @@ class ChangePackageScreen extends StatelessWidget {
   final ChangePackageViewModel viewModel;
 
   Future<void> _change(BuildContext context) async {
-    final name = viewModel.picked?.name ?? '';
+    final picked = viewModel.picked;
+    if (picked == null) return;
+    final name = picked.name;
+    if (picked.creditsChange < 0 && !await _confirmLoss(context, picked)) return;
     await viewModel.pay.execute();
     if (!context.mounted || !isScreenOpen(context)) return;
     final result = viewModel.pay.result;
@@ -42,6 +50,37 @@ class ChangePackageScreen extends StatelessWidget {
         await showPayment(context, value.paymentId);
       }
     }
+  }
+
+  /// Asks before credits are taken away. True when the academy wants the change.
+  Future<bool> _confirmLoss(BuildContext context, PackageChoice choice) async {
+    final left = viewModel.quote?.creditsLeft;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const Key('lose-credits-dialog'),
+        title: Text('Change to ${choice.name}?'),
+        content: Text(
+          left == null
+              ? 'You may lose credits.'
+              : 'Your credits go from $left to ${left + choice.creditsChange}.',
+        ),
+        actions: [
+          TextButton(
+            key: const Key('lose-credits-cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('lose-credits-confirm'),
+            style: dialogButtonStyle(),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Change'),
+          ),
+        ],
+      ),
+    );
+    return sure ?? false;
   }
 
   @override
@@ -62,36 +101,44 @@ class ChangePackageScreen extends StatelessWidget {
           }
           final picked = viewModel.picked;
           final ends = choices.planEndsAt;
-          return ListView(
-            padding: const EdgeInsets.all(AppSizes.space4),
+          return Column(
             children: [
-              // The current package is marked on its card, as in the design.
-              if (ends != null) ...[
-                Text(
-                  'The new limits start at once and your plan still ends on ${formatDay(ends)}.',
-                  key: const Key('change-package-ends'),
-                  style: AppText.secondary,
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(AppSizes.space4),
+                  children: [
+                    // The current package is marked on its card, as in the design.
+                    if (ends != null) ...[
+                      Text(
+                        'The new limits start at once and your plan still ends on ${formatDay(ends)}.',
+                        key: const Key('change-package-ends'),
+                        style: AppText.secondary,
+                      ),
+                    ],
+                    const SizedBox(height: AppSizes.space4),
+                    // Every package as a card, the current one marked (#134).
+                    for (final p in choices.packages)
+                      _PackageTile(
+                        choice: p,
+                        creditsLeft: choices.creditsLeft,
+                        picked: p.id == picked?.id,
+                        onTap: p.current ? null : () => viewModel.pick(p),
+                      ),
+                  ],
                 ),
-              ],
-              const SizedBox(height: AppSizes.space4),
-              // Every package as a card, the current one marked (#134).
-              for (final p in choices.packages)
-                _PackageTile(choice: p, picked: p.id == picked?.id, onTap: p.current ? null : () => viewModel.pick(p)),
-              PurchaseRefusal(purchase: viewModel, errorKey: const Key('change-package-error')),
-              const SizedBox(height: AppSizes.space6),
-              FilledButton(
-                key: const Key('change-package-confirm'),
-                onPressed: picked == null || viewModel.pay.running || viewModel.load.running
-                    ? null
-                    : () => _change(context),
-                child: BusyLabel(
-                  busy: viewModel.pay.running,
-                  label: picked == null
-                      ? 'Change package'
-                      : picked.amountPaise == 0
-                          ? 'Change to ${picked.name}'
-                          : 'Change to ${picked.name} · Pay ${formatRupees(picked.amountPaise)}',
-                ),
+              ),
+              PurchaseBar(
+                purchase: viewModel,
+                buttonKey: const Key('change-package-confirm'),
+                errorKey: const Key('change-package-error'),
+                label: picked == null
+                    ? 'Change package'
+                    : picked.amountPaise == 0
+                        ? 'Change to ${picked.name}'
+                        : 'Pay ${formatRupees(picked.amountPaise)}',
+                pickHint: 'Choose a package',
+                takesMoney: picked?.amountPaise != 0,
+                onPressed: () => _change(context),
               ),
             ],
           );
@@ -102,9 +149,12 @@ class ChangePackageScreen extends StatelessWidget {
 }
 
 class _PackageTile extends StatelessWidget {
-  const _PackageTile({required this.choice, required this.picked, this.onTap});
+  const _PackageTile({required this.choice, required this.creditsLeft, required this.picked, this.onTap});
 
   final PackageChoice choice;
+
+  /// Null on an older server.
+  final int? creditsLeft;
   final bool picked;
 
   /// Null for the package you are on now.
@@ -112,7 +162,7 @@ class _PackageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final credits = creditsChangeWords(choice.creditsChange);
+    final credits = creditsChangeWords(choice.creditsChange, creditsLeft: creditsLeft);
     final price = choice.amountPaise == 0
         ? 'Nothing to pay'
         : '${formatRupees(choice.amountPaise)} (${formatRupees(choice.baseAmountPaise)} + ${formatRupees(choice.gstPaise)} GST)';
@@ -150,6 +200,10 @@ class _PackageTile extends StatelessWidget {
                   children: [
                     Row(
                       children: [
+                        if (!choice.current) ...[
+                          PickCircle(picked: picked),
+                          const SizedBox(width: AppSizes.space3),
+                        ],
                         Expanded(child: Text(choice.name, style: AppText.heading)),
                         if (choice.current) const StatusBadge(words: 'Current', tone: BadgeTone.brand),
                       ],

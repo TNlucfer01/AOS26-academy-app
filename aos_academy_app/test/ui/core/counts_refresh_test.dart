@@ -187,6 +187,8 @@ void main() {
     final home = services.api.homeCalls;
     await tester.tap(find.byKey(const Key('change-package-confirm')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lose-credits-confirm')));
+    await tester.pumpAndSettle();
     expect(services.api.homeCalls, greaterThan(home));
   });
 
