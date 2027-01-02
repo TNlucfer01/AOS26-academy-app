@@ -80,6 +80,7 @@ class _ChangeLevelSheetState extends State<ChangeLevelSheet> {
               TextField(
                 key: const Key('change-level-reason'),
                 controller: _reason,
+                textCapitalization: TextCapitalization.sentences,
                 maxLength: 300,
                 decoration: InputDecoration(
                   labelText: 'Reason',

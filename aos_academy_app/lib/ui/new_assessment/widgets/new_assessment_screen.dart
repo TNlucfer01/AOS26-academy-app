@@ -138,6 +138,7 @@ class _DetailsState extends State<_Details> {
         TextField(
           key: const Key('new-name'),
           controller: _name,
+          textCapitalization: TextCapitalization.sentences,
           maxLength: 80,
           onChanged: (v) => vm.name = v,
           decoration: InputDecoration(labelText: 'Name', hintText: 'Weekly 14', errorText: vm.fieldError('name')),
@@ -451,6 +452,11 @@ class _Footer extends StatelessWidget {
                 key: const Key('new-picked'),
                 style: AppText.label,
               ),
+              const SizedBox(height: AppSizes.space2),
+            ],
+            // Why Next is off, until it is on.
+            if (vm.missingWords case final words?) ...[
+              Text(words, key: const Key('new-missing'), style: AppText.secondary),
               const SizedBox(height: AppSizes.space2),
             ],
             // Back and Next side by side, Next naming the step it opens (#133).

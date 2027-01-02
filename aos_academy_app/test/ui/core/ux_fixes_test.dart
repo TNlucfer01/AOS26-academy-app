@@ -121,6 +121,11 @@ void main() {
 
     await tester.tap(find.byKey(const Key('competition-move-select-all')));
     await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byKey(const Key('competition-move-apply'))).top,
+      greaterThanOrEqualTo(tester.getRect(find.textContaining(' selected')).bottom),
+      reason: 'the count has its own line, so a 360 px phone has room for it',
+    );
     await tester.tap(find.byKey(const Key('competition-move-apply')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('bulk-move-slot-dialog')), findsOneWidget);

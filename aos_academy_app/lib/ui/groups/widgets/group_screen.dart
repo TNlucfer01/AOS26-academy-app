@@ -11,6 +11,7 @@ import '../../core/action_outcome.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/dialog_button.dart';
 import '../../core/ui/refresh_view.dart';
 import '../../core/ui/section_title.dart';
 import '../../core/ui/stat_tile.dart';
@@ -31,8 +32,7 @@ class GroupScreen extends StatelessWidget {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           FilledButton(
             key: const Key('group-delete-yes'),
-            // The theme makes buttons full width; in a dialog's row it must size to its text.
-            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+            style: dialogButtonStyle(danger: true),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Delete'),
           ),

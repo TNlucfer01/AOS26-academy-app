@@ -56,7 +56,9 @@ class _Choose extends StatelessWidget {
 
   Future<void> _openTemplate(BuildContext context) async {
     final opened = await viewModel.openTemplate();
-    if (!opened && context.mounted) showMessage(context, "The sample file didn't open. Check your browser and try again.");
+    if (!opened && context.mounted) {
+      showMessage(context, "The sample file didn't open. Check your browser and try again.", failed: true);
+    }
   }
 
   @override

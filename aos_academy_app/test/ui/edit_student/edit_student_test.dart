@@ -2,6 +2,7 @@
 // page (ticket #11), run against the fake API client (seam 2).
 
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
+import 'package:aos_academy_app/ui/core/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +44,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Anitha R'), findsWidgets, reason: 'the page reloaded with the new name');
+    expect(find.text('Anitha R is saved.'), findsOneWidget);
     expect(find.textContaining('9876500000'), findsOneWidget);
   });
 
@@ -149,7 +151,12 @@ void main() {
 
   testWidgets('Delete needs the name typed exactly, then returns to the list', (tester) async {
     await openStudent(tester, 13);
-    await menu(tester, 'student-delete');
+    await tester.tap(find.byKey(const Key('student-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PopupMenuDivider), findsOneWidget, reason: 'Delete stands apart');
+    expect(tester.widget<Text>(find.text('Delete')).style?.color, AppColors.textDanger);
+    await tester.tap(find.byKey(const Key('student-delete')));
+    await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('delete-name')), 'anitha');
     await tester.pump();

@@ -64,6 +64,14 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const Key('new-minutes'))).controller!.text, '10');
     expect(find.textContaining(', 8:00 pm'), findsOneWidget, reason: 'tomorrow at 8 pm by default');
     expect(tester.widget<FilledButton>(find.byKey(const Key('new-next'))).onPressed, isNull);
+    expect(find.text('Give the test a name to go on.'), findsOneWidget, reason: 'why Next is off');
+
+    await tester.enterText(find.byKey(const Key('new-name')), 'Weekly 14');
+    await tester.pump();
+    expect(find.byKey(const Key('new-missing')), findsNothing);
+    await tester.tap(find.byKey(const Key('new-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('Select at least one student to go on.'), findsOneWidget);
   });
 
   testWidgets('step 2 shows credits left and level chips', (tester) async {

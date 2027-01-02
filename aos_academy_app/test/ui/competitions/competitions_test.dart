@@ -69,7 +69,7 @@ void main() {
     }
 
     for (final width in [280.0, 375.0, 480.0]) {
-      testWidgets('at ${width.toInt()} px: name in two lines at most, badge beside it, facts each on a line',
+      testWidgets('at ${width.toInt()} px: name in two lines at most, badge under it at full size, facts each on a line',
           (tester) async {
         await openAt(tester, width);
         expect(tester.takeException(), isNull, reason: 'no overflow');
@@ -77,7 +77,9 @@ void main() {
         final name = find.descendant(of: row, matching: find.text(longName));
         expect(tester.widget<Text>(name).maxLines, 2, reason: 'two lines at most, then an ellipsis');
         final status = find.byKey(const Key('competition-status-9'));
-        expect(tester.getTopLeft(status).dy, lessThan(tester.getBottomLeft(name).dy), reason: 'beside the name');
+        // A long name takes the whole row, and its badge goes under it (UX check, 27 Dec 2026).
+        expect(tester.getTopLeft(status).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy), reason: 'under the name');
+        expect(find.ancestor(of: status, matching: find.byType(FittedBox)), findsNothing, reason: 'never shrunk');
         final cost = find.descendant(of: row, matching: find.textContaining('₹150 per student · '));
         expect(cost, findsOneWidget);
         expect(find.descendant(of: row, matching: find.text('Register students')), findsOneWidget);
@@ -117,6 +119,20 @@ void main() {
     await tester.tap(find.byKey(const Key('competition-1')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('entry-2')), findsOneWidget);
+  });
+
+  testWidgets('on a narrow phone the status badge keeps its size, under the name', (tester) async {
+    await openCompetitions(tester);
+    final badge = find.byKey(const Key('competition-status-1'));
+    final name = find.text('Spring Cup');
+    final wide = tester.getRect(badge);
+    expect(wide.left, greaterThan(tester.getRect(name).right), reason: 'beside the name while there is room');
+
+    await tester.binding.setSurfaceSize(const Size(320, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(badge), wide.size);
+    expect(tester.getRect(badge).top, greaterThanOrEqualTo(tester.getRect(name).bottom));
   });
 
   testWidgets('with nothing open, the tab says so', (tester) async {

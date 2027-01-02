@@ -68,6 +68,18 @@ class AssessmentDraftForm {
         _ => missingCredits == 0,
       };
 
+  /// Why this step can't go on, or null. The time limit's box and the review
+  /// say their own.
+  String? get missingWords => switch (_step) {
+        0 when name.trim().isEmpty => 'Give the test a name to go on.',
+        1 when picked.isEmpty => 'Select at least one student to go on.',
+        2 => switch (levels.where((l) => countsFor(l.level).total == 0).firstOrNull) {
+            null => null,
+            final empty => '${empty.levelName} needs at least one question.',
+          },
+        _ => null,
+      };
+
   /// The review can always be saved: short of credits only stops Send.
   bool get canSaveDraft => _step == stepCount - 1 || canGoOn();
 

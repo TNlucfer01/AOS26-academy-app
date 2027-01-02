@@ -154,9 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               TextButton(
                                 key: const Key('login-help-whatsapp'),
                                 style: TextButton.styleFrom(
-                                  minimumSize: const Size(0, 32),
-                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
                                 ),
                                 onPressed: () => _openWhatsApp(context, viewModel.openHelpWhatsapp),
                                 child: const Text('WhatsApp Markitech'),
@@ -178,7 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 Future<void> _openWhatsApp(BuildContext context, Future<bool> Function() open) async {
-  if (!await open() && context.mounted) showMessage(context, noWhatsAppMessage);
+  if (!await open() && context.mounted) showMessage(context, noWhatsAppMessage, failed: true);
 }
 
 /// What went wrong, in the server's words, plus the WhatsApp link when paused.

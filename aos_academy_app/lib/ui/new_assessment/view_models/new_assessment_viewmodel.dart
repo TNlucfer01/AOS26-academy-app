@@ -88,6 +88,9 @@ class NewAssessmentViewModel extends ChangeNotifier {
   }
 
   bool get canGoOn => !busy && _draft.canGoOn();
+
+  /// What is still missing on this step, or null.
+  String? get missingWords => _draft.missingWords;
   bool get canSaveDraft => _draft.canSaveDraft;
 
   void next() {

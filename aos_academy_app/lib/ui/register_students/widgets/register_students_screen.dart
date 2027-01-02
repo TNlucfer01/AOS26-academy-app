@@ -15,6 +15,8 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/dialog_button.dart';
+import '../../core/ui/filter_menu_button.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/search_box.dart';
@@ -44,6 +46,7 @@ class RegisterStudentsScreen extends StatelessWidget {
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
             FilledButton(
               key: const Key('register-pay-confirm'),
+              style: dialogButtonStyle(),
               onPressed: () => Navigator.of(context).pop(true),
               child: Text('Pay ${formatRupees(viewModel.totalPaise)}'),
             ),
@@ -168,49 +171,17 @@ class _StepStudents extends StatelessWidget {
     final pickedLevel = viewModel.levelChoices.where((c) => c.value == viewModel.level).firstOrNull;
     final levelLabel = pickedLevel?.words ?? 'All levels';
 
-    Widget dropdownPill({
-      required Key key,
-      required String label,
-      required List<PopupMenuEntry<Object?>> items,
-      required void Function(Object?) onPick,
-    }) =>
-        PopupMenuButton<Object?>(
-          key: key,
-          onSelected: onPick,
-          itemBuilder: (_) => items,
-          child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
-            decoration: BoxDecoration(
-              color: AppColors.bgSurface,
-              border: Border.all(color: Palette.slate300),
-              borderRadius: BorderRadius.circular(AppSizes.radius),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: AppText.secondary.copyWith(fontWeight: FontWeight.w500, color: AppColors.textPrimary),
-                ),
-                const SizedBox(width: 6),
-                const Icon(Icons.expand_more, size: 18, color: AppColors.textSecondary),
-              ],
-            ),
-          ),
-        );
-
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space2),
+          // The buttons have 4 px of tap area above and below what shows.
+          padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space2, AppSizes.space4, AppSizes.space1),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Wrap(
               spacing: AppSizes.space2,
-              runSpacing: AppSizes.space2,
               children: [
-                dropdownPill(
+                FilterMenuButton(
                   key: const Key('register-step2-level'),
                   label: levelLabel,
                   items: [
@@ -227,7 +198,7 @@ class _StepStudents extends StatelessWidget {
                     }
                   },
                 ),
-                dropdownPill(
+                FilterMenuButton(
                   key: const Key('register-step2-slot'),
                   label: 'Exam at $shortSlot for everyone',
                   items: [

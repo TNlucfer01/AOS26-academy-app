@@ -119,6 +119,7 @@ class _PromoteDialogState extends State<PromoteDialog> {
                   child: TextField(
                     key: const Key('promote-reason'),
                     controller: _reason,
+                    textCapitalization: TextCapitalization.sentences,
                     maxLength: 300,
                     decoration: InputDecoration(
                       hintText: 'For example: term 1 results',

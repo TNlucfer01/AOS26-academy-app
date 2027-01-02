@@ -11,7 +11,7 @@ AOS26
 | ID | Decision |
 |----|----------|
 | AD-1 | **Login:** one login per academy (the owner). Email + password. "Forgot password" emails a reset link. The app stays logged in until **Log out**. 5 wrong passwords pause login for 15 minutes (D-27). No sign-up in the app. |
-| AD-2 | **Navigation:** 5 bottom tabs: **Home, Students, Assessments, Competitions, Promote**. A **profile icon** on Home opens Profile (plan and payments, academy details, change password, help, log out). |
+| AD-2 | **Navigation:** 5 bottom tabs: **Home, Students, Assessments, Competitions, Promote**. A **profile icon** on every tab opens Profile (plan and payments, academy details, change password, help, log out). |
 | AD-3 | **Lists on a phone:** flat list rows with dividers (name on top, level and status under it), filter chips above, tap a row for its page. The website's "data tables, never cards" rule stays for the website. |
 | AD-4 | **Blocked states:** **Expired** = a banner on every tab with the end date and **Renew**; blocked buttons stay visible and a tap explains why and offers Renew (the server sends the reason). **Login paused** = the login screen shows the owner's reason and a WhatsApp Markitech link. **Not paid yet** never reaches the app (no login). |
 | AD-5 | **Payments:** a Razorpay **payment link** opened over the app. On return the app shows "Waiting for payment", then "Paid" when the webhook settles it. In-app checkout can come later. **Changed 26 Dec 2026:** the app opens Razorpay's checkout itself (`razorpay_flutter`), because the browser didn't come back to the app. A link is only opened for a payment that already has one. |
@@ -57,7 +57,7 @@ AOS26
 | A-01 | Login | – | AD-1, AD-4 |
 | A-02 | Forgot password | – | AD-1 |
 | A-03 | Home | Home | AD-6, AD-36 |
-| A-04 | Profile | Home (icon) | AD-2 |
+| A-04 | Profile | Every tab (icon) | AD-2 |
 | A-05 | Plan and payments | Profile | AD-17, AD-5 |
 | A-06 | Renew / Change package / Buy add-on | Profile | AD-17 |
 | A-07 | Students list | Students | AD-3, AD-7, AD-39 |

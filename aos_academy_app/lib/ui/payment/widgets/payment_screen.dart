@@ -22,120 +22,122 @@ class PaymentScreen extends StatelessWidget {
         final payment = viewModel.payment;
         return Scaffold(
           appBar: AppBar(title: const Text('Payment')),
-          body: Padding(
-            padding: const EdgeInsets.all(AppSizes.space6),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (viewModel.waiting) ...[
-                  // As in the redesign (#134): an amber circle, what to do, and
-                  // the live state with the amount under it.
-                  Center(
-                    child: ExcludeSemantics(
-                      child: Container(
-                        width: 88,
-                        height: 88,
-                        decoration: const BoxDecoration(color: Palette.amber100, shape: BoxShape.circle),
-                        child: const Icon(Icons.hourglass_top_outlined, size: 40, color: Palette.amber700),
+          // In the middle, and it scrolls when the phone is sideways or the text is large.
+          body: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSizes.space6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (viewModel.waiting) ...[
+                    // As in the redesign (#134): an amber circle, what to do, and
+                    // the live state with the amount under it.
+                    Center(
+                      child: ExcludeSemantics(
+                        child: Container(
+                          width: 88,
+                          height: 88,
+                          decoration: const BoxDecoration(color: Palette.amber100, shape: BoxShape.circle),
+                          child: const Icon(Icons.hourglass_top_outlined, size: 40, color: Palette.amber700),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Finish paying on the payment page (Razorpay)',
-                    textAlign: TextAlign.center,
-                    style: AppText.title,
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'This page updates by itself once the payment reaches us. It usually takes under a minute.',
-                    textAlign: TextAlign.center,
-                    style: AppText.body.copyWith(color: AppColors.textSecondary, height: 1.45),
-                  ),
-                  const SizedBox(height: AppSizes.space3),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                      const SizedBox(width: AppSizes.space2),
-                      Text(payment?.stateWords ?? 'Waiting for payment', key: const Key('payment-state'), style: AppText.label),
-                      if (payment != null) Text(' · ${formatRupees(payment.amountPaise)}', style: AppText.secondary),
-                    ],
-                  ),
-                  if (viewModel.checkError != null) ...[
-                    const SizedBox(height: AppSizes.space2),
+                    const SizedBox(height: 14),
                     Text(
-                      viewModel.checkError!,
-                      key: const Key('payment-error'),
+                      'Finish paying on the payment page (Razorpay)',
                       textAlign: TextAlign.center,
-                      style: AppText.secondary.copyWith(color: AppColors.textDanger),
+                      style: AppText.title,
                     ),
-                  ],
-                  const SizedBox(height: AppSizes.space5),
-                  if (viewModel.canReopen) ...[
-                    FilledButton(
-                      key: const Key('payment-reopen'),
-                      onPressed: viewModel.reopen.running ? null : viewModel.reopen.execute,
-                      child: const Text('Open payment page again'),
+                    const SizedBox(height: 14),
+                    Text(
+                      'This page updates by itself once the payment reaches us. It usually takes under a minute.',
+                      textAlign: TextAlign.center,
+                      style: AppText.body.copyWith(color: AppColors.textSecondary, height: 1.45),
                     ),
-                    if (viewModel.reopenError != null) ...[
+                    const SizedBox(height: AppSizes.space3),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                        const SizedBox(width: AppSizes.space2),
+                        Text(payment?.stateWords ?? 'Waiting for payment', key: const Key('payment-state'), style: AppText.label),
+                        if (payment != null) Text(' · ${formatRupees(payment.amountPaise)}', style: AppText.secondary),
+                      ],
+                    ),
+                    if (viewModel.checkError != null) ...[
                       const SizedBox(height: AppSizes.space2),
                       Text(
-                        viewModel.reopenError!,
-                        key: const Key('payment-reopen-error'),
+                        viewModel.checkError!,
+                        key: const Key('payment-error'),
                         textAlign: TextAlign.center,
                         style: AppText.secondary.copyWith(color: AppColors.textDanger),
                       ),
                     ],
-                    const SizedBox(height: AppSizes.space2),
-                  ],
-                  OutlinedButton(
-                    key: const Key('payment-check'),
-                    onPressed: viewModel.check.running ? null : viewModel.check.execute,
-                    child: const Text('Check now'),
-                  ),
-                  if (viewModel.forCompetition) ...[
-                    const SizedBox(height: AppSizes.space2),
-                    TextButton(
-                      key: const Key('payment-later'),
+                    const SizedBox(height: AppSizes.space5),
+                    if (viewModel.canReopen) ...[
+                      FilledButton(
+                        key: const Key('payment-reopen'),
+                        onPressed: viewModel.reopen.running ? null : viewModel.reopen.execute,
+                        child: const Text('Open payment page again'),
+                      ),
+                      if (viewModel.reopenError != null) ...[
+                        const SizedBox(height: AppSizes.space2),
+                        Text(
+                          viewModel.reopenError!,
+                          key: const Key('payment-reopen-error'),
+                          textAlign: TextAlign.center,
+                          style: AppText.secondary.copyWith(color: AppColors.textDanger),
+                        ),
+                      ],
+                      const SizedBox(height: AppSizes.space2),
+                    ],
+                    OutlinedButton(
+                      key: const Key('payment-check'),
+                      onPressed: viewModel.check.running ? null : viewModel.check.execute,
+                      child: const Text('Check now'),
+                    ),
+                    if (viewModel.forCompetition) ...[
+                      const SizedBox(height: AppSizes.space2),
+                      TextButton(
+                        key: const Key('payment-later'),
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Pay later'),
+                      ),
+                    ],
+                  ] else ...[
+                    Icon(
+                      payment!.paid ? Icons.check_circle : Icons.info_outline,
+                      size: 56,
+                      color: payment.paid ? AppColors.textSuccess : AppColors.textWarning,
+                    ),
+                    const SizedBox(height: AppSizes.space4),
+                    Text(
+                      payment.stateWords,
+                      key: const Key('payment-state'),
+                      textAlign: TextAlign.center,
+                      style: AppText.title,
+                    ),
+                    const SizedBox(height: AppSizes.space1),
+                    Text(formatRupees(payment.amountPaise), textAlign: TextAlign.center, style: AppText.secondary),
+                    const SizedBox(height: AppSizes.space6),
+                    if (payment.paid) ...[
+                      ReceiptButton(receipt: viewModel.receipt, paymentId: payment.id),
+                      const SizedBox(height: AppSizes.space2),
+                    ],
+                    FilledButton(
+                      key: const Key('payment-done'),
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Pay later'),
+                      child: Text(
+                        payment.paid
+                            ? 'Done'
+                            : viewModel.forCompetition
+                                ? 'Back to competition'
+                                : 'Back to plan and payments',
+                      ),
                     ),
                   ],
-                ] else ...[
-                  Icon(
-                    payment!.paid ? Icons.check_circle : Icons.info_outline,
-                    size: 56,
-                    color: payment.paid ? AppColors.textSuccess : AppColors.textWarning,
-                  ),
-                  const SizedBox(height: AppSizes.space4),
-                  Text(
-                    payment.stateWords,
-                    key: const Key('payment-state'),
-                    textAlign: TextAlign.center,
-                    style: AppText.title,
-                  ),
-                  const SizedBox(height: AppSizes.space1),
-                  Text(formatRupees(payment.amountPaise), textAlign: TextAlign.center, style: AppText.secondary),
-                  const SizedBox(height: AppSizes.space6),
-                  if (payment.paid) ...[
-                    ReceiptButton(receipt: viewModel.receipt, paymentId: payment.id),
-                    const SizedBox(height: AppSizes.space2),
-                  ],
-                  FilledButton(
-                    key: const Key('payment-done'),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(
-                      payment.paid
-                          ? 'Done'
-                          : viewModel.forCompetition
-                              ? 'Back to competition'
-                              : 'Back to plan and payments',
-                    ),
-                  ),
                 ],
-              ],
+              ),
             ),
           ),
         );

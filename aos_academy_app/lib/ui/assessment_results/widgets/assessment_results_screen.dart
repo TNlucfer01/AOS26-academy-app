@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/dialog_button.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/list_sheet.dart';
 import '../../../domain/models/assessment.dart';
@@ -50,6 +51,7 @@ class AssessmentResultsScreen extends StatelessWidget {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           FilledButton(
             key: const Key('close-confirm'),
+            style: dialogButtonStyle(),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('End test'),
           ),
@@ -104,6 +106,7 @@ class AssessmentResultsScreen extends StatelessWidget {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           FilledButton(
             key: const Key('remove-confirm'),
+            style: dialogButtonStyle(danger: true),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Remove'),
           ),
@@ -360,6 +363,7 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
         FilledButton(
           key: const Key('add-confirm'),
+          style: dialogButtonStyle(),
           onPressed: n == 0 ? null : () => Navigator.of(context).pop(_picker.ids.toList()),
           child: Text('Add ${plural(n, 'student')}'),
         ),

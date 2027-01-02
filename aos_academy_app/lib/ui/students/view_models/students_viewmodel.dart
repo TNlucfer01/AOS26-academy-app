@@ -154,6 +154,12 @@ class StudentsViewModel extends ChangeNotifier {
     _apply(StudentFilter(search: _filter.search, status: waiting));
   }
 
+  /// Drops the search, the level and the status.
+  void showAll() {
+    _debounce?.cancel();
+    _apply(const StudentFilter());
+  }
+
   void _apply(StudentFilter next) {
     _filter = next;
     notifyListeners();

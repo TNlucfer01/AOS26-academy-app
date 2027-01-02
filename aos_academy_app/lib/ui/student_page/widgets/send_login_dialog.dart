@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/login_channel.dart';
 import '../../../domain/models/student_page.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/dialog_button.dart';
 
 /// The channels ticked, or null when the academy pressed Cancel.
 Future<Set<LoginChannel>?> askLoginChannels(BuildContext context, StudentPage page) =>
@@ -70,6 +71,7 @@ class _SendLoginDialogState extends State<_SendLoginDialog> {
         ),
         FilledButton(
           key: const Key('send-login-confirm'),
+          style: dialogButtonStyle(),
           onPressed: () => Navigator.of(context).pop(_ticked),
           child: Text(_ticked.isEmpty ? 'Show new login' : 'Send login'),
         ),

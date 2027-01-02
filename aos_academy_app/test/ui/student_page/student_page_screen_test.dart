@@ -49,6 +49,9 @@ void main() {
     expect(find.text('Last test'), findsOneWidget);
 
     // Tests is the first tab; Growth shows the graph
+    for (final key in ['student-phone', 'student-tab-tests', 'student-tab-progress', 'student-tab-messages']) {
+      expect(tester.getSize(find.byKey(Key(key))).height, 48, reason: '$key is big enough to tap');
+    }
     expect(find.byKey(const Key('student-tests')), findsOneWidget);
     expect(find.text('Weekly test 2'), findsOneWidget);
     expect(find.text('10 Dec 2026 · Level 1 · 45/50 · 10:00 (time up)'), findsOneWidget);

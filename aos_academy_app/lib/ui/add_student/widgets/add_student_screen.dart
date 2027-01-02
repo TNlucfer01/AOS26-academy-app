@@ -121,6 +121,8 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         controller: c,
         focusNode: _focus[field],
         keyboardType: type,
+        // The boxes with no type of their own hold names.
+        textCapitalization: type == null ? TextCapitalization.words : TextCapitalization.none,
         readOnly: readOnly,
         textInputAction: TextInputAction.next,
         decoration: InputDecoration(

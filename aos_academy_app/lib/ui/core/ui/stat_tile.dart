@@ -26,11 +26,10 @@ class StatTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSizes.space3, horizontal: AppSizes.space2),
       child: Column(
         children: [
-          Text(
-            value,
-            style: AppText.heading.copyWith(color: AppColors.textBrand),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          // A long number, such as 41.8/50, shrinks to fit: cut off it reads as another one.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, style: AppText.heading.copyWith(color: AppColors.textBrand), maxLines: 1),
           ),
           const SizedBox(height: AppSizes.space1),
           Row(

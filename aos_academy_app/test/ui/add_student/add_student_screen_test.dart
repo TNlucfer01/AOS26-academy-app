@@ -85,6 +85,10 @@ void main() {
     await tester.tap(find.byKey(const Key('student-approve-12'))); // Kavin, waiting
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('approve-confirm-dialog')), findsOneWidget);
+    final cancel = tester.getRect(find.descendant(of: find.byKey(const Key('approve-confirm-dialog')), matching: find.byType(TextButton)));
+    final approve = tester.getRect(find.byKey(const Key('approve-confirm')));
+    expect(approve.center.dy, cancel.center.dy, reason: 'side by side, as in the design');
+    expect(approve.left, greaterThan(cancel.right));
     expect(find.text('The login will be sent by WhatsApp to 9876543210.'), findsOneWidget);
 
     // Cancelling leaves the student waiting without creating a login.

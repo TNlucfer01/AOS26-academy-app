@@ -10,6 +10,8 @@ import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/dialog_button.dart';
+import '../../core/ui/filter_menu_button.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/list_row.dart';
 import '../../core/ui/login_once_view.dart';
@@ -164,51 +166,15 @@ class _Filters extends StatelessWidget {
     final pickedStatus = viewModel.statusChoices.where((c) => c.value == f.status).firstOrNull;
     final statusLabel = pickedStatus == null ? 'All students' : statusChipWords(pickedStatus);
 
-    Widget dropdownButton({
-      required Key key,
-      required String label,
-      required List<PopupMenuEntry<Object?>> items,
-      required void Function(Object?) onPick,
-    }) =>
-        PopupMenuButton<Object?>(
-          key: key,
-          onSelected: onPick,
-          itemBuilder: (_) => items,
-          child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
-            decoration: BoxDecoration(
-              color: AppColors.bgSurface,
-              border: Border.all(color: Palette.slate300),
-              borderRadius: BorderRadius.circular(AppSizes.radius),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.secondary.copyWith(fontWeight: FontWeight.w500, color: AppColors.textPrimary),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(Icons.expand_more, size: 18, color: AppColors.textSecondary),
-              ],
-            ),
-          ),
-        );
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space3),
+      // The buttons have 4 px of tap area above and below what shows.
+      padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space2),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Wrap(
           spacing: AppSizes.space2,
-          runSpacing: AppSizes.space2,
           children: [
-            dropdownButton(
+            FilterMenuButton(
               key: const Key('students-level-dropdown'),
               label: levelLabel,
               items: [
@@ -233,7 +199,7 @@ class _Filters extends StatelessWidget {
                 }
               },
             ),
-            dropdownButton(
+            FilterMenuButton(
               key: const Key('students-status-dropdown'),
               label: statusLabel,
               items: [
@@ -320,8 +286,19 @@ class _Body extends StatelessWidget {
           ),
         );
       }
-      return const Center(
-        child: Text('No students match.', key: Key('students-empty'), style: AppText.secondary),
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('No students match.', key: Key('students-empty'), style: AppText.secondary),
+            const SizedBox(height: AppSizes.space2),
+            TextButton(
+              key: const Key('students-show-all'),
+              onPressed: viewModel.showAll,
+              child: const Text('Show all students'),
+            ),
+          ],
+        ),
       );
     }
     return RefreshIndicator(
@@ -395,6 +372,7 @@ Future<void> _approve(BuildContext context, StudentsViewModel viewModel, Student
         ),
         FilledButton(
           key: const Key('approve-confirm'),
+          style: dialogButtonStyle(),
           onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Approve'),
         ),

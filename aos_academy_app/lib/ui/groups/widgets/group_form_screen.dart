@@ -7,6 +7,7 @@ import '../../core/command_api_error.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/dialog_button.dart';
 import '../../core/ui/level_chip_bar.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
@@ -26,7 +27,7 @@ class GroupFormScreen extends StatelessWidget {
       showMessage(context, '${viewModel.name.trim()} is saved.');
       Navigator.of(context).pop();
     } else if (viewModel.nameError == null) {
-      showMessage(context, viewModel.save.errorMessage);
+      showMessage(context, viewModel.save.errorMessage, failed: true);
     }
   }
 
@@ -53,8 +54,7 @@ class GroupFormScreen extends StatelessWidget {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           FilledButton(
             key: const Key('group-move-yes'),
-            // The theme makes buttons full width; in a dialog's row it must size to its text.
-            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
+            style: dialogButtonStyle(),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Move'),
           ),
@@ -120,6 +120,7 @@ class _FormState extends State<_Form> {
           child: TextField(
             key: const Key('group-name'),
             controller: _name,
+            textCapitalization: TextCapitalization.sentences,
             maxLength: GroupFormViewModel.maxNameLength,
             onChanged: (v) => vm.name = v,
             decoration: InputDecoration(labelText: 'Name', hintText: 'Saturday 4 pm', errorText: vm.nameError),

@@ -13,6 +13,7 @@ import '../../core/command_api_error.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/empty_state.dart';
+import '../../core/ui/filter_menu_button.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/refresh_view.dart';
@@ -152,49 +153,26 @@ class _Filters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget button({required Key key, required String words, required List<PopupMenuEntry<Object?>> items, required void Function(Object?) onPick}) =>
-        PopupMenuButton<Object?>(
-          key: key,
-          onSelected: onPick,
-          itemBuilder: (_) => items,
-          child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.space3),
-            decoration: BoxDecoration(
-              color: AppColors.bgSurface,
-              border: Border.all(color: Palette.slate300),
-              borderRadius: BorderRadius.circular(AppSizes.radius),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(words, style: AppText.secondary.copyWith(fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
-                const SizedBox(width: 6),
-                const Icon(Icons.expand_more, size: 18, color: AppColors.textSecondary),
-              ],
-            ),
-          ),
-        );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space3),
+      // The buttons have 4 px of tap area above and below what shows.
+      padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space2),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Wrap(
           spacing: AppSizes.space2,
-          runSpacing: AppSizes.space2,
           children: [
-          button(
+          FilterMenuButton(
             key: const Key('family-messages-kind'),
-            words: viewModel.kind ?? 'All kinds',
+            label: viewModel.kind ?? 'All kinds',
             items: [
               const PopupMenuItem<Object?>(value: '', child: Text('All kinds')),
               for (final k in viewModel.kinds) PopupMenuItem<Object?>(value: k, child: Text(k)),
             ],
             onPick: (v) => viewModel.chooseKind(v == '' ? null : v as String?),
           ),
-          button(
+          FilterMenuButton(
             key: const Key('family-messages-dates'),
-            words: viewModel.dates.words,
+            label: viewModel.dates.words,
             items: [for (final d in MessageDates.values) PopupMenuItem<Object?>(value: d, child: Text(d.words))],
             onPick: (v) => viewModel.chooseDates(v! as MessageDates),
           ),
