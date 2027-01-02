@@ -10,6 +10,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/callout.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/section_title.dart';
 import '../../core/ui/send_logins_view.dart';
@@ -25,7 +26,7 @@ class ImportStudentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Import from Excel')),
+      appBar: AppBar(title: const HeaderTitle('Import from Excel')),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([viewModel.saveTemplate, viewModel.check, viewModel.add]),
@@ -113,7 +114,7 @@ class _Choose extends StatelessWidget {
                   OutlinedButton(
                     key: const Key('import-retry'),
                     onPressed: viewModel.check.execute,
-                    child: Text('Try $name again', maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text('Try $name again', textAlign: TextAlign.center),
                   ),
                 ],
               ],
@@ -139,7 +140,7 @@ class _Found extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(viewModel.fileName ?? '', style: AppText.secondary, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(viewModel.fileName ?? '', style: AppText.secondary),
         const SizedBox(height: AppSizes.space3),
         StatTileRow(
           tiles: [

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/password_field.dart';
 import '../view_models/change_password_viewmodel.dart';
 
@@ -47,7 +48,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
     return Scaffold(
-      appBar: AppBar(title: const Text('Change password')),
+      appBar: AppBar(title: const HeaderTitle('Change password')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSizes.space6),
@@ -62,7 +63,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     PasswordField(
                       key: const Key('change-current'),
                       controller: _current,
-                      label: 'Current password',
+                      label: 'Old password',
                       autofillHint: AutofillHints.password,
                       error: viewModel.fieldError('currentPassword'),
                     ),

@@ -13,6 +13,7 @@ import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/dialog_button.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/pick_circle.dart';
 import '../../core/ui/purchase_bar.dart';
 import '../../core/ui/warning_box.dart';
@@ -86,7 +87,7 @@ class ChangePackageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Change package')),
+      appBar: AppBar(title: const HeaderTitle('Change package')),
       body: ListenableBuilder(
         listenable: Listenable.merge([viewModel, viewModel.load, viewModel.pay]),
         builder: (context, _) {
@@ -204,8 +205,15 @@ class _PackageTile extends StatelessWidget {
                           PickCircle(picked: picked),
                           const SizedBox(width: AppSizes.space3),
                         ],
-                        Expanded(child: Text(choice.name, style: AppText.heading)),
-                        if (choice.current) const StatusBadge(words: 'Current', tone: BadgeTone.brand),
+                        Expanded(
+                          child: choice.current
+                              ? TextWithBadge(
+                                  text: choice.name,
+                                  style: AppText.heading,
+                                  badge: const StatusBadge(words: 'Current', tone: BadgeTone.brand),
+                                )
+                              : Text(choice.name, style: AppText.heading),
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSizes.space2),

@@ -8,6 +8,7 @@ import '../../core/command_api_error.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/empty_state.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/send_logins_view.dart';
 import '../view_models/approve_all_viewmodel.dart';
 
@@ -19,7 +20,7 @@ class ApproveAllScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Approve all')),
+      appBar: AppBar(title: const HeaderTitle('Approve all')),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([viewModel, viewModel.load]),

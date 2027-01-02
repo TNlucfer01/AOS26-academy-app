@@ -12,6 +12,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/filter_menu_button.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/level_filter_button.dart';
 import '../../core/ui/refusal_panel.dart';
@@ -69,7 +70,7 @@ class NewAssessmentScreen extends StatelessWidget {
           child: Scaffold(
           appBar: AppBar(
             leading: StepFlowCloseButton(unsaved: () => viewModel.hasUnsavedChanges),
-            title: const Text('New test', key: Key('new-step')),
+            title: const HeaderTitle('New test', key: Key('new-step')),
             bottom: StepBar(names: newAssessmentSteps, current: step, textScaler: MediaQuery.textScalerOf(context)),
           ),
           body: form == null
@@ -152,7 +153,8 @@ class _DetailsState extends State<_Details> {
           // Blank or non-numbers count as 0, so Next stays off until the box holds a positive number.
           onChanged: (v) => vm.timeLimitMinutes = int.tryParse(v.trim()) ?? 0,
           decoration: InputDecoration(
-            labelText: 'Time limit for everyone (minutes)',
+            labelText: 'Minutes',
+            helperText: 'The time limit for everyone.',
             errorText: vm.timeLimitMinutes > 0 ? vm.fieldError('timeLimitMinutes') : 'Enter a number of minutes above 0',
           ),
         ),

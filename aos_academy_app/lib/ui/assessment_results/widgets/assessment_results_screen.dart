@@ -17,6 +17,7 @@ import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/confirm_remind.dart';
 import '../../core/ui/header_button.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/refresh_view.dart';
@@ -143,7 +144,7 @@ class AssessmentResultsScreen extends StatelessWidget {
         final r = viewModel.results;
         return Scaffold(
           appBar: AppBar(
-            title: Text(r?.name ?? 'Test'),
+            title: HeaderTitle(r?.name ?? 'Test'),
             actions: [
               if (r != null && r.canClose)
                 HeaderButton(
@@ -449,16 +450,11 @@ class _LevelGroup extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space6, AppSizes.space4, AppSizes.space2),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(results.levelName, key: Key('results-level-${results.level}'), style: AppText.heading),
-              ),
-              StatusBadge(
-                words: statusWords,
-                tone: closed ? BadgeTone.neutral : BadgeTone.brand,
-              ),
-            ],
+          child: TextWithBadge(
+            text: results.levelName,
+            textKey: Key('results-level-${results.level}'),
+            style: AppText.heading,
+            badge: StatusBadge(words: statusWords, tone: closed ? BadgeTone.neutral : BadgeTone.brand),
           ),
         ),
         for (var i = 0; i < results.rows.length; i++) ...[
@@ -472,8 +468,8 @@ class _LevelGroup extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: 14),
                 child: Row(
                   children: [
-                    SizedBox(
-                      width: 32,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 32),
                       child: Text(
                         '#${results.rows[i].rank ?? '-'}',
                         key: Key('result-rank-${results.rows[i].studentId}'),

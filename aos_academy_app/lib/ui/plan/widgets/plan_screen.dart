@@ -1,6 +1,8 @@
 // AOS26: A-15 Plan and payments (ticket #22), opened from Profile, from
 // Renew on Home and the expired banner, and from a refusal's ways out.
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/list_sheet.dart';
@@ -11,9 +13,11 @@ import '../../../utils/money.dart';
 import '../../../utils/text.dart';
 import '../../core/receipt_download.dart';
 import '../../core/credit_words.dart';
+import '../../core/text_fit.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/receipt_button.dart';
 import '../../core/ui/refresh_view.dart';
@@ -38,7 +42,7 @@ class PlanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Plan and payments')),
+      appBar: AppBar(title: const HeaderTitle('Plan and payments')),
       body: ListenableBuilder(
         listenable: Listenable.merge([viewModel, viewModel.load]),
         builder: (context, _) {
@@ -133,37 +137,24 @@ class _PlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      plan.packageName ?? 'No package yet',
-                      key: const Key('plan-package'),
-                      style: AppText.title,
-                    ),
-                    if (ends != null)
-                      Text(
-                        plan.expired
-                            ? 'Ended on ${formatDay(ends)}'
-                            : 'Ends ${formatDay(ends)} · ${plural(plan.daysLeft, 'day')} left',
-                        key: const Key('plan-ends'),
-                        style: AppText.secondary,
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSizes.space2),
-              StatusBadge(
-                key: const Key('plan-status'),
-                words: plan.expired ? 'Ended' : 'Active',
-                tone: plan.expired ? BadgeTone.danger : BadgeTone.success,
-              ),
-            ],
+          TextWithBadge(
+            text: plan.packageName ?? 'No package yet',
+            textKey: const Key('plan-package'),
+            style: AppText.title,
+            badge: StatusBadge(
+              key: const Key('plan-status'),
+              words: plan.expired ? 'Ended' : 'Active',
+              tone: plan.expired ? BadgeTone.danger : BadgeTone.success,
+            ),
           ),
+          if (ends != null)
+            Text(
+              plan.expired
+                  ? 'Ended on ${formatDay(ends)}'
+                  : 'Ends ${formatDay(ends)} · ${plural(plan.daysLeft, 'day')} left',
+              key: const Key('plan-ends'),
+              style: AppText.secondary,
+            ),
           const SizedBox(height: AppSizes.space4),
           _Fact(
             label: 'Students',
@@ -288,18 +279,16 @@ class _PaymentRow extends StatelessWidget {
     return ListTile(
       key: Key('plan-payment-${payment.id}'),
       contentPadding: EdgeInsets.zero,
-      title: Text(payment.description, style: AppText.label),
+      title: TextWithBadge(
+        text: payment.description,
+        style: AppText.label,
+        badge: StatusBadge(words: payment.statusWords, tone: tone),
+      ),
       subtitle: Text(
         '${formatDay(payment.paidAt ?? payment.createdAt)} · ${formatRupees(payment.amountPaise)}',
         style: AppText.secondary,
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          StatusBadge(words: payment.statusWords, tone: tone),
-          const Icon(Icons.chevron_right, color: AppColors.textMuted),
-        ],
-      ),
+      trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
       onTap: () => _showPayment(context, payment, receipt),
     );
   }
@@ -308,6 +297,7 @@ class _PaymentRow extends StatelessWidget {
 /// Everything the app knows about one payment, and its receipt once paid (AD-32).
 Future<void> _showPayment(BuildContext context, PlanPayment p, ReceiptDownload receipt) {
   receipt.clearError(); // from the last time it was opened
+  final labelWidth = math.max(110.0, widestWordIn(context, 'Payment no.', AppText.secondary) + AppSizes.space2);
   return showListSheet(
     context,
     title: p.description,
@@ -324,7 +314,7 @@ Future<void> _showPayment(BuildContext context, PlanPayment p, ReceiptDownload r
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: 110, child: Text(label, style: AppText.secondary)),
+              SizedBox(width: labelWidth, child: Text(label, style: AppText.secondary)),
               Expanded(child: Text(value, key: Key('payment-$label'), style: AppText.body)),
             ],
           ),

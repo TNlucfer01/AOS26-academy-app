@@ -1,11 +1,14 @@
 // AOS26: one message to a family, opened from Messages: what it was, who it
 // went to, when and how, and the text exactly as the family got it.
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/promote.dart';
 import '../../../utils/dates.dart';
 import '../../../utils/format.dart';
+import '../../core/text_fit.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/info_row.dart';
 
@@ -35,12 +38,13 @@ class MessageDetailSheet extends StatelessWidget {
     final m = message;
     final subject = m.subject;
     final text = m.text;
+    final labelWidth = math.max(72.0, widestWordIn(context, 'To How When', AppText.secondary) + AppSizes.space2);
     Widget fact(String label, String value, {Key? key, Color? color}) => Padding(
           padding: const EdgeInsets.only(bottom: AppSizes.space2),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: 72, child: Text(label, style: AppText.secondary)),
+              SizedBox(width: labelWidth, child: Text(label, style: AppText.secondary)),
               Expanded(child: Text(value, key: key, style: AppText.body.copyWith(color: color))),
             ],
           ),

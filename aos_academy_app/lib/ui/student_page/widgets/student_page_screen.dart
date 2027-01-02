@@ -4,6 +4,8 @@
 // The ⋮ menu has Edit, Change level (#12), Send login again (#11),
 // Archive or Unarchive (#92) by status, and Delete only when allowed.
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/dialog_button.dart';
@@ -24,6 +26,8 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/callout.dart';
+import '../../core/ui/even_row.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refresh_view.dart';
@@ -49,7 +53,7 @@ class StudentPageScreen extends StatelessWidget {
         final page = viewModel.page;
         return Scaffold(
           appBar: AppBar(
-            title: Text(page?.detail.student.name ?? 'Student'),
+            title: HeaderTitle(page?.detail.student.name ?? 'Student'),
             actions: [
               if (page != null)
                 PopupMenuButton<_Action>(
@@ -618,45 +622,43 @@ class _ActionTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tile(Key key, IconData icon, String label, VoidCallback onTap) => Expanded(
-          child: Material(
-            color: AppColors.bgSurface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-              side: const BorderSide(color: AppColors.borderSubtle),
-            ),
-            child: InkWell(
-              key: key,
-              customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 64),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSizes.space2, horizontal: AppSizes.space1),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon, color: Palette.blue700, size: 22),
-                      const SizedBox(height: AppSizes.space1),
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: AppText.caption.copyWith(color: Palette.blue700),
-                      ),
-                    ],
-                  ),
+    Widget tile(Key key, IconData icon, String label, VoidCallback onTap) => Material(
+          color: AppColors.bgSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+            side: const BorderSide(color: AppColors.borderSubtle),
+          ),
+          child: InkWell(
+            key: key,
+            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSizes.space2, horizontal: AppSizes.space1),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, color: Palette.blue700, size: 22),
+                    const SizedBox(height: AppSizes.space1),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: AppText.caption.copyWith(color: Palette.blue700),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
         );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return EvenRow(
+      labels: const ['Change level', 'Send login', 'Edit'],
+      style: AppText.caption,
+      inset: 2 * AppSizes.space1,
       children: [
         tile(const Key('student-change-level'), Icons.trending_up, 'Change level', onChangeLevel),
-        const SizedBox(width: AppSizes.space2),
         tile(const Key('student-login'), Icons.key_outlined, 'Send login', onSendLogin),
-        const SizedBox(width: AppSizes.space2),
         tile(const Key('student-edit'), Icons.edit_outlined, 'Edit', onEdit),
       ],
     );
@@ -683,6 +685,7 @@ class _SectionsState extends State<_Sections> {
     final page = widget.page;
     final tab = widget.tab;
     const tabs = ['Tests', 'Progress', 'Messages'];
+    final tabStyle = AppText.secondary.copyWith(fontWeight: FontWeight.w600);
     final body = switch (tab) {
       0 => _TestsList(results: page.results),
       1 => Column(
@@ -709,31 +712,41 @@ class _SectionsState extends State<_Sections> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSizes.space1),
           decoration: BoxDecoration(color: AppColors.bgSubtle, borderRadius: BorderRadius.circular(10)),
-          child: Row(
-            children: [
-              for (var i = 0; i < tabs.length; i++)
-                Expanded(
-                  child: Semantics(
-                    selected: tab == i,
-                    button: true,
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: InkWell(
-                        key: Key('student-tab-${tabs[i].toLowerCase()}'),
-                        borderRadius: BorderRadius.circular(AppSizes.radius),
-                        onTap: () => widget.onTab(i),
-                        // Looks 40 px tall, and takes a tap on all 48 of the grey bar.
-                        child: Container(
-                          height: 40,
-                          margin: const EdgeInsets.symmetric(vertical: (AppSizes.buttonHeight - 40) / 2),
-                          decoration: BoxDecoration(
-                            color: tab == i ? AppColors.bgSurface : null,
-                            borderRadius: BorderRadius.circular(AppSizes.radius),
-                          ),
-                          child: Center(
-                            child: Text(
-                              tabs[i],
-                              style: AppText.secondary.copyWith(fontWeight: FontWeight.w600, color: tab == i ? AppColors.textPrimary : AppColors.textSecondary,
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      selected: tab == i,
+                      button: true,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: InkWell(
+                          key: Key('student-tab-${tabs[i].toLowerCase()}'),
+                          borderRadius: BorderRadius.circular(AppSizes.radius),
+                          onTap: () => widget.onTab(i),
+                          // Looks 40 px tall, and takes a tap on all 48 of the grey bar.
+                          child: Container(
+                            height: 40,
+                            margin: const EdgeInsets.symmetric(vertical: (AppSizes.buttonHeight - 40) / 2),
+                            decoration: BoxDecoration(
+                              color: tab == i ? AppColors.bgSurface : null,
+                              borderRadius: BorderRadius.circular(AppSizes.radius),
+                            ),
+                            child: Center(
+                              child: Text(
+                                tabs[i],
+                                style: tabStyle.copyWith(
+                                  // Names that don't fit shrink together, as in the step bar.
+                                  fontSize: tabStyle.fontSize! *
+                                      math.min(
+                                        1,
+                                        (box.maxWidth / tabs.length - AppSizes.space1) /
+                                            widestTextIn(context, tabs, tabStyle),
+                                      ),
+                                  color: tab == i ? AppColors.textPrimary : AppColors.textSecondary,
+                                ),
                               ),
                             ),
                           ),
@@ -741,8 +754,8 @@ class _SectionsState extends State<_Sections> {
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppSizes.space3),

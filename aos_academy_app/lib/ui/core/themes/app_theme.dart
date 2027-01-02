@@ -15,6 +15,9 @@ export 'tokens.dart';
 
 abstract final class AppTheme {
   static final _shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radius));
+
+  /// More lines than any help line, problem or hint takes.
+  static const _everyLine = 20;
   static const _buttonSize = Size.fromHeight(AppSizes.buttonHeight);
 
   /// The only theme: light (D-45).
@@ -126,6 +129,10 @@ abstract final class AppTheme {
         focusedBorder: border.copyWith(borderSide: const BorderSide(color: AppColors.bgBrand, width: 2)),
         errorBorder: border.copyWith(borderSide: const BorderSide(color: AppColors.textDanger)),
         labelStyle: AppText.secondary,
+        // One line is Flutter's default, and it cuts the rest (AD-42).
+        helperMaxLines: _everyLine,
+        errorMaxLines: _everyLine,
+        hintMaxLines: _everyLine,
       ),
       // Dialogs and sheets are white, as in the design, never tinted purple.
       dialogTheme: const DialogThemeData(backgroundColor: AppColors.bgSurface, surfaceTintColor: Colors.transparent),

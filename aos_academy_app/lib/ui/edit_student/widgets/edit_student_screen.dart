@@ -6,6 +6,7 @@ import '../../../domain/models/student.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/form_view.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/step_flow.dart';
 import '../view_models/edit_student_viewmodel.dart';
@@ -128,7 +129,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     return StepFlowBackGuard(
       unsaved: _unsaved,
       child: Scaffold(
-      appBar: AppBar(title: const Text('Edit student')),
+      appBar: AppBar(title: const HeaderTitle('Edit student')),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: viewModel.save,

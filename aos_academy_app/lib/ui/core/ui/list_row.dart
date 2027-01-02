@@ -1,6 +1,6 @@
 // AOS26: one list row shared by Students and Competitions (#114). From 360 px
-// up it is a plain ListTile with the action on the right. Narrower, the name
-// keeps to one line and the action moves under it, so neither gets squeezed.
+// up it is a plain ListTile with the action on the right. Narrower, the
+// action moves under the name, so neither gets squeezed.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -68,7 +68,7 @@ class ListRow extends StatelessWidget {
     return ListTile(
       selected: selected,
       leading: leading,
-      title: Text(title, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(title, style: AppText.label),
       subtitle: under == null && action == null
           ? null
           : Column(

@@ -12,6 +12,7 @@ import '../../../utils/text.dart';
 import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/pick_circle.dart';
 import '../../core/ui/purchase_bar.dart';
 import '../../core/ui/warning_box.dart';
@@ -36,7 +37,7 @@ class RenewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Renew plan')),
+      appBar: AppBar(title: const HeaderTitle('Renew plan')),
       body: ListenableBuilder(
         listenable: Listenable.merge([viewModel, viewModel.load, viewModel.pay]),
         builder: (context, _) {

@@ -124,12 +124,12 @@ void main() {
       await openStudents(tester);
     }
 
-    testWidgets('at 280 px a long name stays on one line and Approve sits under it', (tester) async {
+    testWidgets('at 280 px a long name wraps (AD-42) and Approve sits under it', (tester) async {
       await openAt(tester, 280);
       final name = find.text(longName);
       final approve = find.byKey(const Key('student-approve-99'));
       expect(tester.takeException(), isNull, reason: 'no overflow');
-      expect(tester.getSize(name).height, tester.getSize(find.text('Anu')).height, reason: 'one line');
+      expect(tester.getSize(name).height, greaterThan(tester.getSize(find.text('Anu')).height), reason: 'not cut');
       expect(tester.getTopLeft(approve).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
       expect(
         tester.getSize(approve).width,

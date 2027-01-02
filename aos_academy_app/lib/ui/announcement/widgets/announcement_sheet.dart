@@ -82,7 +82,7 @@ class _AnnouncementSheetState extends State<AnnouncementSheet> {
                 key: const Key('announcement-audience'),
                 initialValue: viewModel.level,
                 isExpanded: true,
-                decoration: InputDecoration(labelText: 'Send to', errorText: viewModel.fieldError('level'), errorMaxLines: 3),
+                decoration: InputDecoration(labelText: 'Send to', errorText: viewModel.fieldError('level')),
                 items: [
                   for (final a in viewModel.audiences) DropdownMenuItem(value: a.value, child: Text(a.name)),
                 ],

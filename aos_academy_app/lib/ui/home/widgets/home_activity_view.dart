@@ -14,6 +14,7 @@ import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/callout.dart';
+import '../../core/ui/even_row.dart';
 import '../../core/ui/plan_ended_sheet.dart';
 
 /// Where a Home item leads: the tab index in the shell (AD-2 order).
@@ -50,26 +51,25 @@ class HomeActivityView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSizes.space3),
-        Row(
+        EvenRow(
+          labels: const ['Add student', 'New test'],
+          style: AppText.label,
+          // The sides, the icon and its gap.
+          inset: 2 * AppSizes.space3 + 18 + AppSizes.space2,
           children: [
-            Expanded(
-              child: FilledButton.icon(
-                key: const Key('home-add-student'),
-                style: _quick,
-                onPressed: () => openUnlessPlanEnded(context, Routes.addStudent, planEnded: planEnded),
-                icon: const Icon(Icons.person_add_alt_1_outlined),
-                label: const Text('Add student'),
-              ),
+            FilledButton.icon(
+              key: const Key('home-add-student'),
+              style: _quick,
+              onPressed: () => openUnlessPlanEnded(context, Routes.addStudent, planEnded: planEnded),
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: const Text('Add student'),
             ),
-            const SizedBox(width: AppSizes.space2),
-            Expanded(
-              child: FilledButton.icon(
-                key: const Key('home-new-assessment'),
-                style: _quick,
-                onPressed: () => openUnlessPlanEnded(context, Routes.newAssessment, planEnded: planEnded),
-                icon: const Icon(Icons.add_task),
-                label: const Text('New test'),
-              ),
+            FilledButton.icon(
+              key: const Key('home-new-assessment'),
+              style: _quick,
+              onPressed: () => openUnlessPlanEnded(context, Routes.newAssessment, planEnded: planEnded),
+              icon: const Icon(Icons.add_task),
+              label: const Text('New test'),
             ),
           ],
         ),

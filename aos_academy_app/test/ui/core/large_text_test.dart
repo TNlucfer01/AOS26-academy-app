@@ -12,6 +12,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
+import '../../../testing/fakes/services/fake_api_client.dart';
+import '../../../testing/fonts.dart';
+import '../../../testing/models/fake_academy.dart';
+import '../../../testing/models/fake_competitions.dart';
 import '../../../testing/models/fake_students.dart';
 
 /// The text [finder] shows is all there: no "..." and no word split over two lines.
@@ -25,20 +29,43 @@ void expectWhole(WidgetTester tester, Finder finder) {
       reason: '"$words" breaks inside a word');
 }
 
+/// The texts that are cut or split inside a word, on the screen and further down each list.
+Future<Set<String>> cutWords(WidgetTester tester, String where) async {
+  final cut = <String>{};
+  void look() {
+    for (final element in find.byType(RichText).evaluate()) {
+      final text = element.renderObject! as RenderParagraph;
+      if (element.findAncestorWidgetOfExactType<Icon>() != null) continue;
+      final words = text.text.toPlainText();
+      if (text.didExceedMaxLines) cut.add('$where: "$words" is cut');
+      if (text.size.width < text.getMinIntrinsicWidth(double.infinity) - 0.01) cut.add('$where: "$words" breaks inside a word');
+    }
+  }
+
+  look();
+  for (final scrollable in tester.stateList<ScrollableState>(find.byType(Scrollable)).toList()) {
+    if (!scrollable.mounted || scrollable.axisDirection != AxisDirection.down) continue;
+    final position = scrollable.position;
+    for (var before = -1.0; scrollable.mounted && position.pixels > before;) {
+      before = position.pixels;
+      position.jumpTo((before + position.viewportDimension * 0.8).clamp(0, position.maxScrollExtent));
+      await tester.pump();
+      look();
+    }
+    if (scrollable.mounted) position.jumpTo(0);
+    await tester.pump();
+  }
+  if (tester.takeException() case final problem?) cut.add('$where: $problem');
+  return cut;
+}
+
 /// The page's own list, not the sideways scroll inside a text box.
 final _page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last;
 
 void main() {
   late FakeServices services;
 
-  // The app's own font: the test font is far wider, so it can't tell what fits.
-  setUpAll(() async {
-    final inter = FontLoader('Inter');
-    for (final weight in [400, 500, 600, 700]) {
-      inter.addFont(rootBundle.load('assets/fonts/Inter-$weight.ttf'));
-    }
-    await inter.load();
-  });
+  setUpAll(loadInter);
 
   setUp(() => services = FakeServices());
 
@@ -230,6 +257,110 @@ void main() {
           }
         }
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('long names and every other word are whole on every screen', (tester) async {
+        final cut = <String>{};
+        final api = services.api;
+        api.competitions.insert(0, FakeCompetition(id: 9, name: 'Tamil Nadu State Open Abacus and Mental Arithmetic Cup 2027'));
+        api.registrations.add(
+          FakeRegistration(id: 90, competitionId: 9, academyId: 1, studentId: 11, studentName: 'Aarav Krishnan Kumar'),
+        );
+        api.students.firstWhere((s) => s.student.id == 11).student = fakeStudent(11, 'Aarav Krishnan Kumar', 1);
+        api.assessments.firstWhere((a) => a.id == 10)
+          ..name = 'Monthly test for December and January'
+          ..results = {11: (score: 46, outOf: 50, seconds: 492)};
+        api.students.add(FakeStudent(1, fakeStudent(14, 'Bhavana Kumar', 2)));
+        api.planPayments.insert(
+          0,
+          FakePlanPayment(id: 44, academyId: 1, description: 'Renew · Standard', amountPaise: 118000, status: 'pending'),
+        );
+        api.familyMessages.add(
+          FakeFamilyMessage(id: 1, academyId: 1, studentName: 'Aarav Krishnan Kumar', triggerWords: 'Test sent'),
+        );
+        await open(tester, scale: scale);
+        final navigator = Navigator.of(tester.element(find.byType(Scaffold).first));
+        for (final tab in ['Home', 'Students', 'Tests', 'Competitions', 'Messages']) {
+          await tester.tap(find.widgetWithText(NavigationDestination, tab));
+          await tester.pumpAndSettle();
+          cut.addAll(await cutWords(tester, tab));
+        }
+        for (final route in [
+          Routes.profile,
+          Routes.changePassword,
+          Routes.plan,
+          Routes.renew,
+          Routes.changePackage,
+          Routes.addons,
+          Routes.addStudent,
+          Routes.importStudents,
+          Routes.promote,
+          Routes.student(11),
+          Routes.assessment(10),
+          Routes.attemptReview(10011),
+          Routes.competition(9),
+          Routes.competitionResults(3),
+          Routes.newAssessment,
+        ]) {
+          navigator.pushNamed(route);
+          await tester.pumpAndSettle();
+          cut.addAll(await cutWords(tester, route));
+          // What opens over the page.
+          for (final key in ['plan-payment-44', 'results-tile-took']) {
+            if (find.byKey(Key(key)).evaluate().isEmpty) continue;
+            await tap(tester, key);
+            cut.addAll(await cutWords(tester, key));
+            navigator.pop();
+            await tester.pumpAndSettle();
+          }
+          navigator.pop();
+          await tester.pumpAndSettle();
+        }
+
+        await tap(tester, 'family-message-1');
+        cut.addAll(await cutWords(tester, 'One message'));
+        navigator.pop();
+        await tester.pumpAndSettle();
+
+        navigator.pushNamed(Routes.registerStudents(9));
+        await tester.pumpAndSettle();
+        cut.addAll(await cutWords(tester, 'Register, step 1'));
+        await tap(tester, 'register-next');
+        await tap(tester, 'register-pick-all');
+        cut.addAll(await cutWords(tester, 'Register, step 2'));
+        await tap(tester, 'register-next');
+        cut.addAll(await cutWords(tester, 'Register, step 3'));
+        expect(cut, isEmpty, reason: cut.join('\n'));
+      });
+
+      testWidgets('an academy with a logo keeps its whole name', (tester) async {
+        services.api.academies[0] = FakeAcademy(
+          id: 1,
+          name: 'Sri Saraswathi Abacus and Maths Academy',
+          email: 'sri@abacus.test',
+          password: 'right password',
+        )..logoUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        await open(tester, scale: scale);
+        expect(await cutWords(tester, 'Home'), isEmpty);
+      });
+
+      testWidgets('a file with a long name is named in full', (tester) async {
+        services.files.next = (
+          name: 'Students of the Saturday class January 2027.xlsx',
+          bytes: Uint8List.fromList(const [80, 75, 3, 4]),
+        );
+        await open(tester, scale: scale);
+        Navigator.of(tester.element(find.byType(Scaffold).first)).pushNamed(Routes.importStudents);
+        await tester.pumpAndSettle();
+        await tap(tester, 'import-choose');
+        expect(await cutWords(tester, 'Found'), isEmpty);
+      });
+
+      testWidgets('form problems and help lines wrap', (tester) async {
+        await open(tester, scale: scale, tab: 'Students');
+        await tap(tester, 'students-add');
+        await tap(tester, 'add-approve');
+        expect(await cutWords(tester, 'Add student'), isEmpty);
       });
 
       testWidgets('test results show the marks with the time under them', (tester) async {

@@ -37,3 +37,7 @@ double widestTextIn(BuildContext context, Iterable<String> texts, TextStyle styl
     textDirection: Directionality.of(context),
   );
 }
+
+/// The widest single word of [text], which can't wrap.
+double widestWordIn(BuildContext context, String text, TextStyle style) =>
+    widestTextIn(context, text.split(RegExp(r'\s+')), style);

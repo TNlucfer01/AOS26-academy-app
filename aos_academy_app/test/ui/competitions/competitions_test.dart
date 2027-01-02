@@ -1,6 +1,7 @@
 // AOS26: widget tests for the Competitions tab and one competition's entries
 // (ticket #13), against the fake API client (seam 2).
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,13 +70,14 @@ void main() {
     }
 
     for (final width in [280.0, 375.0, 480.0]) {
-      testWidgets('at ${width.toInt()} px: name in two lines at most, badge under it at full size, facts each on a line',
+      testWidgets('at ${width.toInt()} px: the whole name, badge under it at full size, facts each on a line',
           (tester) async {
         await openAt(tester, width);
         expect(tester.takeException(), isNull, reason: 'no overflow');
         final row = find.byKey(const Key('competition-9'));
         final name = find.descendant(of: row, matching: find.text(longName));
-        expect(tester.widget<Text>(name).maxLines, 2, reason: 'two lines at most, then an ellipsis');
+        final words = find.descendant(of: name, matching: find.byType(RichText), matchRoot: true);
+        expect(tester.renderObject<RenderParagraph>(words).didExceedMaxLines, isFalse, reason: 'never cut (AD-42)');
         final status = find.byKey(const Key('competition-status-9'));
         // A long name takes the whole row, and its badge goes under it (UX check, 27 Dec 2026).
         expect(tester.getTopLeft(status).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy), reason: 'under the name');

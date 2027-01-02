@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/money.dart';
 import '../../core/themes/app_theme.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/receipt_button.dart';
 import '../view_models/payment_viewmodel.dart';
 
@@ -21,7 +22,7 @@ class PaymentScreen extends StatelessWidget {
       builder: (context, _) {
         final payment = viewModel.payment;
         return Scaffold(
-          appBar: AppBar(title: const Text('Payment')),
+          appBar: AppBar(title: const HeaderTitle('Payment')),
           // In the middle, and it scrolls when the phone is sideways or the text is large.
           body: Center(
             child: SingleChildScrollView(

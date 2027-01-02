@@ -7,6 +7,7 @@ import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/form_view.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/snackbar.dart';
@@ -155,7 +156,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     return StepFlowBackGuard(
       unsaved: _unsaved,
       child: Scaffold(
-      appBar: AppBar(title: const Text('Add student')),
+      appBar: AppBar(title: const HeaderTitle('Add student')),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([viewModel, viewModel.save]),

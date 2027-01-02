@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../themes/app_theme.dart';
 import 'app_card.dart';
+import 'even_row.dart';
 
 /// One number and what it counts.
 class StatTile extends StatelessWidget {
@@ -14,6 +15,8 @@ class StatTile extends StatelessWidget {
 
   final String value;
   final String label;
+
+  static const _arrow = 14.0;
 
   /// Makes the tile open what it counts; an arrow beside the label says so.
   final VoidCallback? onTap;
@@ -35,8 +38,8 @@ class StatTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Flexible(child: Text(label, style: AppText.secondary, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis)),
-              if (onTap != null) const Icon(Icons.chevron_right, size: 14, color: AppColors.textBrand),
+              Flexible(child: Text(label, style: AppText.secondary, textAlign: TextAlign.center)),
+              if (onTap != null) const Icon(Icons.chevron_right, size: _arrow, color: AppColors.textBrand),
             ],
           ),
         ],
@@ -45,7 +48,8 @@ class StatTile extends StatelessWidget {
   }
 }
 
-/// Tiles side by side, sharing the width, 8 px apart; four make two rows of two.
+/// Tiles side by side, sharing the width, 8 px apart; four make two rows of
+/// two. In large text they go under each other.
 class StatTileRow extends StatelessWidget {
   const StatTileRow({super.key, required this.tiles});
 
@@ -63,13 +67,10 @@ class StatTileRow extends StatelessWidget {
     );
   }
 
-  Widget _row(List<StatTile> tiles) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < tiles.length; i++) ...[
-            if (i > 0) const SizedBox(width: AppSizes.space2),
-            Expanded(child: tiles[i]),
-          ],
-        ],
+  Widget _row(List<StatTile> row) => EvenRow(
+        labels: [for (final t in tiles) t.label],
+        style: AppText.secondary,
+        inset: 2 * AppSizes.space2 + StatTile._arrow,
+        children: row,
       );
 }

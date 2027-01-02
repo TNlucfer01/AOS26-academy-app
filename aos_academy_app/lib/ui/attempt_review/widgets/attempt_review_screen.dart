@@ -10,6 +10,7 @@ import '../../../utils/format.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/app_card.dart';
+import '../../core/ui/header_title.dart';
 import '../view_models/attempt_review_viewmodel.dart';
 
 /// "0:21"; no answer row means no time, shown as a dash.
@@ -33,7 +34,7 @@ class AttemptReviewScreen extends StatelessWidget {
         final review = viewModel.review;
         return Scaffold(
           appBar: AppBar(
-            title: Text(review == null ? 'Test answers' : '${review.studentName} · ${review.assessmentName}'),
+            title: HeaderTitle(review == null ? 'Test answers' : '${review.studentName} · ${review.assessmentName}'),
           ),
           body: review == null
               ? AsyncLoadView(

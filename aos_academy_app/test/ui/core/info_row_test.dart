@@ -5,7 +5,11 @@ import 'package:aos_academy_app/ui/core/ui/info_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/fonts.dart';
+
 void main() {
+  setUpAll(loadInter);
+
   Future<void> pumpRow(WidgetTester tester, double width, {VoidCallback? onTap}) => tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
