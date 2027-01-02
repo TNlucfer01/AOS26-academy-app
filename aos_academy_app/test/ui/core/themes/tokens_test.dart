@@ -57,6 +57,10 @@ void main() {
     });
   }
 
+  test('text box outlines and unpicked circles are easy to see (WCAG, 3:1)', () {
+    expect(contrast(AppColors.borderInput, AppColors.bgSurface), greaterThanOrEqualTo(3));
+  });
+
   test('spacing steps grow and cards round more than buttons', () {
     const steps = [
       AppSizes.space1,

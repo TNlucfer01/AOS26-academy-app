@@ -474,7 +474,12 @@ class _StudentList extends StatelessWidget {
                       key: Key('register-slot-${s.id}'),
                       value: viewModel.slotOf(s.id),
                       underline: const SizedBox.shrink(),
-                      iconSize: 0,
+                      // The arrow says the time can be changed.
+                      icon: const Padding(
+                        padding: EdgeInsetsDirectional.only(start: AppSizes.space1),
+                        child: Icon(Icons.expand_more, color: AppColors.textSecondary),
+                      ),
+                      iconSize: 18,
                       style: AppText.secondary,
                       items: [
                         for (final slot in viewModel.slots)

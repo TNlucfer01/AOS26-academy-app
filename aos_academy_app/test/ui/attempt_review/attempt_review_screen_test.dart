@@ -48,6 +48,8 @@ void main() {
 
     expect(find.text('Asha K. · Weekly 14'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget, reason: 'the accuracy in the ring (#144)');
+    final ring = tester.widget<CircularProgressIndicator>(find.byKey(const Key('attempt-review-ring')));
+    expect(ring.value, 0.5, reason: 'the ring is filled that far');
     expect(find.text('1 / 3'), findsOneWidget);
     expect(find.text('Rank 1 in Level 2 · 8:12'), findsOneWidget);
     expect(find.text('Add / subtract 1/1'), findsOneWidget);

@@ -67,6 +67,11 @@ void main() {
     await tick(tester, 14);
     await tick(tester, 15);
 
+    expect(
+      find.descendant(of: find.byKey(const Key('register-slot-15')), matching: find.byIcon(Icons.expand_more)),
+      findsOneWidget,
+      reason: 'an arrow says the time can be changed',
+    );
     await tester.tap(find.byKey(const Key('register-slot-15')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('15:00').last);

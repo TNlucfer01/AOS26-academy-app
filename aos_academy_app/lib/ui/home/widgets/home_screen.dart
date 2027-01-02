@@ -15,6 +15,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/approve_student.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/confirm_remind.dart';
 import '../../core/ui/refresh_view.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/home_viewmodel.dart';
@@ -33,6 +34,8 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onOpenWaiting;
 
   Future<void> _remind(BuildContext context, ClosingTest test) async {
+    final sure = await confirmRemind(context, testName: test.name, students: test.notTaken);
+    if (!sure || !context.mounted) return;
     await runAndReport1(
       context,
       viewModel.remind,

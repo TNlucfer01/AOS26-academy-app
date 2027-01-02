@@ -17,6 +17,7 @@ import '../../core/student_picker.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/confirm_remind.dart';
 import '../../core/ui/header_button.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/ist_date_time_picker.dart';
@@ -26,12 +27,17 @@ import '../../core/ui/snackbar.dart';
 import '../../core/ui/stat_tile.dart';
 import '../view_models/assessment_results_viewmodel.dart';
 
+/// Sized to its words: the theme's full-width buttons can't sit side by side.
+final _sizedToText = OutlinedButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight));
+
 class AssessmentResultsScreen extends StatelessWidget {
   const AssessmentResultsScreen({super.key, required this.viewModel});
 
   final AssessmentResultsViewModel viewModel;
 
-  Future<void> _remind(BuildContext context) async {
+  Future<void> _remind(BuildContext context, AssessmentResults r) async {
+    final sure = await confirmRemind(context, testName: r.name, students: r.notTaken.length);
+    if (!sure || !context.mounted) return;
     await runAndReport(
       context,
       viewModel.remind,
@@ -166,10 +172,56 @@ class AssessmentResultsScreen extends StatelessWidget {
                             child: ListView(
                               padding: const EdgeInsets.symmetric(vertical: AppSizes.space4),
                               children: [
+                                // As drawn (AD-23): the end time and what changes the
+                                // test first, then the numbers, then the search right
+                                // above the lists it searches.
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
-                                  child: _SummaryTiles(results: r),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(_statusLine(r), key: const Key('results-status'), style: AppText.label),
+                                      if (r.canMoveEnd || r.canAddStudents) ...[
+                                        const SizedBox(height: AppSizes.space2),
+                                        Wrap(
+                                          spacing: AppSizes.space2,
+                                          runSpacing: AppSizes.space2,
+                                          children: [
+                                            if (r.canMoveEnd)
+                                              OutlinedButton(
+                                                key: const Key('results-move-end'),
+                                                style: _sizedToText,
+                                                onPressed: viewModel.changing ? null : () => _moveEnd(context, r),
+                                                child: BusyLabel(busy: viewModel.moveEnd.running, label: 'Move end time'),
+                                              ),
+                                            if (r.canAddStudents)
+                                              OutlinedButton(
+                                                key: const Key('results-add'),
+                                                style: _sizedToText,
+                                                onPressed: viewModel.changing ? null : () => _add(context, r),
+                                                child: BusyLabel(
+                                                  busy: viewModel.loadChoices.running || viewModel.addStudents.running,
+                                                  label: 'Add students',
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ],
+                                      const SizedBox(height: AppSizes.space4),
+                                      _SummaryTiles(results: r),
+                                    ],
+                                  ),
                                 ),
+                                if (r.levels.isNotEmpty) ...[
+                                  const SizedBox(height: AppSizes.space4),
+                                  SearchBox(
+                                    fieldKey: const Key('results-search'),
+                                    clearKey: const Key('results-search-clear'),
+                                    hintText: 'Search name or roll number',
+                                    value: viewModel.searchQuery,
+                                    onChanged: viewModel.search,
+                                  ),
+                                ],
                                 if (r.levels.isEmpty)
                                   const Padding(
                                     padding: EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space4, AppSizes.space4, 0),
@@ -205,9 +257,8 @@ class AssessmentResultsScreen extends StatelessWidget {
                                         if (r.canRemind)
                                           OutlinedButton(
                                             key: const Key('results-remind'),
-                                            // Sized to its text: the theme's full-width buttons can't sit in a Row.
-                                            style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
-                                            onPressed: viewModel.remind.running ? null : () => _remind(context),
+                                            style: _sizedToText,
+                                            onPressed: viewModel.remind.running ? null : () => _remind(context, r),
                                             child: BusyLabel(busy: viewModel.remind.running, label: 'Remind'),
                                           ),
                                       ],
@@ -230,49 +281,6 @@ class AssessmentResultsScreen extends StatelessWidget {
                                       onTap: () => Navigator.of(context).pushNamed(Routes.student(n.studentId)),
                                     ),
                                 ],
-                                if (r.levels.isNotEmpty) ...[
-                                  const SizedBox(height: AppSizes.space4),
-                                  SearchBox(
-                                    fieldKey: const Key('results-search'),
-                                    clearKey: const Key('results-search-clear'),
-                                    hintText: 'Search name or roll number',
-                                    value: viewModel.searchQuery,
-                                    onChanged: viewModel.search,
-                                  ),
-                                ],
-                                const SizedBox(height: AppSizes.space4),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      Text(
-                                        _statusLine(r),
-                                        key: const Key('results-status'),
-                                        style: AppText.secondary,
-                                      ),
-                                      if (r.canMoveEnd) ...[
-                                        const SizedBox(height: AppSizes.space2),
-                                        OutlinedButton(
-                                          key: const Key('results-move-end'),
-                                          onPressed: viewModel.changing ? null : () => _moveEnd(context, r),
-                                          child: BusyLabel(busy: viewModel.moveEnd.running, label: 'Move end time'),
-                                        ),
-                                      ],
-                                      if (r.canAddStudents) ...[
-                                        const SizedBox(height: AppSizes.space2),
-                                        OutlinedButton(
-                                          key: const Key('results-add'),
-                                          onPressed: viewModel.changing ? null : () => _add(context, r),
-                                          child: BusyLabel(
-                                            busy: viewModel.loadChoices.running || viewModel.addStudents.running,
-                                            label: 'Add students',
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
                                 const SizedBox(height: AppSizes.space8),
                               ],
                             ),
