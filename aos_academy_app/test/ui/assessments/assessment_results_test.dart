@@ -43,7 +43,7 @@ void main() {
 
   testWidgets('shows tiles, results grouped by level sorted by marks, with Rank in Level N', (tester) async {
     await openResults(tester, 10);
-    expect(find.textContaining('Open · ends 18 Jan'), findsOneWidget);
+    expect(find.text('Running · ends 18 Jan, 8:00 pm'), findsOneWidget);
     expect(find.byKey(const Key('results-move-end')), findsOneWidget);
 
     expect(find.descendant(of: find.byKey(const Key('results-tile-took')), matching: find.text('3/4')), findsOneWidget);
@@ -58,6 +58,18 @@ void main() {
     expect(find.text('#2'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('result-1-14')), matching: find.text('48/50')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('result-5-16')), matching: find.text('19/20')), findsOneWidget);
+  });
+
+  testWidgets('each row shows the time taken under the marks, and a screen reader says it (AD-15)', (tester) async {
+    await openResults(tester, 10);
+    final row = find.byKey(const Key('result-1-14'));
+    final time = find.descendant(of: row, matching: find.text('8:50'));
+    expect(time, findsOneWidget);
+    expect(
+      tester.getTopLeft(time).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.byKey(const Key('result-marks-14'))).dy),
+    );
+    expect(tester.getSemantics(row).label, allOf(contains('48/50'), contains('Time taken 8:50')));
   });
 
   testWidgets('the end time and its buttons come first, and the search sits above the lists (AD-23)', (tester) async {

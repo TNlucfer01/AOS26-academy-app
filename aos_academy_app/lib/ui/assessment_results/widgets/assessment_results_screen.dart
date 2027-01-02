@@ -55,7 +55,7 @@ class AssessmentResultsScreen extends StatelessWidget {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           FilledButton(
             key: const Key('close-confirm'),
-            style: dialogButtonStyle(),
+            style: dialogButtonStyle(danger: true),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('End test'),
           ),
@@ -358,7 +358,7 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
 String _statusLine(AssessmentResults r) {
   final end = r.endsAt == null ? null : formatDayTime(r.endsAt!);
   if (r.closed) return end == null ? 'Ended' : 'Ended $end';
-  return end == null ? 'Open' : 'Open · ends $end';
+  return end == null ? r.statusWords : '${r.statusWords} · ends $end';
 }
 
 class _SummaryTiles extends StatelessWidget {
@@ -486,10 +486,20 @@ class _LevelGroup extends StatelessWidget {
                         style: AppText.label.copyWith(color: AppColors.textPrimary),
                       ),
                     ),
-                    Text(
-                      results.rows[i].marksWords,
-                      key: Key('result-marks-${results.rows[i].studentId}'),
-                      style: AppText.label.copyWith(color: AppColors.textPrimary),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          results.rows[i].marksWords,
+                          key: Key('result-marks-${results.rows[i].studentId}'),
+                          style: AppText.label.copyWith(color: AppColors.textPrimary),
+                        ),
+                        Text(
+                          formatDuration(results.rows[i].timeTakenSeconds),
+                          semanticsLabel: 'Time taken ${formatDuration(results.rows[i].timeTakenSeconds)}',
+                          style: AppText.secondary,
+                        ),
+                      ],
                     ),
                   ],
                 ),

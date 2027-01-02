@@ -3,6 +3,7 @@
 // test closes, so each test sets the state it would answer with.
 
 import 'package:aos_academy_app/domain/models/assessment.dart';
+import 'package:aos_academy_app/ui/core/themes/app_theme.dart';
 import 'package:aos_academy_app/utils/dates.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,8 @@ void main() {
       ),
       findsOneWidget,
     );
+    final end = tester.widget<FilledButton>(find.byKey(const Key('close-confirm')));
+    expect(end.style?.backgroundColor?.resolve({}), AppColors.bgDanger, reason: "it can't be undone");
     await tester.tap(find.byKey(const Key('close-confirm')));
     await tester.pumpAndSettle();
 
@@ -61,7 +64,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Open · ends'), findsOneWidget);
+    expect(find.textContaining('Running · ends'), findsOneWidget);
     expect(services.api.assessments.firstWhere((a) => a.id == 10).status, AssessmentStatus.sent);
   });
 
@@ -90,7 +93,7 @@ void main() {
 
     final moved = fromIst(target, 20, 0);
     expect(find.text('Now ends ${formatDayTime(moved)}.'), findsOneWidget);
-    expect(find.textContaining('Open · ends ${formatDayTime(moved)}'), findsOneWidget);
+    expect(find.textContaining('Running · ends ${formatDayTime(moved)}'), findsOneWidget);
     expect(services.api.assessments.firstWhere((a) => a.id == 10).endsAt, moved);
   });
 
