@@ -196,6 +196,8 @@ Future<FakeApiClient> _busyFake() async {
     types: [SumType(typeWords: 'Add / subtract', right: 1, total: 1, percent: 100)],
   );
   api.groups.add(FakeGroup(1, 'Evening', [11], marks: {11: 80}));
+  api.suggestedTestName = 'Test 1';
+  api.lastRenewMonths = 1;
   api.examDays[1] = _examDay;
   api.familyMessages.add(
     FakeFamilyMessage(id: 1, academyId: 1, studentName: 'Anu', triggerWords: 'Assessment sent'),
