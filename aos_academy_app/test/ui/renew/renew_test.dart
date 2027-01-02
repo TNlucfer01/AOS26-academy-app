@@ -96,6 +96,9 @@ void main() {
     await tester.tap(find.byKey(const Key('renew-months-3')));
     await tester.pumpAndSettle();
     expect(find.text('Pay ₹3,540'), findsOneWidget);
+    final button = find.descendant(of: find.byKey(const Key('renew-pay')), matching: find.byType(Material)).first;
+    expect(tester.widget<Material>(button).color, AppColors.bgAccent, reason: 'it takes money');
+    expect(tester.getBottomLeft(button).dy, greaterThan(1750), reason: 'fixed at the bottom');
 
     await tester.tap(find.byKey(const Key('renew-pay')));
     await pumpWaiting(tester);
