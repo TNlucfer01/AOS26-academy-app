@@ -12,7 +12,7 @@ AOS26
 |----|----------|
 | AD-1 | **Login:** one login per academy (the owner). Email + password. "Forgot password" emails a reset link. The app stays logged in until **Log out**. 5 wrong passwords pause login for 15 minutes (D-27). No sign-up in the app. |
 | AD-2 | **Navigation:** 5 bottom tabs: **Home, Students, Assessments, Competitions, Promote**. A **profile icon** on every tab opens Profile (plan and payments, academy details, change password, help, log out). |
-| AD-3 | **Lists on a phone:** flat list rows with dividers (name on top, level and status under it), filter chips above, tap a row for its page. The website's "data tables, never cards" rule stays for the website. |
+| AD-3 | **Lists on a phone:** flat list rows with dividers (name on top, level and status under it), filter chips above, tap a row for its page. *Students and Promote rows show the name only; level and status are filters (AD-42).* The website's "data tables, never cards" rule stays for the website. |
 | AD-4 | **Blocked states:** **Expired** = a banner on every tab with the end date and **Renew**; blocked buttons stay visible and a tap explains why and offers Renew (the server sends the reason). **Login paused** = the login screen shows the owner's reason and a WhatsApp Markitech link. **Not paid yet** never reaches the app (no login). |
 | AD-5 | **Payments:** a Razorpay **payment link** opened over the app. On return the app shows "Waiting for payment", then "Paid" when the webhook settles it. In-app checkout can come later. **Changed 26 Dec 2026:** the app opens Razorpay's checkout itself (`razorpay_flutter`), because the browser didn't come back to the app. A link is only opened for a payment that already has one. |
 | AD-6 | **Home:** header (logo, academy name, profile icon); plan warning from 7 days before the end (becomes the expired banner after); tiles: students used / limit, credits left, plan end date; **Needs you** (waiting approval, unpaid competition entries); **last test graph** and **top student per level**; recent assessments (running now first) with took count and average; quick buttons **Add student**, **New assessment**. |
@@ -51,6 +51,7 @@ AOS26
 | AD-39 | **Student groups** (owner, 29 Dec 2026; server D-96). **Removed from the app's screens on 2 Jan 2027**; the server, `GroupsRepository` and the saved groups stay. As it was: An academy puts students it teaches together in a group, such as "Saturday 4 pm". A student is in one group or none, so taking one from another group moves them, and the app names who moves before it saves. Groups opens from the Students tab: each group with its students and its average for the last 30 days against the 30 days before. Its page lists the students, lowest average first, with Edit and Delete; deleting a group keeps its students, tests and marks. New test and Add students get a Group list beside the level, then Select all; a sent test keeps its students whatever happens to the group. The student page shows the group and changes it. Without groups, or on an older server, those screens look as before. |
 | AD-40 | **Less to press** (owner, 1 Jan 2027; server D-107, D-108). A **new test** opens on its review, ready to send: the server's name for it ("Test 15"), every active student picked and the usual questions. **Change** beside each part of the review opens its step. Where something is missing, such as questions for a level, it opens there instead. **Register students** has **Select all shown**, which leaves out the ones already registered. **Approve** in Needs you asks and sends the login on Home. The **reason for a promotion** starts as "Passed the level test", and **Renew** starts on the length taken last time. When a test ends, one **Phone alert** says how many finished and opens its results. On an older server a new test starts empty, as before. |
 | AD-41 | **Stay in the app** (Aathi, 2 Jan 2027). Downloads and payments happen in the app. The sample Excel file is saved by the app, as a receipt is (AD-32), instead of opening the browser. Only these leave it: calls, WhatsApp, and Open receipt, which shows the saved PDF in the phone's PDF app. An older payment that has only a link still opens it over the app (AD-5). The app checks refuse new code that opens another app. |
+| AD-42 | **UX review** (Aathi, 2 Jan 2027). **Rows on Students and Promote show the name only**: level and status are filters above the list, and the question before a promotion names the levels. **Selecting students** works one way everywhere: square ticks, the action bar at the bottom, search always there. **Amber means it takes money**: Pay is amber and stays at the bottom on Renew, Buy extras and Change package; a package change with nothing to pay has a blue button. A change that takes credits away asks first, with the credits before and after. **Test results** show the time under the marks (AD-15). **End test** is red in its question. **WhatsApp is the same number** starts ticked on Add student; on Edit student only when the two saved numbers match. **Words wrap, never cut**, up to 2x text size on a 320 px wide phone. The app is for phones; a browser is only for testing. |
 
 ## 2. Screen list
 
@@ -166,10 +167,8 @@ flowchart TD
 | (All)(Waiting 3)(L1)(L2)...  |
 |------------------------------|
 | Asha K.                    > |
-| Level 2 · Active             |
 |------------------------------|
 | Ravi M.                    > |
-| Level 1 · Waiting approval   |
 +------------------------------+
 Press and hold a row to select many > [Change level]
 ```
@@ -248,9 +247,9 @@ Press and hold a row to select many > [Change level]
 | Marks [>= 40] Tests [2 v]    |
 | Level [L2 v]                 |
 |------------------------------|
-| [x] Asha K.  L2  avg 46/50   |
-| [x] Meena R. L2  avg 44/50   |
-| [ ] Ravi M.  L2  avg 31/50   |
+| [x] Asha K.                  |
+| [x] Meena R.                 |
+| [ ] Ravi M.                  |
 | [ Promote 2 students ]       |
 | Notification log           > |
 +------------------------------+
@@ -359,7 +358,6 @@ Sheet on a hardest question:
 | (L1)(L2)...                  |
 |------------------------------|
 | Ravi M.                    > |
-| Level 1 · Archived           |
 +------------------------------+
 Archive dialog: "Archive Ravi M.? They can't log in, and one student
   place is freed. Their results and certificates are kept." [Archive]
@@ -377,9 +375,9 @@ Unarchive at the limit: "You're at 100 of 100 students. Archive
 | Marks [>= 40]  Tests [2 v]   |  <- Tests opens the test picker
 | Level [L2 v]                 |
 |------------------------------|
-| [x] Asha K.  L2  avg 46/50   |
-| [x] Meena R. L2  avg 44/50   |
-| [ ] Ravi M.  L2  avg 31/50   |
+| [x] Asha K.                  |
+| [x] Meena R.                 |
+| [ ] Ravi M.                  |
 | [ Promote 2 students ]       |
 +------------------------------+
 ```
