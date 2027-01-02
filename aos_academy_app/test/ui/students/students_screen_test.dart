@@ -73,6 +73,25 @@ void main() {
     expect(find.text('Anu'), findsOneWidget);
   });
 
+  testWidgets('picking the filter value that is already chosen changes nothing', (tester) async {
+    await openStudents(tester);
+    Future<void> pick(String filter, String value) async {
+      await tester.tap(find.byKey(Key('students-$filter-dropdown')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('students-$value')).last);
+      await tester.pumpAndSettle();
+    }
+
+    await pick('level', 'level-menu-2');
+    await pick('status', 'status-active');
+    final reads = services.api.studentQueries.length;
+    await pick('level', 'level-menu-2');
+    await pick('status', 'status-active');
+    expect(services.api.studentQueries, hasLength(reads));
+    expect(services.api.studentQueries.last.level, 2);
+    expect(services.api.studentQueries.last.status, 'active');
+  });
+
   testWidgets('the title and status dropdown count the whole academy, whatever the filters (A-07)', (tester) async {
     await openStudents(tester);
     expect(find.text('Students (3)'), findsOneWidget, reason: "Sri Abacus's own students only");

@@ -115,13 +115,17 @@ class StudentsViewModel extends ChangeNotifier {
     _debounce = Timer(searchDelay, () => _apply(StudentFilter(search: text, level: _filter.level, status: _filter.status)));
   }
 
-  /// Tapping the chosen level again clears it.
-  void chooseLevel(int? level) =>
-      _apply(StudentFilter(search: _filter.search, level: level == _filter.level ? null : level, status: _filter.status));
+  /// Null is every level. The one already chosen changes nothing.
+  void chooseLevel(int? level) {
+    if (level == _filter.level) return;
+    _apply(StudentFilter(search: _filter.search, level: level, status: _filter.status));
+  }
 
-  void chooseStatus(String? status) => _apply(
-        StudentFilter(search: _filter.search, level: _filter.level, status: status == _filter.status ? null : status),
-      );
+  /// Null is every status. The one already chosen changes nothing.
+  void chooseStatus(String? status) {
+    if (status == _filter.status) return;
+    _apply(StudentFilter(search: _filter.search, level: _filter.level, status: status));
+  }
 
   /// Shows only students waiting approval (Home's Needs you, A-07 · Waiting
   /// approvals). Keeps the search, drops the level so none are hidden.

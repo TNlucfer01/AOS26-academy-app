@@ -20,6 +20,12 @@ abstract final class AppTheme {
   static const _everyLine = 20;
   static const _buttonSize = Size.fromHeight(AppSizes.buttonHeight);
 
+  /// A Pay button: amber means it takes money (AD-42).
+  static final payButton = FilledButton.styleFrom(
+    backgroundColor: AppColors.bgAccent,
+    foregroundColor: AppColors.textOnAccent,
+  );
+
   /// The only theme: light (D-45).
   static ThemeData light() {
     const scheme = ColorScheme(
@@ -70,7 +76,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.bgSurface,
         selectedColor: AppColors.bgBrandMuted,
-        side: const BorderSide(color: AppColors.borderSubtle),
+        side: const BorderSide(color: AppColors.borderDefault),
         shape: const StadiumBorder(),
         labelStyle: AppText.secondary.copyWith(color: AppColors.textPrimary),
         padding: const EdgeInsets.symmetric(horizontal: AppSizes.space1),

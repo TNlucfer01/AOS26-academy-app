@@ -69,39 +69,43 @@ class AddonsScreen extends StatelessWidget {
                       // One card per add-on, the picked one outlined in blue (#134).
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSizes.space3),
-                        child: Material(
-                          color: a.id == picked?.id ? AppColors.bgBrandSubtle : AppColors.bgSurface,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-                            side: BorderSide(
-                              color: a.id == picked?.id ? AppColors.bgBrand : AppColors.borderSubtle,
-                              width: a.id == picked?.id ? 2 : 1,
+                        child: Semantics(
+                          selected: a.id == picked?.id,
+                          button: true,
+                          child: Material(
+                            color: a.id == picked?.id ? AppColors.bgBrandSubtle : AppColors.bgSurface,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+                              side: BorderSide(
+                                color: a.id == picked?.id ? AppColors.bgBrand : AppColors.borderSubtle,
+                                width: a.id == picked?.id ? 2 : 1,
+                              ),
                             ),
-                          ),
-                          child: InkWell(
-                            key: Key('addon-${a.id}'),
-                            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
-                            onTap: () => viewModel.pick(a),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: 14),
-                              child: Row(
-                                children: [
-                                  PickCircle(picked: a.id == picked?.id),
-                                  const SizedBox(width: AppSizes.space3),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text('${a.name} · ${formatRupees(a.amountPaise)}', style: AppText.label),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          '${addonGivesWords(a)} · ${formatRupees(a.baseAmountPaise)} + ${formatRupees(a.gstPaise)} GST',
-                                          style: AppText.secondary,
-                                        ),
-                                      ],
+                            child: InkWell(
+                              key: Key('addon-${a.id}'),
+                              customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
+                              onTap: () => viewModel.pick(a),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: 14),
+                                child: Row(
+                                  children: [
+                                    PickCircle(picked: a.id == picked?.id),
+                                    const SizedBox(width: AppSizes.space3),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text('${a.name} · ${formatRupees(a.amountPaise)}', style: AppText.label),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${addonGivesWords(a)} · ${formatRupees(a.baseAmountPaise)} + ${formatRupees(a.gstPaise)} GST',
+                                            style: AppText.secondary,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),

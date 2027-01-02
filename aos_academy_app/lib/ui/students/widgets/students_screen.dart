@@ -166,14 +166,7 @@ class _Filters extends StatelessWidget {
                 child: Text(c.label),
               ),
           ],
-          onPick: (v) {
-            final picked = v as int?;
-            if (picked == -1) {
-              if (f.level != null) viewModel.chooseLevel(f.level);
-            } else {
-              viewModel.chooseLevel(picked);
-            }
-          },
+          onPick: (v) => viewModel.chooseLevel(v == -1 ? null : v as int?),
         ),
         FilterMenuButton(
           key: const Key('students-status-dropdown'),
@@ -191,14 +184,7 @@ class _Filters extends StatelessWidget {
                 child: Text(statusChipWords(choice)),
               ),
           ],
-          onPick: (v) {
-            final picked = v as String?;
-            if (picked == '') {
-              if (f.status != null) viewModel.chooseStatus(f.status);
-            } else {
-              viewModel.chooseStatus(picked);
-            }
-          },
+          onPick: (v) => viewModel.chooseStatus(v == '' ? null : v as String?),
         ),
       ],
     );

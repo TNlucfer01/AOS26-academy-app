@@ -561,6 +561,7 @@ class _Footer extends StatelessWidget {
               else ...[
                 FilledButton(
                   key: const Key('register-pay'),
+                  style: AppTheme.payButton,
                   onPressed: viewModel.canRegister ? () => onRegister(true) : null,
                   child: BusyLabel(
                     busy: viewModel.register.running,

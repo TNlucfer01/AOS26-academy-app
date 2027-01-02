@@ -184,6 +184,11 @@ void main() {
       await tester.tap(find.byKey(const Key('addon-1')));
       await tester.pumpAndSettle();
       expect(find.text('Choose what to buy'), findsNothing);
+      final semantics = tester.ensureSemantics();
+      Matcher picked(bool yes) => isSemantics(isSelected: yes, isButton: true);
+      expect(tester.getSemantics(find.byKey(const Key('addon-1'))), picked(true));
+      expect(tester.getSemantics(find.byKey(const Key('addon-2'))), picked(false));
+      semantics.dispose();
       expect(colourOf(tester, 'addons-pay'), AppColors.bgAccent);
       await expectFixedAtBottom(tester, 'addons-pay');
     });

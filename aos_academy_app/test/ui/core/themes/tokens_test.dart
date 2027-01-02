@@ -61,10 +61,12 @@ void main() {
     expect(contrast(AppColors.borderInput, AppColors.bgSurface), greaterThanOrEqualTo(3));
   });
 
-  test('button borders are easy to see on white and on the page (WCAG, 3:1)', () {
+  test('button and chip borders are easy to see on white and on the page (WCAG, 3:1)', () {
     final side = AppTheme.light().outlinedButtonTheme.style!.side!.resolve({})!;
+    final chip = AppTheme.light().chipTheme.side!;
     for (final background in [AppColors.bgSurface, AppColors.bgPage]) {
       expect(contrast(side.color, background), greaterThanOrEqualTo(3));
+      expect(contrast(chip.color, background), greaterThanOrEqualTo(3));
       expect(contrast(AppColors.borderDefault, background), greaterThanOrEqualTo(3));
     }
   });

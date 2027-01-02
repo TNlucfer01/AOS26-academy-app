@@ -58,12 +58,7 @@ class PurchaseBar extends StatelessWidget {
             ],
             FilledButton(
               key: buttonKey,
-              style: takesMoney
-                  ? FilledButton.styleFrom(
-                      backgroundColor: AppColors.bgAccent,
-                      foregroundColor: AppColors.textOnAccent,
-                    )
-                  : null,
+              style: takesMoney ? AppTheme.payButton : null,
               onPressed: nothingPicked || busy || purchase.load.running ? null : onPressed,
               child: BusyLabel(busy: busy, label: label),
             ),
