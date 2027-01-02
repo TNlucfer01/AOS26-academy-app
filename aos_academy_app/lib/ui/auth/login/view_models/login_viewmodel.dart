@@ -31,7 +31,23 @@ class LoginViewModel extends ChangeNotifier {
   /// The last refusal, in the server's format, or null.
   ApiException? get error => login.apiError;
 
-  String? fieldError(String field) => login.fieldError(field);
+  Map<String, String> _missing = {};
+
+  String? fieldError(String field) => _missing[field] ?? login.fieldError(field);
+
+  /// Marks every empty box at once; only a filled form goes to the server.
+  void submit(Credentials c) {
+    _missing = {
+      if (c.email.trim().isEmpty) 'email': 'Enter your email.',
+      if (c.password.isEmpty) 'password': 'Enter your password.',
+    };
+    if (_missing.isEmpty) {
+      login.execute(c);
+    } else {
+      _endedReason = null;
+      login.clearResult(); // the last answer is not about this try
+    }
+  }
 
   bool get hasGeneralError => error == null ? _endedReason != null : error!.field == null;
 
@@ -50,16 +66,9 @@ class LoginViewModel extends ChangeNotifier {
     return e.message;
   }
 
-  Future<Result<void>> _login(Credentials c) async {
+  Future<Result<void>> _login(Credentials c) {
     _endedReason = null;
-    final email = c.email.trim();
-    if (email.isEmpty) {
-      return const Result.failure(ApiException.invalid(field: 'email', message: 'Enter your email.'));
-    }
-    if (c.password.isEmpty) {
-      return const Result.failure(ApiException.invalid(field: 'password', message: 'Enter your password.'));
-    }
-    return _auth.login(email: email, password: c.password);
+    return _auth.login(email: c.email.trim(), password: c.password);
   }
 
   /// The WhatsApp Markitech link for a paused login, or null.

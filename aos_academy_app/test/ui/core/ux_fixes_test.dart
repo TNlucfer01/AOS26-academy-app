@@ -64,7 +64,7 @@ void main() {
     expect(picked, 4);
   });
 
-  testWidgets('AddStudentScreen WhatsApp same as phone syncs number and shows place notice', (tester) async {
+  testWidgets('AddStudentScreen shows the place notice', (tester) async {
     final services = FakeServices();
     await tester.binding.setSurfaceSize(const Size(400, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -76,12 +76,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('add-place-notice')), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('add-phone')), '9876543210');
-    await tester.tap(find.byKey(const Key('add-whatsapp-same-as-phone')));
-    await tester.pumpAndSettle();
-
-    final whatsappField = tester.widget<TextField>(find.byKey(const Key('add-whatsapp')));
-    expect(whatsappField.controller?.text, '9876543210');
   });
 
   testWidgets('PromoteScreen Select all works and shows no preset chips', (tester) async {

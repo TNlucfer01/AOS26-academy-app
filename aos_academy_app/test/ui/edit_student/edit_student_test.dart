@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
+import '../../../testing/models/fake_students.dart';
 
 void main() {
   late FakeServices services;
@@ -68,6 +69,86 @@ void main() {
       isTrue,
       reason: 'the cursor goes to the field with the problem',
     );
+  });
+
+  group('WhatsApp is the same number', () {
+    const tick = Key('edit-whatsapp-same-as-phone');
+    const box = Key('edit-whatsapp');
+    FakeStudent anitha() => services.api.students.firstWhere((s) => s.student.id == 13);
+
+    Future<void> openEdit(WidgetTester tester, {required String phone, required String whatsapp}) async {
+      anitha()
+        ..parentPhone = phone
+        ..whatsapp = whatsapp;
+      await openStudent(tester, 13);
+      await menu(tester, 'student-edit');
+    }
+
+    Future<void> tapKey(WidgetTester tester, Key key) async {
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    bool? isTicked(WidgetTester tester) => tester.widget<CheckboxListTile>(find.byKey(tick)).value;
+
+    testWidgets('ticked when the saved numbers match; a new parent phone changes both', (tester) async {
+      await openEdit(tester, phone: '9876543210', whatsapp: '9876543210');
+      expect(isTicked(tester), isTrue);
+      expect(find.byKey(box), findsNothing);
+      await tester.enterText(find.byKey(const Key('edit-phone')), '9000000001');
+      await tapKey(tester, const Key('edit-save'));
+      expect((anitha().parentPhone, anitha().whatsapp), ('9000000001', '9000000001'));
+    });
+
+    testWidgets('unticked when they differ; a new parent phone leaves WhatsApp alone', (tester) async {
+      await openEdit(tester, phone: '9876543210', whatsapp: '9000000002');
+      expect(isTicked(tester), isFalse);
+      expect(tester.widget<TextField>(find.byKey(box)).controller!.text, '9000000002');
+      await tester.enterText(find.byKey(const Key('edit-phone')), '9000000001');
+      await tapKey(tester, const Key('edit-save'));
+      expect((anitha().parentPhone, anitha().whatsapp), ('9000000001', '9000000002'));
+    });
+
+    testWidgets('unticked when neither number is saved', (tester) async {
+      await openEdit(tester, phone: '', whatsapp: '');
+      expect(isTicked(tester), isFalse);
+      expect(find.byKey(box), findsOneWidget);
+    });
+
+    testWidgets('ticking saves the parent phone, not the old WhatsApp, and Back asks first', (tester) async {
+      await openEdit(tester, phone: '9876543210', whatsapp: '9000000002');
+      await tapKey(tester, tick);
+      expect(find.byKey(box), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapKey(tester, const Key('flow-keep-editing'));
+      await tapKey(tester, const Key('edit-save'));
+      expect((anitha().parentPhone, anitha().whatsapp), ('9876543210', '9876543210'));
+    });
+
+    testWidgets('unticking shows an empty box and its own number is saved', (tester) async {
+      await openEdit(tester, phone: '9876543210', whatsapp: '9876543210');
+      await tapKey(tester, tick);
+      expect(tester.widget<TextField>(find.byKey(box)).controller!.text, isEmpty);
+      await tester.enterText(find.byKey(box), '9000000002');
+      await tapKey(tester, const Key('edit-save'));
+      expect((anitha().parentPhone, anitha().whatsapp), ('9876543210', '9000000002'));
+    });
+
+    testWidgets("the server's problem with WhatsApp shows under Parent phone while the box is hidden", (tester) async {
+      services.api.refuse(
+        'PUT /students/13',
+        status: 400,
+        code: ApiErrorCodes.invalid,
+        message: 'Enter a 10-digit WhatsApp number.',
+        field: 'whatsapp',
+      );
+      await openEdit(tester, phone: '9876543210', whatsapp: '9876543210');
+      await tapKey(tester, const Key('edit-save'));
+      final phone = find.byKey(const Key('edit-phone'));
+      expect(find.descendant(of: phone, matching: find.text('Enter a 10-digit WhatsApp number.')), findsOneWidget);
+      expect(tester.widget<TextField>(phone).focusNode!.hasFocus, isTrue);
+    });
   });
 
   testWidgets('Back asks first only when something changed', (tester) async {

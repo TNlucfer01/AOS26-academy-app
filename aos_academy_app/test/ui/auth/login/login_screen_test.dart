@@ -38,8 +38,10 @@ void main() {
   testWidgets('a screen reader hears what each box is for', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpAcademyApp(tester, services);
-    expect(tester.getSemantics(find.byKey(const Key('login-email'))).label, startsWith('Email'));
-    expect(tester.getSemantics(find.byKey(const Key('login-password'))).label, startsWith('Password'));
+    for (final (key, label) in [('login-email', 'Email'), ('login-password', 'Password')]) {
+      final box = find.descendant(of: find.byKey(Key(key)), matching: find.byType(EditableText));
+      expect(tester.getSemantics(box).label, startsWith(label));
+    }
     handle.dispose();
   });
 
@@ -47,9 +49,27 @@ void main() {
     await pumpAcademyApp(tester, services);
     await logIn(tester, '', '');
     expect(find.text('Enter your email.'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget, reason: 'both boxes are marked at once');
     await logIn(tester, 'sri@abacus.test', '');
+    expect(find.text('Enter your email.'), findsNothing);
     expect(find.text('Enter your password.'), findsOneWidget);
     expect(services.api.loginCalls, 0);
+  });
+
+  testWidgets('an empty box after a wrong password drops the old answer', (tester) async {
+    await pumpAcademyApp(tester, services);
+    await logIn(tester, 'sri@abacus.test', 'not it');
+    await logIn(tester, 'sri@abacus.test', '');
+    expect(find.text('Wrong email or password.'), findsNothing);
+    expect(find.text('Enter your password.'), findsOneWidget);
+  });
+
+  testWidgets('labels sit inside the boxes', (tester) async {
+    await pumpAcademyApp(tester, services);
+    for (final (key, label) in [('login-email', 'Email'), ('login-password', 'Password')]) {
+      expect(find.descendant(of: find.byKey(Key(key)), matching: find.text(label)), findsOneWidget);
+      expect(find.text(label), findsOneWidget, reason: 'and not above it too');
+    }
   });
 
   testWidgets('5 wrong passwords: paused for 15 minutes, with the time left', (tester) async {

@@ -84,7 +84,9 @@ mixin _FakeStudents on _FakeApiBase {
     if (method == 'POST' && path == '/students') {
       final id = 100 + students.length;
       final added = fakeStudent(id, (body['name'] as String).trim(), (body['level'] as num).toInt(), waiting: true);
-      students.add(FakeStudent(a.id, added));
+      students.add(FakeStudent(a.id, added)
+        ..parentPhone = body['parentPhone'] as String
+        ..whatsapp = body['whatsapp'] as String);
       if (body['approve'] != true) return _jsonOk(WireFixtures.savedStudent(added));
       return _approve(a, id);
     }

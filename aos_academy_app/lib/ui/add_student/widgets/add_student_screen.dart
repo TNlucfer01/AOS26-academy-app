@@ -31,8 +31,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   final _whatsapp = TextEditingController();
   final _email = TextEditingController();
   int? _level;
-  bool? _whatsappSameAsPhone;
-  bool get _sameAsPhone => _whatsappSameAsPhone ?? false;
+  bool _sameAsPhone = true;
+
+  /// The tick as it was at the last save.
+  bool _sentSame = true;
+
+  /// The WhatsApp number to save: never what a hidden box held.
+  String get _whatsappNumber => _sameAsPhone ? _phone.text : _whatsapp.text;
 
   List<TextEditingController> get _texts => [_name, _father, _mother, _phone, _whatsapp, _email];
 
@@ -47,19 +52,23 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   bool _unsaved() =>
       !widget.viewModel.save.running && (_level != null || _texts.any((c) => c.text.trim().isNotEmpty));
 
-  void _showFirstProblem() => showFirstProblem(_focus, widget.viewModel.fieldError);
+  void _showFirstProblem() => showFirstProblem(_focus, _errorOf);
+
+  /// A problem with the WhatsApp number that was sent while its box was hidden
+  /// is about the parent phone, so it shows there.
+  String? _errorOf(String field) =>
+      widget.viewModel.fieldError(field) ??
+      (field == 'parentPhone' && _sameAsPhone && _sentSame ? widget.viewModel.fieldError('whatsapp') : null);
 
   @override
   void initState() {
     super.initState();
     widget.viewModel.save.addListener(_onSaved);
-    _phone.addListener(_syncWhatsapp);
   }
 
   @override
   void dispose() {
     widget.viewModel.save.removeListener(_onSaved);
-    _phone.removeListener(_syncWhatsapp);
     for (final c in _texts) {
       c.dispose();
     }
@@ -67,12 +76,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       node.dispose();
     }
     super.dispose();
-  }
-
-  void _syncWhatsapp() {
-    if (_sameAsPhone && _whatsapp.text != _phone.text) {
-      _whatsapp.text = _phone.text;
-    }
   }
 
   Future<void> _onSaved() async {
@@ -90,13 +93,14 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
   void _save({required bool approve}) {
     final level = _level;
+    _sentSame = _sameAsPhone;
     widget.viewModel.submit(
       NewStudent(
         name: _name.text,
         fatherName: _father.text,
         motherName: _mother.text,
         parentPhone: _phone.text,
-        whatsapp: _whatsapp.text,
+        whatsapp: _whatsappNumber,
         email: _email.text,
         level: level ?? -1, // no level chosen: submit flags it on the field
       ),
@@ -111,7 +115,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     TextEditingController c,
     String field, {
     TextInputType? type,
-    bool readOnly = false,
     String? helper,
   }) {
     return Padding(
@@ -123,12 +126,11 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         keyboardType: type,
         // The boxes with no type of their own hold names.
         textCapitalization: type == null ? TextCapitalization.words : TextCapitalization.none,
-        readOnly: readOnly,
         textInputAction: TextInputAction.next,
         decoration: InputDecoration(
-          labelText: '$label *',
+          labelText: label,
           helperText: helper,
-          errorText: widget.viewModel.fieldError(field),
+          errorText: _errorOf(field),
         ),
       ),
     );
@@ -170,7 +172,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   label: const Text('Many students? Import from Excel'),
                 ),
                 const SizedBox(height: AppSizes.space4),
-                const Text('Fields marked * are required.', style: AppText.secondary),
+                const Text('All fields are required.', style: AppText.secondary),
                 const SizedBox(height: AppSizes.space3),
                 _group('Student'),
                 _field('name', 'Full name', _name, 'name'),
@@ -178,7 +180,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   key: const Key('add-level'),
                   initialValue: _level,
                   focusNode: _focus['level'],
-                  decoration: InputDecoration(labelText: 'Level *', errorText: viewModel.fieldError('level')),
+                  decoration: InputDecoration(labelText: 'Level', errorText: viewModel.fieldError('level')),
                   items: [
                     for (final l in AddStudentViewModel.levels) DropdownMenuItem(value: l.value, child: Text(l.name)),
                   ],
@@ -189,29 +191,34 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 _field('father', "Father's name", _father, 'fatherName'),
                 _field('mother', "Mother's name", _mother, 'motherName'),
                 _group('Contact'),
-                _field('phone', 'Parent phone', _phone, 'parentPhone', type: TextInputType.phone),
+                _field(
+                  'phone',
+                  'Parent phone',
+                  _phone,
+                  'parentPhone',
+                  type: TextInputType.phone,
+                  helper: _sameAsPhone ? 'The login is sent to this number.' : null,
+                ),
                 CheckboxListTile(
                   key: const Key('add-whatsapp-same-as-phone'),
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   title: const Text('WhatsApp is the same number'),
                   value: _sameAsPhone,
-                  onChanged: (checked) {
-                    setState(() {
-                      _whatsappSameAsPhone = checked ?? false;
-                      _syncWhatsapp();
-                    });
-                  },
+                  onChanged: (checked) => setState(() {
+                    _sameAsPhone = checked ?? false;
+                    _whatsapp.clear();
+                  }),
                 ),
-                _field(
-                  'whatsapp',
-                  'WhatsApp',
-                  _whatsapp,
-                  'whatsapp',
-                  type: TextInputType.phone,
-                  readOnly: _sameAsPhone,
-                  helper: 'The login is sent here.',
-                ),
+                if (!_sameAsPhone)
+                  _field(
+                    'whatsapp',
+                    'WhatsApp',
+                    _whatsapp,
+                    'whatsapp',
+                    type: TextInputType.phone,
+                    helper: 'The login is sent here.',
+                  ),
                 _field(
                   'email',
                   'Parent email',

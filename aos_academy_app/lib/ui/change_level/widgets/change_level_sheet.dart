@@ -55,9 +55,10 @@ class _ChangeLevelSheetState extends State<ChangeLevelSheet> {
         bottom: MediaQuery.viewInsetsOf(context).bottom + AppSizes.space4,
       ),
       child: ListenableBuilder(
-        listenable: viewModel.save,
+        listenable: Listenable.merge([viewModel.save, _reason]),
         builder: (context, _) {
           final refusal = viewModel.refusal;
+          final level = _level;
           return Column(
             key: const Key('change-level-sheet'),
             mainAxisSize: MainAxisSize.min,
@@ -95,9 +96,9 @@ class _ChangeLevelSheetState extends State<ChangeLevelSheet> {
               const SizedBox(height: AppSizes.space4),
               FilledButton(
                 key: const Key('change-level-save'),
-                onPressed: viewModel.save.running
+                onPressed: viewModel.save.running || level == null || _reason.text.trim().isEmpty
                     ? null
-                    : () => viewModel.save.execute((toLevel: _level ?? -1, reason: _reason.text)),
+                    : () => viewModel.save.execute((toLevel: level, reason: _reason.text)),
                 child: BusyLabel(busy: viewModel.save.running, label: 'Change level'),
               ),
             ],
