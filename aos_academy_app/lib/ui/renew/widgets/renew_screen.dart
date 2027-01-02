@@ -12,8 +12,9 @@ import '../../../utils/text.dart';
 import '../../core/show_payment.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
-import '../../core/ui/busy_label.dart';
-import '../../core/ui/purchase_refusal.dart';
+import '../../core/ui/header_title.dart';
+import '../../core/ui/pick_circle.dart';
+import '../../core/ui/purchase_bar.dart';
 import '../../core/ui/warning_box.dart';
 import '../view_models/renew_viewmodel.dart';
 
@@ -36,7 +37,7 @@ class RenewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Renew plan')),
+      appBar: AppBar(title: const HeaderTitle('Renew plan')),
       body: ListenableBuilder(
         listenable: Listenable.merge([viewModel, viewModel.load, viewModel.pay]),
         builder: (context, _) {
@@ -91,31 +92,15 @@ class RenewScreen extends StatelessWidget {
                   ),
                 ),
               ],
-              PurchaseRefusal(purchase: viewModel, errorKey: const Key('renew-error')),
             ],
                 ),
               ),
-              Container(
-                decoration: const BoxDecoration(
-                  color: AppColors.bgSurface,
-                  border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-                ),
-                padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space4),
-                child: SafeArea(
-                  top: false,
-                  child: FilledButton(
-                    key: const Key('renew-pay'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.bgAccent,
-                      foregroundColor: AppColors.textPrimary,
-                    ),
-                    onPressed: chosen == null || viewModel.pay.running || viewModel.load.running ? null : () => _pay(context),
-                    child: BusyLabel(
-                      busy: viewModel.pay.running,
-                      label: chosen == null ? 'Pay' : 'Pay ${formatRupees(chosen.amountPaise)}',
-                    ),
-                  ),
-                ),
+              PurchaseBar(
+                purchase: viewModel,
+                buttonKey: const Key('renew-pay'),
+                errorKey: const Key('renew-error'),
+                label: chosen == null ? 'Pay' : 'Pay ${formatRupees(chosen.amountPaise)}',
+                onPressed: () => _pay(context),
               ),
             ],
           );
@@ -153,10 +138,7 @@ class _OptionTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: 14),
               child: Row(
                 children: [
-                  Icon(
-                    picked ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                    color: picked ? AppColors.bgBrand : AppColors.borderInput,
-                  ),
+                  PickCircle(picked: picked),
                   const SizedBox(width: AppSizes.space3),
                   Expanded(
                     child: Column(

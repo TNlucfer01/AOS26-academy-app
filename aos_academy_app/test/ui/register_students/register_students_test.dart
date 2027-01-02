@@ -2,6 +2,7 @@
 // against the fake API client (seam 2).
 
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
+import 'package:aos_academy_app/ui/core/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,7 +94,7 @@ void main() {
     expect(find.text('Not paid'), findsNWidgets(3));
   });
 
-  testWidgets('the level chip keeps one level, and ticks stay when it changes', (tester) async {
+  testWidgets('the level filter keeps one level, and ticks stay when it changes', (tester) async {
     await openRegister(tester, 1);
     await nextStep(tester);
     await tick(tester, 15);
@@ -108,6 +109,28 @@ void main() {
     expect(find.byKey(const Key('register-student-15')), findsNothing);
     expect(find.byKey(const Key('register-student-14')), findsOneWidget);
     expect(find.text('Next: pay ₹150'), findsOneWidget);
+  });
+
+  testWidgets('the last button is amber when it takes money, blue when it is free (AD-42)', (tester) async {
+    Color? colourOf(String key) => tester
+        .widget<Material>(find.descendant(of: find.byKey(Key(key)), matching: find.byType(Material)).first)
+        .color;
+    await openRegister(tester, 1);
+    await nextStep(tester);
+    await tick(tester, 14);
+    await nextStep(tester);
+    expect(colourOf('register-pay'), AppColors.bgAccent);
+    await tester.tap(find.byKey(const Key('register-pay')));
+    await tester.pumpAndSettle();
+    expect(colourOf('register-pay-confirm'), AppColors.bgAccent);
+
+    services = FakeServices();
+    await tester.pumpWidget(const SizedBox());
+    await openRegister(tester, 2);
+    await nextStep(tester);
+    await tick(tester, 11);
+    await nextStep(tester);
+    expect(colourOf('register-save'), AppColors.bgBrand);
   });
 
   testWidgets('fee 0 registers as paid, with no payment step', (tester) async {

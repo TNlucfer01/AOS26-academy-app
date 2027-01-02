@@ -39,13 +39,7 @@ class ChangeLevelViewModel extends ChangeNotifier {
 
   String? fieldError(String field) => save.fieldError(field);
 
-  Future<Result<int>> _save(LevelChangeRequest r) async {
-    if (r.toLevel < 0) {
-      return const Result.failure(ApiException.invalid(field: 'toLevel', message: 'Choose the new level.'));
-    }
-    if (r.reason.trim().isEmpty) {
-      return const Result.failure(ApiException.invalid(field: 'reason', message: 'Say why the level changes.'));
-    }
+  Future<Result<int>> _save(LevelChangeRequest r) {
     final ids = [for (final s in students) s.id]..sort();
     return _students.changeLevel(ids, toLevel: r.toLevel, reason: r.reason.trim());
   }

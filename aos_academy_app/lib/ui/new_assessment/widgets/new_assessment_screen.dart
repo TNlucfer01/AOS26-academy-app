@@ -11,8 +11,10 @@ import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/filter_menu_button.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/ist_date_time_picker.dart';
-import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/level_filter_button.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
@@ -68,8 +70,8 @@ class NewAssessmentScreen extends StatelessWidget {
           child: Scaffold(
           appBar: AppBar(
             leading: StepFlowCloseButton(unsaved: () => viewModel.hasUnsavedChanges),
-            title: const Text('New test', key: Key('new-step')),
-            bottom: StepBar(names: newAssessmentSteps, current: step),
+            title: const HeaderTitle('New test', key: Key('new-step')),
+            bottom: StepBar(names: newAssessmentSteps, current: step, textScaler: MediaQuery.textScalerOf(context)),
           ),
           body: form == null
               ? AsyncLoadView(
@@ -151,7 +153,8 @@ class _DetailsState extends State<_Details> {
           // Blank or non-numbers count as 0, so Next stays off until the box holds a positive number.
           onChanged: (v) => vm.timeLimitMinutes = int.tryParse(v.trim()) ?? 0,
           decoration: InputDecoration(
-            labelText: 'Time limit for everyone (minutes)',
+            labelText: 'Minutes',
+            helperText: 'The time limit for everyone.',
             errorText: vm.timeLimitMinutes > 0 ? vm.fieldError('timeLimitMinutes') : 'Enter a number of minutes above 0',
           ),
         ),
@@ -180,11 +183,14 @@ class _Students extends StatelessWidget {
 
   final NewAssessmentViewModel viewModel;
 
+  /// The screen height, at normal text size, that fits the search and the list.
+  static const _roomyHeight = 600.0;
+
   @override
   Widget build(BuildContext context) {
     final vm = viewModel;
     final students = vm.students;
-    return Column(
+    final top = Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, 0),
@@ -212,35 +218,53 @@ class _Students extends StatelessWidget {
           value: vm.searchQuery,
           onChanged: vm.search,
         ),
-        LevelChipBar(
-          choices: vm.levelChoices,
-          selected: vm.levelFilter,
-          keyPrefix: 'new-level',
-          onSelected: vm.chooseLevel,
+        FilterBar(
+          children: [
+            if (vm.levelChoices.isNotEmpty)
+              LevelFilterButton(
+                choices: vm.levelChoices,
+                selected: vm.levelFilter,
+                keyPrefix: 'new-level',
+                onSelected: vm.chooseLevel,
+              ),
+          ],
         ),
         const Divider(),
-        Expanded(
-          child: students.isEmpty
-              ? (vm.searchQuery.trim().isNotEmpty
-                  ? NoSearchMatches(query: vm.searchQuery.trim(), onClear: () => vm.search(''))
-                  : const Center(
-                      child: Text('No active students at this level.', style: AppText.secondary),
-                    ))
-              : ListView.builder(
-                  itemCount: students.length,
-                  itemBuilder: (context, i) {
-                    final s = students[i];
-                    return CheckboxListTile(
-                      key: Key('new-student-${s.id}'),
-                      value: vm.picked.contains(s.id),
-                      onChanged: (_) => vm.toggle(s.id),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: Text(s.name, style: AppText.label),
-                      subtitle: Text(s.levelName, style: AppText.secondary),
-                    );
-                  },
-                ),
-        ),
+      ],
+    );
+    // The search stays put above the list, unless the screen is too short for
+    // both (on its side, or with large text): then it all scrolls.
+    final roomy = MediaQuery.sizeOf(context).height >= MediaQuery.textScalerOf(context).scale(_roomyHeight);
+    return CustomScrollView(
+      slivers: [
+        if (roomy)
+          PinnedHeaderSliver(child: ColoredBox(color: AppColors.bgPage, child: top))
+        else
+          SliverToBoxAdapter(child: top),
+        if (students.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: vm.searchQuery.trim().isNotEmpty
+                ? NoSearchMatches(query: vm.searchQuery.trim(), onClear: () => vm.search(''))
+                : const Center(
+                    child: Text('No active students at this level.', style: AppText.secondary),
+                  ),
+          )
+        else
+          SliverList.builder(
+            itemCount: students.length,
+            itemBuilder: (context, i) {
+              final s = students[i];
+              return CheckboxListTile(
+                key: Key('new-student-${s.id}'),
+                value: vm.picked.contains(s.id),
+                onChanged: (_) => vm.toggle(s.id),
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(s.name, style: AppText.label),
+                subtitle: Text(s.levelName, style: AppText.secondary),
+              );
+            },
+          ),
       ],
     );
   }
@@ -475,6 +499,14 @@ class _Footer extends StatelessWidget {
     final vm = viewModel;
     final refusal = vm.refusal;
     final lastStep = vm.step == NewAssessmentViewModel.stepCount - 1;
+    final onItsSide = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final saveDraft = vm.step < 2
+        ? null
+        : OutlinedButton(
+            key: const Key('new-save-draft'),
+            onPressed: vm.canSaveDraft && !vm.busy ? onSaveDraft : null,
+            child: BusyLabel(busy: vm.saveDraft.running, label: 'Save as draft'),
+          );
     return SafeArea(
       top: false,
       child: Padding(
@@ -503,6 +535,7 @@ class _Footer extends StatelessWidget {
               const SizedBox(height: AppSizes.space2),
             ],
             // Back and Next side by side, Next naming the step it opens (#133).
+            // On its side the phone is short, so Save as draft joins them (#245).
             Row(
               children: [
                 if (vm.step > 0) ...[
@@ -516,6 +549,10 @@ class _Footer extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSizes.space2),
                 ],
+                if (saveDraft != null && onItsSide) ...[
+                  Expanded(child: saveDraft),
+                  const SizedBox(width: AppSizes.space2),
+                ],
                 Expanded(
                   child: lastStep
                       ? FilledButton(
@@ -527,19 +564,15 @@ class _Footer extends StatelessWidget {
                       : FilledButton(
                           key: const Key('new-next'),
                           onPressed: vm.canGoOn ? vm.next : null,
-                          child: Text('Next: ${newAssessmentSteps[vm.step + 1].toLowerCase()}', maxLines: 1),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('Next: ${newAssessmentSteps[vm.step + 1].toLowerCase()}'),
+                          ),
                         ),
                 ),
               ],
             ),
-            if (vm.step >= 2) ...[
-              const SizedBox(height: AppSizes.space2),
-              OutlinedButton(
-                key: const Key('new-save-draft'),
-                onPressed: vm.canSaveDraft && !vm.busy ? onSaveDraft : null,
-                child: BusyLabel(busy: vm.saveDraft.running, label: 'Save as draft'),
-              ),
-            ],
+            if (saveDraft != null && !onItsSide) ...[const SizedBox(height: AppSizes.space2), saveDraft],
           ],
         ),
       ),

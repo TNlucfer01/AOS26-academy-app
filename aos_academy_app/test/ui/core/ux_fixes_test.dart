@@ -1,7 +1,7 @@
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
 import 'package:aos_academy_app/ui/core/ui/async_load_view.dart';
-import 'package:aos_academy_app/ui/core/ui/level_chip_bar.dart';
+import 'package:aos_academy_app/ui/core/ui/level_filter_button.dart';
 import 'package:aos_academy_app/ui/core/ui/login_once_view.dart';
 import 'package:aos_academy_app/ui/student_page/widgets/growth_graph.dart';
 import 'package:aos_academy_app/routing/routes.dart';
@@ -34,14 +34,14 @@ void main() {
     expect(find.text('Email · Not sent: no address on file'), findsOneWidget);
   });
 
-  testWidgets('LevelChipBar dropdown selects a level', (tester) async {
+  testWidgets('LevelFilterButton dropdown selects a level', (tester) async {
     int? picked;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SizedBox(
             width: 320,
-            child: LevelChipBar(
+            child: LevelFilterButton(
               choices: const [
                 LevelChoice(value: 0, words: 'Pre-level'),
                 LevelChoice(value: 1, words: 'Level 1'),
@@ -64,7 +64,7 @@ void main() {
     expect(picked, 4);
   });
 
-  testWidgets('AddStudentScreen WhatsApp same as phone syncs number and shows place notice', (tester) async {
+  testWidgets('AddStudentScreen shows the place notice', (tester) async {
     final services = FakeServices();
     await tester.binding.setSurfaceSize(const Size(400, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -76,12 +76,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('add-place-notice')), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('add-phone')), '9876543210');
-    await tester.tap(find.byKey(const Key('add-whatsapp-same-as-phone')));
-    await tester.pumpAndSettle();
-
-    final whatsappField = tester.widget<TextField>(find.byKey(const Key('add-whatsapp')));
-    expect(whatsappField.controller?.text, '9876543210');
   });
 
   testWidgets('PromoteScreen Select all works and shows no preset chips', (tester) async {

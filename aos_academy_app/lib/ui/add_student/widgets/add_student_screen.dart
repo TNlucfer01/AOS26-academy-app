@@ -7,8 +7,10 @@ import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/form_view.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refusal_panel.dart';
+import '../../core/ui/same_as_phone.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/step_flow.dart';
 import '../../core/ui/warning_box.dart';
@@ -23,18 +25,18 @@ class AddStudentScreen extends StatefulWidget {
   State<AddStudentScreen> createState() => _AddStudentScreenState();
 }
 
-class _AddStudentScreenState extends State<AddStudentScreen> {
+class _AddStudentScreenState extends State<AddStudentScreen> with SameAsPhone {
   final _name = TextEditingController();
   final _father = TextEditingController();
   final _mother = TextEditingController();
-  final _phone = TextEditingController();
-  final _whatsapp = TextEditingController();
+  @override
+  final phone = TextEditingController();
+  @override
+  final whatsapp = TextEditingController();
   final _email = TextEditingController();
   int? _level;
-  bool? _whatsappSameAsPhone;
-  bool get _sameAsPhone => _whatsappSameAsPhone ?? false;
 
-  List<TextEditingController> get _texts => [_name, _father, _mother, _phone, _whatsapp, _email];
+  List<TextEditingController> get _texts => [_name, _father, _mother, phone, whatsapp, _email];
 
   /// Each field's cursor, by the server's name for it, in the order they show.
   final _focus = {
@@ -47,19 +49,20 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   bool _unsaved() =>
       !widget.viewModel.save.running && (_level != null || _texts.any((c) => c.text.trim().isNotEmpty));
 
-  void _showFirstProblem() => showFirstProblem(_focus, widget.viewModel.fieldError);
+  void _showFirstProblem() => showFirstProblem(_focus, errorOf);
+
+  @override
+  String? fieldError(String field) => widget.viewModel.fieldError(field);
 
   @override
   void initState() {
     super.initState();
     widget.viewModel.save.addListener(_onSaved);
-    _phone.addListener(_syncWhatsapp);
   }
 
   @override
   void dispose() {
     widget.viewModel.save.removeListener(_onSaved);
-    _phone.removeListener(_syncWhatsapp);
     for (final c in _texts) {
       c.dispose();
     }
@@ -67,12 +70,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       node.dispose();
     }
     super.dispose();
-  }
-
-  void _syncWhatsapp() {
-    if (_sameAsPhone && _whatsapp.text != _phone.text) {
-      _whatsapp.text = _phone.text;
-    }
   }
 
   Future<void> _onSaved() async {
@@ -90,13 +87,14 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
   void _save({required bool approve}) {
     final level = _level;
+    rememberTick();
     widget.viewModel.submit(
       NewStudent(
         name: _name.text,
         fatherName: _father.text,
         motherName: _mother.text,
-        parentPhone: _phone.text,
-        whatsapp: _whatsapp.text,
+        parentPhone: phone.text,
+        whatsapp: whatsappNumber,
         email: _email.text,
         level: level ?? -1, // no level chosen: submit flags it on the field
       ),
@@ -111,7 +109,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     TextEditingController c,
     String field, {
     TextInputType? type,
-    bool readOnly = false,
     String? helper,
   }) {
     return Padding(
@@ -123,12 +120,11 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         keyboardType: type,
         // The boxes with no type of their own hold names.
         textCapitalization: type == null ? TextCapitalization.words : TextCapitalization.none,
-        readOnly: readOnly,
         textInputAction: TextInputAction.next,
         decoration: InputDecoration(
-          labelText: '$label *',
+          labelText: label,
           helperText: helper,
-          errorText: widget.viewModel.fieldError(field),
+          errorText: errorOf(field),
         ),
       ),
     );
@@ -153,7 +149,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     return StepFlowBackGuard(
       unsaved: _unsaved,
       child: Scaffold(
-      appBar: AppBar(title: const Text('Add student')),
+      appBar: AppBar(title: const HeaderTitle('Add student')),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([viewModel, viewModel.save]),
@@ -170,7 +166,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   label: const Text('Many students? Import from Excel'),
                 ),
                 const SizedBox(height: AppSizes.space4),
-                const Text('Fields marked * are required.', style: AppText.secondary),
+                const Text('All fields are required.', style: AppText.secondary),
                 const SizedBox(height: AppSizes.space3),
                 _group('Student'),
                 _field('name', 'Full name', _name, 'name'),
@@ -178,7 +174,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   key: const Key('add-level'),
                   initialValue: _level,
                   focusNode: _focus['level'],
-                  decoration: InputDecoration(labelText: 'Level *', errorText: viewModel.fieldError('level')),
+                  decoration: InputDecoration(labelText: 'Level', errorText: viewModel.fieldError('level')),
                   items: [
                     for (final l in AddStudentViewModel.levels) DropdownMenuItem(value: l.value, child: Text(l.name)),
                   ],
@@ -189,29 +185,24 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 _field('father', "Father's name", _father, 'fatherName'),
                 _field('mother', "Mother's name", _mother, 'motherName'),
                 _group('Contact'),
-                _field('phone', 'Parent phone', _phone, 'parentPhone', type: TextInputType.phone),
-                CheckboxListTile(
-                  key: const Key('add-whatsapp-same-as-phone'),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text('WhatsApp is the same number'),
-                  value: _sameAsPhone,
-                  onChanged: (checked) {
-                    setState(() {
-                      _whatsappSameAsPhone = checked ?? false;
-                      _syncWhatsapp();
-                    });
-                  },
-                ),
                 _field(
-                  'whatsapp',
-                  'WhatsApp',
-                  _whatsapp,
-                  'whatsapp',
+                  'phone',
+                  'Parent phone',
+                  phone,
+                  'parentPhone',
                   type: TextInputType.phone,
-                  readOnly: _sameAsPhone,
-                  helper: 'The login is sent here.',
+                  helper: sameAsPhone ? 'The login is sent to this number.' : null,
                 ),
+                sameAsPhoneTick(const Key('add-whatsapp-same-as-phone')),
+                if (!sameAsPhone)
+                  _field(
+                    'whatsapp',
+                    'WhatsApp',
+                    whatsapp,
+                    'whatsapp',
+                    type: TextInputType.phone,
+                    helper: 'The login is sent here.',
+                  ),
                 _field(
                   'email',
                   'Parent email',

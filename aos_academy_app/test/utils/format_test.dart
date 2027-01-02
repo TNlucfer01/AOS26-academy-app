@@ -24,4 +24,13 @@ void main() {
     final ist = toIst(utc);
     expect(fromIst(DateTime(ist.year, ist.month, ist.day), ist.hour, ist.minute), utc);
   });
+
+  test('formatPhone splits an Indian 10-digit number, and leaves anything else alone', () {
+    for (final number in ['9100000060', '91000 00060', '+919100000060', '+91 91000 00060', '919100000060']) {
+      expect(formatPhone(number), '91000 00060', reason: number);
+    }
+    for (final other in ['', '12345', '+14155550123', 'asha9100000060@gmail.com', '044 2345 678']) {
+      expect(formatPhone(other), other);
+    }
+  });
 }

@@ -73,6 +73,25 @@ void main() {
     expect(find.text('Anu'), findsOneWidget);
   });
 
+  testWidgets('picking the filter value that is already chosen changes nothing', (tester) async {
+    await openStudents(tester);
+    Future<void> pick(String filter, String value) async {
+      await tester.tap(find.byKey(Key('students-$filter-dropdown')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('students-$value')).last);
+      await tester.pumpAndSettle();
+    }
+
+    await pick('level', 'level-menu-2');
+    await pick('status', 'status-active');
+    final reads = services.api.studentQueries.length;
+    await pick('level', 'level-menu-2');
+    await pick('status', 'status-active');
+    expect(services.api.studentQueries, hasLength(reads));
+    expect(services.api.studentQueries.last.level, 2);
+    expect(services.api.studentQueries.last.status, 'active');
+  });
+
   testWidgets('the title and status dropdown count the whole academy, whatever the filters (A-07)', (tester) async {
     await openStudents(tester);
     expect(find.text('Students (3)'), findsOneWidget, reason: "Sri Abacus's own students only");
@@ -124,12 +143,12 @@ void main() {
       await openStudents(tester);
     }
 
-    testWidgets('at 280 px a long name stays on one line and Approve sits under it', (tester) async {
+    testWidgets('at 280 px a long name wraps (AD-42) and Approve sits under it', (tester) async {
       await openAt(tester, 280);
       final name = find.text(longName);
       final approve = find.byKey(const Key('student-approve-99'));
       expect(tester.takeException(), isNull, reason: 'no overflow');
-      expect(tester.getSize(name).height, tester.getSize(find.text('Anu')).height, reason: 'one line');
+      expect(tester.getSize(name).height, greaterThan(tester.getSize(find.text('Anu')).height), reason: 'not cut');
       expect(tester.getTopLeft(approve).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
       expect(
         tester.getSize(approve).width,
@@ -143,6 +162,60 @@ void main() {
       final approve = find.byKey(const Key('student-approve-99'));
       expect(tester.getTopLeft(approve).dy, lessThan(tester.getBottomLeft(find.text(longName)).dy));
     });
+  });
+
+  group('selecting (#248)', () {
+    Future<void> search(WidgetTester tester, String words) async {
+      await tester.enterText(find.byKey(const Key('students-search')), words);
+      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    }
+
+    bool? ticked(WidgetTester tester, int id) => tester
+        .widget<Checkbox>(find.descendant(of: find.byKey(Key('student-$id')), matching: find.byType(Checkbox)))
+        .value;
+
+    testWidgets('square ticks, and the bar is under the list and above the tabs', (tester) async {
+      await openStudents(tester);
+      expect(find.byType(Checkbox), findsNothing);
+      await tester.longPress(find.byKey(const Key('student-11')));
+      await tester.pumpAndSettle();
+
+      expect(ticked(tester, 11), isTrue);
+      expect(ticked(tester, 13), isFalse);
+      final bar = tester.getRect(find.byKey(const Key('students-selection')));
+      expect(bar.top, greaterThan(tester.getRect(find.byKey(const Key('student-13'))).bottom));
+      expect(bar.bottom, lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top));
+      for (final key in ['students-promote', 'students-change-level']) {
+        expect(find.descendant(of: find.byKey(const Key('students-selection')), matching: find.byKey(Key(key))),
+            findsOneWidget);
+      }
+      expect(find.byKey(const Key('students-add')), findsNothing);
+    });
+
+    testWidgets('searching keeps the students already ticked', (tester) async {
+      await openStudents(tester);
+      await tester.longPress(find.byKey(const Key('student-11')));
+      await tester.pumpAndSettle();
+      await search(tester, 'ani');
+      expect(find.byKey(const Key('student-11')), findsNothing);
+      expect(find.text('1 selected'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('student-13')));
+      await tester.pumpAndSettle();
+      expect(find.text('2 selected'), findsOneWidget);
+
+      await search(tester, '');
+      expect(ticked(tester, 11), isTrue);
+      expect(ticked(tester, 13), isTrue);
+    });
+  });
+
+  testWidgets('a phone number typed as the app shows it is searched as plain digits', (tester) async {
+    await openStudents(tester);
+    for (final (typed, sent) in [('98765 43210', '9876543210'), ('98765 4', '987654'), ('Anu K', 'Anu K')]) {
+      await tester.enterText(find.byKey(const Key('students-search')), typed);
+      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+      expect(services.api.studentQueries.last.search, sent);
+    }
   });
 
   testWidgets('tapping a row opens the student page', (tester) async {

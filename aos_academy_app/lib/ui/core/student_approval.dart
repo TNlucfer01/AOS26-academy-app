@@ -6,6 +6,7 @@ import '../../data/repositories/students/students_repository.dart';
 import '../../domain/models/student.dart';
 import '../../domain/models/student_page.dart';
 import '../../utils/command.dart';
+import '../../utils/format.dart';
 import '../../utils/result.dart';
 import 'command_api_error.dart';
 
@@ -30,7 +31,7 @@ class StudentApproval {
     final StudentPage(:detail, :loginChannels) = result.value;
     final ways = [
       for (final c in loginChannels)
-        if (detail.loginAddress(c) case final to?) '${c.inSentence} to $to',
+        if (detail.loginAddress(c) case final to?) '${c.inSentence} to ${formatPhone(to)}',
     ];
     return ways.isEmpty
         ? 'There is nowhere saved to send the login, so it will not be sent. It shows once here.'

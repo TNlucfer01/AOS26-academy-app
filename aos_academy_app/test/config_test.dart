@@ -11,6 +11,12 @@ void main() {
     expect(manifest, contains('android:label="Abacus Online Academy"'));
   });
 
+  test('the web page describes the app, not the Flutter template', () {
+    for (final file in ['web/index.html', 'web/manifest.json']) {
+      expect(File(file).readAsStringSync(), isNot(contains('A new Flutter project')), reason: file);
+    }
+  });
+
   test('phone backup is off: a login copied to another phone cannot be read there', () {
     expect(manifest, contains('android:allowBackup="false"'));
   });

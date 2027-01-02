@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/header_title.dart';
+import '../../core/ui/password_field.dart';
 import '../view_models/change_password_viewmodel.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
@@ -46,7 +48,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
     return Scaffold(
-      appBar: AppBar(title: const Text('Change password')),
+      appBar: AppBar(title: const HeaderTitle('Change password')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSizes.space6),
@@ -58,39 +60,30 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextField(
+                    PasswordField(
                       key: const Key('change-current'),
                       controller: _current,
-                      obscureText: true,
-                      autofillHints: const [AutofillHints.password],
-                      decoration: InputDecoration(
-                        labelText: 'Current password',
-                        errorText: viewModel.fieldError('currentPassword'),
-                      ),
+                      label: 'Old password',
+                      autofillHint: AutofillHints.password,
+                      error: viewModel.fieldError('currentPassword'),
                     ),
                     const SizedBox(height: AppSizes.space4),
-                    TextField(
+                    PasswordField(
                       key: const Key('change-new'),
                       controller: _next,
-                      obscureText: true,
-                      autofillHints: const [AutofillHints.newPassword],
-                      decoration: InputDecoration(
-                        labelText: 'New password',
-                        helperText: 'At least 10 characters.',
-                        errorText: viewModel.fieldError('newPassword'),
-                      ),
+                      label: 'New password',
+                      autofillHint: AutofillHints.newPassword,
+                      error: viewModel.fieldError('newPassword'),
+                      helper: 'At least 10 characters.',
                     ),
                     const SizedBox(height: AppSizes.space4),
-                    TextField(
+                    PasswordField(
                       key: const Key('change-repeat'),
                       controller: _repeat,
-                      obscureText: true,
-                      autofillHints: const [AutofillHints.newPassword],
-                      onSubmitted: (_) => _save(),
-                      decoration: InputDecoration(
-                        labelText: 'Type it again',
-                        errorText: viewModel.fieldError('repeat'),
-                      ),
+                      label: 'Type it again',
+                      autofillHint: AutofillHints.newPassword,
+                      error: viewModel.fieldError('repeat'),
+                      onSubmitted: _save,
                     ),
                     if (problem != null) ...[
                       const SizedBox(height: AppSizes.space4),

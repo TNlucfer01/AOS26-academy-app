@@ -1,5 +1,5 @@
 // AOS26: picking students from a list, for New assessment, Register, Promote
-// and Add students: a level chip, the search, ticks, Select all, and who
+// and Add students: a level filter, the search, ticks, Select all, and who
 // can't be picked. It holds no widgets and notifies nobody; its owner does.
 
 import '../../utils/text.dart';
@@ -22,7 +22,7 @@ class StudentPicker<T> {
   final String Function(T student) nameOf;
   final String? Function(T student)? rollNoOf;
 
-  /// Needed for the level chip to narrow the list.
+  /// Needed for the level filter to narrow the list.
   final int Function(T student)? levelOf;
 
   /// Null means anyone can be picked.
@@ -43,7 +43,7 @@ class StudentPicker<T> {
   /// The picked ids, in the order they were picked.
   Set<int> get ids => Set.unmodifiable(_ids);
 
-  /// The picked students in list order, including any the chip or search hides.
+  /// The picked students in list order, including any the filter or search hides.
   List<T> get picked {
     final here = [
       for (final s in all())

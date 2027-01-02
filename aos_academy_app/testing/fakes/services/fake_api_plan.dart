@@ -26,13 +26,16 @@ class FakeCreditChange {
 
 /// A package the fake server offers (#24).
 class FakePackage {
-  FakePackage(this.id, this.name, {required this.pricePerMonthPaise, required this.studentLimit, required this.creditsPerMonth});
+  FakePackage(this.id, this.name, {required this.pricePerMonthPaise, required this.studentLimit, required this.creditsPerMonth, this.creditsChange = 0});
 
   final int id;
   final String name;
   int pricePerMonthPaise;
   final int studentLimit;
   final int creditsPerMonth;
+
+  /// The credits a change to it gives or takes now: what the server worked out.
+  int creditsChange;
 }
 
 /// An add-on the fake server offers (#24).
@@ -80,11 +83,14 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
   /// How long the last renewal was; null answers like an older server.
   int? lastRenewMonths;
 
+  /// False answers Change package like an older server: no credits left.
+  bool sendCreditsLeft = true;
+
   /// Packages on offer; Standard (1) is every fake academy's package.
   final List<FakePackage> packages = [
-    FakePackage(2, 'Starter', pricePerMonthPaise: 50000, studentLimit: 10, creditsPerMonth: 50),
+    FakePackage(2, 'Starter', pricePerMonthPaise: 50000, studentLimit: 10, creditsPerMonth: 50, creditsChange: -150),
     FakePackage(1, 'Standard', pricePerMonthPaise: 100000, studentLimit: 50, creditsPerMonth: 200),
-    FakePackage(3, 'Pro', pricePerMonthPaise: 200000, studentLimit: 200, creditsPerMonth: 500),
+    FakePackage(3, 'Pro', pricePerMonthPaise: 200000, studentLimit: 200, creditsPerMonth: 500, creditsChange: 300),
   ];
 
   /// Add-ons on offer.
@@ -145,14 +151,13 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
   /// The days left, as the fake plan has them.
   int _daysLeft(FakeAcademy a) => a.standing == 'expired' ? 0 : 30;
 
-  /// The Quote for changing [a] to [to] now, as on the server.
+  /// The Quote for changing [a] to [to] now.
   ({int base, int gst, int amount, int credits, bool fits}) _changeQuote(FakeAcademy a, FakePackage to) {
     final from = packages.firstWhere((p) => p.id == a.packageId);
     final days = _daysLeft(a);
     final diff = (to.pricePerMonthPaise - from.pricePerMonthPaise) * days / 30;
     final base = diff <= 0 ? 0 : (diff / 100).round() * 100;
-    final credits = ((to.creditsPerMonth - from.creditsPerMonth) * days / 30).round();
-    return (base: base, gst: _withGst(base) - base, amount: _withGst(base), credits: credits, fits: a.studentsUsed <= to.studentLimit);
+    return (base: base, gst: _withGst(base) - base, amount: _withGst(base), credits: to.creditsChange, fits: a.studentsUsed <= to.studentLimit);
   }
 
   void _applyPackage(FakeAcademy a, FakePackage to, int credits) {
@@ -322,6 +327,7 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
         'planEndsAt': a.planEndsAt.toUtc().toIso8601String(),
         'daysLeft': _daysLeft(a),
         'studentsUsed': a.studentsUsed,
+        if (sendCreditsLeft) 'creditsLeft': a.creditsLeft,
         'packages': [
           for (final p in packages)
             () {

@@ -7,6 +7,8 @@ import '../../../utils/text.dart';
 import '../../core/command_api_error.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/empty_state.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/send_logins_view.dart';
 import '../view_models/approve_all_viewmodel.dart';
 
@@ -18,7 +20,7 @@ class ApproveAllScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Approve all')),
+      appBar: AppBar(title: const HeaderTitle('Approve all')),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([viewModel, viewModel.load]),
@@ -30,6 +32,13 @@ class ApproveAllScreen extends StatelessWidget {
                 error: load.errorMessage,
                 retryKey: const Key('approve-all-retry'),
                 onRetry: load.execute,
+              );
+            }
+            if (!viewModel.started && viewModel.waiting.isEmpty) {
+              return const EmptyState(
+                titleKey: Key('approve-all-none'),
+                icon: Icons.check_circle_outline,
+                title: 'No student is waiting approval',
               );
             }
             return ListView(
@@ -44,9 +53,6 @@ class ApproveAllScreen extends StatelessWidget {
 
   List<Widget> _ask(BuildContext context) {
     final count = viewModel.waiting.length;
-    if (count == 0) {
-      return const [Text('No student is waiting approval.', key: Key('approve-all-none'), style: AppText.body)];
-    }
     return [
       Text('Approve ${plural(count, 'student')}?', style: AppText.heading),
       const SizedBox(height: AppSizes.space2),

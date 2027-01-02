@@ -14,6 +14,7 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/empty_state.dart';
 import '../../core/ui/filter_menu_button.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/refresh_view.dart';
@@ -115,7 +116,7 @@ class FamilyMessagesScreen extends StatelessWidget {
           )
         : list;
     if (embedded) return body;
-    return Scaffold(appBar: AppBar(title: const Text('Messages')), body: body);
+    return Scaffold(appBar: AppBar(title: const HeaderTitle('Messages')), body: body);
   }
 }
 

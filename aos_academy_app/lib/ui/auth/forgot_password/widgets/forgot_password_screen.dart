@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/themes/app_theme.dart';
 import '../../../core/ui/busy_label.dart';
+import '../../../core/ui/header_title.dart';
 import '../view_models/forgot_password_viewmodel.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -30,7 +31,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
     return Scaffold(
-      appBar: AppBar(title: const Text('Forgot password')),
+      appBar: AppBar(title: const HeaderTitle('Forgot password')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSizes.space6),

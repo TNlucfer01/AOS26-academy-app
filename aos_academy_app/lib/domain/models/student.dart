@@ -70,7 +70,7 @@ class Student {
       );
 }
 
-/// One status chip: the code to filter by and the server's words for it.
+/// One choice of the status filter: the code to filter by and the server's words for it.
 class StatusChoice {
   const StatusChoice({required this.value, required this.words, this.count});
 
@@ -82,7 +82,7 @@ class StatusChoice {
   final int? count;
 }
 
-/// One level chip: the level, the server's name for it and, on the Students
+/// One choice of the level filter: the level, the server's name for it and, on the Students
 /// list, how many students it has (#138).
 class LevelChoice {
   const LevelChoice({required this.value, required this.words, this.count});
@@ -118,7 +118,7 @@ class StudentList {
   });
 
   final List<Student> students;
-  /// The rows that match the search and chips.
+  /// The rows that match the search and filters.
   final int total;
 
   /// Every student in the academy, whatever the filters (A-07's title);
@@ -153,8 +153,15 @@ class StudentFilter {
   final int? level;
   final String? status;
 
+  /// A phone number typed as the app shows it, "91000 00060", is saved without
+  /// the space, so it is searched without it.
+  String get _sent {
+    final words = search.trim();
+    return RegExp(r'^[\d ]+$').hasMatch(words) ? words.replaceAll(' ', '') : words;
+  }
+
   Map<String, String> toQuery() => {
-        if (search.trim().isNotEmpty) 'search': search.trim(),
+        if (_sent.isNotEmpty) 'search': _sent,
         if (level != null) 'level': '$level',
         'status': ?status,
       };

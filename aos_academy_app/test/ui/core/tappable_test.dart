@@ -44,6 +44,8 @@ void main() {
     await tapKey(tester, 'student-11');
 
     await tapKey(tester, 'student-phone');
+    expect(find.text('Call 98765 43210'), findsOneWidget);
+    expect(find.text('WhatsApp 98765 43210'), findsOneWidget);
     await tapKey(tester, 'contact-call');
     expect(services.links.opened.last, Uri(scheme: 'tel', path: '9876543210'));
 

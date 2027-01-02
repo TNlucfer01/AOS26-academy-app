@@ -10,9 +10,12 @@ import '../../../utils/format.dart';
 import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
-import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/filter_menu_button.dart';
+import '../../core/ui/level_filter_button.dart';
+import '../../core/ui/list_frame.dart';
 import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
+import '../../core/ui/selection_bar.dart';
 import '../show_quick_promote.dart';
 import '../view_models/promote_viewmodel.dart';
 import 'test_picker_sheet.dart';
@@ -44,13 +47,14 @@ class PromoteScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([viewModel, viewModel.load]),
-      builder: (context, _) => Column(
-        children: [
+      builder: (context, _) => ListFrame(
+        top: [
           _Filters(viewModel: viewModel),
           const Divider(),
-          Expanded(child: _Body(viewModel: viewModel)),
-          if (viewModel.ticked.isNotEmpty) _PromoteBar(viewModel: viewModel),
+          if (viewModel.loaded && viewModel.eligibleStudents.isNotEmpty) _SelectAll(viewModel: viewModel),
         ],
+        list: _Body(viewModel: viewModel),
+        bottom: viewModel.ticked.isEmpty ? null : _PromoteBar(viewModel: viewModel),
       ),
     );
   }
@@ -74,54 +78,44 @@ class _Filters extends StatelessWidget {
           value: viewModel.searchQuery,
           onChanged: viewModel.search,
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space1),
-          child: Row(
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<int?>(
-                  key: const Key('promote-marks'),
-                  initialValue: f.minAccuracy,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Marks'),
-                  items: [
-                    const DropdownMenuItem<int?>(value: null, child: Text('Any marks')),
-                    for (final m in PromoteViewModel.marksChoices)
-                      DropdownMenuItem<int?>(value: m, child: Text('$m% or more')),
-                  ],
-                  onChanged: viewModel.chooseMarks,
+        FilterBar(
+          children: [
+            FilterMenuButton(
+              key: const Key('promote-marks'),
+              label: f.minAccuracy == null ? 'Any marks' : '${f.minAccuracy}% or more',
+              items: [
+                // A menu doesn't report a null pick, so Any marks is 0.
+                const PopupMenuItem<Object?>(value: 0, child: Text('Any marks')),
+                for (final m in PromoteViewModel.marksChoices)
+                  PopupMenuItem<Object?>(value: m, child: Text('$m% or more')),
+              ],
+              onPick: (v) => viewModel.chooseMarks(v == 0 ? null : v as int?),
+            ),
+            if (viewModel.tests.isNotEmpty)
+              // Several tests can be picked, so it opens a sheet.
+              Semantics(
+                button: true,
+                child: InkWell(
+                  key: const Key('promote-tests'),
+                  onTap: () async {
+                    final picked = await showTestPickerSheet(
+                      context,
+                      tests: viewModel.testsNewestFirst,
+                      selected: f.assessmentIds,
+                    );
+                    if (picked != null) viewModel.setTests(picked);
+                  },
+                  child: FilterLook(label: f.assessmentIds.isEmpty ? 'Tests' : 'Tests (${f.assessmentIds.length})'),
                 ),
               ),
-              if (viewModel.tests.isNotEmpty) ...[
-                const SizedBox(width: AppSizes.space2),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('promote-tests'),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
-                    onPressed: () async {
-                      final picked = await showTestPickerSheet(
-                        context,
-                        tests: viewModel.testsNewestFirst,
-                        selected: f.assessmentIds,
-                      );
-                      if (picked != null) viewModel.setTests(picked);
-                    },
-                    icon: const Icon(Icons.arrow_drop_down),
-                    label: Text(
-                      f.assessmentIds.isEmpty ? 'Tests' : 'Tests (${f.assessmentIds.length})',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        LevelChipBar(
-          choices: viewModel.levelChoices,
-          selected: f.level,
-          keyPrefix: 'promote-level',
-          onSelected: viewModel.chooseLevel,
+            if (viewModel.levelChoices.isNotEmpty)
+              LevelFilterButton(
+                choices: viewModel.levelChoices,
+                selected: f.level,
+                keyPrefix: 'promote-level',
+                onSelected: viewModel.chooseLevel,
+              ),
+          ],
         ),
       ],
     );
@@ -157,43 +151,47 @@ class _Body extends StatelessWidget {
         ),
       );
     }
-    final eligible = viewModel.eligibleStudents;
     return RefreshView(
       error: viewModel.loadError,
       errorWords: "Couldn't refresh students. Showing the list from before.",
       onRefresh: viewModel.load.execute,
-      child: Column(
+      child: ListView.separated(
+        itemCount: students.length,
+        separatorBuilder: (_, _) => const Divider(),
+        itemBuilder: (context, i) {
+          final s = students[i];
+          return CheckboxListTile(
+            key: Key('promote-student-${s.id}'),
+            value: viewModel.isTicked(s.id),
+            onChanged: s.canPromote ? (_) => viewModel.toggle(s) : null,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(s.name, style: AppText.label),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// How many of the students shown can be promoted, and Select all.
+class _SelectAll extends StatelessWidget {
+  const _SelectAll({required this.viewModel});
+
+  final PromoteViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space1),
+      child: Row(
         children: [
-          if (eligible.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space1),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text('${eligible.length} can be promoted', style: AppText.secondary),
-                  ),
-                  TextButton(
-                    key: const Key('promote-select-all'),
-                    onPressed: viewModel.toggleAllVisible,
-                    child: Text(viewModel.allVisibleTicked ? 'Clear all' : 'Select all'),
-                  ),
-                ],
-              ),
-            ),
           Expanded(
-            child: ListView.separated(
-              itemCount: students.length,
-              separatorBuilder: (_, _) => const Divider(),
-              itemBuilder: (context, i) {
-                final s = students[i];
-                return CheckboxListTile(
-                  key: Key('promote-student-${s.id}'),
-                  value: viewModel.isTicked(s.id),
-                  onChanged: s.canPromote ? (_) => viewModel.toggle(s) : null,
-                  title: Text(s.name, style: AppText.label),
-                );
-              },
-            ),
+            child: Text('${viewModel.eligibleStudents.length} can be promoted', style: AppText.secondary),
+          ),
+          TextButton(
+            key: const Key('promote-select-all'),
+            onPressed: viewModel.toggleAllVisible,
+            child: Text(viewModel.allVisibleTicked ? 'Clear all' : 'Select all'),
           ),
         ],
       ),
@@ -209,35 +207,19 @@ class _PromoteBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = viewModel.ticked.length;
-    return Material(
-      color: AppColors.bgSurface,
-      elevation: 4,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSizes.space2, AppSizes.space2, AppSizes.space4, AppSizes.space2),
-          child: Row(
-            key: const Key('promote-bar'),
-            children: [
-              IconButton(
-                key: const Key('promote-clear'),
-                tooltip: 'Clear selection',
-                icon: const Icon(Icons.close),
-                onPressed: viewModel.clearTicks,
-              ),
-              Expanded(child: Text('$count selected', style: AppText.label)),
-              FilledButton(
-                key: const Key('promote-open'),
-                // The theme makes buttons full width; inside a Row it must size to its text.
-                style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
-                onPressed: () => showQuickPromote(context, viewModel.ticked, onPromoted: viewModel.clearTicks),
-                child: const Text('Promote'),
-              ),
-            ],
-          ),
+    return SelectionBar(
+      key: const Key('promote-bar'),
+      count: viewModel.ticked.length,
+      clearKey: const Key('promote-clear'),
+      onClear: viewModel.clearTicks,
+      actions: [
+        FilledButton(
+          key: const Key('promote-open'),
+          style: FilledButton.styleFrom(minimumSize: SelectionBar.buttonSize),
+          onPressed: () => showQuickPromote(context, viewModel.ticked, onPromoted: viewModel.clearTicks),
+          child: const Text('Promote'),
         ),
-      ),
+      ],
     );
   }
 }

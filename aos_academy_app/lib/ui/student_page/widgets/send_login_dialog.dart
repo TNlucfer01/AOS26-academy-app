@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/login_channel.dart';
 import '../../../domain/models/student_page.dart';
+import '../../../utils/format.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/dialog_button.dart';
 
@@ -49,7 +50,10 @@ class _SendLoginDialogState extends State<_SendLoginDialog> {
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               title: Text(channel.words),
-              subtitle: Text(_addressOf(channel) ?? 'Nothing saved for this parent'),
+              subtitle: Text(switch (_addressOf(channel)) {
+                null => 'Nothing saved for this parent',
+                final address => formatPhone(address),
+              }),
               value: _ticked.contains(channel),
               onChanged: _addressOf(channel) == null
                   ? null

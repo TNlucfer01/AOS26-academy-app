@@ -44,10 +44,10 @@ void main() {
       expect(bar.actionsIconTheme?.color, AppColors.textOnBrand);
     });
 
-    test('floating buttons are warm amber with dark text', () {
+    test('floating buttons are blue: amber is for money (AD-42)', () {
       final fab = AppTheme.light().floatingActionButtonTheme;
-      expect(fab.backgroundColor, AppColors.bgAccent);
-      expect(fab.foregroundColor, AppColors.textOnAccent);
+      expect(fab.backgroundColor, AppColors.bgBrand);
+      expect(fab.foregroundColor, AppColors.textOnBrand);
       expect(contrast(fab.foregroundColor!, fab.backgroundColor!), greaterThanOrEqualTo(4.5));
     });
 

@@ -11,6 +11,7 @@ import '../../../../routing/routes.dart';
 import '../../../../utils/whatsapp.dart';
 import '../../../core/themes/app_theme.dart';
 import '../../../core/ui/busy_label.dart';
+import '../../../core/ui/password_field.dart';
 import '../../../core/ui/snackbar.dart';
 import '../../../core/ui/warning_box.dart';
 import '../view_models/login_viewmodel.dart';
@@ -27,7 +28,6 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _showPassword = false;
 
   @override
   void dispose() {
@@ -36,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _logIn() => widget.viewModel.login.execute((email: _email.text, password: _password.text));
+  void _logIn() => widget.viewModel.submit((email: _email.text, password: _password.text));
 
   @override
   Widget build(BuildContext context) {
@@ -87,39 +87,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: AppSizes.space6),
-                        // Labels sit above the boxes, as in the design.
-                        const _FieldLabel('Email'),
-                        Semantics(
-                          label: 'Email',
-                          child: TextField(
-                            key: const Key('login-email'),
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.email],
-                            textInputAction: TextInputAction.next,
-                            decoration: InputDecoration(errorText: fieldError('email')),
-                          ),
+                        TextField(
+                          key: const Key('login-email'),
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(labelText: 'Email', errorText: fieldError('email')),
                         ),
                         const SizedBox(height: AppSizes.space4),
-                        const _FieldLabel('Password'),
-                        Semantics(
+                        PasswordField(
+                          key: const Key('login-password'),
+                          controller: _password,
                           label: 'Password',
-                          child: TextField(
-                            key: const Key('login-password'),
-                            controller: _password,
-                            obscureText: !_showPassword,
-                            autofillHints: const [AutofillHints.password],
-                            textInputAction: TextInputAction.done,
-                            onSubmitted: (_) => _logIn(),
-                            decoration: InputDecoration(
-                              errorText: fieldError('password'),
-                              suffixIcon: IconButton(
-                                tooltip: _showPassword ? 'Hide password' : 'Show password',
-                                icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                                onPressed: () => setState(() => _showPassword = !_showPassword),
-                              ),
-                            ),
-                          ),
+                          autofillHint: AutofillHints.password,
+                          error: fieldError('password'),
+                          onSubmitted: _logIn,
                         ),
                         // Forgot password sits under the password, on the right.
                         Align(
@@ -216,21 +199,4 @@ class _LoginProblem extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A form field's name above its box (14/600), as in the design. The box
-/// itself carries the name for screen readers, so these words aren't read twice.
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.words);
-
-  final String words;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child:
-              Text(words, style: AppText.secondary.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-        ),
-      );
 }

@@ -9,7 +9,7 @@ class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
     required this.title,
-    required this.body,
+    this.body,
     this.icon = Icons.inbox_outlined,
     this.titleKey,
     this.actionIcon,
@@ -20,7 +20,7 @@ class EmptyState extends StatelessWidget {
   });
 
   final String title;
-  final String body;
+  final String? body;
 
   /// Shown in a light blue circle above the title, as in the redesign.
   final IconData icon;
@@ -41,12 +41,7 @@ class EmptyState extends StatelessWidget {
         ? FilledButton.icon(
             key: actionKey,
             onPressed: onAction,
-            // The one main action here is the warm amber button (Bright theme).
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.bgAccent,
-              foregroundColor: AppColors.textPrimary,
-              minimumSize: const Size(0, AppSizes.buttonHeight),
-            ),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, AppSizes.buttonHeight)),
             icon: Icon(actionIcon ?? Icons.add),
             label: Text(actionLabel!),
           )
@@ -66,11 +61,13 @@ class EmptyState extends StatelessWidget {
                 CircleIcon(icon: icon, background: AppColors.bgBrandMuted, color: AppColors.textBrand),
                 const SizedBox(height: AppSizes.space5),
                 Text(title, key: titleKey, style: AppText.title.copyWith(fontSize: 20), textAlign: TextAlign.center),
-                const SizedBox(height: AppSizes.space3),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 280),
-                  child: Text(body, style: AppText.secondary.copyWith(fontSize: 15, height: 1.45), textAlign: TextAlign.center),
-                ),
+                if (body case final body?) ...[
+                  const SizedBox(height: AppSizes.space3),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: Text(body, style: AppText.secondary.copyWith(fontSize: 15, height: 1.45), textAlign: TextAlign.center),
+                  ),
+                ],
                 if (action != null) ...[const SizedBox(height: AppSizes.space5), action],
                 if (secondAction case final second?) ...[
                   const SizedBox(height: AppSizes.space3),

@@ -4,6 +4,8 @@
 // The ⋮ menu has Edit, Change level (#12), Send login again (#11),
 // Archive or Unarchive (#92) by status, and Delete only when allowed.
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/dialog_button.dart';
@@ -19,10 +21,13 @@ import '../../../utils/whatsapp.dart';
 import '../../change_level/show_change_level.dart';
 import '../../core/action_outcome.dart';
 import '../../core/command_api_error.dart';
+import '../../core/text_fit.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/callout.dart';
+import '../../core/ui/even_row.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/login_once_view.dart';
 import '../../core/ui/refresh_view.dart';
@@ -48,7 +53,7 @@ class StudentPageScreen extends StatelessWidget {
         final page = viewModel.page;
         return Scaffold(
           appBar: AppBar(
-            title: Text(page?.detail.student.name ?? 'Student'),
+            title: HeaderTitle(page?.detail.student.name ?? 'Student'),
             actions: [
               if (page != null)
                 PopupMenuButton<_Action>(
@@ -140,56 +145,96 @@ class _HeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = detail.student;
     final parent = detail.parent;
-    final phone = detail.phone;
+    final phone = detail.phone == null ? null : formatPhone(detail.phone!);
 
-    // As in the redesign (#143): initials, name, roll no and status, the
-    // parent and phone, and the level as a badge.
-    return AppCard(
-      key: const Key('student-details'),
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppColors.bgBrandMuted, shape: BoxShape.circle),
-              child: Text(
-                initialsOf(s.name),
-                style: AppText.title.copyWith(color: Palette.blue700),
+    const circle = 56.0;
+    const callIcon = 16.0;
+    final initials = ExcludeSemantics(
+      child: Container(
+        key: const Key('student-initials'),
+        width: circle,
+        height: circle,
+        padding: const EdgeInsets.all(AppSizes.space2),
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(color: AppColors.bgBrandMuted, shape: BoxShape.circle),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            initialsOf(s.name),
+            style: AppText.title.copyWith(color: Palette.blue700),
+          ),
+        ),
+      ),
+    );
+    final level = StatusBadge(words: s.levelName, tone: BadgeTone.brand);
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(s.name, style: AppText.title),
+        Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
+        if (parent != null) Text(parent, style: AppText.secondary),
+        if (phone != null)
+          InkWell(
+            key: const Key('student-phone'),
+            onTap: onPhone,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.call_outlined, size: callIcon, color: AppColors.textBrand),
+                  const SizedBox(width: AppSizes.space1),
+                  // A number over two lines is hard to read out: it shrinks instead.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(phone, style: AppText.secondary.copyWith(color: AppColors.textBrand)),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
+      ],
+    );
+
+    // As in the redesign (#143): initials, name, roll no and status, the
+    // parent and phone, and the level as a badge. When a word of the name or
+    // the phone number doesn't fit between them, it all goes underneath (#245).
+    return AppCard(
+      key: const Key('student-details'),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final badge = widestTextIn(context, [s.levelName], AppText.label) + 2 * AppSizes.space2;
+          final room = constraints.maxWidth - circle - AppSizes.space3 - AppSizes.space2 - badge;
+          final fits = widestTextIn(context, s.name.split(' '), AppText.title) <= room &&
+              widestTextIn(context, [?phone], AppText.secondary) + callIcon + AppSizes.space1 <= room;
+          if (!fits) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(s.name, style: AppText.title),
-                Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
-                if (parent != null) Text(parent, style: AppText.secondary),
-                if (phone != null)
-                  InkWell(
-                    key: const Key('student-phone'),
-                    onTap: onPhone,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.call_outlined, size: 16, color: AppColors.textBrand),
-                          const SizedBox(width: AppSizes.space1),
-                          Flexible(child: Text(phone, style: AppText.secondary.copyWith(color: AppColors.textBrand))),
-                        ],
-                      ),
-                    ),
-                  ),
+                Row(
+                  children: [
+                    initials,
+                    const SizedBox(width: AppSizes.space2),
+                    Expanded(child: Align(alignment: Alignment.centerRight, child: level)),
+                  ],
+                ),
+                const SizedBox(height: AppSizes.space2),
+                details,
               ],
-            ),
-          ),
-          const SizedBox(width: AppSizes.space2),
-          StatusBadge(words: s.levelName, tone: BadgeTone.brand),
-        ],
+            );
+          }
+          return Row(
+            children: [
+              initials,
+              const SizedBox(width: AppSizes.space3),
+              Expanded(child: details),
+              const SizedBox(width: AppSizes.space2),
+              level,
+            ],
+          );
+        },
       ),
     );
   }
@@ -211,13 +256,13 @@ Future<void> _contact(BuildContext context, StudentPageViewModel viewModel, Stud
       ListTile(
         key: const Key('contact-call'),
         leading: const Icon(Icons.call_outlined),
-        title: Text('Call $phone'),
+        title: Text('Call ${formatPhone(phone)}'),
         onTap: () => open(sheet, () => viewModel.call(phone), "Couldn't start the call."),
       ),
       ListTile(
         key: const Key('contact-whatsapp'),
         leading: const Icon(Icons.chat_outlined),
-        title: Text('WhatsApp $whatsapp'),
+        title: Text('WhatsApp ${formatPhone(whatsapp)}'),
         onTap: () => open(sheet, () => viewModel.openWhatsApp(whatsapp), noWhatsAppMessage),
       ),
     ],
@@ -577,45 +622,43 @@ class _ActionTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tile(Key key, IconData icon, String label, VoidCallback onTap) => Expanded(
-          child: Material(
-            color: AppColors.bgSurface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-              side: const BorderSide(color: AppColors.borderSubtle),
-            ),
-            child: InkWell(
-              key: key,
-              customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 64),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSizes.space2, horizontal: AppSizes.space1),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon, color: Palette.blue700, size: 22),
-                      const SizedBox(height: AppSizes.space1),
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: AppText.caption.copyWith(color: Palette.blue700),
-                      ),
-                    ],
-                  ),
+    Widget tile(Key key, IconData icon, String label, VoidCallback onTap) => Material(
+          color: AppColors.bgSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+            side: const BorderSide(color: AppColors.borderSubtle),
+          ),
+          child: InkWell(
+            key: key,
+            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSizes.space2, horizontal: AppSizes.space1),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, color: Palette.blue700, size: 22),
+                    const SizedBox(height: AppSizes.space1),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: AppText.caption.copyWith(color: Palette.blue700),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
         );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return EvenRow(
+      labels: const ['Change level', 'Send login', 'Edit'],
+      style: AppText.caption,
+      inset: 2 * AppSizes.space1,
       children: [
         tile(const Key('student-change-level'), Icons.trending_up, 'Change level', onChangeLevel),
-        const SizedBox(width: AppSizes.space2),
         tile(const Key('student-login'), Icons.key_outlined, 'Send login', onSendLogin),
-        const SizedBox(width: AppSizes.space2),
         tile(const Key('student-edit'), Icons.edit_outlined, 'Edit', onEdit),
       ],
     );
@@ -642,6 +685,7 @@ class _SectionsState extends State<_Sections> {
     final page = widget.page;
     final tab = widget.tab;
     const tabs = ['Tests', 'Progress', 'Messages'];
+    final tabStyle = AppText.secondary.copyWith(fontWeight: FontWeight.w600);
     final body = switch (tab) {
       0 => _TestsList(results: page.results),
       1 => Column(
@@ -668,31 +712,41 @@ class _SectionsState extends State<_Sections> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSizes.space1),
           decoration: BoxDecoration(color: AppColors.bgSubtle, borderRadius: BorderRadius.circular(10)),
-          child: Row(
-            children: [
-              for (var i = 0; i < tabs.length; i++)
-                Expanded(
-                  child: Semantics(
-                    selected: tab == i,
-                    button: true,
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: InkWell(
-                        key: Key('student-tab-${tabs[i].toLowerCase()}'),
-                        borderRadius: BorderRadius.circular(AppSizes.radius),
-                        onTap: () => widget.onTab(i),
-                        // Looks 40 px tall, and takes a tap on all 48 of the grey bar.
-                        child: Container(
-                          height: 40,
-                          margin: const EdgeInsets.symmetric(vertical: (AppSizes.buttonHeight - 40) / 2),
-                          decoration: BoxDecoration(
-                            color: tab == i ? AppColors.bgSurface : null,
-                            borderRadius: BorderRadius.circular(AppSizes.radius),
-                          ),
-                          child: Center(
-                            child: Text(
-                              tabs[i],
-                              style: AppText.secondary.copyWith(fontWeight: FontWeight.w600, color: tab == i ? AppColors.textPrimary : AppColors.textSecondary,
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      selected: tab == i,
+                      button: true,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: InkWell(
+                          key: Key('student-tab-${tabs[i].toLowerCase()}'),
+                          borderRadius: BorderRadius.circular(AppSizes.radius),
+                          onTap: () => widget.onTab(i),
+                          // Looks 40 px tall, and takes a tap on all 48 of the grey bar.
+                          child: Container(
+                            height: 40,
+                            margin: const EdgeInsets.symmetric(vertical: (AppSizes.buttonHeight - 40) / 2),
+                            decoration: BoxDecoration(
+                              color: tab == i ? AppColors.bgSurface : null,
+                              borderRadius: BorderRadius.circular(AppSizes.radius),
+                            ),
+                            child: Center(
+                              child: Text(
+                                tabs[i],
+                                style: tabStyle.copyWith(
+                                  // Names that don't fit shrink together, as in the step bar.
+                                  fontSize: tabStyle.fontSize! *
+                                      math.min(
+                                        1,
+                                        (box.maxWidth / tabs.length - AppSizes.space1) /
+                                            widestTextIn(context, tabs, tabStyle),
+                                      ),
+                                  color: tab == i ? AppColors.textPrimary : AppColors.textSecondary,
+                                ),
                               ),
                             ),
                           ),
@@ -700,8 +754,8 @@ class _SectionsState extends State<_Sections> {
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppSizes.space3),

@@ -74,17 +74,21 @@ class _StudentRow extends StatelessWidget {
       child: Row(
         key: Key('exam-day-student-${student.studentId}'),
         children: [
-          Expanded(child: Text(student.name, style: AppText.body)),
-          const SizedBox(width: AppSizes.space2),
-          StatusBadge(
-            words: student.statusWords,
-            tone: switch (student.status) {
-              ExamDayStatus.handedIn => BadgeTone.success,
-              ExamDayStatus.taking => BadgeTone.brand,
-              ExamDayStatus.notStarted => BadgeTone.warning,
-              ExamDayStatus.absent => BadgeTone.danger,
-              ExamDayStatus.waiting || ExamDayStatus.unknown => BadgeTone.neutral,
-            },
+          Expanded(
+            child: TextWithBadge(
+              text: student.name,
+              style: AppText.body,
+              badge: StatusBadge(
+                words: student.statusWords,
+                tone: switch (student.status) {
+                  ExamDayStatus.handedIn => BadgeTone.success,
+                  ExamDayStatus.taking => BadgeTone.brand,
+                  ExamDayStatus.notStarted => BadgeTone.warning,
+                  ExamDayStatus.absent => BadgeTone.danger,
+                  ExamDayStatus.waiting || ExamDayStatus.unknown => BadgeTone.neutral,
+                },
+              ),
+            ),
           ),
           if (student.needsCall && phone != null)
             IconButton(

@@ -110,7 +110,7 @@ void main() {
           seats: 50,
           seatsLeft: 40,
           status: canRegister ? CompetitionStatus.registrationOpen : CompetitionStatus.marked,
-          statusWords: canRegister ? 'Registration' : 'Marked',
+          statusWords: canRegister ? 'Registration open' : 'Marked',
           canRegister: canRegister,
           slots: [
             for (var i = 0; i < slotCount; i += 1) CompetitionSlot(hour: 9 + i, label: '${9 + i}:00–${10 + i}:00'),

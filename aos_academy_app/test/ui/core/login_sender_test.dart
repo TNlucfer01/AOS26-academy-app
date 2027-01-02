@@ -105,7 +105,7 @@ void main() {
     await sender.start(twelve);
     expect((sender.finished, sender.approved), (true, 11));
     expect([for (final n in sender.notSent) n.student.id], [202]);
-    expect(sender.notSent.single.words, 'WhatsApp · 9876543210 · Not sent: the provider refused it');
+    expect(sender.notSent.single.words, 'WhatsApp · 98765 43210 · Not sent: the provider refused it');
     expect([for (final r in sender.refused) (r.student.id, r.words)], [(203, 'No level.')]);
     sender.dispose();
   });

@@ -77,7 +77,7 @@ class Competition {
 
   final CompetitionStatus status;
 
-  /// The server's words for the status (D-74): "Registration", "Results out".
+  /// The server's words for the status (D-74): "Registration open", "Results out".
   final String statusWords;
 
   /// True while registration is open (#14).

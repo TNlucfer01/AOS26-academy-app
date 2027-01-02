@@ -6,6 +6,8 @@ import '../../../domain/models/student.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/form_view.dart';
+import '../../core/ui/header_title.dart';
+import '../../core/ui/same_as_phone.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/step_flow.dart';
 import '../view_models/edit_student_viewmodel.dart';
@@ -19,13 +21,15 @@ class EditStudentScreen extends StatefulWidget {
   State<EditStudentScreen> createState() => _EditStudentScreenState();
 }
 
-class _EditStudentScreenState extends State<EditStudentScreen> {
+class _EditStudentScreenState extends State<EditStudentScreen> with SameAsPhone {
   late final d = widget.viewModel.detail;
   late final _name = TextEditingController(text: d.student.name);
   late final _father = TextEditingController(text: d.fatherName ?? '');
   late final _mother = TextEditingController(text: d.motherName ?? '');
-  late final _phone = TextEditingController(text: d.parentPhone ?? '');
-  late final _whatsapp = TextEditingController(text: d.whatsapp ?? '');
+  @override
+  late final phone = TextEditingController(text: d.parentPhone ?? '');
+  @override
+  late final whatsapp = TextEditingController(text: d.whatsapp ?? '');
   late final _email = TextEditingController(text: d.email ?? '');
 
   /// Each box with what it held when the form opened.
@@ -38,13 +42,20 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
 
   /// Something changed that would be lost. While a save is on its way Back
   /// leaves at once, so the question can't be up when the save ends.
-  bool _unsaved() => !widget.viewModel.save.running && _texts.entries.any((e) => e.key.text != e.value);
+  bool _unsaved() =>
+      !widget.viewModel.save.running &&
+      (whatsappNumber.trim() != (d.whatsapp ?? '').trim() || _texts.entries.any((e) => e.key.text != e.value));
+
+  @override
+  String? fieldError(String field) => widget.viewModel.fieldError(field);
 
   @override
   void initState() {
     super.initState();
+    // Starts ticked only when the two saved numbers match.
+    sameAsPhone = phone.text.trim().isNotEmpty && phone.text.trim() == whatsapp.text.trim();
     _texts = {
-      for (final c in [_name, _father, _mother, _phone, _whatsapp, _email]) c: c.text,
+      for (final c in [_name, _father, _mother, phone, _email]) c: c.text,
     };
     widget.viewModel.save.addListener(_onSaved);
   }
@@ -52,6 +63,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   @override
   void dispose() {
     widget.viewModel.save.removeListener(_onSaved);
+    whatsapp.dispose();
     for (final c in _texts.keys) {
       c.dispose();
     }
@@ -67,18 +79,21 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
       showMessage(context, '${_name.text.trim()} is saved.');
       return Navigator.of(context).pop();
     }
-    showFirstProblem(_focus, widget.viewModel.fieldError);
+    showFirstProblem(_focus, errorOf);
   }
 
-  void _save() => widget.viewModel.save.execute(NewStudent(
-        name: _name.text,
-        fatherName: _father.text,
-        motherName: _mother.text,
-        parentPhone: _phone.text,
-        whatsapp: _whatsapp.text,
-        email: _email.text,
-        level: d.student.level,
-      ));
+  void _save() {
+    rememberTick();
+    widget.viewModel.save.execute(NewStudent(
+      name: _name.text,
+      fatherName: _father.text,
+      motherName: _mother.text,
+      parentPhone: phone.text,
+      whatsapp: whatsappNumber,
+      email: _email.text,
+      level: d.student.level,
+    ));
+  }
 
   /// A small heading over a group of fields, as in the redesign (#134).
   Widget _group(String words) => Padding(
@@ -96,7 +111,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         keyboardType: type,
         // The boxes with no type of their own hold names.
         textCapitalization: type == null ? TextCapitalization.words : TextCapitalization.none,
-        decoration: InputDecoration(labelText: label, errorText: widget.viewModel.fieldError(field)),
+        decoration: InputDecoration(labelText: label, errorText: errorOf(field)),
       ),
     );
   }
@@ -107,7 +122,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     return StepFlowBackGuard(
       unsaved: _unsaved,
       child: Scaffold(
-      appBar: AppBar(title: const Text('Edit student')),
+      appBar: AppBar(title: const HeaderTitle('Edit student')),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: viewModel.save,
@@ -132,8 +147,9 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 _field('father', "Father's name", _father, 'fatherName'),
                 _field('mother', "Mother's name", _mother, 'motherName'),
                 _group('Contact'),
-                _field('phone', 'Parent phone', _phone, 'parentPhone', type: TextInputType.phone),
-                _field('whatsapp', 'WhatsApp', _whatsapp, 'whatsapp', type: TextInputType.phone),
+                _field('phone', 'Parent phone', phone, 'parentPhone', type: TextInputType.phone),
+                sameAsPhoneTick(const Key('edit-whatsapp-same-as-phone')),
+                if (!sameAsPhone) _field('whatsapp', 'WhatsApp', whatsapp, 'whatsapp', type: TextInputType.phone),
                 _field('email', 'Parent email', _email, 'email', type: TextInputType.emailAddress),
                 if (problem != null) ...[
                   const SizedBox(height: AppSizes.space4),

@@ -1,5 +1,5 @@
 // AOS26: A-11 Register students for a competition (ticket #14). Tick
-// students (level chips, already registered ones greyed out), pick one slot
+// students (level filter, already registered ones greyed out), pick one slot
 // for all with a change per student, see fee x count, then register. At fee
 // 0 there is no payment step. Works with an expired plan (D-64).
 
@@ -87,7 +87,7 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
     query: () => searchQuery,
   );
 
-  /// The level chip that is on, or null for every level.
+  /// The level picked in the filter, or null for every level.
   int? get level => _picker.level;
 
   void chooseLevel(int? level) {
@@ -95,7 +95,7 @@ class RegisterStudentsViewModel extends ChangeNotifier with SearchQuery {
     notifyListeners();
   }
 
-  /// The students under the level chip and the search. Ticks are kept when either changes.
+  /// The students under the level filter and the search. Ticks are kept when either changes.
   List<StudentToRegister> get students => _picker.shown;
 
   int? _slotForAll;

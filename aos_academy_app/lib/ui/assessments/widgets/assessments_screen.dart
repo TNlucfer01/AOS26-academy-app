@@ -8,12 +8,13 @@ import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/filter_menu_button.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/list_fab.dart';
 import '../../core/ui/plan_ended_sheet.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/empty_state.dart';
-import '../../students/widgets/students_screen.dart' show statusChipWords;
+import '../../students/widgets/students_screen.dart' show statusChoiceWords;
 import '../view_models/assessments_viewmodel.dart';
 
 class AssessmentsScreen extends StatelessWidget {
@@ -74,22 +75,16 @@ class _Chips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(AppSizes.space4, 0, AppSizes.space4, AppSizes.space2),
-      child: Row(
-        children: [
-          for (final choice in viewModel.statusChoices) ...[
-            FilterChip(
-              key: Key('assessments-status-${choice.value}'),
-              label: Text(statusChipWords(choice)),
-              selected: viewModel.status == choice.value,
-              onSelected: (_) => viewModel.chooseStatus(choice.value),
-            ),
-            const SizedBox(width: AppSizes.space2),
-          ],
-        ],
-      ),
+    return FilterBar(
+      children: [
+        for (final choice in viewModel.statusChoices)
+          FilterChip(
+            key: Key('assessments-status-${choice.value}'),
+            label: Text(statusChoiceWords(choice)),
+            selected: viewModel.status == choice.value,
+            onSelected: (_) => viewModel.chooseStatus(choice.value),
+          ),
+      ],
     );
   }
 }

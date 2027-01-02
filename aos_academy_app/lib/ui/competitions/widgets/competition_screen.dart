@@ -11,13 +11,16 @@ import '../../../routing/routes.dart';
 import '../../../utils/money.dart';
 import '../../core/action_outcome.dart';
 import '../../core/show_payment.dart';
+import '../../core/text_fit.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/dialog_button.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
+import '../../core/ui/text_beside.dart';
 import '../view_models/competition_viewmodel.dart';
 import 'competition_tile.dart';
 import 'exam_day_card.dart';
@@ -34,7 +37,7 @@ class CompetitionScreen extends StatelessWidget {
       builder: (context, _) {
         final entries = viewModel.entries;
         return Scaffold(
-          appBar: AppBar(title: Text(entries?.competition.name ?? 'Competition')),
+          appBar: AppBar(title: HeaderTitle(entries?.competition.name ?? 'Competition')),
           body: entries == null
               ? AsyncLoadView(
                   running: viewModel.load.running,
@@ -82,11 +85,12 @@ class CompetitionScreen extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: AppSizes.space6),
-                      Row(
+                      // Change exam times goes under the heading when there is no room beside it.
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(
-                            child: Text('Your students (${entries.registrations.length})', style: AppText.heading),
-                          ),
+                          Text('Your students (${entries.registrations.length})', style: AppText.heading),
                           if (!viewModel.moveMode && viewModel.movableRegistrations.isNotEmpty)
                             TextButton.icon(
                               key: const Key('competition-bulk-move'),
@@ -150,19 +154,18 @@ class _Details extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(competitionFacts(c), key: const Key('competition-facts'), style: AppText.body)),
-              const SizedBox(width: AppSizes.space2),
-              StatusBadge(
-                words: c.statusWords,
-                tone: c.status == CompetitionStatus.resultsReleased
-                    ? BadgeTone.success
-                    : c.status == CompetitionStatus.registrationOpen
-                    ? BadgeTone.brand
-                    : BadgeTone.neutral,
-              ),
-            ],
+          TextWithBadge(
+            text: competitionFacts(c),
+            textKey: const Key('competition-facts'),
+            style: AppText.body,
+            badge: StatusBadge(
+              words: c.statusWords,
+              tone: c.status == CompetitionStatus.resultsReleased
+                  ? BadgeTone.success
+                  : c.status == CompetitionStatus.registrationOpen
+                  ? BadgeTone.brand
+                  : BadgeTone.neutral,
+            ),
           ),
           // One line, as in the design: "Slots 9:00 to 12:00 · 60 min paper".
           const SizedBox(height: AppSizes.space2),
@@ -190,56 +193,55 @@ class _EntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = registration;
     final movable = r.canMove(competition);
-    final selected = viewModel.selectedForMove.contains(r.id);
+    final levelAndTime = Text('${r.levelName} · ${r.slotLabel}', style: AppText.secondary);
+    if (viewModel.moveMode) {
+      return CheckboxListTile(
+        key: Key('entry-${r.id}'),
+        contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        value: viewModel.selectedForMove.contains(r.id),
+        onChanged: movable ? (_) => viewModel.toggleMoveSelection(r.id) : null,
+        title: Text(r.studentName, style: AppText.label),
+        subtitle: levelAndTime,
+      );
+    }
     return ListTile(
       key: Key('entry-${r.id}'),
       contentPadding: EdgeInsets.zero,
-      selected: viewModel.moveMode && selected,
-      leading: viewModel.moveMode
-          ? Icon(
-              selected ? Icons.check_circle : Icons.radio_button_unchecked,
-              key: Key('entry-pick-${r.id}'),
-              color: movable ? null : AppColors.textSecondary,
-            )
-          : null,
-      title: Text(r.studentName, style: AppText.label),
-      subtitle: Text('${r.levelName} · ${r.slotLabel}', style: AppText.secondary),
-      onTap: viewModel.moveMode
-          ? (movable ? () => viewModel.toggleMoveSelection(r.id) : null)
-          : () => Navigator.of(context).pushNamed(Routes.student(r.studentId)),
+      title: TextBeside(
+        text: r.studentName,
+        style: AppText.label,
+        side: Text(
+          r.paidWords,
+          key: Key('entry-paid-${r.id}'),
+          style: AppText.label.copyWith(color: r.paid ? AppColors.textSuccess : AppColors.textWarning),
+        ),
+        sideWidth: widestTextIn(context, [r.paidWords], AppText.label),
+      ),
+      subtitle: levelAndTime,
+      onTap: () => Navigator.of(context).pushNamed(Routes.student(r.studentId)),
       onLongPress: movable ? () => viewModel.toggleMoveSelection(r.id) : null,
-      trailing: viewModel.moveMode
+      trailing: !(movable || r.canWithdraw(competition))
           ? null
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  r.paidWords,
-                  key: Key('entry-paid-${r.id}'),
-                  style: AppText.label.copyWith(color: r.paid ? AppColors.textSuccess : AppColors.textWarning),
-                ),
-                if (movable || r.canWithdraw(competition))
-                  PopupMenuButton<_EntryAction>(
-                    key: Key('entry-menu-${r.id}'),
-                    onSelected: (action) => switch (action) {
-                      _EntryAction.move => _moveSlot(context, viewModel, competition, r),
-                      _EntryAction.withdraw => _withdraw(context, viewModel, r),
-                    },
-                    itemBuilder: (_) => [
-                      if (movable)
-                        PopupMenuItem(
-                          value: _EntryAction.move,
-                          key: Key('entry-move-${r.id}'),
-                          child: const Text('Change exam time'),
-                        ),
-                      // Paid entries can't be withdrawn.
-                      if (r.canWithdraw(competition))
-                        PopupMenuItem(
-                          value: _EntryAction.withdraw,
-                          key: Key('entry-withdraw-${r.id}'),
-                          child: const Text('Remove from competition'),
-                        ),
-                    ],
+          : PopupMenuButton<_EntryAction>(
+              key: Key('entry-menu-${r.id}'),
+              onSelected: (action) => switch (action) {
+                _EntryAction.move => _moveSlot(context, viewModel, competition, r),
+                _EntryAction.withdraw => _withdraw(context, viewModel, r),
+              },
+              itemBuilder: (_) => [
+                if (movable)
+                  PopupMenuItem(
+                    value: _EntryAction.move,
+                    key: Key('entry-move-${r.id}'),
+                    child: const Text('Change exam time'),
+                  ),
+                // Paid entries can't be withdrawn.
+                if (r.canWithdraw(competition))
+                  PopupMenuItem(
+                    value: _EntryAction.withdraw,
+                    key: Key('entry-withdraw-${r.id}'),
+                    child: const Text('Remove from competition'),
                   ),
               ],
             ),
@@ -453,6 +455,7 @@ class _PaySheetState extends State<_PaySheet> {
                     CheckboxListTile(
                       key: Key('pay-entry-${r.id}'),
                       contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
                       value: _chosen.contains(r.id),
                       onChanged: (_) =>
                           setState(() => _chosen.contains(r.id) ? _chosen.remove(r.id) : _chosen.add(r.id)),
@@ -465,6 +468,7 @@ class _PaySheetState extends State<_PaySheet> {
             const SizedBox(height: AppSizes.space2),
             FilledButton(
               key: const Key('pay-confirm'),
+              style: AppTheme.payButton,
               onPressed: _chosen.isEmpty ? null : () => Navigator.of(context).pop(_chosen.toList()..sort()),
               child: Text('Pay ${formatRupees(total)}'),
             ),

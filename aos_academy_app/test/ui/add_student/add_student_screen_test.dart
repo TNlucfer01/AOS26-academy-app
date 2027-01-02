@@ -29,7 +29,6 @@ void main() {
     await tester.enterText(find.byKey(const Key('add-father')), 'Kumar');
     await tester.enterText(find.byKey(const Key('add-mother')), 'Lata');
     await tester.enterText(find.byKey(const Key('add-phone')), '9876543210');
-    await tester.enterText(find.byKey(const Key('add-whatsapp')), '9876543210');
     await tester.enterText(find.byKey(const Key('add-email')), 'parent@test.local');
     await tester.tap(find.byKey(const Key('add-level')));
     await tester.pumpAndSettle();
@@ -45,7 +44,73 @@ void main() {
     final level = tester.getTopLeft(find.byKey(const Key('add-level'))).dy;
     final father = tester.getTopLeft(find.byKey(const Key('add-father'))).dy;
     expect(level, lessThan(father), reason: 'Level sits with the student, above the parents');
-    expect(find.text('The login is sent here.'), findsOneWidget);
+    expect(find.text('The login is sent to this number.'), findsOneWidget);
+    expect(find.text('All fields are required.'), findsOneWidget);
+    expect(find.textContaining('*'), findsNothing);
+  });
+
+  group('WhatsApp is the same number', () {
+    const tick = Key('add-whatsapp-same-as-phone');
+    const box = Key('add-whatsapp');
+
+    Future<void> tapKey(WidgetTester tester, Key key) async {
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    (String, String) saved() => (services.api.students.last.parentPhone, services.api.students.last.whatsapp);
+
+    testWidgets('starts ticked, and the last parent phone typed is saved as WhatsApp too', (tester) async {
+      await openAdd(tester);
+      expect(tester.widget<CheckboxListTile>(find.byKey(tick)).value, isTrue);
+      expect(find.byKey(box), findsNothing);
+      await fill(tester);
+      await tester.enterText(find.byKey(const Key('add-phone')), '9000000001');
+      await tapKey(tester, const Key('add-later'));
+      expect(saved(), ('9000000001', '9000000001'));
+    });
+
+    testWidgets('unticked shows an empty box, needed, and its own number is saved', (tester) async {
+      await openAdd(tester);
+      await fill(tester);
+      await tapKey(tester, tick);
+      expect(tester.widget<TextField>(find.byKey(box)).controller!.text, isEmpty);
+      expect(find.text('The login is sent to this number.'), findsNothing);
+      await tapKey(tester, const Key('add-later'));
+      expect(find.text('WhatsApp is required.'), findsOneWidget);
+      await tester.enterText(find.byKey(box), '9000000002');
+      await tapKey(tester, const Key('add-later'));
+      expect(saved(), ('9876543210', '9000000002'));
+    });
+
+    testWidgets('ticked again, the number typed in the box before is not saved', (tester) async {
+      await openAdd(tester);
+      await fill(tester);
+      await tapKey(tester, tick);
+      await tapKey(tester, const Key('add-later'));
+      await tester.enterText(find.byKey(box), '9000000002');
+      await tapKey(tester, tick);
+      expect(find.byKey(box), findsNothing);
+      expect(find.text('WhatsApp is required.'), findsNothing, reason: 'about the box that is gone');
+      await tapKey(tester, const Key('add-later'));
+      expect(saved(), ('9876543210', '9876543210'));
+    });
+
+    testWidgets("the server's problem with WhatsApp shows under Parent phone while the box is hidden", (tester) async {
+      services.api.refuse(
+        'POST /students',
+        status: 400,
+        code: ApiErrorCodes.invalid,
+        message: 'Enter a 10-digit WhatsApp number.',
+        field: 'whatsapp',
+      );
+      await openAdd(tester);
+      await fill(tester);
+      await tapKey(tester, const Key('add-later'));
+      final phone = find.byKey(const Key('add-phone'));
+      expect(find.descendant(of: phone, matching: find.text('Enter a 10-digit WhatsApp number.')), findsOneWidget);
+      expect(tester.widget<TextField>(phone).focusNode!.hasFocus, isTrue);
+    });
   });
 
   testWidgets('Add and send login: the password shows once, then the list has the student', (tester) async {
@@ -57,7 +122,7 @@ void main() {
     expect(find.byKey(const Key('login-once')), findsOneWidget);
     final id = services.api.students.last.student.id;
     expect(find.text(services.api.studentPasswords[id]!), findsOneWidget);
-    expect(find.text('WhatsApp · 9876543210 · Sent'), findsOneWidget);
+    expect(find.text('WhatsApp · 98765 43210 · Sent'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('login-once-done')));
     await tester.pumpAndSettle();
@@ -89,7 +154,7 @@ void main() {
     final approve = tester.getRect(find.byKey(const Key('approve-confirm')));
     expect(approve.center.dy, cancel.center.dy, reason: 'side by side, as in the design');
     expect(approve.left, greaterThan(cancel.right));
-    expect(find.text('The login will be sent by WhatsApp to 9876543210.'), findsOneWidget);
+    expect(find.text('The login will be sent by WhatsApp to 98765 43210.'), findsOneWidget);
 
     // Cancelling leaves the student waiting without creating a login.
     await tester.tap(find.byKey(const Key('approve-cancel')));
@@ -186,7 +251,6 @@ void main() {
         ('add-father', 'Kumar'),
         ('add-mother', 'Lata'),
         ('add-phone', '9876543210'),
-        ('add-whatsapp', '9876543210'),
         ('add-email', 'parent@test.local'),
       ]) {
         await tester.enterText(find.byKey(Key(key)), words);

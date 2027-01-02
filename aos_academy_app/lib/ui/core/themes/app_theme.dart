@@ -15,7 +15,16 @@ export 'tokens.dart';
 
 abstract final class AppTheme {
   static final _shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radius));
+
+  /// More lines than any help line, problem or hint takes.
+  static const _everyLine = 20;
   static const _buttonSize = Size.fromHeight(AppSizes.buttonHeight);
+
+  /// A Pay button: amber means it takes money (AD-42).
+  static final payButton = FilledButton.styleFrom(
+    backgroundColor: AppColors.bgAccent,
+    foregroundColor: AppColors.textOnAccent,
+  );
 
   /// The only theme: light (D-45).
   static ThemeData light() {
@@ -67,7 +76,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.bgSurface,
         selectedColor: AppColors.bgBrandMuted,
-        side: const BorderSide(color: AppColors.borderSubtle),
+        side: const BorderSide(color: AppColors.borderDefault),
         shape: const StadiumBorder(),
         labelStyle: AppText.secondary.copyWith(color: AppColors.textPrimary),
         padding: const EdgeInsets.symmetric(horizontal: AppSizes.space1),
@@ -84,11 +93,11 @@ abstract final class AppTheme {
         iconTheme: const IconThemeData(color: AppColors.textOnBrand),
         actionsIconTheme: const IconThemeData(color: AppColors.textOnBrand),
       ),
-      // Floating buttons (New assessment, Add student, Promote) stand out in
-      // warm amber with dark text.
+      // Floating buttons (New test, Add student) are blue: amber is only for
+      // what takes money (AD-42).
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: AppColors.bgAccent,
-        foregroundColor: AppColors.textOnAccent,
+        backgroundColor: AppColors.bgBrand,
+        foregroundColor: AppColors.textOnBrand,
         extendedTextStyle: AppText.label,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusLarge)),
       ),
@@ -126,6 +135,10 @@ abstract final class AppTheme {
         focusedBorder: border.copyWith(borderSide: const BorderSide(color: AppColors.bgBrand, width: 2)),
         errorBorder: border.copyWith(borderSide: const BorderSide(color: AppColors.textDanger)),
         labelStyle: AppText.secondary,
+        // One line is Flutter's default, and it cuts the rest (AD-42).
+        helperMaxLines: _everyLine,
+        errorMaxLines: _everyLine,
+        hintMaxLines: _everyLine,
       ),
       // Dialogs and sheets are white, as in the design, never tinted purple.
       dialogTheme: const DialogThemeData(backgroundColor: AppColors.bgSurface, surfaceTintColor: Colors.transparent),

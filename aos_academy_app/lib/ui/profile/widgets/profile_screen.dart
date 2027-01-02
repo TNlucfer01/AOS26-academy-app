@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/academy_profile.dart';
 import '../../../routing/routes.dart';
+import '../../../utils/format.dart';
 import '../../../utils/text.dart';
+import '../../core/text_fit.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/snackbar.dart';
 import '../view_models/profile_viewmodel.dart';
 
@@ -26,7 +29,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: const HeaderTitle('Profile')),
       body: ListenableBuilder(
         listenable: Listenable.merge([viewModel, viewModel.load]),
         builder: (context, _) {
@@ -103,20 +106,40 @@ class _Details extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contact = [profile.email, profile.phone].where((v) => v.isNotEmpty).join(' · ');
+    final contact = [profile.email, formatPhone(profile.phone)].where((v) => v.isNotEmpty).join(' · ');
     // As in the redesign (#134): the academy's initials, name and contact,
     // and nothing else, as in the design.
     return AppCard(
       key: const Key('profile-details'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          const square = 64.0;
+          const gap = 14.0;
+          final room = box.maxWidth - square - gap;
+          // The details go under the initials when a word doesn't fit beside them (AD-42).
+          final beside = widestWordIn(context, profile.name, AppText.heading) <= room &&
+              widestWordIn(context, contact, AppText.secondary) <= room;
+          final details = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(profile.name, style: AppText.heading.copyWith(fontWeight: FontWeight.w700)),
+              if (contact.isNotEmpty) Text(contact, style: AppText.secondary),
+              const SizedBox(height: 2),
+              Text(
+                'To change these, contact Markitech.',
+                style: AppText.caption.copyWith(fontWeight: FontWeight.w400, color: AppColors.textMuted),
+              ),
+            ],
+          );
+          return Flex(
+            direction: beside ? Axis.horizontal : Axis.vertical,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: beside ? CrossAxisAlignment.center : CrossAxisAlignment.start,
             children: [
               ExcludeSemantics(
                 child: Container(
-                  width: 64,
-                  height: 64,
+                  width: square,
+                  height: square,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: AppColors.bgBrandMuted, borderRadius: BorderRadius.circular(16)),
                   child: Text(
@@ -125,24 +148,11 @@ class _Details extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(profile.name, style: AppText.heading.copyWith(fontWeight: FontWeight.w700)),
-                    if (contact.isNotEmpty) Text(contact, style: AppText.secondary),
-                    const SizedBox(height: 2),
-                    Text(
-                      'To change these, contact Markitech.',
-                      style: AppText.caption.copyWith(fontWeight: FontWeight.w400, color: AppColors.textMuted),
-                    ),
-                  ],
-                ),
-              ),
+              const SizedBox(width: gap, height: gap),
+              beside ? Expanded(child: details) : details,
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

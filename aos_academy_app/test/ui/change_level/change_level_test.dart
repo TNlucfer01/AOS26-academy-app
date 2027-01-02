@@ -48,6 +48,7 @@ void main() {
   }
 
   Future<void> save(WidgetTester tester) async {
+    await tester.pump(); // the typed reason turns the button on
     await tester.tap(find.byKey(const Key('change-level-save')));
     await tester.pumpAndSettle();
   }
@@ -90,20 +91,22 @@ void main() {
     expect(find.widgetWithText(DropdownMenuItem<int>, 'Level 8'), findsWidgets);
   });
 
-  testWidgets('the reason is needed', (tester) async {
-    await openStudent(tester, 13);
-    await chooseLevel(tester, 'Level 3');
-    await save(tester);
-    expect(find.text('Say why the level changes.'), findsOneWidget);
-    expect(services.api.levelChanges, isEmpty);
-  });
+  testWidgets('the button is grey until a level and a reason are filled in', (tester) async {
+    bool enabled() => tester.widget<FilledButton>(find.byKey(const Key('change-level-save'))).onPressed != null;
+    Future<void> typeReason(String words) async {
+      await tester.enterText(find.byKey(const Key('change-level-reason')), words);
+      await tester.pump();
+    }
 
-  testWidgets('a level is needed', (tester) async {
     await openStudent(tester, 13);
-    await tester.enterText(find.byKey(const Key('change-level-reason')), 'Passed');
-    await save(tester);
-    expect(find.text('Choose the new level.'), findsOneWidget);
-    expect(services.api.levelChanges, isEmpty);
+    expect(enabled(), isFalse);
+    await typeReason('Passed');
+    expect(enabled(), isFalse, reason: 'no level yet');
+    await typeReason('   ');
+    await chooseLevel(tester, 'Level 3');
+    expect(enabled(), isFalse, reason: 'spaces are not a reason');
+    await typeReason('Passed');
+    expect(enabled(), isTrue);
   });
 
   testWidgets("an ended plan shows the server's reason with Renew", (tester) async {

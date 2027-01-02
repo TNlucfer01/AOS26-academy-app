@@ -20,7 +20,7 @@ void main() {
     expect(find.byKey(const Key('profile-details')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('profile-details')), matching: find.text('Sri Abacus')),
         findsOneWidget);
-    expect(find.textContaining('9876501234'), findsWidgets);
+    expect(find.textContaining('98765 01234'), findsWidgets);
     // As in the design: the card shows name and contact, not the owner or address.
     expect(find.text('Lakshmi R'), findsNothing);
     expect(find.text('12 Gandhi Road, Madurai'), findsNothing);

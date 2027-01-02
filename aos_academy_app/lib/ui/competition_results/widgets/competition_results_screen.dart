@@ -11,7 +11,9 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
-import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/filter_menu_button.dart';
+import '../../core/ui/header_title.dart';
+import '../../core/ui/level_filter_button.dart';
 import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/stat_tile.dart';
@@ -29,7 +31,7 @@ class CompetitionResultsScreen extends StatelessWidget {
       builder: (context, _) {
         final data = viewModel.data;
         return Scaffold(
-          appBar: AppBar(title: Text(data?.competition.name ?? 'Competition results')),
+          appBar: AppBar(title: HeaderTitle(data?.competition.name ?? 'Competition results')),
           body: !viewModel.loaded
               ? AsyncLoadView(
                   running: viewModel.load.running,
@@ -101,11 +103,15 @@ class _Body extends StatelessWidget {
               onChanged: viewModel.search,
             ),
             if (choices.length > 1)
-              LevelChipBar(
-                choices: choices,
-                selected: viewModel.selectedLevel,
-                keyPrefix: 'competition-results-level',
-                onSelected: (level) => viewModel.selectLevel(level),
+              FilterBar(
+                children: [
+                  LevelFilterButton(
+                    choices: choices,
+                    selected: viewModel.selectedLevel,
+                    keyPrefix: 'competition-results-level',
+                    onSelected: (level) => viewModel.selectLevel(level),
+                  ),
+                ],
               ),
             const Divider(),
             if (groups.isEmpty && query.isNotEmpty)
@@ -149,24 +155,17 @@ class _Header extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${formatDay(competition.examOpensAt)} · ${competition.timeLimitMinutes} minute exam',
-                  style: AppText.secondary,
-                ),
-              ),
-              const SizedBox(width: AppSizes.space2),
-                StatusBadge(
-                  words: competition.statusWords,
-                  tone: competition.status == CompetitionStatus.resultsReleased
-                      ? BadgeTone.success
-                      : competition.status == CompetitionStatus.registrationOpen
-                      ? BadgeTone.brand
-                      : BadgeTone.neutral,
-                ),
-            ],
+          TextWithBadge(
+            text: '${formatDay(competition.examOpensAt)} · ${competition.timeLimitMinutes} minute exam',
+            style: AppText.secondary,
+            badge: StatusBadge(
+              words: competition.statusWords,
+              tone: competition.status == CompetitionStatus.resultsReleased
+                  ? BadgeTone.success
+                  : competition.status == CompetitionStatus.registrationOpen
+                  ? BadgeTone.brand
+                  : BadgeTone.neutral,
+            ),
           ),
           if (competition.description != null && competition.description!.isNotEmpty) ...[
             const SizedBox(height: AppSizes.space2),
@@ -252,32 +251,48 @@ class _ResultRow extends StatelessWidget {
       if (row.rollNo != null && row.rollNo!.isNotEmpty) row.rollNo!,
       row.slotLabel,
     ];
-    return ListTile(
+    // Not a ListTile: that one has no height for two large lines of marks.
+    return InkWell(
       key: Key(onTap == null ? 'competition-result-${row.registrationId}' : 'sheet-result-${row.registrationId}'),
-      leading: SizedBox(
-        width: AppSizes.space8,
-        child: Center(
-          child: Text(
-            row.absent || row.rankInLevel == null ? '-' : '#${row.rankInLevel}',
-            style: AppText.label.copyWith(
-              color: row.rankInLevel == 1 ? AppColors.textBrand : AppColors.textPrimary,
+      onTap: onTap ?? () => Navigator.of(context).pushNamed(Routes.student(row.studentId)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: AppSizes.space3),
+        child: Row(
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: AppSizes.space8),
+              child: Text(
+                row.absent || row.rankInLevel == null ? '-' : '#${row.rankInLevel}',
+                textAlign: TextAlign.center,
+                style: AppText.label.copyWith(
+                  color: row.rankInLevel == 1 ? AppColors.textBrand : AppColors.textPrimary,
+                ),
+              ),
             ),
-          ),
+            const SizedBox(width: AppSizes.space4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(row.studentName, style: AppText.label.copyWith(color: AppColors.textPrimary)),
+                  Text(subtitleParts.join(' · '), style: AppText.secondary),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSizes.space2),
+            if (row.absent)
+              Text('Absent', style: AppText.secondary.copyWith(color: AppColors.textDanger))
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('${row.score ?? 0}/${row.outOf}', style: AppText.label.copyWith(color: AppColors.textPrimary)),
+                  Text(formatDuration(row.timeTakenSeconds), style: AppText.secondary),
+                ],
+              ),
+          ],
         ),
       ),
-      title: Text(row.studentName, style: AppText.label),
-      subtitle: Text(subtitleParts.join(' · '), style: AppText.secondary),
-      trailing: row.absent
-          ? Text('Absent', style: AppText.secondary.copyWith(color: AppColors.textDanger))
-          : Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text('${row.score ?? 0}/${row.outOf}', style: AppText.label),
-                Text(formatDuration(row.timeTakenSeconds), style: AppText.secondary),
-              ],
-            ),
-      onTap: onTap ?? () => Navigator.of(context).pushNamed(Routes.student(row.studentId)),
     );
   }
 }

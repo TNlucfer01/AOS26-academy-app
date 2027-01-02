@@ -16,7 +16,7 @@ void main() {
     test('a reason that already says Not sent is not said twice', () {
       expect(
         deliveryLine(channel: 'whatsapp', to: '9876543210', status: 'failed', error: "Not sent: WhatsApp isn't set up yet."),
-        "WhatsApp · 9876543210 · Not sent: WhatsApp isn't set up yet.",
+        "WhatsApp · 98765 43210 · Not sent: WhatsApp isn't set up yet.",
       );
     });
 

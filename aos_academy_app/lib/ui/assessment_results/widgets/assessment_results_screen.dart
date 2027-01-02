@@ -17,6 +17,7 @@ import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
 import '../../core/ui/confirm_remind.dart';
 import '../../core/ui/header_button.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/ist_date_time_picker.dart';
 import '../../core/ui/refresh_view.dart';
@@ -55,7 +56,7 @@ class AssessmentResultsScreen extends StatelessWidget {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           FilledButton(
             key: const Key('close-confirm'),
-            style: dialogButtonStyle(),
+            style: dialogButtonStyle(danger: true),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('End test'),
           ),
@@ -143,7 +144,7 @@ class AssessmentResultsScreen extends StatelessWidget {
         final r = viewModel.results;
         return Scaffold(
           appBar: AppBar(
-            title: Text(r?.name ?? 'Test'),
+            title: HeaderTitle(r?.name ?? 'Test'),
             actions: [
               if (r != null && r.canClose)
                 HeaderButton(
@@ -304,41 +305,52 @@ class _AddStudentsDialog extends StatefulWidget {
 }
 
 class _AddStudentsDialogState extends State<_AddStudentsDialog> {
+  var _query = '';
+
   late final _picker = StudentPicker<AssessmentStudent>(
     all: () => widget.choices.students,
     idOf: (s) => s.id,
     nameOf: (s) => s.name,
+    rollNoOf: (s) => s.rollNo,
+    query: () => _query,
   );
+
+  void _search(String query) => setState(() => _query = query);
 
   @override
   Widget build(BuildContext context) {
     final n = _picker.ids.length;
+    final shown = _picker.shown;
     return AlertDialog(
-      title: Text('Add to ${widget.name}'),
+      // It all scrolls: large text with the keyboard open leaves little room.
+      scrollable: true,
+      title: Text('Add to ${widget.name}', style: AppText.heading),
       content: SizedBox(
-        // A list in a dialog needs a width, or it can't lay out.
+        // Keeps its width while the search narrows the names.
         width: double.maxFinite,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${plural(widget.choices.creditsLeft, 'credit')} left. Each student uses 1.', style: AppText.secondary),
-            const SizedBox(height: AppSizes.space2),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final s in _picker.shown)
-                    CheckboxListTile(
-                      key: Key('add-${s.id}'),
-                      contentPadding: EdgeInsets.zero,
-                      value: _picker.isPicked(s.id),
-                      title: Text('${s.name} · ${s.levelName}', style: AppText.body),
-                      onChanged: (_) => setState(() => _picker.toggle(s.id)),
-                    ),
-                ],
-              ),
+            SearchBox(
+              fieldKey: const Key('add-search'),
+              clearKey: const Key('add-search-clear'),
+              hintText: 'Search name or roll number',
+              value: _query,
+              onChanged: _search,
+              padding: const EdgeInsets.symmetric(vertical: AppSizes.space2),
             ),
+            if (shown.isEmpty) NoSearchMatches(query: _query.trim(), onClear: () => _search('')),
+            for (final s in shown)
+              CheckboxListTile(
+                key: Key('add-${s.id}'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _picker.isPicked(s.id),
+                title: Text('${s.name} · ${s.levelName}', style: AppText.body),
+                onChanged: (_) => setState(() => _picker.toggle(s.id)),
+              ),
           ],
         ),
       ),
@@ -358,7 +370,7 @@ class _AddStudentsDialogState extends State<_AddStudentsDialog> {
 String _statusLine(AssessmentResults r) {
   final end = r.endsAt == null ? null : formatDayTime(r.endsAt!);
   if (r.closed) return end == null ? 'Ended' : 'Ended $end';
-  return end == null ? 'Open' : 'Open · ends $end';
+  return end == null ? r.statusWords : '${r.statusWords} · ends $end';
 }
 
 class _SummaryTiles extends StatelessWidget {
@@ -449,16 +461,11 @@ class _LevelGroup extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space6, AppSizes.space4, AppSizes.space2),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(results.levelName, key: Key('results-level-${results.level}'), style: AppText.heading),
-              ),
-              StatusBadge(
-                words: statusWords,
-                tone: closed ? BadgeTone.neutral : BadgeTone.brand,
-              ),
-            ],
+          child: TextWithBadge(
+            text: results.levelName,
+            textKey: Key('results-level-${results.level}'),
+            style: AppText.heading,
+            badge: StatusBadge(words: statusWords, tone: closed ? BadgeTone.neutral : BadgeTone.brand),
           ),
         ),
         for (var i = 0; i < results.rows.length; i++) ...[
@@ -472,8 +479,8 @@ class _LevelGroup extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSizes.space4, vertical: 14),
                 child: Row(
                   children: [
-                    SizedBox(
-                      width: 32,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 32),
                       child: Text(
                         '#${results.rows[i].rank ?? '-'}',
                         key: Key('result-rank-${results.rows[i].studentId}'),
@@ -486,10 +493,20 @@ class _LevelGroup extends StatelessWidget {
                         style: AppText.label.copyWith(color: AppColors.textPrimary),
                       ),
                     ),
-                    Text(
-                      results.rows[i].marksWords,
-                      key: Key('result-marks-${results.rows[i].studentId}'),
-                      style: AppText.label.copyWith(color: AppColors.textPrimary),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          results.rows[i].marksWords,
+                          key: Key('result-marks-${results.rows[i].studentId}'),
+                          style: AppText.label.copyWith(color: AppColors.textPrimary),
+                        ),
+                        Text(
+                          formatDuration(results.rows[i].timeTakenSeconds),
+                          semanticsLabel: 'Time taken ${formatDuration(results.rows[i].timeTakenSeconds)}',
+                          style: AppText.secondary,
+                        ),
+                      ],
                     ),
                   ],
                 ),

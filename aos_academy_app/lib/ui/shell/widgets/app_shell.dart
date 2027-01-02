@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/header_button.dart';
+import '../../core/ui/header_title.dart';
 import '../../core/ui/expired_banner.dart';
 import '../../assessments/view_models/assessments_viewmodel.dart';
 import '../../assessments/widgets/assessments_screen.dart';
@@ -53,7 +54,7 @@ class AppShell extends StatelessWidget {
               ? _HomeTitle(name: viewModel.academyName, logo: viewModel.logo)
               : viewModel.tabIndex == studentsTabIndex
               ? _StudentsTitle(viewModel: studentsViewModel)
-              : Text(appTabs[viewModel.tabIndex].label),
+              : HeaderTitle(appTabs[viewModel.tabIndex].label),
           actions: [
             // Promote by marks and tests (#142), and Select for multi-select mode.
             if (viewModel.tabIndex == studentsTabIndex)
@@ -178,7 +179,7 @@ class _HomeTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final logo = this.logo;
-    if (logo == null) return Text(name);
+    if (logo == null) return HeaderTitle(name);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -204,7 +205,7 @@ class _HomeTitle extends StatelessWidget {
           },
           errorBuilder: (context, error, stack) => const SizedBox.shrink(),
         ),
-        Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
+        Flexible(child: HeaderTitle(name)),
       ],
     );
   }

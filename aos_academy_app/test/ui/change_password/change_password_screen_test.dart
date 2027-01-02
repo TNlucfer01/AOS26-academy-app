@@ -65,6 +65,22 @@ void main() {
     expect(find.text('Enter a new password.'), findsOneWidget);
   });
 
+  testWidgets('each box has its own show/hide eye', (tester) async {
+    await openChangePassword(tester);
+    bool hidden(String key) => tester
+        .widget<EditableText>(find.descendant(of: find.byKey(Key(key)), matching: find.byType(EditableText)))
+        .obscureText;
+    const keys = ['change-current', 'change-new', 'change-repeat'];
+    for (final key in keys) {
+      expect(keys.map(hidden), everyElement(isTrue));
+      await tester.tap(find.descendant(of: find.byKey(Key(key)), matching: find.byTooltip('Show password')));
+      await tester.pumpAndSettle();
+      expect([for (final k in keys) if (!hidden(k)) k], [key], reason: 'only this box shows its words');
+      await tester.tap(find.byTooltip('Hide password'));
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets("a short password gets the server's rule", (tester) async {
     await openChangePassword(tester);
     await fill(tester, current: 'right password', next: 'short');

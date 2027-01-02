@@ -112,7 +112,7 @@ class _CompetitionCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              width: 56,
+              constraints: const BoxConstraints(minWidth: 56),
               padding: const EdgeInsets.symmetric(vertical: AppSizes.space2, horizontal: AppSizes.space1),
               decoration: BoxDecoration(
                 color: AppColors.bgBrandSubtle,
@@ -156,8 +156,6 @@ class _CompetitionCard extends StatelessWidget {
                       children: [
                         Text(
                           c.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                           style: AppText.label.copyWith(color: AppColors.textPrimary),
                         ),
                         StatusBadge(
