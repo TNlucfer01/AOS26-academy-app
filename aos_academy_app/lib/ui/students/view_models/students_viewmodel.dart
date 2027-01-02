@@ -11,6 +11,7 @@ import '../../../data/repositories/academy_changes.dart';
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../domain/models/student.dart';
 import '../../../utils/screen_loader.dart';
+import '../../core/command_api_error.dart';
 import '../../core/student_approval.dart';
 import '../../core/student_picker.dart';
 
