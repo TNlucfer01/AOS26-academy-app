@@ -1,6 +1,8 @@
 // AOS26: widget tests for Approve all (#200), run against the fake API client
 // (seam 2).
 
+import 'package:aos_academy_app/routing/routes.dart';
+import 'package:aos_academy_app/ui/core/ui/empty_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,6 +65,16 @@ void main() {
     await tapKey(tester, 'send-logins-close');
     expect(find.byKey(const Key('students-approve-all')), findsNothing, reason: 'nobody waits any more');
     expect(services.api.students.any((s) => s.academyId == 1 && s.student.waitingApproval), isFalse);
+  });
+
+  testWidgets('with nobody waiting it shows the empty look', (tester) async {
+    services.api.students.removeWhere((s) => s.student.waitingApproval);
+    await pumpAcademyApp(tester, services);
+    await logInAsSri(tester);
+    Navigator.of(tester.element(find.byType(Scaffold).first)).pushNamed(Routes.approveAll);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(EmptyState, 'No student is waiting approval'), findsOneWidget);
+    expect(find.byKey(const Key('approve-all-confirm')), findsNothing);
   });
 
   testWidgets('no internet: it stops, and the rest go when asked again', (tester) async {

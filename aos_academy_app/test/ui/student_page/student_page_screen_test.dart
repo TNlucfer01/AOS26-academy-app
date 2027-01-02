@@ -35,7 +35,7 @@ void main() {
     expect(find.text('Level 1'), findsOneWidget);
     expect(find.text('R-11 · Active'), findsOneWidget);
     expect(find.text('Kumar'), findsOneWidget);
-    expect(find.text('9876543210'), findsOneWidget);
+    expect(find.text('98765 43210'), findsOneWidget);
 
     // 4 tiles: tests taken, average marks, average accuracy, last test
     expect(find.byKey(const Key('student-tiles')), findsOneWidget);
@@ -203,7 +203,7 @@ void main() {
 
       expect(find.byKey(const Key('student-details')), findsOneWidget);
       expect(find.text('Kumar'), findsOneWidget);
-      expect(find.text('9876543210'), findsOneWidget);
+      expect(find.text('98765 43210'), findsOneWidget);
       expect(find.byKey(const Key('student-tests')), findsOneWidget);
     });
 

@@ -1,7 +1,7 @@
 // AOS26: the level filter shows each level's count when the server sends one (#138).
 
 import 'package:aos_academy_app/domain/models/student.dart';
-import 'package:aos_academy_app/ui/core/ui/level_chip_bar.dart';
+import 'package:aos_academy_app/ui/core/ui/level_filter_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +9,7 @@ Widget _host(List<LevelChoice> choices, {double scale = 1}) => MaterialApp(
       home: MediaQuery(
         data: MediaQueryData(size: const Size(360, 640), textScaler: TextScaler.linear(scale)),
         child: Scaffold(
-          body: LevelChipBar(choices: choices, selected: 3, keyPrefix: 'bar', onSelected: (_) {}),
+          body: LevelFilterButton(choices: choices, selected: 3, keyPrefix: 'bar', onSelected: (_) {}),
         ),
       ),
     );
@@ -37,7 +37,7 @@ void main() {
     var picks = 0;
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
-        body: LevelChipBar(
+        body: LevelFilterButton(
           choices: const [LevelChoice(value: 3, words: 'Level 3')],
           selected: 5, // a level that left the list after a reload, say
           keyPrefix: 'bar',

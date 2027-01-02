@@ -11,8 +11,9 @@ import '../../../utils/text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/async_load_view.dart';
 import '../../core/ui/busy_label.dart';
+import '../../core/ui/filter_menu_button.dart';
 import '../../core/ui/ist_date_time_picker.dart';
-import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/level_filter_button.dart';
 import '../../core/ui/refusal_panel.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
@@ -215,11 +216,15 @@ class _Students extends StatelessWidget {
           value: vm.searchQuery,
           onChanged: vm.search,
         ),
-        LevelChipBar(
-          choices: vm.levelChoices,
-          selected: vm.levelFilter,
-          keyPrefix: 'new-level',
-          onSelected: vm.chooseLevel,
+        FilterBar(
+          children: [
+            LevelFilterButton(
+              choices: vm.levelChoices,
+              selected: vm.levelFilter,
+              keyPrefix: 'new-level',
+              onSelected: vm.chooseLevel,
+            ),
+          ],
         ),
         const Divider(),
       ],

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/promote.dart';
 import '../../../utils/dates.dart';
+import '../../../utils/format.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/info_row.dart';
 
@@ -60,7 +61,7 @@ class MessageDetailSheet extends StatelessWidget {
             style: AppText.heading,
           ),
           const SizedBox(height: AppSizes.space4),
-          fact('To', m.channel == 'in_app' ? "${m.studentName}'s family, in the Student app" : m.recipient),
+          fact('To', m.channel == 'in_app' ? "${m.studentName}'s family, in the Student app" : formatPhone(m.recipient)),
           fact('How', m.deliveryWords, key: const Key('message-detail-delivery'),
               color: m.failed ? AppColors.textDanger : null),
           fact('When', formatDayTime(m.createdAt)),

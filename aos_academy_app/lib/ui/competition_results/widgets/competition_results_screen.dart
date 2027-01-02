@@ -11,7 +11,8 @@ import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/info_row.dart';
 import '../../core/ui/async_load_view.dart';
-import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/filter_menu_button.dart';
+import '../../core/ui/level_filter_button.dart';
 import '../../core/ui/refresh_view.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/stat_tile.dart';
@@ -101,11 +102,15 @@ class _Body extends StatelessWidget {
               onChanged: viewModel.search,
             ),
             if (choices.length > 1)
-              LevelChipBar(
-                choices: choices,
-                selected: viewModel.selectedLevel,
-                keyPrefix: 'competition-results-level',
-                onSelected: (level) => viewModel.selectLevel(level),
+              FilterBar(
+                children: [
+                  LevelFilterButton(
+                    choices: choices,
+                    selected: viewModel.selectedLevel,
+                    keyPrefix: 'competition-results-level',
+                    onSelected: (level) => viewModel.selectLevel(level),
+                  ),
+                ],
               ),
             const Divider(),
             if (groups.isEmpty && query.isNotEmpty)

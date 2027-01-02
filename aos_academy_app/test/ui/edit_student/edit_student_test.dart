@@ -46,7 +46,9 @@ void main() {
 
     expect(find.text('Anitha R'), findsWidgets, reason: 'the page reloaded with the new name');
     expect(find.text('Anitha R is saved.'), findsOneWidget);
-    expect(find.textContaining('9876500000'), findsOneWidget);
+    expect(find.textContaining('98765 00000'), findsOneWidget);
+    expect(services.api.students.firstWhere((s) => s.student.id == 13).parentPhone, '9876500000',
+        reason: 'saved as plain digits');
   });
 
   testWidgets("Edit shows the server's field error", (tester) async {
@@ -190,7 +192,7 @@ void main() {
     ]);
     expect(find.byKey(const Key('login-once')), findsOneWidget);
     expect(find.text(services.api.studentPasswords[13]!), findsOneWidget);
-    expect(find.text('WhatsApp · 9876543210 · Sent'), findsOneWidget);
+    expect(find.text('WhatsApp · 98765 43210 · Sent'), findsOneWidget);
   });
 
   testWidgets('Send login goes by email and WhatsApp when both are ticked', (tester) async {

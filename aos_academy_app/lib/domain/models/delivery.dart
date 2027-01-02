@@ -7,6 +7,7 @@
 // It never shows "null" or an empty destination.
 
 import '../../utils/dates.dart';
+import '../../utils/format.dart';
 
 /// The channel's own words when the server sent none.
 String channelName(String channel) => switch (channel) {
@@ -47,7 +48,7 @@ Delivery delivery({
     if (failed) return (words: '$words · Not sent: ${reason ?? 'not delivered'}', notSent: true);
     return (words: seenAt != null ? '$words · Seen ${formatDayMonth(seenAt)}' : '$words · Not seen yet', notSent: false);
   }
-  final dest = (to ?? '').trim();
+  final dest = formatPhone((to ?? '').trim());
   final how = status == 'sending' ? 'Sending' : 'Sent';
   if (dest.isEmpty) {
     // An older row kept no destination; say only how it went.

@@ -120,7 +120,8 @@ class NoSearchMatches extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      // Scrolls when the keyboard leaves little room.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.space4),
         child: Column(
           mainAxisSize: MainAxisSize.min,

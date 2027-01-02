@@ -1,7 +1,7 @@
 // AOS26: the Bright Markitech tokens (owner pick, 21 Dec 2026). Every text
 // colour must be readable (WCAG AA, 4.5:1) on each background it sits on.
 
-import 'package:aos_academy_app/ui/core/themes/tokens.dart';
+import 'package:aos_academy_app/ui/core/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,6 +59,14 @@ void main() {
 
   test('text box outlines and unpicked circles are easy to see (WCAG, 3:1)', () {
     expect(contrast(AppColors.borderInput, AppColors.bgSurface), greaterThanOrEqualTo(3));
+  });
+
+  test('button borders are easy to see on white and on the page (WCAG, 3:1)', () {
+    final side = AppTheme.light().outlinedButtonTheme.style!.side!.resolve({})!;
+    for (final background in [AppColors.bgSurface, AppColors.bgPage]) {
+      expect(contrast(side.color, background), greaterThanOrEqualTo(3));
+      expect(contrast(AppColors.borderDefault, background), greaterThanOrEqualTo(3));
+    }
   });
 
   test('spacing steps grow and cards round more than buttons', () {

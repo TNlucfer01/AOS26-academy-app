@@ -18,7 +18,8 @@ import '../../core/ui/async_load_view.dart';
 import '../../core/ui/dialog_button.dart';
 import '../../core/ui/filter_menu_button.dart';
 import '../../core/ui/info_row.dart';
-import '../../core/ui/level_chip_bar.dart';
+import '../../core/ui/level_filter_button.dart';
+import '../../core/ui/list_frame.dart';
 import '../../core/ui/search_box.dart';
 import '../../core/ui/snackbar.dart';
 import '../../core/ui/step_bar.dart';
@@ -172,47 +173,40 @@ class _StepStudents extends StatelessWidget {
     final pickedLevel = viewModel.levelChoices.where((c) => c.value == viewModel.level).firstOrNull;
     final levelLabel = pickedLevel?.words ?? 'All levels';
 
-    return Column(
-      children: [
-        Padding(
-          // The buttons have 4 px of tap area above and below what shows.
+    return ListFrame(
+      top: [
+        FilterBar(
           padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space2, AppSizes.space4, AppSizes.space1),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Wrap(
-              spacing: AppSizes.space2,
-              children: [
-                FilterMenuButton(
-                  key: const Key('register-step2-level'),
-                  label: levelLabel,
-                  items: [
-                    const PopupMenuItem<Object?>(value: -1, child: Text('All levels')),
-                    for (final c in viewModel.levelChoices)
-                      PopupMenuItem<Object?>(value: c.value, child: Text(c.words)),
-                  ],
-                  onPick: (v) {
-                    final picked = v as int?;
-                    if (picked == -1) {
-                      if (viewModel.level != null) viewModel.chooseLevel(viewModel.level);
-                    } else if (picked != viewModel.level) {
-                      viewModel.chooseLevel(picked);
-                    }
-                  },
-                ),
-                FilterMenuButton(
-                  key: const Key('register-step2-slot'),
-                  label: 'Exam at $shortSlot for everyone',
-                  items: [
-                    for (final s in viewModel.slots)
-                      PopupMenuItem<Object?>(value: s.hour, child: Text(s.label)),
-                  ],
-                  onPick: (v) {
-                    if (v is int) viewModel.chooseSlotForAll(v);
-                  },
-                ),
+          children: [
+            FilterMenuButton(
+              key: const Key('register-step2-level'),
+              label: levelLabel,
+              items: [
+                const PopupMenuItem<Object?>(value: -1, child: Text('All levels')),
+                for (final c in viewModel.levelChoices)
+                  PopupMenuItem<Object?>(value: c.value, child: Text(c.words)),
               ],
+              onPick: (v) {
+                final picked = v as int?;
+                if (picked == -1) {
+                  if (viewModel.level != null) viewModel.chooseLevel(viewModel.level);
+                } else if (picked != viewModel.level) {
+                  viewModel.chooseLevel(picked);
+                }
+              },
             ),
-          ),
+            FilterMenuButton(
+              key: const Key('register-step2-slot'),
+              label: 'Exam at $shortSlot for everyone',
+              items: [
+                for (final s in viewModel.slots)
+                  PopupMenuItem<Object?>(value: s.hour, child: Text(s.label)),
+              ],
+              onPick: (v) {
+                if (v is int) viewModel.chooseSlotForAll(v);
+              },
+            ),
+          ],
         ),
         SearchBox(
           fieldKey: const Key('register-search'),
@@ -231,58 +225,58 @@ class _StepStudents extends StatelessWidget {
           ),
         ),
         const Divider(),
-        Expanded(child: _StudentList(viewModel: viewModel)),
-        Container(
-          decoration: const BoxDecoration(
-            color: AppColors.bgSurface,
-            border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-          ),
-          padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space4),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: plural(count, 'student'),
-                        style: AppText.label.copyWith(color: AppColors.textPrimary),
-                      ),
-                      TextSpan(
-                        text: ' · $perStudent',
-                        style: AppText.secondary,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSizes.space2),
-                Row(
+      ],
+      list: _StudentList(viewModel: viewModel),
+      bottom: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.bgSurface,
+          border: Border(top: BorderSide(color: AppColors.borderSubtle)),
+        ),
+        padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space3, AppSizes.space4, AppSizes.space4),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text.rich(
+                TextSpan(
                   children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        key: const Key('register-back'),
-                        onPressed: viewModel.previousStep,
-                        child: const Text('Back'),
-                      ),
+                    TextSpan(
+                      text: plural(count, 'student'),
+                      style: AppText.label.copyWith(color: AppColors.textPrimary),
                     ),
-                    const SizedBox(width: AppSizes.space3),
-                    Expanded(
-                      child: FilledButton(
-                        key: const Key('register-next'),
-                        onPressed: count > 0 ? viewModel.nextStep : null,
-                        child: Text(nextLabel),
-                      ),
+                    TextSpan(
+                      text: ' · $perStudent',
+                      style: AppText.secondary,
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: AppSizes.space2),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const Key('register-back'),
+                      onPressed: viewModel.previousStep,
+                      child: const Text('Back'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.space3),
+                  Expanded(
+                    child: FilledButton(
+                      key: const Key('register-next'),
+                      onPressed: count > 0 ? viewModel.nextStep : null,
+                      child: Text(nextLabel),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -372,12 +366,16 @@ class _LevelChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LevelChipBar(
-      choices: viewModel.levelChoices,
-      selected: viewModel.level,
-      keyPrefix: 'register-level',
-      onSelected: viewModel.chooseLevel,
+    return FilterBar(
       padding: EdgeInsets.zero,
+      children: [
+        LevelFilterButton(
+          choices: viewModel.levelChoices,
+          selected: viewModel.level,
+          keyPrefix: 'register-level',
+          onSelected: viewModel.chooseLevel,
+        ),
+      ],
     );
   }
 }

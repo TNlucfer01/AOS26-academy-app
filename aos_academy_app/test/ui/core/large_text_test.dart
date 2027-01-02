@@ -2,6 +2,8 @@
 // Home, the student page, the step flows and the test results at 320 px wide
 // with text at 1x, 1.3x and 2x, and New test on its side.
 
+import 'package:aos_academy_app/routing/routes.dart';
+import 'package:aos_academy_app/ui/core/ui/filter_menu_button.dart';
 import 'package:aos_academy_app/ui/core/ui/step_bar.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -74,6 +76,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Every filter on the page starts at the left edge or after another one, with all its words.
+  void expectFiltersWhole(WidgetTester tester, int count) {
+    final filters = find.byType(FilterMenuButton);
+    expect(filters, findsNWidgets(count));
+    expect(tester.getTopLeft(filters.first).dx, 16);
+    for (var i = 0; i < count; i++) {
+      expectWhole(tester, find.descendant(of: filters.at(i), matching: find.byType(Text)));
+      expect(tester.getRect(filters.at(i)).right, lessThanOrEqualTo(304));
+    }
+  }
+
+  Future<void> openKeyboard(WidgetTester tester) async {
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    await tester.pumpAndSettle();
+  }
+
   for (final scale in [1.0, 1.3, 2.0]) {
     group('320 px wide, text at ${scale}x:', () {
       testWidgets('Home tiles show every word, stacked', (tester) async {
@@ -118,6 +136,52 @@ void main() {
         final circle = tester.getRect(find.byKey(const Key('student-initials')));
         expect(circle.expandToInclude(initials), circle, reason: 'the initials stay in their circle');
         expectWhole(tester, inCard('AK'));
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('Students: the filters and the selection bar are whole, also over the keyboard', (tester) async {
+        await open(tester, scale: scale, tab: 'Students');
+        await tap(tester, 'shell-select');
+        expectFiltersWhole(tester, 2);
+        for (final words in ['0 selected', 'Promote', 'Change level']) {
+          expectWhole(
+            tester,
+            find.descendant(of: find.byKey(const Key('students-selection')), matching: find.text(words)),
+          );
+        }
+        expect(tester.getRect(find.byKey(const Key('student-11'))).top,
+            lessThan(tester.getRect(find.byKey(const Key('students-selection'))).top));
+        await openKeyboard(tester);
+        await tester.enterText(find.byKey(const Key('students-search')), 'nobody');
+        await tester.pumpAndSettle(const Duration(milliseconds: 400));
+        expect(find.text('No students match.'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('Promote: the filters and the selection bar are whole, also over the keyboard', (tester) async {
+        await open(tester, scale: scale, tab: 'Students');
+        Navigator.of(tester.element(find.byType(Scaffold).first)).pushNamed(Routes.promote);
+        await tester.pumpAndSettle();
+        await tap(tester, 'promote-select-all');
+        expectFiltersWhole(tester, 2);
+        for (final words in ['2 selected', 'Promote']) {
+          expectWhole(tester, find.descendant(of: find.byKey(const Key('promote-bar')), matching: find.text(words)));
+        }
+        await openKeyboard(tester);
+        await tester.enterText(find.byKey(const Key('promote-search')), 'nobody');
+        await tester.pumpAndSettle(const Duration(milliseconds: 400));
+        expect(find.text('No matches for "nobody".'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('Register students: the filters are whole, also over the keyboard', (tester) async {
+        await open(tester, scale: scale);
+        Navigator.of(tester.element(find.byType(Scaffold).first)).pushNamed(Routes.registerStudents(1));
+        await tester.pumpAndSettle();
+        expectFiltersWhole(tester, 1);
+        await tap(tester, 'register-next');
+        expectFiltersWhole(tester, 2);
+        await openKeyboard(tester);
         expect(tester.takeException(), isNull);
       });
 

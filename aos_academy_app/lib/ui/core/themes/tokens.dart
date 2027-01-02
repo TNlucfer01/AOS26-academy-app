@@ -98,7 +98,7 @@ abstract final class AppColors {
 
   // Borders
   static const borderSubtle = Palette.slate200; // row dividers only
-  static const borderDefault = Palette.slate300; // buttons and chips
+  static const borderDefault = Palette.slate500; // buttons and filters: 3:1 on white and the page
   static const borderInput = Palette.slate500; // text boxes and unpicked circles: 3:1 on white
 }
 

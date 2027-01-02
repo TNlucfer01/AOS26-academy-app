@@ -1,7 +1,7 @@
 import 'package:aos_academy_app/domain/models/student.dart';
 import 'package:aos_academy_app/domain/models/student_page.dart';
 import 'package:aos_academy_app/ui/core/ui/async_load_view.dart';
-import 'package:aos_academy_app/ui/core/ui/level_chip_bar.dart';
+import 'package:aos_academy_app/ui/core/ui/level_filter_button.dart';
 import 'package:aos_academy_app/ui/core/ui/login_once_view.dart';
 import 'package:aos_academy_app/ui/student_page/widgets/growth_graph.dart';
 import 'package:aos_academy_app/routing/routes.dart';
@@ -34,14 +34,14 @@ void main() {
     expect(find.text('Email · Not sent: no address on file'), findsOneWidget);
   });
 
-  testWidgets('LevelChipBar dropdown selects a level', (tester) async {
+  testWidgets('LevelFilterButton dropdown selects a level', (tester) async {
     int? picked;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SizedBox(
             width: 320,
-            child: LevelChipBar(
+            child: LevelFilterButton(
               choices: const [
                 LevelChoice(value: 0, words: 'Pre-level'),
                 LevelChoice(value: 1, words: 'Level 1'),

@@ -122,7 +122,7 @@ void main() {
     expect(find.byKey(const Key('login-once')), findsOneWidget);
     final id = services.api.students.last.student.id;
     expect(find.text(services.api.studentPasswords[id]!), findsOneWidget);
-    expect(find.text('WhatsApp · 9876543210 · Sent'), findsOneWidget);
+    expect(find.text('WhatsApp · 98765 43210 · Sent'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('login-once-done')));
     await tester.pumpAndSettle();
@@ -154,7 +154,7 @@ void main() {
     final approve = tester.getRect(find.byKey(const Key('approve-confirm')));
     expect(approve.center.dy, cancel.center.dy, reason: 'side by side, as in the design');
     expect(approve.left, greaterThan(cancel.right));
-    expect(find.text('The login will be sent by WhatsApp to 9876543210.'), findsOneWidget);
+    expect(find.text('The login will be sent by WhatsApp to 98765 43210.'), findsOneWidget);
 
     // Cancelling leaves the student waiting without creating a login.
     await tester.tap(find.byKey(const Key('approve-cancel')));

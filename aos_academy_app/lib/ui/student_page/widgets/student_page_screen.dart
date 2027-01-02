@@ -141,7 +141,7 @@ class _HeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = detail.student;
     final parent = detail.parent;
-    final phone = detail.phone;
+    final phone = detail.phone == null ? null : formatPhone(detail.phone!);
 
     const circle = 56.0;
     const callIcon = 16.0;
@@ -252,13 +252,13 @@ Future<void> _contact(BuildContext context, StudentPageViewModel viewModel, Stud
       ListTile(
         key: const Key('contact-call'),
         leading: const Icon(Icons.call_outlined),
-        title: Text('Call $phone'),
+        title: Text('Call ${formatPhone(phone)}'),
         onTap: () => open(sheet, () => viewModel.call(phone), "Couldn't start the call."),
       ),
       ListTile(
         key: const Key('contact-whatsapp'),
         leading: const Icon(Icons.chat_outlined),
-        title: Text('WhatsApp $whatsapp'),
+        title: Text('WhatsApp ${formatPhone(whatsapp)}'),
         onTap: () => open(sheet, () => viewModel.openWhatsApp(whatsapp), noWhatsAppMessage),
       ),
     ],
