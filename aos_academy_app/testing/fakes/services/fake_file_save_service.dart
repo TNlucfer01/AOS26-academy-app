@@ -33,6 +33,9 @@ class FakeFileSaveService implements FileSaveService {
   }
 
   @override
+  Future<SavedFile?> saveExcel(String name, Uint8List bytes) => savePdf(name, bytes);
+
+  @override
   Future<bool> openPdf(Uri uri) async {
     opened.add(uri);
     return opens;

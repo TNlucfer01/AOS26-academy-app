@@ -5,8 +5,9 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/students/students_repository.dart';
 import '../../../data/services/api/api_exception.dart';
-import '../../../data/services/external_link_service.dart';
 import '../../../data/services/file_picker_service.dart';
+import '../../../data/services/file_save_service.dart';
+import '../../../domain/models/saved_file.dart';
 import '../../../domain/models/student_import.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
@@ -14,16 +15,21 @@ import '../../core/command_api_error.dart';
 import '../../core/login_sender.dart';
 
 class ImportStudentsViewModel extends ChangeNotifier {
-  ImportStudentsViewModel({required StudentsRepository studentsRepository, required this._files, required this._links})
+  ImportStudentsViewModel({required StudentsRepository studentsRepository, required this._files, required this._saver})
       : _students = studentsRepository,
         sender = LoginSender(students: studentsRepository) {
+    saveTemplate = Command0<SavedFile?>(_saveTemplate);
     check = Command0<ImportCheck>(_check);
     add = Command1<ImportResult, bool>(_add);
   }
 
   final StudentsRepository _students;
   final FilePickerService _files;
-  final ExternalLinkService _links;
+  final FileSaveService _saver;
+
+  /// Saves the template on this phone, without leaving the app. Null when the
+  /// academy went back without choosing a place.
+  late final Command0<SavedFile?> saveTemplate;
 
   /// Reads the chosen file. Run it again after buying more places.
   late final Command0<ImportCheck> check;
@@ -61,9 +67,29 @@ class ImportStudentsViewModel extends ChangeNotifier {
         _ => (message: defaultErrorMessage, offers: const []),
       };
 
-  /// Opens the template in the browser, which downloads it. False when
-  /// nothing could open it.
-  Future<bool> openTemplate() => _links.open(_students.importTemplateUrl);
+  Future<Result<SavedFile?>> _saveTemplate() async {
+    switch (await _students.getImportTemplate()) {
+      case Failure(:final error):
+        return Result.failure(error);
+      case Ok(value: null):
+        return const Result.failure(
+          ApiException(status: 0, code: 'TEMPLATE_NOT_DOWNLOADED', message: "The sample file didn't download. Please try again."),
+        );
+      case Ok(:final value?):
+        try {
+          return Result.ok(await _saver.saveExcel('student-import-template.xlsx', value));
+        } on Exception catch (e) {
+          debugPrint('The sample file was not saved: $e');
+          return const Result.failure(
+            ApiException(
+              status: 0,
+              code: 'TEMPLATE_NOT_SAVED',
+              message: "The sample file couldn't be saved. Check that this phone has free space and try again.",
+            ),
+          );
+        }
+    }
+  }
 
   /// Going back without a file changes nothing.
   Future<void> chooseFile() async {
@@ -108,6 +134,7 @@ class ImportStudentsViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    saveTemplate.dispose();
     check.dispose();
     add.dispose();
     sender.dispose();

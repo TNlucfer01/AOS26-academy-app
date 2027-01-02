@@ -54,6 +54,11 @@ Assert-NoMatch -Paths @('lib/domain', 'lib/data') -Pattern "import '([^']*/)?ui/
   -Message 'lib/domain and lib/data must not import from lib/ui.'
 Assert-NoMatch -Paths @('lib/ui') -Pattern "(==|!=)\s*['""](draft|sent|closed)['""]" `
   -Message 'Use AssessmentStatus or model getters instead of raw status literals in lib/ui.'
+# Only calls and WhatsApp leave the app (AD-41). These files open nothing else.
+Assert-NoMatch -Paths @('lib') -Pattern 'launchUrl\(|links\??\.open\(|openLink\(' -Exclude @(
+  'external_link_service.dart', 'auth_repository.dart', 'login_viewmodel.dart',
+  'profile_viewmodel.dart', 'competition_viewmodel.dart', 'student_page_viewmodel.dart'
+) -Message 'Keep it in the app: save files with FileSaveService, pay through PaymentsRepository (AD-41).'
 if (Select-String -Path 'lib/data/services/api/api_client.dart' -Pattern '\b(tokenProvider|onSessionEnded)\b') {
   throw 'Pass ApiSession into ApiClient instead of adding tokenProvider/onSessionEnded fields.'
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/student_import.dart';
 import '../../../utils/text.dart';
+import '../../core/action_outcome.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/busy_label.dart';
@@ -27,7 +28,7 @@ class ImportStudentsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Import from Excel')),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([viewModel.check, viewModel.add]),
+          listenable: Listenable.merge([viewModel.saveTemplate, viewModel.check, viewModel.add]),
           builder: (context, _) {
             final added = viewModel.added;
             final found = viewModel.found;
@@ -54,11 +55,10 @@ class _Choose extends StatelessWidget {
 
   final ImportStudentsViewModel viewModel;
 
-  Future<void> _openTemplate(BuildContext context) async {
-    final opened = await viewModel.openTemplate();
-    if (!opened && context.mounted) {
-      showMessage(context, "The sample file didn't open. Check your browser and try again.", failed: true);
-    }
+  Future<void> _saveTemplate(BuildContext context) async {
+    final saved = await runAndReport(context, viewModel.saveTemplate);
+    if (saved == null || !context.mounted) return;
+    showMessage(context, saved.inDownloads ? 'Sample file saved in Downloads.' : 'Sample file saved.');
   }
 
   @override
@@ -81,9 +81,9 @@ class _Choose extends StatelessWidget {
               const SizedBox(height: AppSizes.space4),
               OutlinedButton.icon(
                 key: const Key('import-template'),
-                onPressed: () => _openTemplate(context),
+                onPressed: viewModel.saveTemplate.running ? null : () => _saveTemplate(context),
                 icon: const Icon(Icons.download_outlined),
-                label: const Text('Download the sample Excel file'),
+                label: BusyLabel(busy: viewModel.saveTemplate.running, label: 'Download the sample Excel file'),
               ),
             ],
           ),
