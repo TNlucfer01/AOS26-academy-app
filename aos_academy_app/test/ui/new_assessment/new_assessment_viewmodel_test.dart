@@ -208,4 +208,53 @@ void main() {
     form.jumpToErrorField('name');
     expect(form.step, 0);
   });
+
+  group('a new test starts ready to send (AD-40)', () {
+    const anu = AssessmentStudent(id: 1, name: 'Anu', level: 1, levelName: 'Level 1');
+    const bala = AssessmentStudent(id: 2, name: 'Bala', level: 2, levelName: 'Level 2');
+
+    AssessmentDraftForm opened({
+      List<AssessmentStudent> students = const [anu, bala],
+      QuestionCounts level2 = const QuestionCounts(addSub: 50),
+      String? suggestedName = 'Test 15',
+    }) =>
+        AssessmentDraftForm(clock: () => DateTime.utc(2027, 1, 10, 5))
+          ..applyLoaded(
+            AssessmentForm(
+              creditsLeft: 1,
+              students: students,
+              suggestedName: suggestedName,
+              levels: [
+                const LevelMix(
+                  level: 1,
+                  levelName: 'Level 1',
+                  types: [QuestionTypes.addSub],
+                  usualMix: QuestionCounts(addSub: 50),
+                ),
+                LevelMix(level: 2, levelName: 'Level 2', types: const [QuestionTypes.addSub], usualMix: level2),
+              ],
+            ),
+            null,
+          );
+
+    test('named, with everyone picked, on the review', () {
+      final form = opened();
+      expect(form.step, 3);
+      expect(form.toDraft().name, 'Test 15');
+      expect(form.picked, {1, 2});
+      expect(form.missingCredits, 1, reason: 'the review says so, as always');
+    });
+
+    test('a level with no usual questions: on the questions', () {
+      expect(opened(level2: const QuestionCounts()).step, 2);
+    });
+
+    test('with no students, or an older server, it starts empty on the details', () {
+      for (final form in [opened(students: const []), opened(suggestedName: null)]) {
+        expect(form.step, 0);
+        expect(form.name, isEmpty);
+        expect(form.picked, isEmpty);
+      }
+    });
+  });
 }

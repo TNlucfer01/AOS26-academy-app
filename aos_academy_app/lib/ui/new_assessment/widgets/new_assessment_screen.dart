@@ -356,22 +356,48 @@ class _Review extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSizes.space4),
       children: [
-        Text('${vm.name.trim()} · ${vm.timeLimitMinutes} min', key: const Key('review-title'), style: AppText.heading),
-        const SizedBox(height: AppSizes.space1),
-        Text('Ends ${formatDayTime(vm.endsAt)}', style: AppText.secondary),
-        Text(
-          '${plural(vm.creditsNeeded, 'student')} · '
-          '${levels.map((l) => l.levelName).join(', ')}',
-          key: const Key('review-students'),
-          style: AppText.secondary,
+        // A new test opens here (AD-40), so each part has its own way to change it.
+        _ReviewPart(
+          changeKey: const Key('review-change-details'),
+          changes: newAssessmentSteps[0],
+          onChange: () => vm.goTo(0),
+          children: [
+            Text(
+              '${vm.name.trim()} · ${vm.timeLimitMinutes} min',
+              key: const Key('review-title'),
+              style: AppText.heading,
+            ),
+            Text('Ends ${formatDayTime(vm.endsAt)}', style: AppText.secondary),
+          ],
         ),
-        const SizedBox(height: AppSizes.space3),
-        for (final l in levels)
-          Text(
-            '${l.levelName}: ${vm.countsFor(l.level).total} questions',
-            key: Key('review-level-${l.level}'),
-            style: AppText.body,
-          ),
+        const SizedBox(height: AppSizes.space2),
+        _ReviewPart(
+          changeKey: const Key('review-change-students'),
+          changes: newAssessmentSteps[1],
+          onChange: () => vm.goTo(1),
+          children: [
+            Text(
+              '${plural(vm.creditsNeeded, 'student')} · '
+              '${levels.map((l) => l.levelName).join(', ')}',
+              key: const Key('review-students'),
+              style: AppText.body,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSizes.space2),
+        _ReviewPart(
+          changeKey: const Key('review-change-questions'),
+          changes: newAssessmentSteps[2],
+          onChange: () => vm.goTo(2),
+          children: [
+            for (final l in levels)
+              Text(
+                '${l.levelName}: ${vm.countsFor(l.level).total} questions',
+                key: Key('review-level-${l.level}'),
+                style: AppText.body,
+              ),
+          ],
+        ),
         const SizedBox(height: AppSizes.space4),
         if (missing > 0)
           WarningBox(
@@ -415,6 +441,38 @@ class _Review extends StatelessWidget {
             key: const Key('review-credits'),
             style: AppText.secondary,
           ),
+      ],
+    );
+  }
+}
+
+/// One part of the review, with Change beside it.
+class _ReviewPart extends StatelessWidget {
+  const _ReviewPart({
+    required this.changeKey,
+    required this.changes,
+    required this.onChange,
+    required this.children,
+  });
+
+  final Key changeKey;
+
+  /// The step it opens, for screen readers ("Change students").
+  final String changes;
+  final VoidCallback onChange;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children)),
+        TextButton(
+          key: changeKey,
+          onPressed: onChange,
+          child: Text('Change', semanticsLabel: 'Change ${changes.toLowerCase()}'),
+        ),
       ],
     );
   }

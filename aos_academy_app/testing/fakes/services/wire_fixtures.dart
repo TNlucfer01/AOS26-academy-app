@@ -549,9 +549,11 @@ abstract final class WireFixtures {
     required int creditsLeft,
     required List<Student> students,
     required List<LevelMix> levels,
+    String? suggestedName,
   }) =>
       {
         'creditsLeft': creditsLeft,
+        'suggestedName': ?suggestedName,
         'defaults': {'timeLimitMinutes': 10, 'maxTimeLimitMinutes': 120},
         'students': [for (final s in students) assessmentStudent(s)],
         'levels': [

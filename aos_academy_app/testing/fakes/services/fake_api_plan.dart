@@ -77,6 +77,9 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
   /// Renewals waiting for payment (#23), by payment id.
   final Map<int, ({int academyId, int months})> renewals = {};
 
+  /// How long the last renewal was; null answers like an older server.
+  int? lastRenewMonths;
+
   /// Packages on offer; Standard (1) is every fake academy's package.
   final List<FakePackage> packages = [
     FakePackage(2, 'Starter', pricePerMonthPaise: 50000, studentLimit: 10, creditsPerMonth: 50),
@@ -297,6 +300,7 @@ mixin _FakePlan on _FakeApiBase, _FakeCompetitions {
             },
         ],
         'daysLeft': daysLeft,
+        'lastMonths': ?lastRenewMonths,
         'creditsLeft': left,
         'creditsWarning': a.standing != 'expired' && left > 0
             ? 'Your $left ${left == 1 ? 'credit' : 'credits'} left will end when the new plan starts.'

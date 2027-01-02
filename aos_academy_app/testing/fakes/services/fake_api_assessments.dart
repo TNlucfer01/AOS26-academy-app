@@ -19,6 +19,9 @@ mixin _FakeAssessments on _FakeApiBase {
   /// How many times the Assessments list was read.
   int assessmentsListCalls = 0;
 
+  /// The name for the next test (AD-40); null answers like an older server.
+  String? suggestedTestName;
+
   /// Every draft saved (#16), in order.
   final List<AssessmentDraft> savedDrafts = [];
 
@@ -122,6 +125,7 @@ mixin _FakeAssessments on _FakeApiBase {
               if (s.academyId == a.id && s.student.status == StudentStatus.active) s.student,
           ],
           levels: levelMixes,
+          suggestedName: suggestedTestName,
         ),
       );
     }

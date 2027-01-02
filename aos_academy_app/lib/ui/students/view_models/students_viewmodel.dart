@@ -9,13 +9,9 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/academy_changes.dart';
 import '../../../data/repositories/students/students_repository.dart';
-import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/student.dart';
-import '../../../domain/models/student_page.dart';
-import '../../../utils/command.dart';
-import '../../../utils/result.dart';
 import '../../../utils/screen_loader.dart';
-import '../../core/command_api_error.dart';
+import '../../core/student_approval.dart';
 import '../../core/student_picker.dart';
 
 class StudentsViewModel extends ChangeNotifier {
@@ -26,7 +22,7 @@ class StudentsViewModel extends ChangeNotifier {
       reloadOn: _students.when(const {Fact.students}),
       onValue: _remember,
     );
-    approve = Command1<SavedStudent, int>(_students.approveStudent);
+    approval = StudentApproval(students: _students);
   }
 
   final StudentsRepository _students;
@@ -36,28 +32,8 @@ class StudentsViewModel extends ChangeNotifier {
 
   late final ScreenLoader<StudentList> load;
 
-  /// Approve a waiting student (#9): the login is shown once.
-  late final Command1<SavedStudent, int> approve;
-
-  /// The refusal from the last Approve, with its ways out.
-  ApiException? get approveError => approve.apiError;
-
-  Refusal? get approveRefusal => approve.refusal;
-
-  /// Where Approve sends the login, in words for its question. The server
-  /// picks the channels (AD-35).
-  Future<String> approveSendsTo(int studentId) async {
-    final result = await _students.getStudent(studentId);
-    if (result is! Ok<StudentPage>) return 'The login will be sent to the parent.';
-    final StudentPage(:detail, :loginChannels) = result.value;
-    final ways = [
-      for (final c in loginChannels)
-        if (detail.loginAddress(c) case final to?) '${c.inSentence} to $to',
-    ];
-    return ways.isEmpty
-        ? 'There is nowhere saved to send the login, so it will not be sent. It shows once here.'
-        : 'The login will be sent ${ways.join(' and ')}.';
-  }
+  /// Approve on a waiting row (#9): the login is shown once.
+  late final StudentApproval approval;
 
   /// Every row shown since picking began. The server filters the list, so a
   /// picked student can leave it and must still be here.
@@ -170,6 +146,7 @@ class StudentsViewModel extends ChangeNotifier {
   void dispose() {
     _debounce?.cancel();
     load.dispose();
+    approval.dispose();
     super.dispose();
   }
 }

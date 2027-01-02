@@ -97,6 +97,7 @@ class AssessmentForm {
     this.defaultTimeLimitMinutes = 10,
     this.maxTimeLimitMinutes = 120,
     this.levelChoices = const [],
+    this.suggestedName,
   });
 
   final int creditsLeft;
@@ -105,6 +106,9 @@ class AssessmentForm {
   final int defaultTimeLimitMinutes;
   final int maxTimeLimitMinutes;
   final List<LevelChoice> levelChoices;
+
+  /// A name for the next test ("Test 15"), or null on an older server.
+  final String? suggestedName;
 
   LevelMix? mixOf(int level) => levels.where((l) => l.level == level).firstOrNull;
 
@@ -119,6 +123,7 @@ class AssessmentForm {
       defaultTimeLimitMinutes: (defaults['timeLimitMinutes'] as num?)?.toInt() ?? 10,
       maxTimeLimitMinutes: (defaults['maxTimeLimitMinutes'] as num?)?.toInt() ?? 120,
       levelChoices: LevelChoice.listFromJson(json['levelChoices']),
+      suggestedName: json['suggestedName'] as String?,
     );
   }
 }

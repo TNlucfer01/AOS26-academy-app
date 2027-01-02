@@ -60,6 +60,30 @@ void main() {
       expect(find.byKey(const Key('assessment-10')), findsOneWidget, reason: 'back on the list');
     });
 
+    testWidgets('opens ready to send: two presses, and nothing to lose by leaving (AD-40)', (tester) async {
+      services.api.suggestedTestName = 'Test 15';
+      await openNewAssessment(tester);
+      expect(find.byKey(const Key('step-current-4')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('flow-close')));
+      await tester.pumpAndSettle();
+      expect(discardDialog, findsNothing, reason: 'the academy has typed nothing');
+
+      await tester.tap(find.byKey(const Key('assessments-new')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('review-change-students')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('step-current-2')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('new-next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('new-next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('new-send')));
+      await tester.pumpAndSettle();
+      expect(services.api.savedDrafts.single.name, 'Test 15');
+      expect(services.api.savedDrafts.single.studentIds, [11, 13, 14, 16], reason: 'every active student');
+      expect(stepTitle, findsNothing, reason: 'sent');
+    });
+
     testWidgets('X after typing asks first: Keep editing stays, Discard leaves', (tester) async {
       await openNewAssessment(tester);
       await tester.enterText(find.byKey(const Key('new-name')), 'Weekly 14');

@@ -47,6 +47,7 @@ class AuthGate extends StatelessWidget {
               create: (context) => HomeViewModel(
                 homeRepository: context.read<HomeRepository>(),
                 assessmentsRepository: context.read<AssessmentsRepository>(),
+                studentsRepository: context.read<StudentsRepository>(),
               ),
             ),
             ChangeNotifierProvider(

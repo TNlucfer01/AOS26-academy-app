@@ -104,10 +104,12 @@ abstract final class Routes {
   /// academyAlert.service.js), or null for an unknown kind or a bad id.
   static String? forAlert(Map<String, dynamic> data) {
     final id = data['competitionId'];
+    final test = data['assessmentId'];
     return switch (data['page']) {
       'plan' => plan,
       'competition' when competitionIdIn('/competitions/$id') != null => '/competitions/$id',
       'competition_results' when competitionIdIn('/competitions/$id') != null => '/competitions/$id/results',
+      'assessment' when assessmentIdIn('/assessments/$test') != null => '/assessments/$test',
       _ => null,
     };
   }

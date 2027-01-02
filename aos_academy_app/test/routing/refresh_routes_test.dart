@@ -33,6 +33,12 @@ void main() {
     });
   });
 
+  test("a pressed Phone alert that a test has ended opens that test's results", () {
+    expect(Routes.forAlert({'page': 'assessment', 'assessmentId': '9'}), Routes.assessment(9));
+    expect(Routes.forAlert({'page': 'assessment', 'assessmentId': 'drafts/9'}), isNull);
+    expect(Routes.forAlert({'page': 'assessment'}), isNull);
+  });
+
   group('browser refresh', () {
     late FakeServices services;
 

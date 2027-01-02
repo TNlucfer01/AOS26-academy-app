@@ -126,6 +126,8 @@ void main() {
     expect(tester.getSemantics(find.byKey(const Key('promote-reason'))).label, startsWith('Reason'));
     handle.dispose();
 
+    expect(find.text('Passed the level test'), findsOneWidget, reason: 'the usual reason is filled in (AD-40)');
+    await tester.enterText(find.byKey(const Key('promote-reason')), '');
     await tester.tap(find.byKey(const Key('promote-confirm')));
     await tester.pumpAndSettle();
     expect(find.text('Say why they are promoted.'), findsOneWidget);

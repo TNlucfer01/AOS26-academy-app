@@ -26,7 +26,8 @@ class PromoteDialog extends StatefulWidget {
 }
 
 class _PromoteDialogState extends State<PromoteDialog> {
-  final _reason = TextEditingController();
+  // The usual reason, so Promote is enough (AD-40).
+  final _reason = TextEditingController(text: 'Passed the level test');
 
   List<PromoteStudent> get _students => widget.viewModel.ticked;
 
