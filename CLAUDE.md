@@ -11,7 +11,7 @@ The Flutter phone app that academy owners use to run their students, assessments
 ## App structure
 The Flutter project in `aos_academy_app/` follows Flutter's Compass sample layout (data / domain / ui, MVVM with view models, repositories and services, `Result` and `Command`, provider). Put new code where `docs/adr/AOS26-0001-app-structure.md` says, with tests in the matching `test/` folder and fakes in `testing/`.
 
-Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). On Windows PowerShell, from `aos_academy_app/`, run `.\tool\check.ps1 -SkipTests` before every commit (runs architecture guardrails + `flutter analyze`), and `.\tool\check.ps1` for the full suite. During iteration, use targeted `flutter test <path>`, since `git push` runs the full suite in its pre-push hook.
+Checks: see `.github/workflows/AOS26-app-checks.yml` (single source of truth). On Windows PowerShell, from `aos_academy_app/`, run `.\tool\check.ps1 -SkipTests` before every commit (runs architecture guardrails + `flutter analyze`), and `.\tool\check.ps1` for the full suite. During iteration, use targeted `flutter test <path>`, then open a pull request: GitHub runs the full suite there. The pre-push hook runs only the quick checks.
 
 The checks on a pull request don't compile the Android code. When a branch changes `aos_academy_app/android/`, start `AOS26 app APK` (`.github/workflows/AOS26-apk.yml`) on that branch from the Actions tab before merging. Don't start it while main's own build runs: only one runs at a time, and the newer one cancels the other.
 
@@ -23,8 +23,8 @@ The checks on a pull request don't compile the Android code. When a branch chang
 - Buttons an ended plan blocks: `openUnlessPlanEnded` in `lib/ui/core/ui/plan_ended_sheet.dart` (AD-4).
 - What an action makes out of date (which screens reload): `lib/data/repositories/academy_changes.dart`. Every new repository action names its facts.
 - Buying from a Quote (Renew, Change package, Buy add-on): `lib/ui/core/quote_purchase.dart`.
-- Picking students (level, group, search, ticks, Select all): `lib/ui/core/student_picker.dart`.
-- Student groups (AD-39): `GroupsRepository` and `lib/ui/groups/`. A screen where groups only help asks `groupsIfAny()` and works without them.
+- Picking students (level, search, ticks, Select all): `lib/ui/core/student_picker.dart`.
+- Student groups (AD-39): no screen shows them since 2 Jan 2027. Only the data layer stays (`GroupsRepository`, the `/groups` calls in `ApiClient`).
 - Approving many students and sending their logins, a few in each call (Import from Excel, Approve all): `lib/ui/core/login_sender.dart` (AD-31).
 - Approving one student (Students, Home): `lib/ui/core/ui/approve_student.dart` over `StudentApproval`.
 - Where a student's login goes: the server's `loginChannels` start ticked in `lib/ui/student_page/widgets/send_login_dialog.dart` (AD-35).

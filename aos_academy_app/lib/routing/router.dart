@@ -14,7 +14,6 @@ import '../data/services/file_save_service.dart';
 import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
-import '../data/repositories/groups/groups_repository.dart';
 import '../data/repositories/payments/payments_repository.dart';
 import '../data/repositories/plan/plan_repository.dart';
 import '../data/repositories/students/students_repository.dart';
@@ -45,12 +44,6 @@ import '../ui/edit_student/view_models/edit_student_viewmodel.dart';
 import '../ui/edit_student/widgets/edit_student_screen.dart';
 import '../ui/family_messages/view_models/family_messages_viewmodel.dart';
 import '../ui/family_messages/widgets/family_messages_screen.dart';
-import '../ui/groups/view_models/group_form_viewmodel.dart';
-import '../ui/groups/view_models/group_viewmodel.dart';
-import '../ui/groups/view_models/groups_viewmodel.dart';
-import '../ui/groups/widgets/group_form_screen.dart';
-import '../ui/groups/widgets/group_screen.dart';
-import '../ui/groups/widgets/groups_screen.dart';
 import '../ui/import_students/view_models/import_students_viewmodel.dart';
 import '../ui/import_students/widgets/import_students_screen.dart';
 import '../ui/new_assessment/view_models/new_assessment_viewmodel.dart';
@@ -82,39 +75,10 @@ final List<_RouteEntry> _routes = [
     (context, id) => OwnedViewModel(
       create: (c) => StudentPageViewModel(
         studentsRepository: c.read<StudentsRepository>(),
-        groupsRepository: c.read<GroupsRepository>(),
         studentId: id,
         links: c.read<ExternalLinkService>(),
       ),
       builder: (vm) => StudentPageScreen(viewModel: vm),
-    ),
-  ),
-  _idRoute<void>(
-    Routes.groupIdIn,
-    (context, id) => OwnedViewModel(
-      create: (c) => GroupViewModel(groupsRepository: c.read<GroupsRepository>(), groupId: id),
-      builder: (vm) => GroupScreen(viewModel: vm),
-    ),
-  ),
-  _idRoute<void>(
-    Routes.editGroupIdIn,
-    (context, id) => OwnedViewModel(
-      create: (c) => GroupFormViewModel(groupsRepository: c.read<GroupsRepository>(), groupId: id),
-      builder: (vm) => GroupFormScreen(viewModel: vm),
-    ),
-  ),
-  _exactRoute<void>(
-    Routes.groups,
-    (context, _) => OwnedViewModel(
-      create: (c) => GroupsViewModel(groupsRepository: c.read<GroupsRepository>()),
-      builder: (vm) => GroupsScreen(viewModel: vm),
-    ),
-  ),
-  _exactRoute<void>(
-    Routes.newGroup,
-    (context, _) => OwnedViewModel(
-      create: (c) => GroupFormViewModel(groupsRepository: c.read<GroupsRepository>()),
-      builder: (vm) => GroupFormScreen(viewModel: vm),
     ),
   ),
   _idRoute<void>(
@@ -143,7 +107,6 @@ final List<_RouteEntry> _routes = [
     (context, id) => OwnedViewModel(
       create: (c) => RegisterStudentsViewModel(
         competitionsRepository: c.read<CompetitionsRepository>(),
-        groupsRepository: c.read<GroupsRepository>(),
         competitionId: id,
       ),
       builder: (vm) => RegisterStudentsScreen(viewModel: vm),
@@ -161,7 +124,6 @@ final List<_RouteEntry> _routes = [
     (context, id) => OwnedViewModel(
       create: (c) => NewAssessmentViewModel(
         assessmentsRepository: c.read<AssessmentsRepository>(),
-        groupsRepository: c.read<GroupsRepository>(),
         assessmentId: id,
       ),
       builder: (vm) => NewAssessmentScreen(viewModel: vm),
@@ -172,7 +134,6 @@ final List<_RouteEntry> _routes = [
     (context, id) => OwnedViewModel(
       create: (c) => AssessmentResultsViewModel(
         assessmentsRepository: c.read<AssessmentsRepository>(),
-        groupsRepository: c.read<GroupsRepository>(),
         assessmentId: id,
       ),
       builder: (vm) => AssessmentResultsScreen(viewModel: vm),
@@ -302,7 +263,6 @@ final List<_RouteEntry> _routes = [
     (context, _) => OwnedViewModel(
       create: (c) => NewAssessmentViewModel(
         assessmentsRepository: c.read<AssessmentsRepository>(),
-        groupsRepository: c.read<GroupsRepository>(),
       ),
       builder: (vm) => NewAssessmentScreen(viewModel: vm),
     ),

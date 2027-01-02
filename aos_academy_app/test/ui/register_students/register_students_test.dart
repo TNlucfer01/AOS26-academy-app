@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/actions.dart';
 import '../../../testing/app.dart';
-import '../../../testing/fakes/services/fake_api_client.dart';
 import '../../../testing/models/fake_students.dart';
 
 void main() {
@@ -175,31 +174,16 @@ void main() {
     expect(find.byKey(const Key('competition-register')), findsNothing);
   });
 
-  testWidgets('a group and Select all shown tick a class at once, never one already registered', (tester) async {
-    services.api.groups.add(FakeGroup(1, 'Saturday 4 pm', [11, 14]));
+  testWidgets('Select all shown ticks everyone at once, never one already registered', (tester) async {
     await openRegister(tester, 1);
     await nextStep(tester);
-    await tester.tap(find.byKey(const Key('register-step2-group')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Saturday 4 pm').last);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('register-student-15')), findsNothing);
-
     await tester.tap(find.byKey(const Key('register-pick-all')));
     await tester.pumpAndSettle();
-    expect(find.text('Next: pay ₹150'), findsOneWidget, reason: 'only Bala: Anu is registered');
+    expect(find.text('Next: pay ₹300'), findsOneWidget, reason: 'Bala and Chitra: Anu is registered');
     expect(find.text('Clear all shown'), findsOneWidget);
     await tester.tap(find.byKey(const Key('register-pick-all')));
     await tester.pumpAndSettle();
-    expect(find.text('Next: pay ₹150'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('register-step2-group')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('All groups').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('register-pick-all')));
-    await tester.pumpAndSettle();
-    expect(find.text('Next: pay ₹300'), findsOneWidget, reason: 'Bala and Chitra');
+    expect(find.text('Next: pay ₹300'), findsNothing);
   });
 
   testWidgets('search filters by name or roll no and keeps ticks', (tester) async {
