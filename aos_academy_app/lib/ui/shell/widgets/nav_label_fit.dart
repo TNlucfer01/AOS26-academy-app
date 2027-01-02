@@ -4,9 +4,9 @@
 // a 360 px wide phone). An icon alone doesn't say which tab it is, so they
 // never hide, and they never wrap, so the icons stay in one row.
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/text_fit.dart';
 
 /// Room each tab keeps on either side of its label, together.
 const navLabelPadding = 4.0;
@@ -21,17 +21,7 @@ double navLabelScale({
   TextScaler textScaler = TextScaler.noScaling,
   TextDirection textDirection = TextDirection.ltr,
 }) {
-  var widest = 0.0;
-  for (final label in labels) {
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: style),
-      textDirection: textDirection,
-      textScaler: textScaler,
-      maxLines: 1,
-    )..layout();
-    widest = math.max(widest, painter.width);
-    painter.dispose();
-  }
+  final widest = widestText(labels, style: style, textScaler: textScaler, textDirection: textDirection);
   if (widest == 0) return 1;
   final room = width / labels.length - navLabelPadding;
   return (room / widest).clamp(0.0, 1.0);

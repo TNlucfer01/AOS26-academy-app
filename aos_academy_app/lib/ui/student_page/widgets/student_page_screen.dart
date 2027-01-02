@@ -19,6 +19,7 @@ import '../../../utils/whatsapp.dart';
 import '../../change_level/show_change_level.dart';
 import '../../core/action_outcome.dart';
 import '../../core/command_api_error.dart';
+import '../../core/text_fit.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/async_load_view.dart';
@@ -142,54 +143,94 @@ class _HeaderCard extends StatelessWidget {
     final parent = detail.parent;
     final phone = detail.phone;
 
-    // As in the redesign (#143): initials, name, roll no and status, the
-    // parent and phone, and the level as a badge.
-    return AppCard(
-      key: const Key('student-details'),
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppColors.bgBrandMuted, shape: BoxShape.circle),
-              child: Text(
-                initialsOf(s.name),
-                style: AppText.title.copyWith(color: Palette.blue700),
+    const circle = 56.0;
+    const callIcon = 16.0;
+    final initials = ExcludeSemantics(
+      child: Container(
+        key: const Key('student-initials'),
+        width: circle,
+        height: circle,
+        padding: const EdgeInsets.all(AppSizes.space2),
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(color: AppColors.bgBrandMuted, shape: BoxShape.circle),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            initialsOf(s.name),
+            style: AppText.title.copyWith(color: Palette.blue700),
+          ),
+        ),
+      ),
+    );
+    final level = StatusBadge(words: s.levelName, tone: BadgeTone.brand);
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(s.name, style: AppText.title),
+        Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
+        if (parent != null) Text(parent, style: AppText.secondary),
+        if (phone != null)
+          InkWell(
+            key: const Key('student-phone'),
+            onTap: onPhone,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.call_outlined, size: callIcon, color: AppColors.textBrand),
+                  const SizedBox(width: AppSizes.space1),
+                  // A number over two lines is hard to read out: it shrinks instead.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(phone, style: AppText.secondary.copyWith(color: AppColors.textBrand)),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
+      ],
+    );
+
+    // As in the redesign (#143): initials, name, roll no and status, the
+    // parent and phone, and the level as a badge. When a word of the name or
+    // the phone number doesn't fit between them, it all goes underneath (#245).
+    return AppCard(
+      key: const Key('student-details'),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final badge = widestTextIn(context, [s.levelName], AppText.label) + 2 * AppSizes.space2;
+          final room = constraints.maxWidth - circle - AppSizes.space3 - AppSizes.space2 - badge;
+          final fits = widestTextIn(context, s.name.split(' '), AppText.title) <= room &&
+              widestTextIn(context, [?phone], AppText.secondary) + callIcon + AppSizes.space1 <= room;
+          if (!fits) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(s.name, style: AppText.title),
-                Text('${s.rollNo} · ${s.statusWords}', style: AppText.secondary),
-                if (parent != null) Text(parent, style: AppText.secondary),
-                if (phone != null)
-                  InkWell(
-                    key: const Key('student-phone'),
-                    onTap: onPhone,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.call_outlined, size: 16, color: AppColors.textBrand),
-                          const SizedBox(width: AppSizes.space1),
-                          Flexible(child: Text(phone, style: AppText.secondary.copyWith(color: AppColors.textBrand))),
-                        ],
-                      ),
-                    ),
-                  ),
+                Row(
+                  children: [
+                    initials,
+                    const SizedBox(width: AppSizes.space2),
+                    Expanded(child: Align(alignment: Alignment.centerRight, child: level)),
+                  ],
+                ),
+                const SizedBox(height: AppSizes.space2),
+                details,
               ],
-            ),
-          ),
-          const SizedBox(width: AppSizes.space2),
-          StatusBadge(words: s.levelName, tone: BadgeTone.brand),
-        ],
+            );
+          }
+          return Row(
+            children: [
+              initials,
+              const SizedBox(width: AppSizes.space3),
+              Expanded(child: details),
+              const SizedBox(width: AppSizes.space2),
+              level,
+            ],
+          );
+        },
       ),
     );
   }

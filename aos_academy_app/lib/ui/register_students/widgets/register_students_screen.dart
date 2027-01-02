@@ -87,6 +87,7 @@ class RegisterStudentsScreen extends StatelessWidget {
                 : StepBar(
                     names: const ['Level and time', 'Students', 'Pay'],
                     current: viewModel.step,
+                    textScaler: MediaQuery.textScalerOf(context),
                   ),
           ),
           body: competition == null
