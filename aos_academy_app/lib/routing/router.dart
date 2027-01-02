@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 
 import '../data/services/external_link_service.dart';
 import '../data/services/file_picker_service.dart';
+import '../data/services/file_save_service.dart';
 import '../data/repositories/assessments/assessments_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/competitions/competitions_repository.dart';
@@ -231,7 +232,7 @@ final List<_RouteEntry> _routes = [
       create: (c) => ImportStudentsViewModel(
         studentsRepository: c.read<StudentsRepository>(),
         files: c.read<FilePickerService>(),
-        links: c.read<ExternalLinkService>(),
+        saver: c.read<FileSaveService>(),
       ),
       builder: (vm) => ImportStudentsScreen(viewModel: vm),
     ),

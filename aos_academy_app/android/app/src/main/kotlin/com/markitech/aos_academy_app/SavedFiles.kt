@@ -15,33 +15,38 @@ private const val PDF = "application/pdf"
 private const val CHOOSE_PLACE = 2601
 
 /**
- * Saves a receipt's PDF on the phone and opens it (AD-32), with no permission to ask
- * for. From Android 10 an app may add a file to Downloads. Before that it needs a
+ * Saves a receipt's PDF (AD-32) or the sample Excel file (AD-31) on the phone, and opens
+ * a PDF, with no permission to ask for. From Android 10 an app may add a file to Downloads. Before that it needs a
  * permission for every file on the phone, so there the phone's own Save screen asks
  * where to put this one.
  */
 class SavedFiles(private val activity: Activity) {
-    /** The PDF waiting for the academy to choose a place, and who asked for it. */
+    /** The file waiting for the academy to choose a place, and who asked for it. */
     private var waiting: Pair<ByteArray, MethodChannel.Result>? = null
 
     fun onCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "savePdf" -> save(call.argument<String>("name")!!, call.argument<ByteArray>("bytes")!!, result)
+            "save" -> save(
+                call.argument<String>("name")!!,
+                call.argument<String>("mime")!!,
+                call.argument<ByteArray>("bytes")!!,
+                result,
+            )
             "openPdf" -> result.success(open(Uri.parse(call.argument<String>("uri")!!)))
             else -> result.notImplemented()
         }
     }
 
-    private fun save(name: String, bytes: ByteArray, result: MethodChannel.Result) {
+    private fun save(name: String, mime: String, bytes: ByteArray, result: MethodChannel.Result) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            answer(result, inDownloads = true) { addToDownloads(name, bytes) }
+            answer(result, inDownloads = true) { addToDownloads(name, mime, bytes) }
             return
         }
         waiting?.second?.success(null)
         waiting = Pair(bytes, result)
         val choose = Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType(PDF)
+            .setType(mime)
             .putExtra(Intent.EXTRA_TITLE, name)
         try {
             activity.startActivityForResult(choose, CHOOSE_PLACE)
@@ -65,12 +70,12 @@ class SavedFiles(private val activity: Activity) {
         return true
     }
 
-    /** Two receipts with one name are both kept: Android adds a number to the second. */
-    private fun addToDownloads(name: String, bytes: ByteArray): Uri {
+    /** Two files with one name are both kept: Android adds a number to the second. */
+    private fun addToDownloads(name: String, mime: String, bytes: ByteArray): Uri {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw IOException("Needs Android 10")
         val file = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-            put(MediaStore.MediaColumns.MIME_TYPE, PDF)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
         }
         val place = activity.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, file)
             ?: throw IOException("Downloads can't be reached")

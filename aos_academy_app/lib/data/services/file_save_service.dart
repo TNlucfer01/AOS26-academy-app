@@ -1,5 +1,5 @@
-// AOS26: saves a PDF on this phone and opens it (AD-32). MainActivity.kt does the
-// work. Tests swap it for testing/fakes/services/fake_file_save_service.dart.
+// AOS26: saves a PDF (AD-32) or an Excel file (AD-31) on this phone, and opens a
+// PDF. SavedFiles.kt does the work. Tests swap it for testing/fakes/services/fake_file_save_service.dart.
 
 import 'dart:typed_data';
 
@@ -13,6 +13,9 @@ abstract class FileSaveService {
   /// Throws a PlatformException when the phone can't save it.
   Future<SavedFile?> savePdf(String name, Uint8List bytes);
 
+  /// The same for an Excel file.
+  Future<SavedFile?> saveExcel(String name, Uint8List bytes);
+
   /// Shows a saved PDF in the phone's PDF app. False when it has none.
   Future<bool> openPdf(Uri uri);
 }
@@ -21,8 +24,14 @@ class AndroidFileSaveService implements FileSaveService {
   static const _channel = MethodChannel('aos26/files');
 
   @override
-  Future<SavedFile?> savePdf(String name, Uint8List bytes) async {
-    final saved = await _channel.invokeMapMethod<String, Object?>('savePdf', {'name': name, 'bytes': bytes});
+  Future<SavedFile?> savePdf(String name, Uint8List bytes) => _save(name, 'application/pdf', bytes);
+
+  @override
+  Future<SavedFile?> saveExcel(String name, Uint8List bytes) =>
+      _save(name, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', bytes);
+
+  Future<SavedFile?> _save(String name, String mime, Uint8List bytes) async {
+    final saved = await _channel.invokeMapMethod<String, Object?>('save', {'name': name, 'mime': mime, 'bytes': bytes});
     if (saved == null) return null;
     return (uri: Uri.parse(saved['uri']! as String), inDownloads: saved['inDownloads']! as bool);
   }

@@ -59,6 +59,11 @@ jobs:
             echo "::error::Use AssessmentStatus or model getters instead of raw status literals in lib/ui."
             exit 1
           fi
+          # Only calls and WhatsApp leave the app (AD-41). These files open nothing else.
+          if grep -rnE "launchUrl\(|links\??\.open\(|openLink\(" lib --exclude={external_link_service,auth_repository,login_viewmodel,profile_viewmodel,competition_viewmodel,student_page_viewmodel}.dart; then
+            echo "::error::Keep it in the app: save files with FileSaveService, pay through PaymentsRepository (AD-41)."
+            exit 1
+          fi
           if grep -rnE "\b(tokenProvider|onSessionEnded)\b" lib/data/services/api/api_client.dart 2>/dev/null; then
             echo "::error::Pass ApiSession into ApiClient instead of adding tokenProvider/onSessionEnded fields."
             exit 1

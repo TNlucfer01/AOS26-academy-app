@@ -34,14 +34,32 @@ void main() {
 
   int waiting() => services.api.students.where((s) => s.student.id >= 100 && s.student.waitingApproval).length;
 
-  testWidgets('the template opens in the browser', (tester) async {
+  testWidgets('the sample file is saved on the phone, without leaving the app', (tester) async {
+    services.api.hostedFiles['/api/public/student-import-template.xlsx'] = Uint8List.fromList([80, 75]);
     await openImport(tester);
     await tapKey(tester, 'import-template');
-    expect(services.links.opened.single.toString(), 'https://fake.test/api/public/student-import-template.xlsx');
+    expect(services.savedFiles.saved['student-import-template.xlsx'], [80, 75]);
+    expect(find.text('Sample file saved in Downloads.'), findsOneWidget);
+    expect(services.links.opened, isEmpty);
+  });
 
-    services.links.opens = false;
+  testWidgets('a sample file that could not be saved says so; going back says nothing', (tester) async {
+    services.api.hostedFiles['/api/public/student-import-template.xlsx'] = Uint8List.fromList([80, 75]);
+    services.savedFiles.goesBack = true;
+    await openImport(tester);
     await tapKey(tester, 'import-template');
-    expect(find.textContaining("The sample file didn't open."), findsOneWidget);
+    expect(find.textContaining('Sample file saved'), findsNothing);
+
+    services.savedFiles.failure = Exception('full');
+    await tapKey(tester, 'import-template');
+    expect(find.textContaining("The sample file couldn't be saved."), findsOneWidget);
+  });
+
+  testWidgets('a sample file the server does not have says so', (tester) async {
+    await openImport(tester);
+    await tapKey(tester, 'import-template');
+    expect(find.textContaining("The sample file didn't download."), findsOneWidget);
+    expect(services.savedFiles.saved, isEmpty);
   });
 
   testWidgets('Add and send logins: the students are in the list, approved', (tester) async {

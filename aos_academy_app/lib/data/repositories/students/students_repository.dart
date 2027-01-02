@@ -39,8 +39,8 @@ class StudentsRepository extends AcademyRepository {
   Future<Result<SavedStudent>> approveStudent(int id) =>
       changing({Fact.students, Fact.plan, Fact.messages}, _api.approveStudent(id));
 
-  /// The Excel template to fill in for an import (#199).
-  Uri get importTemplateUrl => _api.importTemplateUrl;
+  /// The Excel template to fill in for an import (#199). Null when the server has none.
+  Future<Result<Uint8List?>> getImportTemplate() => _api.fetchBytes('${_api.importTemplateUrl}');
 
   /// What an Excel file would add (#199). Saves nothing.
   Future<Result<ImportCheck>> checkImport(Uint8List file) => _api.checkStudentImport(file);
