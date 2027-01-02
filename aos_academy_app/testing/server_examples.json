@@ -1158,7 +1158,7 @@
         "seats": 50,
         "seatsLeft": 47,
         "status": "registration_open",
-        "statusWords": "Registration",
+        "statusWords": "Registration open",
         "canRegister": true,
         "myCount": 3,
         "myPaidCount": 0,
@@ -1199,7 +1199,7 @@
         "seats": 50,
         "seatsLeft": 47,
         "status": "registration_open",
-        "statusWords": "Registration",
+        "statusWords": "Registration open",
         "canRegister": true,
         "myCount": 3,
         "myPaidCount": 0,
@@ -1382,7 +1382,7 @@
           "seats": 1,
           "seatsLeft": 1,
           "status": "registration_open",
-          "statusWords": "Registration",
+          "statusWords": "Registration open",
           "canRegister": true,
           "myCount": 0,
           "myPaidCount": 0,
@@ -1629,13 +1629,14 @@
   "plan: packages": {
     "status": 200,
     "body": {
-      "planEndsAt": "2027-01-23T19:39:12.762Z",
+      "planEndsAt": "2027-02-01T12:54:21.837Z",
       "daysLeft": 30,
-      "studentsUsed": 5,
+      "studentsUsed": 6,
+      "creditsLeft": 98,
       "packages": [
         {
           "id": 1,
-          "name": "Starter AEX43667544",
+          "name": "Starter AEX13495806",
           "studentLimit": 100,
           "creditsPerMonth": 50,
           "pricePerMonthPaise": 50000,
@@ -1651,7 +1652,7 @@
         },
         {
           "id": 2,
-          "name": "Standard AEX43667544",
+          "name": "Standard AEX13495806",
           "studentLimit": 100,
           "creditsPerMonth": 500,
           "pricePerMonthPaise": 100000,
