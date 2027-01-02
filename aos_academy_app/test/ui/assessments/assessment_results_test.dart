@@ -60,6 +60,24 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('result-5-16')), matching: find.text('19/20')), findsOneWidget);
   });
 
+  testWidgets('the end time and its buttons come first, and the search sits above the lists (AD-23)', (tester) async {
+    await openResults(tester, 10);
+    final inOrder = [
+      'results-status',
+      'results-move-end',
+      'results-tile-took',
+      'results-search',
+      'results-level-1',
+      'results-remind',
+    ];
+    final tops = [for (final key in inOrder) tester.getTopLeft(find.byKey(Key(key))).dy];
+    expect(tops, [...tops]..sort(), reason: inOrder.join(', '));
+    expect(
+      tester.getTopLeft(find.byKey(const Key('results-add'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('results-tile-took'))).dy),
+    );
+  });
+
   testWidgets('search box filters results by name or roll no and shows No matches with Clear', (tester) async {
     await openResults(tester, 10);
 
@@ -109,6 +127,16 @@ void main() {
     expect(find.text('Not taken yet (1)'), findsOneWidget);
     expect(find.text('Anitha · Level 2'), findsOneWidget);
     await tester.tap(find.byKey(const Key('results-remind')));
+    await tester.pumpAndSettle();
+    expect(find.text('Remind the parents of 1 student?'), findsOneWidget);
+    expect(find.text("They get a message now that Weekly 13 isn't taken yet."), findsOneWidget);
+    await tester.tap(find.byKey(const Key('remind-cancel')));
+    await tester.pumpAndSettle();
+    expect(services.api.reminded, isEmpty, reason: 'Cancel messages nobody');
+
+    await tester.tap(find.byKey(const Key('results-remind')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('remind-confirm')));
     await tester.pumpAndSettle();
     expect(services.api.reminded, [13]);
     expect(find.text('Reminder sent to the parents of 1 student.'), findsOneWidget);

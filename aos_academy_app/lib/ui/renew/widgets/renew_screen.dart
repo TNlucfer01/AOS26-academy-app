@@ -155,7 +155,7 @@ class _OptionTile extends StatelessWidget {
                 children: [
                   Icon(
                     picked ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                    color: picked ? AppColors.bgBrand : Palette.slate400,
+                    color: picked ? AppColors.bgBrand : AppColors.borderInput,
                   ),
                   const SizedBox(width: AppSizes.space3),
                   Expanded(

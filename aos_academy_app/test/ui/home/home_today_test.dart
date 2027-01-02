@@ -53,6 +53,10 @@ void main() {
     await openHome(tester, HomeToday(closingToday: [closing]));
     await tester.tap(find.byKey(const Key('needs-remind-10')));
     await tester.pumpAndSettle();
+    expect(find.text('Remind the parents of 5 students?'), findsOneWidget);
+    expect(services.api.reminded, isEmpty, reason: 'nothing goes before the answer');
+    await tester.tap(find.byKey(const Key('remind-confirm')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Reminder sent to the parents of'), findsOneWidget);
   });
 

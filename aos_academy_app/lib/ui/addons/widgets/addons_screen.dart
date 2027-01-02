@@ -84,7 +84,7 @@ class AddonsScreen extends StatelessWidget {
                           children: [
                             Icon(
                               a.id == picked?.id ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                              color: a.id == picked?.id ? AppColors.bgBrand : Palette.slate400,
+                              color: a.id == picked?.id ? AppColors.bgBrand : AppColors.borderInput,
                             ),
                             const SizedBox(width: AppSizes.space3),
                             Expanded(

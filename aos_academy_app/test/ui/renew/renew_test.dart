@@ -3,6 +3,7 @@
 // the fake API (seam 2).
 
 import 'package:aos_academy_app/data/services/api/api_exception.dart';
+import 'package:aos_academy_app/ui/core/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,6 +64,9 @@ void main() {
   testWidgets('the picked choice says when the plan runs, with the days left added', (tester) async {
     await openRenew(tester);
     expect(find.text('Your plan runs from 1 Jan 2027 to 3 Mar 2027.'), findsOneWidget, reason: '1 month + 30 days');
+    for (final circle in tester.widgetList<Icon>(find.byIcon(Icons.radio_button_unchecked))) {
+      expect(circle.color, AppColors.borderInput, reason: 'the unpicked circles are easy to see');
+    }
     expect(find.text('Your 30 days left carry over to the new plan.'), findsNothing);
 
     await tester.tap(find.byKey(const Key('renew-months-3')));

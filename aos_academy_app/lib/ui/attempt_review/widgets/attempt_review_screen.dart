@@ -57,6 +57,8 @@ class AttemptReviewScreen extends StatelessWidget {
   }
 }
 
+const _ringWidth = 8.0;
+
 class _SummaryHeader extends StatelessWidget {
   const _SummaryHeader({required this.review});
 
@@ -70,7 +72,7 @@ class _SummaryHeader extends StatelessWidget {
     final marks = '${review.score ?? 0} / ${review.outOf}';
     final under = [?review.rankWords, if (time != null) formatMinutesSeconds(time)].join(' · ');
 
-    // As in the redesign (#144): the accuracy in a blue ring, the marks large,
+    // As in the redesign (#144): the accuracy in a blue ring filled that far, the marks large,
     // and the rank and time under them.
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSizes.space4, AppSizes.space4, AppSizes.space4, AppSizes.space2),
@@ -81,20 +83,35 @@ class _SummaryHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  width: 84,
-                  height: 84,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.bgBrand, width: 8),
-                  ),
-                  child: FittedBox(
-                    child: Text(
-                      accText ?? '–',
-                      key: const Key('attempt-review-accuracy'),
-                      style: AppText.heading.copyWith(fontWeight: FontWeight.w700, color: AppColors.textBrand),
-                    ),
+                SizedBox.square(
+                  dimension: 84,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // The text in it says the same, so a screen reader skips the ring.
+                      ExcludeSemantics(
+                        child: CircularProgressIndicator(
+                          key: const Key('attempt-review-ring'),
+                          value: (acc ?? 0) / 100,
+                          strokeWidth: _ringWidth,
+                          strokeAlign: CircularProgressIndicator.strokeAlignInside,
+                          color: AppColors.bgBrand,
+                          backgroundColor: AppColors.bgBrandMuted,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(_ringWidth),
+                        child: Center(
+                          child: FittedBox(
+                            child: Text(
+                              accText ?? '–',
+                              key: const Key('attempt-review-accuracy'),
+                              style: AppText.heading.copyWith(fontWeight: FontWeight.w700, color: AppColors.textBrand),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: AppSizes.space4),
