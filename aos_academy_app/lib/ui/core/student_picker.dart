@@ -11,7 +11,6 @@ class StudentPicker<T> {
     required this.nameOf,
     this.rollNoOf,
     this.levelOf,
-    this.groupOf,
     this.canPick,
     this.query,
     this.keepsHidden = false,
@@ -25,9 +24,6 @@ class StudentPicker<T> {
 
   /// Needed for the level chip to narrow the list.
   final int Function(T student)? levelOf;
-
-  /// Needed for the group list to narrow it (AD-39).
-  final int? Function(T student)? groupOf;
 
   /// Null means anyone can be picked.
   final bool Function(T student)? canPick;
@@ -68,17 +64,10 @@ class StudentPicker<T> {
   /// Tapping the chosen level again clears it.
   void chooseLevel(int? level) => _level = _level == level ? null : level;
 
-  int? _group;
-  int? get group => _group;
-
-  /// Choosing the chosen group again clears it.
-  void chooseGroup(int? group) => _group = _group == group ? null : group;
-
-  /// The students under the level, the group and the search.
+  /// The students under the level and the search.
   List<T> get shown => [
         for (final s in all())
           if ((_level == null || levelOf?.call(s) == _level) &&
-              (_group == null || groupOf?.call(s) == _group) &&
               matchesStudentQuery(nameOf(s), rollNoOf?.call(s), query?.call() ?? ''))
             s,
       ];
