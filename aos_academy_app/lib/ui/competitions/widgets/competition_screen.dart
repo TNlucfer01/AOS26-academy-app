@@ -193,36 +193,35 @@ class _EntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = registration;
     final movable = r.canMove(competition);
-    final selected = viewModel.selectedForMove.contains(r.id);
+    final levelAndTime = Text('${r.levelName} · ${r.slotLabel}', style: AppText.secondary);
+    if (viewModel.moveMode) {
+      return CheckboxListTile(
+        key: Key('entry-${r.id}'),
+        contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        value: viewModel.selectedForMove.contains(r.id),
+        onChanged: movable ? (_) => viewModel.toggleMoveSelection(r.id) : null,
+        title: Text(r.studentName, style: AppText.label),
+        subtitle: levelAndTime,
+      );
+    }
     return ListTile(
       key: Key('entry-${r.id}'),
       contentPadding: EdgeInsets.zero,
-      selected: viewModel.moveMode && selected,
-      leading: viewModel.moveMode
-          ? Icon(
-              selected ? Icons.check_circle : Icons.radio_button_unchecked,
-              key: Key('entry-pick-${r.id}'),
-              color: movable ? null : AppColors.textSecondary,
-            )
-          : null,
-      title: viewModel.moveMode
-          ? Text(r.studentName, style: AppText.label)
-          : TextBeside(
-              text: r.studentName,
-              style: AppText.label,
-              side: Text(
-                r.paidWords,
-                key: Key('entry-paid-${r.id}'),
-                style: AppText.label.copyWith(color: r.paid ? AppColors.textSuccess : AppColors.textWarning),
-              ),
-              sideWidth: widestTextIn(context, [r.paidWords], AppText.label),
-            ),
-      subtitle: Text('${r.levelName} · ${r.slotLabel}', style: AppText.secondary),
-      onTap: viewModel.moveMode
-          ? (movable ? () => viewModel.toggleMoveSelection(r.id) : null)
-          : () => Navigator.of(context).pushNamed(Routes.student(r.studentId)),
+      title: TextBeside(
+        text: r.studentName,
+        style: AppText.label,
+        side: Text(
+          r.paidWords,
+          key: Key('entry-paid-${r.id}'),
+          style: AppText.label.copyWith(color: r.paid ? AppColors.textSuccess : AppColors.textWarning),
+        ),
+        sideWidth: widestTextIn(context, [r.paidWords], AppText.label),
+      ),
+      subtitle: levelAndTime,
+      onTap: () => Navigator.of(context).pushNamed(Routes.student(r.studentId)),
       onLongPress: movable ? () => viewModel.toggleMoveSelection(r.id) : null,
-      trailing: viewModel.moveMode || !(movable || r.canWithdraw(competition))
+      trailing: !(movable || r.canWithdraw(competition))
           ? null
           : PopupMenuButton<_EntryAction>(
               key: Key('entry-menu-${r.id}'),
@@ -456,6 +455,7 @@ class _PaySheetState extends State<_PaySheet> {
                     CheckboxListTile(
                       key: Key('pay-entry-${r.id}'),
                       contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
                       value: _chosen.contains(r.id),
                       onChanged: (_) =>
                           setState(() => _chosen.contains(r.id) ? _chosen.remove(r.id) : _chosen.add(r.id)),

@@ -306,7 +306,7 @@ void main() {
           await tester.pumpAndSettle();
           cut.addAll(await cutWords(tester, route));
           // What opens over the page.
-          for (final key in ['plan-payment-44', 'results-tile-took']) {
+          for (final key in ['plan-payment-44', 'results-tile-took', 'results-add']) {
             if (find.byKey(Key(key)).evaluate().isEmpty) continue;
             await tap(tester, key);
             cut.addAll(await cutWords(tester, key));

@@ -172,6 +172,7 @@ class _Body extends StatelessWidget {
             key: Key('promote-student-${s.id}'),
             value: viewModel.isTicked(s.id),
             onChanged: s.canPromote ? (_) => viewModel.toggle(s) : null,
+            controlAffinity: ListTileControlAffinity.leading,
             title: Text(s.name, style: AppText.label),
           );
         },

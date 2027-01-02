@@ -36,6 +36,35 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Add students: a search narrows the names and ticks stay; the tick is on the left', (tester) async {
+    services.api.students.add(FakeStudent(1, fakeStudent(16, 'Divya', 2)));
+    await openResults(tester);
+    await tester.tap(find.byKey(const Key('results-add')));
+    await tester.pumpAndSettle();
+    final meena = find.byKey(const Key('add-14'));
+    expect(
+      tester.getCenter(find.descendant(of: meena, matching: find.byType(Checkbox))).dx,
+      lessThan(tester.getTopLeft(find.text('Meena · Level 2')).dx),
+    );
+    await tester.tap(meena);
+
+    Future<void> search(String words) async {
+      await tester.enterText(find.byKey(const Key('add-search')), words);
+      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    }
+
+    await search('r-16');
+    expect(meena, findsNothing);
+    await tester.tap(find.byKey(const Key('add-16')));
+    await tester.pumpAndSettle();
+    expect(find.text('Add 2 students'), findsOneWidget, reason: 'Meena is still ticked');
+    await search('nobody');
+    expect(find.text('No matches for "nobody".'), findsOneWidget);
+    await tester.tap(find.text('Clear search'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<CheckboxListTile>(meena).value, isTrue);
+  });
+
   testWidgets('Add students holds a credit each and messages their parents', (tester) async {
     final sri = services.api.academies.first;
     final before = sri.creditsLeft;

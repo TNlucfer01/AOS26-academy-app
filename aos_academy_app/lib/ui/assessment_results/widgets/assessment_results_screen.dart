@@ -305,41 +305,52 @@ class _AddStudentsDialog extends StatefulWidget {
 }
 
 class _AddStudentsDialogState extends State<_AddStudentsDialog> {
+  var _query = '';
+
   late final _picker = StudentPicker<AssessmentStudent>(
     all: () => widget.choices.students,
     idOf: (s) => s.id,
     nameOf: (s) => s.name,
+    rollNoOf: (s) => s.rollNo,
+    query: () => _query,
   );
+
+  void _search(String query) => setState(() => _query = query);
 
   @override
   Widget build(BuildContext context) {
     final n = _picker.ids.length;
+    final shown = _picker.shown;
     return AlertDialog(
-      title: Text('Add to ${widget.name}'),
+      // It all scrolls: large text with the keyboard open leaves little room.
+      scrollable: true,
+      title: Text('Add to ${widget.name}', style: AppText.heading),
       content: SizedBox(
-        // A list in a dialog needs a width, or it can't lay out.
+        // Keeps its width while the search narrows the names.
         width: double.maxFinite,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${plural(widget.choices.creditsLeft, 'credit')} left. Each student uses 1.', style: AppText.secondary),
-            const SizedBox(height: AppSizes.space2),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final s in _picker.shown)
-                    CheckboxListTile(
-                      key: Key('add-${s.id}'),
-                      contentPadding: EdgeInsets.zero,
-                      value: _picker.isPicked(s.id),
-                      title: Text('${s.name} · ${s.levelName}', style: AppText.body),
-                      onChanged: (_) => setState(() => _picker.toggle(s.id)),
-                    ),
-                ],
-              ),
+            SearchBox(
+              fieldKey: const Key('add-search'),
+              clearKey: const Key('add-search-clear'),
+              hintText: 'Search name or roll number',
+              value: _query,
+              onChanged: _search,
+              padding: const EdgeInsets.symmetric(vertical: AppSizes.space2),
             ),
+            if (shown.isEmpty) NoSearchMatches(query: _query.trim(), onClear: () => _search('')),
+            for (final s in shown)
+              CheckboxListTile(
+                key: Key('add-${s.id}'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _picker.isPicked(s.id),
+                title: Text('${s.name} · ${s.levelName}', style: AppText.body),
+                onChanged: (_) => setState(() => _picker.toggle(s.id)),
+              ),
           ],
         ),
       ),

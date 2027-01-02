@@ -55,6 +55,11 @@ void main() {
     expect(find.text('Arun'), findsNothing, reason: "another academy's student");
     expect(find.text('Level 8, the top level · No tests yet'), findsNothing);
     expect(row(tester, 14).onChanged, isNull, reason: 'Level 8 is the top, so it cannot be ticked');
+    expect(
+      tester.getCenter(find.byType(Checkbox).first).dx,
+      lessThan(tester.getTopLeft(find.text('Anu')).dx),
+      reason: 'ticks are on the left everywhere (AD-42)',
+    );
   });
 
   testWidgets('filters for marks, several tests and one level go to the server', (tester) async {

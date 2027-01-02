@@ -42,6 +42,21 @@ void main() {
     }
   }
 
+  testWidgets('choosing whose exam time changes: square ticks that a screen reader reads out', (tester) async {
+    await openCompetition(tester, 1);
+    await tester.tap(find.byKey(const Key('competition-bulk-move')));
+    await tester.pumpAndSettle();
+    final semantics = tester.ensureSemantics();
+    final entry = find.byKey(const Key('entry-1'));
+    Matcher ticked(bool yes) => isSemantics(hasCheckedState: true, isChecked: yes, label: 'Anu\nLevel 1 · 09:00–10:00');
+    expect(tester.getSemantics(entry), ticked(false));
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(entry), ticked(true));
+    expect(find.text('1 selected'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('pay for chosen unpaid entries: the link opens, then Waiting for payment, then Paid', (tester) async {
     await openCompetition(tester, 1); // Anitha (entry 2) is unpaid
     await tester.tap(find.byKey(const Key('competition-pay')));
